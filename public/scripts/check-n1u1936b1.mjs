@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {semanticDialogueBlocker,semanticHashStatus} from '../js/lab/semanticDialogueReadiness.js';
+const hash='a'.repeat(64);
+const ready=()=>({loadState:'ready',automatic:true,data:{pilot:{texto:{sha256:hash}},options:{revision:'rev',textHash:hash,contractIssues:[],graphIssues:[]},check:{issues:[]}}});
+test('modo automático disponible con hash del servidor, sin Web Crypto ni consulta previa',()=>assert.equal(semanticDialogueBlocker(ready()),''));
+test('carga y fallo de API son visibles',()=>{assert.match(semanticDialogueBlocker({loadState:'loading'}),/cargando/);assert.equal(semanticDialogueBlocker({loadState:'error',loadError:'HTTP 503'}),'HTTP 503');});
+test('servidor anterior: falta hash, se solicita reiniciar',()=>{const f=ready();delete f.data.options.textHash;assert.match(semanticDialogueBlocker(f),/Reiniciá Express/);});
+test('texto diferente: bloqueo explícito con ambos hashes',()=>{const f=ready();f.data.options.textHash='b'.repeat(64);const msg=semanticHashStatus(f.data);assert.match(msg,/difiere/);assert.ok(msg.includes(hash));assert.ok(msg.includes(f.data.options.textHash));assert.equal(semanticDialogueBlocker(f),msg);});
+test('revisión e integridad siguen siendo obligatorias',()=>{const f=ready();delete f.data.options.revision;assert.match(semanticDialogueBlocker(f),/revisión/);f.data.options.revision='rev';f.data.check.issues.push({id:'n01'});assert.match(semanticDialogueBlocker(f),/integridad/);});
+test('manual requiere resultados, admite hasta 12 filas',()=>{const f=ready();f.automatic=false;assert.match(semanticDialogueBlocker(f),/Ejecutá primero/);f.result={rows:[{}]};assert.equal(semanticDialogueBlocker(f),'');f.result.rows=Array(13).fill({});assert.match(semanticDialogueBlocker(f),/LIMIT/);});

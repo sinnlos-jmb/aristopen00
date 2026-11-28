@@ -1,5 +1,6 @@
 // Prototipo de API: un índice y todos sus modelos pertenecen a una misma revisión.
 import {Router} from 'express';
+import {createHash} from 'node:crypto';
 import {asyncHandler as h} from '../utils/async-handler.js';
 import {HttpError} from '../utils/http-error.js';
 import {crearServicioCorpus} from './corpus-service.js';
@@ -33,7 +34,9 @@ export function crearLaboRouter(options={}) {
  r.get('/lectura',h(async(req,res)=>{
    // La revisión es opcional al iniciar; al continuar se rechaza cualquier mezcla.
    const data=req.query.revision===undefined?await servicio.obtener():await read(req.query.revision);
-   return send(res,{revision:data.sourceHash,...data.lectura});
+   // Hash del texto exacto de la misma instantánea, también usada por el LLM.
+   const sha256_texto=createHash('sha256').update(data.lectura.txt,'utf8').digest('hex');
+   return send(res,{revision:data.sourceHash,...data.lectura,sha256_texto});
  }));
  r.get('/grafos/:archivo',h(async(req,res)=>{
    const data=req.query.revision===undefined?await servicio.obtener():await read(req.query.revision);
