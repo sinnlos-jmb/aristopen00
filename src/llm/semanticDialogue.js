@@ -16,7 +16,8 @@ export function validateSemanticBody(body){
  if(body.historyIds?.length||body.sourceIds?.length||body.history?.length)throw fail(400,'Este piloto no admite historial ni citas del cliente.');
  if(body.semanticPreviousId!==undefined&&(typeof body.semanticPreviousId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.semanticPreviousId)||body.semanticQuery===undefined||body.semanticPreviousId===body.requestId))throw fail(400,'Continuación inválida: elegí un turno anterior y su consulta verificada.');
  if(body.semanticPresentation!==undefined&&body.semanticPresentation!=='paseo')throw fail(400,'Presentación semántica inválida.');
- return {semanticQuery:body.semanticQuery,semanticHash:body.semanticHash,...(body.semanticPresentation===undefined?{}:{semanticPresentation:body.semanticPresentation}),...(body.semanticPreviousId===undefined?{}:{semanticPreviousId:body.semanticPreviousId})};
+ if(body.semanticReuse!==undefined&&(body.semanticReuse!==true||body.semanticPresentation!=='paseo'||body.semanticQuery===undefined||body.semanticPreviousId!==undefined))throw fail(400,'Reutilización inválida: requiere una consulta guiada de Paseos sin antecedentes.');
+ return {semanticQuery:body.semanticQuery,semanticHash:body.semanticHash,...(body.semanticReuse===true?{semanticReuse:true}:{}),...(body.semanticPresentation===undefined?{}:{semanticPresentation:body.semanticPresentation}),...(body.semanticPreviousId===undefined?{}:{semanticPreviousId:body.semanticPreviousId})};
 }
 export async function loadSemanticData(corpus,publicDir){
  const [{parseBook},{buildTagTrees},{inspectNuclei},{inspectSemanticContract,inspectProposedSenses},{inspectHorizons}]=await Promise.all([

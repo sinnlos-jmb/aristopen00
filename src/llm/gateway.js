@@ -14,10 +14,11 @@ import { exactReferences, containingParagraph } from './references.js';
 import { planningMessages, compactToolOutput } from './planning.js';
 import { AUDIT_MARKER, createSectionSplitter, splitSections } from './sections.js';
 import { validateSemanticBody, loadSemanticData, verifySemanticData, planningMessagesForSemantic, parseSemanticPlan, reconstructSemanticContext, publicSemanticTrace, semanticPromptData, validateSemanticCitations, resolveSemanticPrevious } from './semanticDialogue.js';
+import {createPaseoMemory,canonicalPaseo,PASEO_PROMPT_VERSION} from './paseoMemory.js';
 
 export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
 const SEMANTIC_PROMPT_VERSION = 'agora.llm.semantic.v2';
-const versionFor = mode => mode==='semantica'?SEMANTIC_PROMPT_VERSION:LLM_PROMPT_VERSION;
+const versionFor = (mode,presentation) => mode==='semantica'?(presentation==='paseo'?PASEO_PROMPT_VERSION:SEMANTIC_PROMPT_VERSION):LLM_PROMPT_VERSION;
 const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const SYSTEM_PROMPT = `Sos un interlocutor filosófico de lectura de la Ética nicomáquea. Respondé en español natural, con rigor y libertad explicativa. Desarrollá una explicación orgánica que atienda la intención del lector y el hilo del diálogo. Elegí libremente su extensión y estructura; no repitas fórmulas ni conviertas la respuesta en un inventario de fragmentos.
 Tu fuente primaria es el texto de Aristóteles; las fichas y FAQ de Ágora solo sirven como orientación pedagógica. Podés articular los conceptos y realizar inferencias razonadas a partir del texto. Citá [E...] cuando sea esclarecedor, sin obligación de hacerlo en cada párrafo. Usá solo los identificadores de las fuentes disponibles en este turno; las citas son estables en la sesión. No inventes citas, referencias Bekker ni palabras griegas. Si falta evidencia, no confundas la muestra con el libro entero; reservá las observaciones de recuperación para la evaluación, salvo cuando afecten decisivamente la explicación. No atribuyas al Libro I lo que pertenece a otros libros. Conservá la expresión «virtud completa en una vida entera». Precisá los sentidos de los términos cuando sea filosóficamente relevante.
@@ -71,6 +72,7 @@ function validBody(body) {
   if(typeof body.question!=='string'||!body.question.trim()||body.question.length>MAX_QUESTION)throw error(400,'Escribí una pregunta de 1 a 1500 caracteres.');
   if(typeof body.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.requestId))throw error(400,'Identificador de solicitud inválido.');
   if(!ALLOWED_MODES.has(body.mode))throw error(400,'Modo de lectura inválido.');
+  if(body.semanticReuse!==undefined&&body.mode!=='semantica')throw error(400,'La reutilización solo está disponible en Paseos.');
   if(body.sourceIds!==undefined && (!Array.isArray(body.sourceIds)||body.sourceIds.length>MAX_SOURCES||body.sourceIds.some(id=>typeof id!=='string'||id.length>120)))throw error(400,'Selección de citas inválida.');
   if(body.revision!==undefined && (typeof body.revision!=='string'||body.revision.length>128))throw error(400,'Revisión inválida.');
   if(body.history!==undefined && (!Array.isArray(body.history)||body.history.length>2||body.history.some(h=>
@@ -94,7 +96,7 @@ function followUp(question,history) {
 export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   apiKey=process.env.OPENROUTER_API_KEY||'', model=process.env.OPENROUTER_MODEL||'openrouter/free',
   sessions=createSessionStore(), loadEngine=null, editorialLoader=null, timeoutMs=60000, rateLimit=24,
-  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData}={}) {
+  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory()}={}) {
   let loaded;
   const engine = loadEngine || (() => loaded ||= Promise.all([
     import(pathToFileURL(path.join(config.publicDir,'js/reader/text.js')).href),
@@ -411,7 +413,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
       return await audit.record({requestId:body.requestId,sessionHash:sessions.auditId(s),
         mode:body.mode,question:body.question,answer:llm?.answer||'',
         editorialAudit:llm?.editorialAudit||'',status,
-        model:llm?.model||model,finishReason:llm?.finishReason||'',promptVersion:versionFor(body.mode),
+        model:llm?.model||model,finishReason:llm?.finishReason||'',promptVersion:versionFor(body.mode,body.semanticPresentation),
         revision:found?.revision||body.revision||'',sources:found?.sources?.map(v=>({id:v.id,reference:v.reference,label:v.label,origin:v.origin,truncated:v.truncated}))||[],
         fichas:found?.fichas?.map(f=>f.id)||[],graphTrace:publicSemanticTrace(found?.graphTrace)||null,usage:llm?.usage||null,incomplete:llm?.incomplete||false,errorCode});
     }catch(e){
@@ -422,12 +424,30 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   }
   async function session(req,res){
     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas. Reintentá después.'});
-    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled});
+    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled,paseoMemoryEnabled:paseoMemory.enabled});
   }
   async function chat(req,res){
     if(!allowedRequest(req))return json(res,403,{error:'Origen de solicitud no permitido.'});
     let body;
     try{body=validBody(req.body);}catch(e){return json(res,e.status||400,{error:e.message});}
+    // Recuperación explícita: no reserva ni consume cupo, no consulta proveedor,
+    // no crea un antecedente personal. Nunca pasa automáticamente a generación.
+    if(body.semanticReuse){
+      if(!paseoMemory.enabled)return json(res,503,{error:'La memoria de Paseos no está habilitada.'});
+      const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});
+      try{
+        requireRate(req); // Límite de seguridad de conexión, no créditos de IA.
+        const found=await evidence(body,s);
+        if(!canonicalPaseo(body,found.semanticData.pilot))throw error(400,'Solo se pueden reutilizar pasos editoriales.');
+        await explore(body,s,found,req); // Consulta manual, nunca plan automático.
+        const stored=await paseoMemory.reuse(body,found);
+        if(!stored)return json(res,404,{error:'Todavía no hay una explicación compatible almacenada.',...sessions.summary(s)});
+        return json(res,200,{...stored,...sessions.summary(s)});
+      }catch(e){
+        if(!e.status)console.error('[Ágora Paseos] Lectura de memoria no disponible:',e.code||'error_db');
+        return json(res,e.status||503,{error:e.status?e.message:'No se pudo consultar la memoria de Paseos.',...sessions.summary(s)});
+      }
+    }
     if(!apiKey)return json(res,503,{error:'OPENROUTER_API_KEY no está configurada en el servidor.'});
     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});
     const reserved=sessions.reserve(s,body.requestId);
@@ -447,7 +467,12 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
       if(body.mode==='semantica')validateSemanticCitations(llm.answer,found.sources);
       llm.usage=totalUsage(llm,found.graphTrace);
       const queries=body.mode==='cypher'?validateSuggestions(llm.answer,new Map(found.fichas.map(f=>[f.id,f]))):null;
-      const result={...llm,...(queries?{queries}:{}),revision:found.revision,sources:found.sources,fichas:found.fichas,graphTrace:publicSemanticTrace(found.graphTrace)||null,promptVersion:versionFor(body.mode)};
+      const result={...llm,...(queries?{queries}:{}),revision:found.revision,sources:found.sources,fichas:found.fichas,graphTrace:publicSemanticTrace(found.graphTrace)||null,promptVersion:versionFor(body.mode,body.semanticPresentation)};
+      if(body.mode==='semantica'&&body.semanticPresentation==='paseo'){
+        result.memoryStored=false;
+        try{result.memoryStored=await paseoMemory.store(body,found,llm,'openrouter');}
+        catch(e){console.error('[Ágora Paseos] Escritura de memoria no disponible:',e.code||'error_db');}
+      }
       sessions.finish(s,body.requestId,result,body.question);
       const auditStored=await record(s,body,found,llm,'ok');
       return json(res,200,{...readerResult(result),...sessions.summary(s),auditStored});
