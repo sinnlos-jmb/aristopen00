@@ -1,0 +1,9 @@
+.paseo-graph {margin-top:1.2rem;min-width:0;}
+.paseo-canvas {box-sizing:border-box;width:100%;height:clamp(320px,60vh,600px);background:#17272b;border:1px solid var(--border);border-radius:10px;}
+.paseo-canvas[hidden] {display:none;}
+.paseo-graph-index {display:grid;gap:.4rem;margin:.6rem 0;}
+.paseo-graph-index [aria-pressed="true"] {border-color:var(--accent)!important;background:var(--bg-subtle)!important;}
+.paseo-graph-index .paseo-edge-choice {margin-inline-start:1.1rem;font-size:.86rem!important;}
+.paseo-graph [data-paseo-detail] {border-top:1px solid var(--border);margin-block:1rem;overflow-wrap:anywhere;}
+.paseo-graph [data-paseo-detail] li p {margin:.25rem 0 .75rem;}
+.paseo-finish {margin-top:.8rem;}

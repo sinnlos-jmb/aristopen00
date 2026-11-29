@@ -1,0 +1,274 @@
+diff --git a/docs/AGORA_N1U21.4_GRAFO_PASEOS.md b/docs/AGORA_N1U21.4_GRAFO_PASEOS.md
+new file mode 100644
+index 0000000..c12226e
+--- /dev/null
++++ b/docs/AGORA_N1U21.4_GRAFO_PASEOS.md
+@@ -0,0 +1,48 @@
++# Ágora · N1-U.21.4 — Grafo del paseo recorrido
++
++## Alcance
++
++Cierre voluntario de un Paseo en el Laboratorio. No hay generación, consulta adicional al proveedor, cambio del cupo, escritura en MariaDB ni migración. Se conservan las modalidades, el selector de 21.3c y las fuentes originales. El botón **Concluir paseo y ver el grafo** aparece una vez completado al menos un paso, si no hay una solicitud pendiente ni una revisión inválida. Un paso fallido o cancelado no entra al grafo.
++
++Cada pregunta recorrida tiene identidad propia (`paso-1`, etc.), incluso si comparte núcleo con otra pregunta. Las aristas siguen el orden real. Las guiadas conservan el tipo exacto de la transición del catálogo, la dirección, pregunta, justificación, voz, estado, orientaciones y, si existe, la nota editorial. El título visible es el movimiento editorial registrado o, si no existe, el tipo de transición original. Una pregunta libre se muestra con arista discontinua, sin atribuirle un tipo semántico. Los horizontes pendientes no se convierten en pasos ya recorridos. Las relaciones no constituyen deducciones demostradas.
++
++Al seleccionar un nodo se muestra la explicación original, sus fuentes y procedencia, el núcleo focal, su formulación, límite, función argumentativa y manifestaciones (conceptos y sentidos). Las referencias del núcleo son anclas, no citas literales del texto completo. El panel conserva las fuentes bilingües del turno con sus etiquetas. El mapa no inventa conceptos a partir del texto generado.
++
++El modelo `agora.paseo-graph.v1` se deriva del historial existente y de la revisión activa cargada. Vuelve a comprobar los pasos, la secuencia editorial, las trazas y las fuentes. El historial se mantiene durante la visita; **Retomar este paseo** vuelve al mismo punto. **Elegir otro tema** descarta el recorrido actual. No hay almacenamiento de recorridos completos, PDF, glosario ni enigmas en esta entrega. Se deja el objeto del grafo separado del visor para la próxima exportación.
++
++## Instalación
++
++Base: rama `updating`, vista 21.3c con SHA Git `2c1d5469c02a6aefd809ff6d11a478d2e06ce183`. Extraer el ZIP en la raíz del proyecto y ejecutar:
++
++```
++git apply --check agora-n1u21.4-grafo-paseos.patch
++git apply agora-n1u21.4-grafo-paseos.patch
++node --test public/scripts/check-n1u21.4.mjs public/scripts/check-n1u21.1.mjs public/scripts/check-n1u21.2a.mjs public/scripts/check-n1u21.2b.mjs
++```
++
++No modificar `.env`, dependencias de proveedores ni MariaDB. Recargar con Ctrl+F5. El visor utiliza el cargador existente `public/js/lab/cytoscapeLoader.js` y el recurso local `/vendor/cytoscape.min.js` de Ágora. Si falta esa biblioteca, seguir las instrucciones de `docs/LAB_VISOR_GENERICO_V1.md`; la lista de preguntas/aristas seguirá disponible sin ella. No se incluye otra copia de Cytoscape ni se usa CDN nuevo.
++
++## Prueba A · Recorrido sin IA (0 generaciones)
++
++Laboratorio → Experiencias filosóficas → Paseos · recorridos guiados. Encabezado `N1-U.21.4 · piloto`. Elegir Lectura editorial, anotar el cupo y seleccionar El sentido de nuestras acciones. Pregunta inicial: «¿Para qué sirve la felicidad?». Elegir «¿Cuál es nuestra actividad propia?» y «¿Qué significa realizarla bien?». Pulsar Concluir paseo y ver el grafo.
++
++Resultado: tres nodos en orden, dos aristas. La primera `n06 → n02` tiene título `Retorno a una distinción`, tipo `abre`, justificación «Determinado el estatuto del fin, falta precisar en qué consiste.», voz `nuestra`, estado `propuesto`, orientaciones `principios, praxis`. La segunda `n02 → n03` tiene tipo `precisa`, justificación «La función necesita la determinación de su realización excelente.» Seleccionar un nodo, desplegar Leer los pasajes y comprobar español/griego. Seleccionar aristas y comprobar detalles. El cupo no cambia. Los datos de las transiciones se comprobaron en el catálogo de GitHub.
++
++## Prueba B · Retomar y cerrar otra vez
++
++Pulsar Retomar este paseo. Deberían seguir los mismos tres pasos. Elegir «¿Qué constituye el bien humano?» si está disponible. Concluir: cuatro nodos, tres aristas. La arista `n03 → n04` lleva tipo `fundamenta_parcialmente`, no una deducción completa. Pulsar Elegir otro tema: desaparece el recorrido anterior. Probar cierre de un único paso, sin aristas.
++
++## Prueba C · Recorrido mixto (solo si deseás usar IA)
++
++Usar reutilización y/o generación con Luna/Terra. Después de dos continuaciones guiadas hacer una pregunta propia. Concluir. Verificar que la pregunta libre es un nuevo nodo aunque mantenga el núcleo focal; su arista discontinua indica continuidad del recorrido, no una relación del catálogo. Verificar que las citas y el proveedor original se conservan. Cerrar o retomar no consume cupo. Si falta Cytoscape, comprobar la lista navegable mediante Tab y Enter. Abrir otro experimento y regresar: no persiste el recorrido.
++
++## Validación realizada
++
++- 9 pruebas nuevas Node: secuencia, fuentes, trazas, preguntas libres, combinación de modalidades, integridad de IDs, ausencia de mutaciones y cierre vacío.
++- 30 regresiones Node superadas; 2 omitidas (catálogo instalado y pasarela completa).
++- 7 comprobaciones Chromium en un montaje aislado con Cytoscape 3.33.1 real disponible localmente, datos de grafo y dependencias de presentación simulados: render, detalles de nodos y aristas, teclado, alternativa sin biblioteca, destrucción y reapertura, ancho móvil 375 px. No se probó el enrutamiento completo de Ágora ni su biblioteca instalada.
++- Vista base comprobada por hash de GitHub. Parche aplicado y revertido en copia local reconstruida de los módulos relevantes. No se ha modificado GitHub, MariaDB ni llamado a IA. Prueba manual con la instalación completa pendiente.
++
++## Próximos incrementos
++
++21.5 PDF con texto y glosario canónico; 21.6a mini-enigmas de comprensión con respuesta unívoca; 21.6b enigmas aporéticos con respuesta diferida y horizonte phýsis/theîon (Sol); 21.7 consolidación pública. Sigue pendiente la evaluación comparativa Luna/Terra y la validación editorial de las explicaciones propuestas. No almacenar un segundo grafo separado por ahora: al implementar persistencia de paseos, conservar el orden de pasos y la identidad/versión de las transiciones; considerar instantáneas para reproducir recorridos antiguos tras cambios del catálogo.
+diff --git a/public/css/lab-paseos-grafo-n1u214.css b/public/css/lab-paseos-grafo-n1u214.css
+new file mode 100644
+index 0000000..1620ad3
+--- /dev/null
++++ b/public/css/lab-paseos-grafo-n1u214.css
+@@ -0,0 +1,9 @@
++.paseo-graph {margin-top:1.2rem;min-width:0;}
++.paseo-canvas {box-sizing:border-box;width:100%;height:clamp(320px,60vh,600px);background:#17272b;border:1px solid var(--border);border-radius:10px;}
++.paseo-canvas[hidden] {display:none;}
++.paseo-graph-index {display:grid;gap:.4rem;margin:.6rem 0;}
++.paseo-graph-index [aria-pressed="true"] {border-color:var(--accent)!important;background:var(--bg-subtle)!important;}
++.paseo-graph-index .paseo-edge-choice {margin-inline-start:1.1rem;font-size:.86rem!important;}
++.paseo-graph [data-paseo-detail] {border-top:1px solid var(--border);margin-block:1rem;overflow-wrap:anywhere;}
++.paseo-graph [data-paseo-detail] li p {margin:.25rem 0 .75rem;}
++.paseo-finish {margin-top:.8rem;}
+diff --git a/public/js/lab/paseoGraph.js b/public/js/lab/paseoGraph.js
+new file mode 100644
+index 0000000..8fca925
+--- /dev/null
++++ b/public/js/lab/paseoGraph.js
+@@ -0,0 +1,50 @@
++// N1-U.21.4 · Proyección del camino efectivamente recorrido, no un grafo inferido.
++import {startPaseo,nextPaseoStep,freePaseoStep,checkPaseoStep,verifyPaseoAnswer,editorialPaseo} from './paseos.js';
++import {continuationChoices} from './semanticContinuations.js';
++
++const require = (ok,msg)=>{if(!ok)throw Error(msg);};
++const sameStep=(a,b)=>['focus','query','question','kind','previousId'].every(k=>a[k]===b[k]);
++const sameSources=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a.map(s=>s.id)).size===a.length&&a.every(s=>b.some(p=>p.id===s.id&&p.es===s.es&&p.gr===s.gr));
++
++export function buildPaseoGraph(data,themeId,history){
++ require(Array.isArray(history)&&history.length>0,'Todavía no hay pasos para representar.');
++ const first=startPaseo(data,themeId),nodes=[],edges=[];
++ for(let i=0;i<history.length;i++){
++  const t=history[i],s=t?.step,prior=history[i-1];
++  require(s&&typeof t.text==='string'&&t.text.trim(),'Paso sin explicación.');
++  let expected=first;
++  if(i){
++   if(s.kind==='guiado')expected=nextPaseoStep(data,prior,history.slice(0,i),s.focus);
++   else if(s.kind==='libre')expected=freePaseoStep(data,prior,history.slice(0,i),s.question);
++   else throw Error('Tipo de paso no admitido en este lugar del recorrido.');
++  }
++  require(sameStep(s,expected),'El paso no coincide con la continuación elegida.');
++  const {result,packet}=checkPaseoStep(data,s);
++  require(t.trace?.consulta===s.query,'La traza no coincide con el paso.');
++  continuationChoices(data,t.trace,data.options.revision);
++  if(t.editorial){
++   const local=editorialPaseo(data,s);
++   require(s.kind!=='libre'&&t.text===local.text&&t.limit===local.limit&&sameSources(t.sources,packet.parrafos),'Lectura editorial incompatible con el catálogo.');
++  }else verifyPaseoAnswer(data,s,{answer:t.text,revision:data.options.revision,graphTrace:t.trace,sources:t.sources});
++  const nucleus=data.check.nodes.get(s.focus);
++  const concepts=(nucleus.manifestaciones||[]).map(m=>({uid:m.concepto,label:data.check.concepts.get(m.concepto)?.label||m.concepto,sense:m.sentido??null,candidate:m.sentido_candidato??null,anchor:m.ancla,role:m.papel_local,determination:m.determinacion,express:m.expreso===true}));
++  const id=`paso-${i+1}`;
++  nodes.push({id,index:i,question:s.question,label:`${i+1}. ${s.question}`,kind:s.kind,focus:s.focus,unit:nucleus.unidad,formulation:nucleus.formulacion,limit:nucleus.limite,argumentativeFunction:nucleus.funcion_argumentativa,concepts,evidence:nucleus.evidencias.map(e=>({reference:e.subunidad,paragraph:`${e.obra}:${e.libro}:p${e.parrafo_local}`,anchor:e.gr_ancla})),origin:t.editorial?'editorial':t.reused?'recuperada':'generada',incomplete:t.incomplete===true});
++  if(!i)continue;
++  const base={id:`enlace-${i}`,source:nodes[i-1].id,target:id};
++  if(s.kind==='libre'){
++   edges.push({...base,kind:'libre',label:'Pregunta propia',from:prior.step.focus,to:s.focus,antecedent:s.previousId?'turno de IA anterior':'sin antecedente de IA registrado'});
++  }else{
++   const row=result.rows[0],tr=row?.transicion;
++   require(result.rows.length===1&&result.total===1&&tr?.de===prior.step.focus&&tr.a===s.focus&&tr.pregunta===s.question,'Transición editorial no inequívoca.');
++   const note=row.nota_editorial;
++   edges.push({...base,kind:'guiado',label:note?.movimiento||tr.tipo,from:tr.de,to:tr.a,type:tr.tipo,question:tr.pregunta,justification:tr.justificacion,voice:tr.voz,state:tr.estado,orientations:[...(tr.orientaciones||[])],note:note?{...note}:null});
++  }
++ }
++ return {schema:'agora.paseo-graph.v1',themeId,revision:data.options.revision,textHash:data.options.textHash,catalogRevision:data.pilot.revision_catalogo,nodes,edges};
++}
++
++// IDs de pasos, no de núcleos: preguntas distintas sobre un mismo núcleo no colapsan.
++export function paseoGraphElements(graph){
++ return [...graph.nodes.map(n=>({group:'nodes',data:{id:n.id,label:n.label.length>94?n.label.slice(0,91)+'…':n.label},position:{x:0,y:n.index*180},classes:`${n.kind} ${n.origin}`})),...graph.edges.map(e=>({group:'edges',data:{id:e.id,source:e.source,target:e.target,label:e.label},classes:e.kind}))];
++}
+diff --git a/public/js/lab/paseoGraphView.js b/public/js/lab/paseoGraphView.js
+new file mode 100644
+index 0000000..08849a3
+--- /dev/null
++++ b/public/js/lab/paseoGraphView.js
+@@ -0,0 +1,46 @@
++// Visor de cierre. El índice de botones funciona aun sin Cytoscape y con teclado.
++import {cargarCytoscape} from './cytoscapeLoader.js';
++import {paseoGraphElements} from './paseoGraph.js';
++import {esc} from '../ui.js';
++import {bindSemanticCitations} from './evidencePresentation.js';
++
++export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape}={}){
++ let closed=false,cy=null,selected=null;
++ const q=s=>root.querySelector(s),canvas=q('[data-paseo-canvas]'),detail=q('[data-paseo-detail]'),status=q('[data-paseo-graph-status]');
++ const items=new Map([...graph.nodes,...graph.edges].map(x=>[x.id,x]));
++ function select(id){
++  if(closed||!items.has(id))return;
++  selected=id;const item=items.get(id);
++  root.querySelectorAll('[data-graph-item]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.graphItem===id)));
++  if(cy){cy.elements().unselect();cy.getElementById(id).select();}
++  const e=x=>esc(String(x??'—'));
++  if(Number.isInteger(item.index)){
++   detail.innerHTML=`<h3>${e(item.label)}</h3>${renderTurn(item.index)}<details open><summary>Conceptos del núcleo ${e(item.focus)}</summary><p>${e(item.formulation)}</p><p class="paseo-note">Función argumentativa: ${e(item.argumentativeFunction)} · ${e(item.limit)}</p>${item.concepts.length?`<ul>${item.concepts.map(c=>`<li><strong>${e(c.label)}</strong>${c.sense?' · '+e(c.sense):''}${c.candidate?' · sentido candidato: '+e(c.candidate):''} ${c.anchor?`<span lang="grc">${e(c.anchor)}</span>`:''}<p>${e(c.determination)}${c.express?'':' · manifestación no expresa'}</p></li>`).join('')}</ul>`:'<p>No hay manifestaciones registradas.</p>'}<p class="paseo-note">Anclas del núcleo: ${e([...new Set(item.evidence.map(v=>v.reference))].join('; '))}</p></details>`;
++   detail.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
++  }else if(item.kind==='libre'){
++   detail.innerHTML=`<h3>Pregunta propia</h3><p>Continuidad del recorrido sobre el núcleo ${e(item.to)}. No constituye una relación editorial ni una inferencia filosófica.</p><p>${e(item.antecedent)}.</p>`;
++  }else{
++   detail.innerHTML=`<h3>${e(item.label)}</h3><p><strong>${e(item.from)} → ${e(item.to)}</strong> · ${e(item.type)}</p><p>${e(item.justification)}</p>${item.note?`<p>${e(item.note.nota)}</p>`:''}<p class="paseo-note">Voz: ${e(item.voice)} · Estado: ${e(item.state)} · Orientaciones: ${e(item.orientations.join(', '))}</p><p class="paseo-note">Continuación editorial registrada; no equivale a una deducción.</p>`;
++  }
++ }
++ const click=event=>{const button=event.target.closest('[data-graph-item]');if(button&&root.contains(button))select(button.dataset.graphItem);else if(event.target.closest('[data-graph-fit]')&&cy)cy.fit(undefined,24);};
++ root.addEventListener('click',click);select(graph.nodes.at(-1).id);
++ const ready=Promise.resolve().then(load).then(cytoscape=>{
++  if(closed||!root.isConnected)return;
++  cy=cytoscape({container:canvas,elements:paseoGraphElements(graph),layout:{name:'preset',fit:true,padding:24},minZoom:.15,maxZoom:2.5,boxSelectionEnabled:false,autoungrabify:true,style:[
++   {selector:'node',style:{shape:'round-rectangle',width:238,height:92,'background-color':'#28584f','border-width':2,'border-color':'#83b8a8',label:'data(label)','text-wrap':'wrap','text-max-width':216,'text-valign':'center','text-halign':'center','font-size':13,color:'#ffffff'}},
++   {selector:'node.libre',style:{'background-color':'#4b536e','border-style':'dashed'}},
++   {selector:'edge',style:{width:2,'line-color':'#7c928f','target-arrow-shape':'triangle','target-arrow-color':'#7c928f','curve-style':'bezier',label:'data(label)','font-size':11,'text-wrap':'wrap','text-max-width':200,color:'#ffffff','text-background-color':'#39474b','text-background-opacity':1,'text-background-padding':3}},
++   {selector:'edge.libre',style:{'line-style':'dashed','line-color':'#9b93c4','target-arrow-color':'#9b93c4'}},
++   {selector:'node:selected',style:{'border-color':'#f3c365','border-width':4}},
++   {selector:'edge:selected',style:{'line-color':'#f3c365','target-arrow-color':'#f3c365',width:4}}
++  ]});
++  cy.on('tap','node, edge',evt=>select(evt.target.id()));
++  cy.getElementById(selected).select();status.textContent='Seleccioná una pregunta o una arista para examinarla.';
++  q('[data-graph-fit]').disabled=false;
++ }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
++ return {ready,destroy(){closed=true;root.removeEventListener('click',click);cy?.destroy();cy=null;}};
++}
++export function paseoGraphHtml(graph){
++ return `<section class="paseo-graph" data-paseo-graph><h2 tabindex="-1" data-paseo-focus>El camino recorrido</h2><p>${graph.nodes.length} ${graph.nodes.length===1?'pregunta':'preguntas'} · ${graph.edges.filter(e=>e.kind==='guiado').length} continuaciones editoriales · ${graph.edges.filter(e=>e.kind==='libre').length} preguntas propias</p><p class="paseo-note">Solo pasos recorridos. Las líneas discontinuas indican preguntas propias; no son relaciones del catálogo. No se genera contenido.</p><p role="status" data-paseo-graph-status>Cargando el visor…</p><div data-paseo-canvas class="paseo-canvas" aria-hidden="true"></div><button type="button" data-graph-fit disabled>Encuadrar grafo</button><details open><summary>Preguntas y relaciones del recorrido</summary><div class="paseo-graph-index">${graph.nodes.map((n,i)=>`${i?`<button type="button" class="paseo-edge-choice" data-graph-item="${esc(graph.edges[i-1].id)}" aria-pressed="false">↓ ${esc(graph.edges[i-1].label)}</button>`:''}<button type="button" data-graph-item="${esc(n.id)}" aria-pressed="false">${esc(n.label)}</button>`).join('')}</div></details><section data-paseo-detail aria-label="Detalle del paso o relación"></section><p class="paseo-note">El grafo existe durante esta visita. Todavía no se guardan recorridos completos ni se exportan a PDF.</p><div class="paseo-actions"><button type="button" data-resume>Retomar este paseo</button><button type="button" data-restart>Elegir otro tema</button></div></section>`;
++}
+diff --git a/public/js/views/labPaseosView.js b/public/js/views/labPaseosView.js
+index 2c1d546..69e4559 100644
+--- a/public/js/views/labPaseosView.js
++++ b/public/js/views/labPaseosView.js
+@@ -12,10 +12,14 @@ import {renderSemanticSource,bindSemanticCitations} from '../lab/evidencePresent
+ import {controlesTamanoLector,actualizarLectura,cambiarTamanoLector} from '../reader/fontPreferences.js';
+ import {PASEO_THEMES,startPaseo,checkPaseoStep,paseoChoices,nextPaseoStep,freePaseoStep,editorialPaseo} from '../lab/paseos.js';
+ import {PASEO_MODES,paseoCapabilities,canGenerate,defaultPaseoMode,availablePaseoMode,paseoRequest,receivedPaseoTurn,activePaseoProfile,setPaseoProfile} from '../lab/paseoPresentation.js';
++import {buildPaseoGraph} from '../lab/paseoGraph.js';
++import {mountPaseoGraph,paseoGraphHtml} from '../lab/paseoGraphView.js';
+ export function createLabPaseosView(){
+  const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view paseo-view';
+  const abort=new AbortController();let disposed=false,data=null,history=[],theme=null,pending=null,busy=false,mode='editorial',cap=paseoCapabilities(null),attemptMode=null,error='',loading=true,stale=false,freeOpen=false,freeDraft='';
+  if(!document.querySelector('link[data-paseos-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-paseos-n1u21.css';css.dataset.paseosStyles='1';document.head.appendChild(css);}
++ let finishedGraph=null,graphHandle=null;
++ if(!document.querySelector('link[data-paseo-graph-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-paseos-grafo-n1u214.css';css.dataset.paseoGraphStyles='1';document.head.appendChild(css);}
+  const $=s=>el.querySelector(s);const last=()=>history.at(-1);
+  const focus=()=>{const h=$('[data-paseo-focus]');h?.focus({preventScroll:true});h?.scrollIntoView({block:'nearest'});};
+  function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.provider||'')} ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}`}</p>${t.providerProfile?`<details><summary>Datos de generación</summary><p class="paseo-note">Modelo solicitado: ${esc(t.requestedModel||'—')} · Modelo informado: ${esc(t.reportedModel||'no informado')} · Latencia: ${t.providerLatencyMs==null?'—':esc(t.providerLatencyMs)+' ms'} · Tokens de entrada / salida: ${esc(t.usage?.promptTokens??'—')} / ${esc(t.usage?.completionTokens??'—')}</p></details>`:''}<details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map(renderSemanticSource).join('')}</details></article>`;}
+@@ -24,8 +28,13 @@ export function createLabPaseosView(){
+  function pendingHtml(){return `<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>${attemptMode==='reuse'?'Elegí cómo continuar este paso':'No se completó este paso'}</h2><p>${esc(pending.question)}</p>${canGenerate(cap)?`<button type="button" data-retry>${attemptMode==='generate'?'Reintentar con IA':'Generar este paso con IA'}${activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}</button>`:''}${pending.kind!=='libre'?`${cap.memory&&attemptMode!=='reuse'?'<button type="button" data-reuse>Buscar explicación guardada</button>':''}<button type="button" data-read>Leer este paso sin IA</button>`:''}<button type="button" data-cancel>Volver</button></section>`;}
+  function render(){
+   if(disposed)return;
++  graphHandle?.destroy();graphHandle=null;
++  if(finishedGraph){
++   el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4 · piloto</p><h1>Paseos · ${esc(theme.title)}</h1></div>${controlesTamanoLector()}</header>${paseoGraphHtml(finishedGraph)}</main>`;
++   actualizarLectura(el);graphHandle=mountPaseoGraph($('[data-paseo-graph]'),finishedGraph,i=>turnHtml(history[i],i));return;
++  }
+   const t=last();let choices=null;if(t&&!pending&&!busy&&!stale)try{choices=paseoChoices(data,t,history);}catch(e){error=e.message;}
+-  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.3c · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p></div>${controlesTamanoLector()}</header>
++  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4 · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p></div>${controlesTamanoLector()}</header>
+   ${loading?'<p role="status">Preparando el texto de Aristóteles…</p>':!data?`<p role="alert">${esc(error)}</p>`:`${modeHtml()}<p class="paseo-note">${mode==='reuse'?'Se buscan explicaciones compatibles ya guardadas. Si faltan, vos decidís cómo seguir.':mode==='editorial'?'Lectura del catálogo · sin IA.':'Las explicaciones se generan con IA. Tu pregunta y las fuentes se envían al proveedor; pueden registrarse si está habilitada la auditoría.'}</p>
+   ${!theme?`<h2 tabindex="-1" data-paseo-focus>¿Por dónde te gustaría empezar?</h2><div class="paseo-themes">${PASEO_THEMES.map(x=>`<button type="button" data-theme-id="${esc(x.id)}" ${busy?'disabled':''}><strong>${esc(x.title)}</strong><span>${esc(x.question)}</span></button>`).join('')}</div>`:`<div class="paseo-path"><strong>${esc(theme.title)}</strong><span>${history.length} ${history.length===1?'paso':'pasos'}</span><button type="button" data-restart ${busy||stale?'disabled':''}>Elegir otro tema</button></div>
+   ${history.length>1?`<details class="paseo-history"><summary>Camino recorrido · ${history.length-1} pasos anteriores</summary>${history.slice(0,-1).map(turnHtml).join('')}</details>`:''}
+@@ -33,11 +42,11 @@ export function createLabPaseosView(){
+   ${busy?`<p role="status" data-paseo-focus tabindex="-1">${attemptMode==='reuse'?'Buscando una explicación guardada…':'Preparando la explicación…'}</p>`:''}
+   ${error?`<p role="alert">${esc(error)}</p>`:''}
+   ${pending&&!busy&&!stale?pendingHtml():''}
+-  ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre estos pasajes<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. ${activePaseoProfile(cap)?'Modelo: '+esc(activePaseoProfile(cap).label)+'. ':''}No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}`}`}</main>`;
++  ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre estos pasajes<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. ${activePaseoProfile(cap)?'Modelo: '+esc(activePaseoProfile(cap).label)+'. ':''}No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}${history.length&&!busy&&!pending&&!stale?'<button type="button" class="paseo-finish" data-finish>Concluir paseo y ver el grafo</button>':''}`}`}</main>`;
+   actualizarLectura(el);el.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
+  }
+  async function walk(step,selectedMode=mode){
+-  if(busy||disposed||stale)return;
++  if(busy||disposed||stale||finishedGraph)return;
+   try{if(!availablePaseoMode(selectedMode,cap))throw Error('Este modo no está disponible.');checkPaseoStep(data,step);}catch(e){error=e.message;render();return;}
+   pending=step;attemptMode=selectedMode;busy=true;error='';freeOpen=false;render();focus();
+   try{
+@@ -58,7 +67,9 @@ export function createLabPaseosView(){
+   if(busy||!data||stale)return;
+   try{
+    if(b.dataset.themeId){const step=startPaseo(data,b.dataset.themeId);theme=PASEO_THEMES.find(x=>x.id===b.dataset.themeId);walk(step);}
+-   else if(b.hasAttribute('data-restart')){theme=null;history=[];pending=null;error='';freeOpen=false;freeDraft='';render();focus();}
++   else if(b.hasAttribute('data-finish')&&history.length&&!pending&&!finishedGraph){finishedGraph=buildPaseoGraph(data,theme.id,history);freeOpen=false;error='';render();focus();}
++   else if(b.hasAttribute('data-resume')&&finishedGraph){finishedGraph=null;render();focus();}
++   else if(b.hasAttribute('data-restart')){finishedGraph=null;theme=null;history=[];pending=null;error='';freeOpen=false;freeDraft='';render();focus();}
+    else if(b.hasAttribute('data-mode')){if(!availablePaseoMode(b.dataset.mode,cap))return;mode=b.dataset.mode;freeOpen=false;if(!pending)error='';render();focus();}
+    else if(b.dataset.next)walk(nextPaseoStep(data,last(),history,b.dataset.next));
+    else if(b.hasAttribute('data-free')){freeOpen=true;render();$('[data-free-form] textarea')?.focus();}
+@@ -85,5 +96,5 @@ export function createLabPaseosView(){
+   try{const status=await fetchLabJSON('/api/llm/session',abort.signal);cap=paseoCapabilities(status);mode=defaultPaseoMode(cap);}catch{/* Sin confirmación de capacidades, solo lectura editorial. */}
+   if(disposed)return;data=candidate;loading=false;render();
+  }).catch(e=>{if(!disposed){data=null;loading=false;error=e.message;render();}});
+- return {el,destroy(){disposed=true;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
++ return {el,destroy(){disposed=true;graphHandle?.destroy();graphHandle=null;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
+ }
+diff --git a/public/scripts/check-n1u21.4.mjs b/public/scripts/check-n1u21.4.mjs
+new file mode 100644
+index 0000000..39a16ec
+--- /dev/null
++++ b/public/scripts/check-n1u21.4.mjs
+@@ -0,0 +1,25 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {startPaseo,nextPaseoStep,freePaseoStep,editorialPaseo} from '../js/lab/paseos.js';
++import {buildPaseoGraph,paseoGraphElements} from '../js/lab/paseoGraph.js';
++import {TRANSITION_NOTES} from '../js/lab/semanticReview.js';
++import {reconstructSemanticContext,publicSemanticTrace} from '../../src/llm/semanticDialogue.js';
++const rev='rev',hash='a'.repeat(64);
++function fixture(){
++ const ns=['n06','n02','n03','n04','n14','n15'].map((id,i)=>({id,unidad:'u',formulacion:`Formulación ${id}`,limite:`Límite ${id}`,funcion_argumentativa:'distincion',voz:'nuestra',estado:'propuesto',manifestaciones:[{id:'x',concepto:'estatico:eudaimonia',sentido:'fin',ancla:'λόγος',papel_local:'fin',determinacion:'Elegible por sí',expreso:true,evidencia:0}],relaciones:[],evidencias:[{obra:'EN',libro:1,unidad:'u',subunidad:`sub${i}`,parrafo_local:i+1,gr_ancla:'λόγος'}]}));
++ const ts=[{de:'n06',a:'n02',tipo:'abre',justificacion:'Determinado el estatuto del fin, falta precisar en qué consiste.',pregunta:'¿Cuál es nuestra actividad propia?',voz:'nuestra',estado:'propuesto',orientaciones:['principios','praxis']},{de:'n02',a:'n03',tipo:'precisa',justificacion:'La función necesita la determinación de su realización excelente.',pregunta:'¿Qué significa realizarla bien?',voz:'nuestra',estado:'propuesto',orientaciones:['principios','praxis']},{de:'n03',a:'n04',tipo:'fundamenta_parcialmente',justificacion:'El ejemplo aporta una premisa, no toda la demostración.',pregunta:'¿Qué constituye el bien humano?',voz:'nuestra',estado:'propuesto',orientaciones:['principios','praxis']}];
++ return {pilot:{nucleos:ns,transiciones:ts,revision_catalogo:rev,texto:{archivo:'EN.txt',sha256:hash},familias_relacion:{}},check:{issues:[],nodes:new Map(ns.map(n=>[n.id,n])),concepts:new Map([['estatico:eudaimonia',{label:'felicidad'}]]),paragraphs:new Map(ns.map((n,i)=>[i+1,{es:'Pasaje '+n.id,gr:'λόγος'}]))},options:{revision:rev,textHash:hash,contractIssues:[],graphIssues:[],transitionNotes:TRANSITION_NOTES}};
++}
++const start=d=>editorialPaseo(d,startPaseo(d,'fines'));
++function next(d,h,to){return editorialPaseo(d,nextPaseoStep(d,h.at(-1),h,to));}
++function ai(d,s,extra={}){let i=0;const body={question:s.question,revision:rev,semanticHash:hash,semanticQuery:s.query,semanticPresentation:'paseo'};const b=reconstructSemanticContext(d,body,s.query,()=>`E${++i}`);if(s.previousId)b.trace.antecedente=s.previousId;return {step:s,text:'Explicación [E1]',sources:b.sources,trace:publicSemanticTrace(b.trace),...extra};}
++function path(d){const h=[start(d)];h.push(next(d,h,'n02'));h.push(next(d,h,'n03'));return h;}
++test('una sola pregunta, sin relaciones ficticias',()=>{const d=fixture(),g=buildPaseoGraph(d,'fines',[start(d)]);assert.equal(g.nodes.length,1);assert.equal(g.edges.length,0);assert.equal(g.nodes[0].concepts[0].label,'felicidad');assert.equal(g.schema,'agora.paseo-graph.v1');});
++test('orden cronológico, títulos y propiedades exactos del catálogo',()=>{const d=fixture(),h=path(d),g=buildPaseoGraph(d,'fines',h);assert.deepEqual(g.nodes.map(n=>n.focus),['n06','n02','n03']);assert.equal(g.edges[0].label,'Retorno a una distinción');assert.equal(g.edges[0].type,'abre');assert.equal(g.edges[0].justification,d.pilot.transiciones[0].justificacion);assert.equal(g.edges[1].label,'precisa');assert.deepEqual(g.edges[0].orientations,['principios','praxis']);assert.equal(g.edges[0].voice,'nuestra');assert.equal(g.edges[0].state,'propuesto');});
++test('pregunta propia: nodo separado y enlace no editorial; se puede seguir',()=>{const d=fixture(),h=path(d);h.push(ai(d,freePaseoStep(d,h.at(-1),h,'¿Por qué?'),{requestId:'paseo-1234'}));h.push(next(d,h,'n04'));const g=buildPaseoGraph(d,'fines',h);assert.equal(g.nodes.length,5);assert.equal(g.nodes[2].focus,g.nodes[3].focus);assert.notEqual(g.nodes[2].id,g.nodes[3].id);assert.equal(g.edges[2].kind,'libre');assert.equal(g.edges[2].type,undefined);assert.equal(g.edges[3].from,'n03');});
++test('mezcla de generación, recuperación y lectura editorial sin perder procedencia',()=>{const d=fixture(),h=[ai(d,startPaseo(d,'fines'),{requestId:'paseo-first'})];h.push(ai(d,nextPaseoStep(d,h[0],h,'n02'),{reused:true}));h.push(next(d,h,'n03'));const g=buildPaseoGraph(d,'fines',h);assert.deepEqual(g.nodes.map(n=>n.origin),['generada','recuperada','editorial']);});
++test('no admite paso inexistente, pregunta alterada ni inversión',()=>{const d=fixture();for(const mutate of [h=>h[1].step.question='Otra pregunta',h=>h[1].step.focus='n04',h=>h.reverse()]){const h=path(d);mutate(h);assert.throws(()=>buildPaseoGraph(d,'fines',h));}});
++test('rechaza traza, fuente, revisión y cita incompatibles',()=>{for(const mutate of [h=>h[0].trace.sha256='b'.repeat(64),h=>h[0].sources[0].es='falso',h=>h[0].text='Cita [E999]']){const d=fixture(),h=[ai(d,startPaseo(d,'fines'))];mutate(h);assert.throws(()=>buildPaseoGraph(d,'fines',h));}});
++test('no agrega opciones no visitadas ni modifica historia/catálogo',()=>{const d=fixture(),h=path(d),before=JSON.stringify(h),catalog=JSON.stringify(d.pilot);const g=buildPaseoGraph(d,'fines',h);assert.equal(g.edges.length,2);assert.ok(!g.nodes.some(n=>n.focus==='n04'));assert.equal(JSON.stringify(h),before);assert.equal(JSON.stringify(d.pilot),catalog);});
++test('elementos Cytoscape tienen identidades únicas y conectadas',()=>{const d=fixture(),g=buildPaseoGraph(d,'fines',path(d)),els=paseoGraphElements(g);assert.equal(new Set(els.map(e=>e.data.id)).size,5);const ids=new Set(els.filter(e=>e.group==='nodes').map(e=>e.data.id));for(const e of els.filter(e=>e.group==='edges'))assert.ok(ids.has(e.data.source)&&ids.has(e.data.target));});
++test('no hay cierre vacío',()=>{assert.throws(()=>buildPaseoGraph(fixture(),'fines',[]));});
