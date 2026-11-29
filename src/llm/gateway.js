@@ -14,7 +14,8 @@ import { exactReferences, containingParagraph } from './references.js';
 import { planningMessages, compactToolOutput } from './planning.js';
 import { AUDIT_MARKER, createSectionSplitter, splitSections } from './sections.js';
 import { validateSemanticBody, loadSemanticData, verifySemanticData, planningMessagesForSemantic, parseSemanticPlan, reconstructSemanticContext, publicSemanticTrace, semanticPromptData, validateSemanticCitations, resolveSemanticPrevious } from './semanticDialogue.js';
-import {createPaseoMemory,canonicalPaseo,PASEO_PROMPT_VERSION} from './paseoMemory.js';
+import {createPaseoMemory,canonicalPaseo,paseoMemoryContext,PASEO_PROMPT_VERSION} from './paseoMemory.js';
+import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from './paseoProviders.js';
 
 export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
 const SEMANTIC_PROMPT_VERSION = 'agora.llm.semantic.v2';
@@ -82,7 +83,7 @@ function validBody(body) {
   return {question:body.question.trim(),requestId:body.requestId,mode:body.mode,
     sourceIds:[...new Set(body.sourceIds||[])],revision:body.revision,
     historyIds:[...new Set(body.historyIds||[])],
-    ...(body.mode==='semantica'?validateSemanticBody(body):{})};
+    ...(body.mode==='semantica'?validateSemanticBody(body):{}),...validatePaseoProfile(body)};
 }
 const sourceInfo = (d,label,origin) => ({id:d.id,label,origin,reference:d.reference,title:d.title,
   kind:d.kind,es:d.es.slice(0,1500),gr:d.gr.slice(0,850),
@@ -96,7 +97,8 @@ function followUp(question,history) {
 export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   apiKey=process.env.OPENROUTER_API_KEY||'', model=process.env.OPENROUTER_MODEL||'openrouter/free',
   sessions=createSessionStore(), loadEngine=null, editorialLoader=null, timeoutMs=60000, rateLimit=24,
-  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory()}={}) {
+  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory(), paseoProviders=null}={}) {
+  const providers=paseoProviders||createPaseoProviders({openrouterKey:apiKey,openrouterModel:model,timeoutMs,maxTokens:OUTPUT_TOKENS});
   let loaded;
   const engine = loadEngine || (() => loaded ||= Promise.all([
     import(pathToFileURL(path.join(config.publicDir,'js/reader/text.js')).href),
@@ -355,30 +357,35 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
     const all=[...trace.planningUsage,llm.usage||{}];
     return Object.fromEntries(['promptTokens','completionTokens'].map(k=>[k,all.every(u=>Number.isInteger(u[k]))?all.reduce((sum,u)=>sum+u[k],0):null]));
   }
-  async function completion(question,mode,sources,history=[],fichas=[],graphTrace=null) {
-    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),timeoutMs);
+  async function completion(question,mode,sources,history=[],fichas=[],graphTrace=null,profile=null) {
+    const name=profile?.label||'OpenRouter',started=Date.now();
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),profile?.timeoutMs??timeoutMs);
     try {
-      const response=await fetchImpl(OR_URL,providerOptions(messagesFor(question,mode,sources,history,fichas,graphTrace),ctrl.signal,false));
-      if(!response.ok)throw error(502,`OpenRouter no completó la generación (HTTP ${response.status}).`);
+      const messages=messagesFor(question,mode,sources,history,fichas,graphTrace);
+      const response=await fetchImpl(profile?.url||OR_URL,profile?paseoProviderOptions(profile,messages,ctrl.signal):providerOptions(messages,ctrl.signal,false));
+      if(!response.ok)throw error(502,`${name} no completó la generación (HTTP ${response.status}). No se cambiará de proveedor automáticamente.`);
       let payload;
       try{payload=await response.json();}
-      catch{throw error(502,'OpenRouter devolvió datos que no son JSON válido. No se descontó crédito.');}
+      catch{throw error(502,`${name} devolvió datos que no son JSON válido. No se descontó crédito de Ágora.`);}
+      if(payload?.error)throw error(502,`${name} devolvió un error de generación.`);
       const content=visibleText(payload?.choices?.[0]?.message?.content);
       if(!content.trim()){
-        const details=completionDiagnostic(payload,model);
+        const details=completionDiagnostic(payload,profile?.model||model);
         const exhausted=payload?.choices?.[0]?.finish_reason==='length';
         throw error(502,exhausted
-          ? `OpenRouter agotó el límite de salida sin generar texto (${details}). Probá otro modelo de chat o aumentá OPENROUTER_MAX_TOKENS.`
-          : `OpenRouter no devolvió texto visible (${details}). Revisá el modelo de chat y su respuesta en OpenRouter.`);
+          ? `${name} agotó el límite de salida sin generar texto (${details}). Revisá el límite de tokens del perfil.`
+          : `${name} no devolvió texto visible (${details}). Revisá el modelo de chat y su respuesta.`);
       }
       const finishReason=payload?.choices?.[0]?.finish_reason||'no_indicado';
+      if(profile&&['content_filter','tool_calls','function_call','error'].includes(finishReason))throw error(502,`${name} no devolvió una explicación utilizable.`);
       const sections=splitSections(content.slice(0,14000));
       if(!sections.answer)throw error(502,'El modelo no produjo una explicación para el lector.');
       return {answer:sections.answer.slice(0,9000),editorialAudit:sections.editorialAudit.slice(0,4000),
-        auditMissing:sections.auditMissing,model:typeof payload.model==='string'?payload.model:model,
+        auditMissing:sections.auditMissing,model:typeof payload.model==='string'&&payload.model.trim()?payload.model:(profile?.model||model),
+        ...(profile?{provider:profile.provider,providerProfile:profile.id,requestedModel:profile.model,reportedModel:typeof payload.model==='string'?payload.model:null,providerLatencyMs:Date.now()-started}:{}),
         finishReason,incomplete:finishReason==='length',
         usage:payload.usage?{promptTokens:payload.usage.prompt_tokens??null,completionTokens:payload.usage.completion_tokens??null}:null};
-    }catch(e){if(e.name==='AbortError')throw error(504,'Se agotó el tiempo de respuesta de OpenRouter.');throw e;}
+    }catch(e){if(e.name==='AbortError')throw error(504,`Se agotó el tiempo de respuesta de ${name}.`);if(profile&&!e.status)throw error(502,`No se pudo consultar ${name}. No se descontó crédito de Ágora.`);throw e;}
     finally{clearTimeout(timer);}
   }
   async function streamCompletion(question,mode,sources,history,fichas,onDelta,signal,graphTrace=null){
@@ -424,7 +431,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   }
   async function session(req,res){
     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas. Reintentá después.'});
-    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled,paseoMemoryEnabled:paseoMemory.enabled});
+    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled,paseoMemoryEnabled:paseoMemory.enabled,paseoProfiles:providers.list(),paseoDefaultProfile:providers.defaultId});
   }
   async function chat(req,res){
     if(!allowedRequest(req))return json(res,403,{error:'Origen de solicitud no permitido.'});
@@ -448,12 +455,16 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
         return json(res,e.status||503,{error:e.status?e.message:'No se pudo consultar la memoria de Paseos.',...sessions.summary(s)});
       }
     }
-    if(!apiKey)return json(res,503,{error:'OPENROUTER_API_KEY no está configurada en el servidor.'});
+    let profile=null;
+    try{if(body.mode==='semantica'&&body.semanticPresentation==='paseo'&&body.semanticQuery!==undefined)profile=providers.select(body.paseoProfile);}
+    catch(e){return json(res,e.status||503,{error:e.message});}
+    if(!profile&&!apiKey)return json(res,503,{error:'OPENROUTER_API_KEY no está configurada en el servidor.'});
     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});
     const reserved=sessions.reserve(s,body.requestId);
     if(reserved.status==='exhausted')return json(res,429,{error:'Se agotaron las seis generaciones de esta sesión.',...sessions.summary(s)});
     if(reserved.status==='duplicate'){
       const previous=reserved.previous;
+      if(previous.status==='done'&&profile&&previous.result.providerProfile!==profile.id)return json(res,409,{error:'La solicitud anterior corresponde a otro perfil.'});
       return previous.status==='done' ? json(res,200,{...readerResult(previous.result),...sessions.summary(s),replay:true})
         : json(res,409,{error:'Esa solicitud ya está en curso.',...sessions.summary(s)});
     }
@@ -463,14 +474,18 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
       found=await evidence(body,s);
       await explore(body,s,found,req);
       requireRate(req);
-      const llm=await completion(body.question,body.mode,found.sources,found.history,found.fichas,found.graphTrace);
+      const llm=await completion(body.question,body.mode,found.sources,found.history,found.fichas,found.graphTrace,profile);
       if(body.mode==='semantica')validateSemanticCitations(llm.answer,found.sources);
       llm.usage=totalUsage(llm,found.graphTrace);
+      if(profile){
+        const context=paseoMemoryContext(body,found);
+        found.graphTrace.providerInfo={provider:llm.provider,profile:llm.providerProfile,requestedModel:llm.requestedModel,reportedModel:llm.reportedModel,latencyMs:llm.providerLatencyMs,contextHash:context?.contextHash??null};
+      }
       const queries=body.mode==='cypher'?validateSuggestions(llm.answer,new Map(found.fichas.map(f=>[f.id,f]))):null;
       const result={...llm,...(queries?{queries}:{}),revision:found.revision,sources:found.sources,fichas:found.fichas,graphTrace:publicSemanticTrace(found.graphTrace)||null,promptVersion:versionFor(body.mode,body.semanticPresentation)};
       if(body.mode==='semantica'&&body.semanticPresentation==='paseo'){
         result.memoryStored=false;
-        try{result.memoryStored=await paseoMemory.store(body,found,llm,'openrouter');}
+        try{result.memoryStored=await paseoMemory.store(body,found,llm,llm.provider||'openrouter');}
         catch(e){console.error('[Ágora Paseos] Escritura de memoria no disponible:',e.code||'error_db');}
       }
       sessions.finish(s,body.requestId,result,body.question);

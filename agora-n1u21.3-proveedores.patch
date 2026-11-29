@@ -1,0 +1,386 @@
+diff --git a/src/llm/gateway.js b/src/llm/gateway.js
+--- a/src/llm/gateway.js
++++ b/src/llm/gateway.js
+@@ -16,3 +16,4 @@
+ import { validateSemanticBody, loadSemanticData, verifySemanticData, planningMessagesForSemantic, parseSemanticPlan, reconstructSemanticContext, publicSemanticTrace, semanticPromptData, validateSemanticCitations, resolveSemanticPrevious } from './semanticDialogue.js';
+-import {createPaseoMemory,canonicalPaseo,PASEO_PROMPT_VERSION} from './paseoMemory.js';
++import {createPaseoMemory,canonicalPaseo,paseoMemoryContext,PASEO_PROMPT_VERSION} from './paseoMemory.js';
++import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from './paseoProviders.js';
+ 
+@@ -84,3 +85,3 @@
+     historyIds:[...new Set(body.historyIds||[])],
+-    ...(body.mode==='semantica'?validateSemanticBody(body):{})};
++    ...(body.mode==='semantica'?validateSemanticBody(body):{}),...validatePaseoProfile(body)};
+ }
+@@ -98,3 +99,4 @@
+   sessions=createSessionStore(), loadEngine=null, editorialLoader=null, timeoutMs=60000, rateLimit=24,
+-  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory()}={}) {
++  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory(), paseoProviders=null}={}) {
++  const providers=paseoProviders||createPaseoProviders({openrouterKey:apiKey,openrouterModel:model,timeoutMs,maxTokens:OUTPUT_TOKENS});
+   let loaded;
+@@ -357,19 +359,23 @@
+   }
+-  async function completion(question,mode,sources,history=[],fichas=[],graphTrace=null) {
+-    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),timeoutMs);
++  async function completion(question,mode,sources,history=[],fichas=[],graphTrace=null,profile=null) {
++    const name=profile?.label||'OpenRouter',started=Date.now();
++    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),profile?.timeoutMs??timeoutMs);
+     try {
+-      const response=await fetchImpl(OR_URL,providerOptions(messagesFor(question,mode,sources,history,fichas,graphTrace),ctrl.signal,false));
+-      if(!response.ok)throw error(502,`OpenRouter no completó la generación (HTTP ${response.status}).`);
++      const messages=messagesFor(question,mode,sources,history,fichas,graphTrace);
++      const response=await fetchImpl(profile?.url||OR_URL,profile?paseoProviderOptions(profile,messages,ctrl.signal):providerOptions(messages,ctrl.signal,false));
++      if(!response.ok)throw error(502,`${name} no completó la generación (HTTP ${response.status}). No se cambiará de proveedor automáticamente.`);
+       let payload;
+       try{payload=await response.json();}
+-      catch{throw error(502,'OpenRouter devolvió datos que no son JSON válido. No se descontó crédito.');}
++      catch{throw error(502,`${name} devolvió datos que no son JSON válido. No se descontó crédito de Ágora.`);}
++      if(payload?.error)throw error(502,`${name} devolvió un error de generación.`);
+       const content=visibleText(payload?.choices?.[0]?.message?.content);
+       if(!content.trim()){
+-        const details=completionDiagnostic(payload,model);
++        const details=completionDiagnostic(payload,profile?.model||model);
+         const exhausted=payload?.choices?.[0]?.finish_reason==='length';
+         throw error(502,exhausted
+-          ? `OpenRouter agotó el límite de salida sin generar texto (${details}). Probá otro modelo de chat o aumentá OPENROUTER_MAX_TOKENS.`
+-          : `OpenRouter no devolvió texto visible (${details}). Revisá el modelo de chat y su respuesta en OpenRouter.`);
++          ? `${name} agotó el límite de salida sin generar texto (${details}). Revisá el límite de tokens del perfil.`
++          : `${name} no devolvió texto visible (${details}). Revisá el modelo de chat y su respuesta.`);
+       }
+       const finishReason=payload?.choices?.[0]?.finish_reason||'no_indicado';
++      if(profile&&['content_filter','tool_calls','function_call','error'].includes(finishReason))throw error(502,`${name} no devolvió una explicación utilizable.`);
+       const sections=splitSections(content.slice(0,14000));
+@@ -377,6 +383,7 @@
+       return {answer:sections.answer.slice(0,9000),editorialAudit:sections.editorialAudit.slice(0,4000),
+-        auditMissing:sections.auditMissing,model:typeof payload.model==='string'?payload.model:model,
++        auditMissing:sections.auditMissing,model:typeof payload.model==='string'&&payload.model.trim()?payload.model:(profile?.model||model),
++        ...(profile?{provider:profile.provider,providerProfile:profile.id,requestedModel:profile.model,reportedModel:typeof payload.model==='string'?payload.model:null,providerLatencyMs:Date.now()-started}:{}),
+         finishReason,incomplete:finishReason==='length',
+         usage:payload.usage?{promptTokens:payload.usage.prompt_tokens??null,completionTokens:payload.usage.completion_tokens??null}:null};
+-    }catch(e){if(e.name==='AbortError')throw error(504,'Se agotó el tiempo de respuesta de OpenRouter.');throw e;}
++    }catch(e){if(e.name==='AbortError')throw error(504,`Se agotó el tiempo de respuesta de ${name}.`);if(profile&&!e.status)throw error(502,`No se pudo consultar ${name}. No se descontó crédito de Ágora.`);throw e;}
+     finally{clearTimeout(timer);}
+@@ -426,3 +433,3 @@
+     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas. Reintentá después.'});
+-    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled,paseoMemoryEnabled:paseoMemory.enabled});
++    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled,paseoMemoryEnabled:paseoMemory.enabled,paseoProfiles:providers.list(),paseoDefaultProfile:providers.defaultId});
+   }
+@@ -450,3 +457,6 @@
+     }
+-    if(!apiKey)return json(res,503,{error:'OPENROUTER_API_KEY no está configurada en el servidor.'});
++    let profile=null;
++    try{if(body.mode==='semantica'&&body.semanticPresentation==='paseo'&&body.semanticQuery!==undefined)profile=providers.select(body.paseoProfile);}
++    catch(e){return json(res,e.status||503,{error:e.message});}
++    if(!profile&&!apiKey)return json(res,503,{error:'OPENROUTER_API_KEY no está configurada en el servidor.'});
+     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});
+@@ -456,2 +466,3 @@
+       const previous=reserved.previous;
++      if(previous.status==='done'&&profile&&previous.result.providerProfile!==profile.id)return json(res,409,{error:'La solicitud anterior corresponde a otro perfil.'});
+       return previous.status==='done' ? json(res,200,{...readerResult(previous.result),...sessions.summary(s),replay:true})
+@@ -465,5 +476,9 @@
+       requireRate(req);
+-      const llm=await completion(body.question,body.mode,found.sources,found.history,found.fichas,found.graphTrace);
++      const llm=await completion(body.question,body.mode,found.sources,found.history,found.fichas,found.graphTrace,profile);
+       if(body.mode==='semantica')validateSemanticCitations(llm.answer,found.sources);
+       llm.usage=totalUsage(llm,found.graphTrace);
++      if(profile){
++        const context=paseoMemoryContext(body,found);
++        found.graphTrace.providerInfo={provider:llm.provider,profile:llm.providerProfile,requestedModel:llm.requestedModel,reportedModel:llm.reportedModel,latencyMs:llm.providerLatencyMs,contextHash:context?.contextHash??null};
++      }
+       const queries=body.mode==='cypher'?validateSuggestions(llm.answer,new Map(found.fichas.map(f=>[f.id,f]))):null;
+@@ -472,3 +487,3 @@
+         result.memoryStored=false;
+-        try{result.memoryStored=await paseoMemory.store(body,found,llm,'openrouter');}
++        try{result.memoryStored=await paseoMemory.store(body,found,llm,llm.provider||'openrouter');}
+         catch(e){console.error('[Ágora Paseos] Escritura de memoria no disponible:',e.code||'error_db');}
+diff --git a/public/css/lab-paseos-n1u21.css b/public/css/lab-paseos-n1u21.css
+index 2fd28c7..3ce5c80 100644
+--- a/public/css/lab-paseos-n1u21.css
++++ b/public/css/lab-paseos-n1u21.css
+@@ -25,3 +25,7 @@
+ /* N1-U.21.2b · Preferencia de lectura, sin sumar acciones al camino principal. */
+ .paseo-modes > div {display:flex;flex-wrap:wrap;gap:.5rem;}
+ .paseo-modes [data-mode][aria-pressed="true"] {border-color:var(--accent)!important;background:var(--bg-subtle)!important;font-weight:600!important;}
++
++.paseo-profile {display:block;margin-top:.8rem;font-size:.9rem;}
++.paseo-profile select {display:block;width:100%;max-width:100%;margin-top:.35rem;padding:.55rem;color:var(--text);background:var(--bg-elevated);border:1px solid var(--border);border-radius:6px;font:inherit;}
++.paseo-profile select:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
+diff --git a/public/js/lab/paseoPresentation.js b/public/js/lab/paseoPresentation.js
+index 91c7594..15c85aa 100644
+--- a/public/js/lab/paseoPresentation.js
++++ b/public/js/lab/paseoPresentation.js
+@@ -1,10 +1,18 @@
+ // N1-U.21.2b · Consentimiento y procedencia de cada paso; sin acceso al proveedor.
+ import {checkPaseoStep,verifyPaseoAnswer} from './paseos.js';
+ export const PASEO_MODES=Object.freeze({reuse:'Reutilizar explicaciones',generate:'Generar con IA',editorial:'Lectura editorial'});
++// Los perfiles se anuncian desde el servidor; nunca se transmiten claves ni URLs.
++const PROFILE_PROVIDERS=Object.freeze({'openrouter':'openrouter','dit-luna':'dit','dit-sol':'dit','dit-terra':'dit','nvidia-mistral':'nvidia'});
+ export function paseoCapabilities(status){
+- return {memory:status?.paseoMemoryEnabled===true,configured:status?.configured===true,remaining:Number.isInteger(status?.remaining)&&status.remaining>=0?status.remaining:null};
++ const base={memory:status?.paseoMemoryEnabled===true,configured:status?.configured===true,remaining:Number.isInteger(status?.remaining)&&status.remaining>=0?status.remaining:null};
++ if(!Array.isArray(status?.paseoProfiles))return base; // servidor 21.2a: solo OpenRouter
++ const profiles=status.paseoProfiles.filter(p=>p&&Object.hasOwn(PROFILE_PROVIDERS,p.id)&&p.provider===PROFILE_PROVIDERS[p.id]&&typeof p.label==='string'&&typeof p.model==='string'&&p.model.trim()).map(({id,provider,label,model})=>({id,provider,label,model}));
++ const unique=profiles.filter((p,i)=>profiles.findIndex(x=>x.id===p.id)===i);
++ return {...base,configured:unique.length>0,profiles:unique,profile:unique.some(p=>p.id===status.paseoDefaultProfile)?status.paseoDefaultProfile:null};
+ }
+-export const canGenerate=c=>c.configured&&c.remaining!==0;
++export const activePaseoProfile=c=>c.profiles?.find(p=>p.id===c.profile)||null;
++export function setPaseoProfile(c,id){if(!c.profiles?.some(p=>p.id===id))return false;c.profile=id;return true;}
++export const canGenerate=c=>c.configured&&c.remaining!==0&&(!c.profiles||!!activePaseoProfile(c));
+ export const defaultPaseoMode=c=>c.memory?'reuse':'editorial';
+ export function availablePaseoMode(mode,c){
+  return mode==='reuse'?c.memory:mode==='generate'?canGenerate(c):mode==='editorial';
+@@ -13,13 +21,14 @@ export function paseoRequest(data,step,mode,cap,requestId){
+  if(!['reuse','generate'].includes(mode)||!availablePaseoMode(mode,cap))throw Error('Este modo no está disponible.');
+  if(mode==='reuse'&&(step.kind==='libre'||step.previousId))throw Error('Una pregunta propia no se recupera de la memoria compartida.');
+  checkPaseoStep(data,step);
+- return {mode:'semantica',semanticPresentation:'paseo',requestId,question:step.question,revision:data.options.revision,semanticHash:data.options.textHash,semanticQuery:step.query,...(mode==='reuse'?{semanticReuse:true}:step.previousId?{semanticPreviousId:step.previousId}:{})};
++ return {mode:'semantica',semanticPresentation:'paseo',requestId,question:step.question,revision:data.options.revision,semanticHash:data.options.textHash,semanticQuery:step.query,...(mode==='reuse'?{semanticReuse:true}:{...(step.previousId?{semanticPreviousId:step.previousId}:{}),...(cap.profiles?{paseoProfile:activePaseoProfile(cap).id}:{})})};
+ }
+-export function receivedPaseoTurn(data,step,answer,mode,requestId){
++export function receivedPaseoTurn(data,step,answer,mode,requestId,cap=null){
+  const trace=verifyPaseoAnswer(data,step,answer);
+  if(mode==='reuse'){
+   if(answer.reused!==true||!['propuesto','aprobado'].includes(answer.memoryState)||typeof answer.memoryId!=='string'||!/^[1-9]\d*$/.test(answer.memoryId)||answer.incomplete!==false||answer.usage!==null||trace.antecedente!==undefined)throw Error('El servidor no confirmó una recuperación válida. Revisá la versión de Express y el cupo antes de reintentar.');
+  }else if(mode!=='generate'||answer.reused===true)throw Error('La procedencia de la explicación no coincide con el modo elegido.');
++ if(mode==='generate'&&cap?.profiles){const profile=activePaseoProfile(cap);if(!profile||answer.providerProfile!==profile.id||answer.provider!==profile.provider||answer.requestedModel!==profile.model)throw Error('El servidor no confirmó el perfil de generación elegido. Revisá la versión de Express.');}
+  // Una recuperación no fue registrada como turno de IA en la sesión del servidor.
+- return {step,trace,text:answer.answer,sources:answer.sources,model:answer.model,provider:answer.provider, incomplete:answer.incomplete,...(mode==='reuse'?{reused:true,memoryId:answer.memoryId,memoryState:answer.memoryState}:{requestId,memoryStored:answer.memoryStored===true})};
++ return {step,trace,text:answer.answer,sources:answer.sources,model:answer.model,provider:answer.provider, incomplete:answer.incomplete,...(mode==='reuse'?{reused:true,memoryId:answer.memoryId,memoryState:answer.memoryState}:{requestId,memoryStored:answer.memoryStored===true,providerProfile:answer.providerProfile,requestedModel:answer.requestedModel,reportedModel:answer.reportedModel,providerLatencyMs:Number.isFinite(answer.providerLatencyMs)&&answer.providerLatencyMs>=0?answer.providerLatencyMs:null,usage:answer.usage??null})};
+ }
+diff --git a/public/js/views/labPaseosView.js b/public/js/views/labPaseosView.js
+index fbab37c..091bee4 100644
+--- a/public/js/views/labPaseosView.js
++++ b/public/js/views/labPaseosView.js
+@@ -11,20 +11,21 @@ import {renderLLMMarkdown} from '../lab/llmMarkdown.js';
+ import {renderSemanticSource,bindSemanticCitations} from '../lab/evidencePresentation.js';
+ import {controlesTamanoLector,actualizarLectura,cambiarTamanoLector} from '../reader/fontPreferences.js';
+ import {PASEO_THEMES,startPaseo,checkPaseoStep,paseoChoices,nextPaseoStep,freePaseoStep,editorialPaseo} from '../lab/paseos.js';
+-import {PASEO_MODES,paseoCapabilities,canGenerate,defaultPaseoMode,availablePaseoMode,paseoRequest,receivedPaseoTurn} from '../lab/paseoPresentation.js';
++import {PASEO_MODES,paseoCapabilities,canGenerate,defaultPaseoMode,availablePaseoMode,paseoRequest,receivedPaseoTurn,activePaseoProfile,setPaseoProfile} from '../lab/paseoPresentation.js';
+ export function createLabPaseosView(){
+  const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view paseo-view';
+  const abort=new AbortController();let disposed=false,data=null,history=[],theme=null,pending=null,busy=false,mode='editorial',cap=paseoCapabilities(null),attemptMode=null,error='',loading=true,stale=false,freeOpen=false,freeDraft='';
+  if(!document.querySelector('link[data-paseos-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-paseos-n1u21.css';css.dataset.paseosStyles='1';document.head.appendChild(css);}
+  const $=s=>el.querySelector(s);const last=()=>history.at(-1);
+  const focus=()=>{const h=$('[data-paseo-focus]');h?.focus({preventScroll:true});h?.scrollIntoView({block:'nearest'});};
+- function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}`}</p><details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map(renderSemanticSource).join('')}</details></article>`;}
+- function modeHtml(){return `<details class="paseo-modes"><summary>Modo: ${esc(PASEO_MODES[mode])}${Number.isInteger(cap.remaining)?` · ${cap.remaining} generaciones disponibles`:''}</summary><p class="paseo-note">Elegí cómo avanzar. Solo se llama a la IA si elegís generar. La memoria no consume créditos.</p><div role="group" aria-label="Modo del paseo">${Object.entries(PASEO_MODES).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="${mode===key}" ${busy||stale||!availablePaseoMode(key,cap)?'disabled':''}>${esc(label)}</button>`).join('')}</div>${!cap.memory?'<p class="paseo-note">Memoria no habilitada o no confirmada por el servidor.</p>':''}${!canGenerate(cap)?'<p class="paseo-note">Generación no disponible: verificá la configuración o el cupo de IA.</p>':''}</details>`;}
++ function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.provider||'')} ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}`}</p>${t.providerProfile?`<details><summary>Datos de generación</summary><p class="paseo-note">Modelo solicitado: ${esc(t.requestedModel||'—')} · Modelo informado: ${esc(t.reportedModel||'no informado')} · Latencia: ${t.providerLatencyMs==null?'—':esc(t.providerLatencyMs)+' ms'} · Tokens de entrada / salida: ${esc(t.usage?.promptTokens??'—')} / ${esc(t.usage?.completionTokens??'—')}</p></details>`:''}<details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map(renderSemanticSource).join('')}</details></article>`;}
++ function profileHtml(){if(!cap.profiles)return '';return `<label class="paseo-profile">Modelo para nuevas explicaciones<select data-profile ${busy||stale||!cap.profiles.length?'disabled':''}>${!activePaseoProfile(cap)?'<option value="" selected disabled>Elegí un modelo habilitado</option>':''}${cap.profiles.map(p=>`<option value="${esc(p.id)}" ${cap.profile===p.id?'selected':''}>${esc(p.label)} · ${esc(p.model)}</option>`).join('')}</select></label><p class="paseo-note">Solo para generar; la memoria conserva el proveedor original. Configurado no significa que el proveedor esté disponible. Sin cambio automático ante un error.</p>`;}
++ function modeHtml(){return `<details class="paseo-modes"><summary>Modo: ${esc(PASEO_MODES[mode])}${mode==='generate'&&activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}${Number.isInteger(cap.remaining)?` · ${cap.remaining} generaciones disponibles`:''}</summary><p class="paseo-note">Elegí cómo avanzar. Solo se llama a la IA si elegís generar. La memoria no consume créditos.</p><div role="group" aria-label="Modo del paseo">${Object.entries(PASEO_MODES).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="${mode===key}" ${busy||stale||!availablePaseoMode(key,cap)?'disabled':''}>${esc(label)}</button>`).join('')}</div>${profileHtml()}${!cap.memory?'<p class="paseo-note">Memoria no habilitada o no confirmada por el servidor.</p>':''}${!canGenerate(cap)?'<p class="paseo-note">Generación no disponible: verificá la configuración o el cupo de IA.</p>':''}</details>`;}
+  function pendingHtml(){return `<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>${attemptMode==='reuse'?'Elegí cómo continuar este paso':'No se completó este paso'}</h2><p>${esc(pending.question)}</p>${canGenerate(cap)?`<button type="button" data-retry>${attemptMode==='generate'?'Reintentar con IA':'Generar este paso con IA'}</button>`:''}${pending.kind!=='libre'?`${cap.memory&&attemptMode!=='reuse'?'<button type="button" data-reuse>Buscar explicación guardada</button>':''}<button type="button" data-read>Leer este paso sin IA</button>`:''}<button type="button" data-cancel>Volver</button></section>`;}
+  function render(){
+   if(disposed)return;
+   const t=last();let choices=null;if(t&&!pending&&!busy&&!stale)try{choices=paseoChoices(data,t,history);}catch(e){error=e.message;}
+-  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.2b · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p></div>${controlesTamanoLector()}</header>
++  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.3 · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p></div>${controlesTamanoLector()}</header>
+   ${loading?'<p role="status">Preparando el texto de Aristóteles…</p>':!data?`<p role="alert">${esc(error)}</p>`:`${modeHtml()}<p class="paseo-note">${mode==='reuse'?'Se buscan explicaciones compatibles ya guardadas. Si faltan, vos decidís cómo seguir.':mode==='editorial'?'Lectura del catálogo · sin IA.':'Las explicaciones se generan con IA. Tu pregunta y las fuentes se envían al proveedor; pueden registrarse si está habilitada la auditoría.'}</p>
+   ${!theme?`<h2 tabindex="-1" data-paseo-focus>¿Por dónde te gustaría empezar?</h2><div class="paseo-themes">${PASEO_THEMES.map(x=>`<button type="button" data-theme-id="${esc(x.id)}" ${busy?'disabled':''}><strong>${esc(x.title)}</strong><span>${esc(x.question)}</span></button>`).join('')}</div>`:`<div class="paseo-path"><strong>${esc(theme.title)}</strong><span>${history.length} ${history.length===1?'paso':'pasos'}</span><button type="button" data-restart ${busy||stale?'disabled':''}>Elegir otro tema</button></div>
+   ${history.length>1?`<details class="paseo-history"><summary>Camino recorrido · ${history.length-1} pasos anteriores</summary>${history.slice(0,-1).map(turnHtml).join('')}</details>`:''}
+@@ -32,7 +33,7 @@ export function createLabPaseosView(){
+   ${busy?`<p role="status" data-paseo-focus tabindex="-1">${attemptMode==='reuse'?'Buscando una explicación guardada…':'Preparando la explicación…'}</p>`:''}
+   ${error?`<p role="alert">${esc(error)}</p>`:''}
+   ${pending&&!busy&&!stale?pendingHtml():''}
+-  ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre estos pasajes<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}`}`}</main>`;
++  ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre estos pasajes<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. ${activePaseoProfile(cap)?'Modelo: '+esc(activePaseoProfile(cap).label)+'. ':''}No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}`}`}</main>`;
+   actualizarLectura(el);el.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
+  }
+  async function walk(step,selectedMode=mode){
+@@ -46,7 +47,7 @@ export function createLabPaseosView(){
+     const response=await fetch('/api/llm/chat',{method:'POST',credentials:'same-origin',signal:abort.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(paseoRequest(data,step,selectedMode,cap,requestId))});
+     const answer=await response.json();if(disposed)return;if(Number.isInteger(answer.remaining)&&answer.remaining>=0)cap.remaining=answer.remaining;
+     if(!response.ok){if(response.status===409){stale=true;pending=null;throw Error((answer.error||'El contexto ya no es válido.')+' Recargá Paseos antes de continuar.');}throw Error(answer.error||`No se pudo generar la explicación (HTTP ${response.status}).`);}
+-    history.push(receivedPaseoTurn(data,step,answer,selectedMode,requestId));
++    history.push(receivedPaseoTurn(data,step,answer,selectedMode,requestId,cap));
+    }
+    pending=null;freeDraft='';
+   }catch(e){if(!disposed)error=e.message;}finally{busy=false;if(mode==='generate'&&!canGenerate(cap))mode=defaultPaseoMode(cap);if(!disposed){render();focus();}}
+@@ -69,9 +70,10 @@ export function createLabPaseosView(){
+   }catch(e){error=e.message;render();focus();}
+  }
+  function submit(event){if(!event.target.matches('[data-free-form]'))return;event.preventDefault();if(busy||!canGenerate(cap))return;freeDraft=event.target.elements.question.value;try{walk(freePaseoStep(data,last(),history,freeDraft),'generate');}catch(e){error=e.message;render();}}
++ function change(event){if(!event.target.matches('[data-profile]')||busy||stale||!data)return;if(setPaseoProfile(cap,event.target.value)){if(!pending)error='';render();const m=$('.paseo-modes');if(m){m.open=true;m.querySelector('[data-profile]')?.focus();}}}
+  function input(event){if(event.target.matches('[data-free-form] textarea'))freeDraft=event.target.value;}
+  const font=e=>actualizarLectura(el,e.detail?.value);
+- el.addEventListener('click',choose);el.addEventListener('submit',submit);el.addEventListener('input',input);document.addEventListener('agora:reader-font-change',font);render();
++ el.addEventListener('click',choose);el.addEventListener('submit',submit);el.addEventListener('input',input);el.addEventListener('change',change);document.addEventListener('agora:reader-font-change',font);render();
+  Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal)]).then(async([pilot,{lectura,book}])=>{
+   if(disposed)return;const graph=buildTagTrees(lectura),subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));const check=inspectNuclei(pilot,graph,book,subs);
+   const contractIssues=[...inspectSemanticContract(pilot),...inspectHorizons(pilot),...inspectProposedSenses(pilot,graph).filter(s=>s.estado!=='propuesto')];
+@@ -83,5 +85,5 @@ export function createLabPaseosView(){
+   try{const status=await fetchLabJSON('/api/llm/session',abort.signal);cap=paseoCapabilities(status);mode=defaultPaseoMode(cap);}catch{/* Sin confirmación de capacidades, solo lectura editorial. */}
+   if(disposed)return;data=candidate;loading=false;render();
+  }).catch(e=>{if(!disposed){data=null;loading=false;error=e.message;render();}});
+- return {el,destroy(){disposed=true;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);document.removeEventListener('agora:reader-font-change',font);}};
++ return {el,destroy(){disposed=true;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
+ }
+diff --git a/public/scripts/check-n1u21.3.mjs b/public/scripts/check-n1u21.3.mjs
+new file mode 100644
+index 0000000..1ede6c7
+--- /dev/null
++++ b/public/scripts/check-n1u21.3.mjs
+@@ -0,0 +1,42 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {paseoCapabilities,canGenerate,defaultPaseoMode,availablePaseoMode,paseoRequest,receivedPaseoTurn,activePaseoProfile,setPaseoProfile} from '../js/lab/paseoPresentation.js';
++import {startPaseo,freePaseoStep,nextPaseoStep,editorialPaseo} from '../js/lab/paseos.js';
++import {reconstructSemanticContext,publicSemanticTrace,validateSemanticBody} from '../../src/llm/semanticDialogue.js';
++import {createPaseoMemory} from '../../src/llm/paseoMemory.js';
++const hash='a'.repeat(64),revision='rev';
++const ns=['n04','n08','n09'].map((id,i)=>({id,unidad:'u',formulacion:'Formulación '+id,limite:'Límite',estado:'propuesto',voz:'nuestra',manifestaciones:[],relaciones:[],evidencias:[{obra:'EN',libro:1,unidad:'u',subunidad:'sub'+i,parrafo_local:i+1,gr_ancla:'λόγος'}]}));
++const ts=[['n04','n08'],['n08','n09']].map(([de,a])=>({de,a,pregunta:`¿${de} a ${a}?`,tipo:'abre',justificacion:'Propuesta',estado:'propuesto',voz:'nuestra'}));
++const pilot={nucleos:ns,transiciones:ts,horizontes_abiertos:[],revision_catalogo:revision,texto:{archivo:'EN_libro1_v8.txt',sha256:hash},familias_relacion:{},estado:'propuesto'};
++const data={pilot,check:{issues:[],nodes:new Map(ns.map(n=>[n.id,n])),concepts:new Map(),paragraphs:new Map(ns.map((n,i)=>[i+1,{es:'Pasaje '+n.id,gr:'λόγος'}]))},options:{revision,textHash:hash,contractIssues:[],graphIssues:[],transitionNotes:{}}};
++const cap=paseoCapabilities({configured:true,paseoMemoryEnabled:true,remaining:6});
++const step=startPaseo(data,'felicidad');const rid='paseo-test-123';
++function found(s,mode,labels=['E1','E2']){const body=paseoRequest(data,s,mode,cap,rid);let i=0;const b=reconstructSemanticContext(data,{...body,...validateSemanticBody(body)},s.query,()=>labels[i++]);if(s.previousId)b.trace.antecedente=s.previousId;return {body,semanticData:data,history:[],revision,sources:b.sources,graphTrace:b.trace};}
++function reply(s,mode){const f=found(s,mode);return {answer:'Explicación [E1]',model:'prueba',revision,sources:f.sources,graphTrace:publicSemanticTrace(f.graphTrace),...(mode==='reuse'?{reused:true,memoryId:'1',memoryState:'aprobado',incomplete:false,usage:null}:{memoryStored:true})};}
++import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from '../../src/llm/paseoProviders.js';
++const create=(env={})=>createPaseoProviders({env,openrouterKey:'or-test',openrouterModel:'or-model'});
++const providers=create({DIT_API_KEY:'dit-test',NVIDIA_API_KEY:'nv-test'});
++const status={configured:false,remaining:6,paseoMemoryEnabled:true,paseoProfiles:providers.list(),paseoDefaultProfile:'dit-luna'};
++const body={mode:'semantica',semanticPresentation:'paseo',semanticQuery:step.query};
++test('registro cerrado con modelos documentados y claves excluidas del anuncio',()=>{assert.deepEqual(providers.list().map(p=>p.id),['openrouter','dit-luna','dit-sol','nvidia-mistral']);assert.equal(providers.select('dit-luna').model,'gpt-6-luna');assert.equal(providers.select('dit-sol').model,'gpt-6.2-sol');assert.equal(providers.select('nvidia-mistral').model,'mistralai/mistral-large-4-1t-a52b');assert.ok(!/apiKey|dit-test|nv-test|or-test|url/.test(JSON.stringify(providers.list())));assert.throws(()=>providers.select('https://otro'),e=>e.status===503);});
++test('clave por proveedor, mismo expediente y mismo límite para Luna y Sol',()=>{const m=[{role:'system',content:'Prompt'},{role:'user',content:'Expediente'}];const ctrl=new AbortController();const luna=paseoProviderOptions(providers.select('dit-luna'),m,ctrl.signal),sol=paseoProviderOptions(providers.select('dit-sol'),m,ctrl.signal),nv=paseoProviderOptions(providers.select('nvidia-mistral'),m,ctrl.signal),or=paseoProviderOptions(providers.select('openrouter'),m,ctrl.signal);assert.equal(luna.headers.Authorization,'Bearer dit-test');assert.equal(sol.headers.Authorization,'Bearer dit-test');assert.equal(nv.headers.Authorization,'Bearer nv-test');assert.equal(or.headers.Authorization,'Bearer or-test');assert.equal(luna.redirect,'error');assert.equal(providers.select('dit-luna').url,'https://api.dit.ai/v1/chat/completions');assert.equal(providers.select('nvidia-mistral').url,'https://integrate.api.nvidia.com/v1/chat/completions');assert.deepEqual({...JSON.parse(luna.body),model:'gpt-6.2-sol'},JSON.parse(sol.body));assert.equal(JSON.parse(nv.body).reasoning_effort,'none');assert.equal(JSON.parse(nv.body).stream,false);assert.ok(!('reasoning_effort'in JSON.parse(sol.body)));});
++test('configuración y tiempos acotados; Terra solo con slug explícito',()=>{const p=create({DIT_API_KEY:'x',DIT_TERRA_MODEL:'terra-verificado',NVIDIA_API_KEY:'y',NVIDIA_REASONING_EFFORT:'high',NVIDIA_TIMEOUT_MS:'150000',AGORA_PASEO_MAX_TOKENS:'4096'});assert.equal(p.select('dit-terra').model,'terra-verificado');assert.equal(p.select('nvidia-mistral').timeoutMs,150000);assert.equal(p.select('nvidia-mistral').reasoningEffort,'high');assert.equal(p.select('dit-sol').maxTokens,4096);assert.equal(create({DIT_API_KEY:'x',DIT_TIMEOUT_MS:'-1',AGORA_PASEO_MAX_TOKENS:'100000'}).select('dit-sol').timeoutMs,120000);});
++test('puede funcionar sin OpenRouter; no sustituye un default explícito ausente',()=>{const p=createPaseoProviders({env:{DIT_API_KEY:'x'}});assert.equal(p.defaultId,'dit-luna');assert.equal(p.select().provider,'dit');const q=createPaseoProviders({env:{NVIDIA_API_KEY:'x',AGORA_PASEO_PROFILE:'dit-sol'}});assert.equal(q.defaultId,null);assert.throws(()=>q.select());assert.equal(q.select('nvidia-mistral').provider,'nvidia');assert.equal(create({}).defaultId,'openrouter');});
++test('selector explícito solo para generación manual de Paseos',()=>{assert.deepEqual(validatePaseoProfile({...body,paseoProfile:'dit-luna'}),{paseoProfile:'dit-luna'});for(const x of [{paseoProfile:'malicioso'},{paseoProfile:null},{paseoProfile:'dit-sol',mode:'lectura'},{paseoProfile:'dit-sol',semanticPresentation:undefined},{paseoProfile:'dit-sol',semanticQuery:undefined},{paseoProfile:'dit-sol',semanticReuse:true}])assert.throws(()=>validatePaseoProfile({...body,...x}),e=>e.status===400);assert.deepEqual(validatePaseoProfile(body),{});});
++test('cliente conserva modalidad predeterminada y permite DIT sin clave OR',()=>{const c=paseoCapabilities(status);assert.equal(defaultPaseoMode(c),'reuse');assert.equal(canGenerate(c),true);assert.equal(activePaseoProfile(c).id,'dit-luna');assert.ok(setPaseoProfile(c,'dit-sol'));assert.equal(activePaseoProfile(c).id,'dit-sol');assert.equal(setPaseoProfile(c,'otro'),false);assert.equal(paseoCapabilities({...status,paseoProfiles:[]}).configured,false);});
++test('cliente no inventa perfiles ni elige otro proveedor por un default ausente',()=>{const c=paseoCapabilities({...status,paseoDefaultProfile:'no-configurado',paseoProfiles:[...status.paseoProfiles,{id:'otro',provider:'dit',label:'Otro',model:'x'}]});assert.equal(canGenerate(c),false);assert.ok(setPaseoProfile(c,'dit-sol'));assert.equal(canGenerate(c),true);assert.equal(c.profiles.length,4);});
++test('solo generación lleva perfil, la reutilización permanece independiente',()=>{const c=paseoCapabilities(status);assert.equal(paseoRequest(data,step,'generate',c,rid).paseoProfile,'dit-luna');assert.ok(!('paseoProfile'in paseoRequest(data,step,'reuse',c,rid)));assert.ok(!('paseoProfile'in paseoRequest(data,step,'generate',cap,rid)));assert.throws(()=>paseoRequest(data,step,'generate',{...c,remaining:0},rid));});
++test('turno generado confirma perfil y metadatos; se rechaza sustitución silenciosa',()=>{const c=paseoCapabilities(status),a={...reply(step,'generate'),provider:'dit',providerProfile:'dit-luna',requestedModel:'gpt-6-luna',reportedModel:'gpt-6-luna',providerLatencyMs:100,usage:{promptTokens:12,completionTokens:9}};const t=receivedPaseoTurn(data,step,a,'generate',rid,c);assert.equal(t.providerLatencyMs,100);assert.equal(t.usage.promptTokens,12);for(const delta of [{providerProfile:'dit-sol'},{provider:'openrouter'},{requestedModel:'otro'},{providerProfile:undefined}])assert.throws(()=>receivedPaseoTurn(data,step,{...a,...delta},'generate',rid,c),/perfil/);});
++test('recuperación conserva proveedor original aun si el seleccionado es otro',()=>{const c=paseoCapabilities(status);const t=receivedPaseoTurn(data,step,{...reply(step,'reuse'),provider:'nvidia',model:'mistral'},'reuse',rid,c);assert.equal(t.provider,'nvidia');assert.equal(t.requestId,undefined);});
++// Integración de instalación: pasarela y sesión reales, proveedor y MariaDB simulados.
++test('pasarela: dos perfiles DIT con mismo prompt, memoria y cupo; falla NVIDIA sin fallback',{skip:process.env.AGORA213_FIXTURE==='1'},async()=>{
++ const {createLLMGateway}=await import('../../src/llm/gateway.js');
++ const {createSessionStore}=await import('../../src/llm/session.js');
++ const calls=[],stored=[];const gateway=createLLMGateway({apiKey:'',paseoProviders:providers,sessions:createSessionStore({limit:3}),service:{obtener:async()=>({sourceHash:revision})},semanticLoader:async()=>data,audit:{enabled:false,record:async()=>false},paseoMemory:{enabled:true,store:async(b,f,llm,p)=>{stored.push({p,llm});return true;},reuse:async()=>null},fetchImpl:async(url,opt)=>{const req=JSON.parse(opt.body);calls.push({url,req,auth:opt.headers.Authorization});if(url.includes('nvidia'))return new Response('{}',{status:503});return new Response(JSON.stringify({model:req.model,choices:[{finish_reason:'stop',message:{content:'Explicación [E1]'}}],usage:{prompt_tokens:100,completion_tokens:40}}));}});
++ let cookie='';const call=async(method,body)=>{const r={headers:{cookie},ip:'fixture',get:()=>undefined,body},res={code:0,status(n){this.code=n;return this;},set(){return this;},setHeader(k,v){if(k==='Set-Cookie')cookie=v.split(';')[0];},json(payload){this.payload=payload;return this;}};await gateway[method](r,res);return res;};
++ const s=await call('session');assert.equal(s.payload.configured,false);assert.equal(s.payload.paseoProfiles.length,4);
++ const base=paseoRequest(data,step,'generate',paseoCapabilities(status),rid);const a=await call('chat',base),b=await call('chat',{...base,paseoProfile:'dit-sol',requestId:'paseo-sol-123'});assert.equal(a.code,200,JSON.stringify(a.payload));assert.equal(b.code,200,JSON.stringify(b.payload));assert.equal(a.payload.remaining,2);assert.equal(b.payload.remaining,1);assert.equal(a.payload.provider,'dit');assert.equal(b.payload.providerProfile,'dit-sol');assert.deepEqual(calls[0].req.messages,calls[1].req.messages);assert.equal(a.payload.graphTrace.providerInfo.contextHash,b.payload.graphTrace.providerInfo.contextHash);assert.match(a.payload.graphTrace.providerInfo.contextHash,/^[a-f0-9]{64}$/);assert.deepEqual(stored.map(s=>s.p),['dit','dit']);assert.equal(stored[1].llm.model,'gpt-6.2-sol');
++ const fail=await call('chat',{...base,paseoProfile:'nvidia-mistral',requestId:'paseo-nvidia-123'});assert.equal(fail.code,502);assert.equal(calls.length,3);assert.equal(calls[2].auth,'Bearer nv-test');assert.equal(stored.length,2);assert.equal((await call('session')).payload.remaining,1);
++ const cache=await call('chat',{...base,paseoProfile:undefined,semanticReuse:true,requestId:'paseo-reuse-123'});assert.equal(cache.code,404);assert.equal(calls.length,3);assert.equal((await call('session')).payload.remaining,1);
++ const rejected=await call('chat',{...base,paseoProfile:'https://otro',requestId:'paseo-otro-123'});assert.equal(rejected.code,400);assert.equal(calls.length,3);
++});
+diff --git a/public/scripts/comparar-paseos-modelos.mjs b/public/scripts/comparar-paseos-modelos.mjs
+new file mode 100644
+index 0000000..4336359
+--- /dev/null
++++ b/public/scripts/comparar-paseos-modelos.mjs
+@@ -0,0 +1,48 @@
++// Comparación explícita de dos generaciones REALES. No lee ni muestra claves.
++// node public/scripts/comparar-paseos-modelos.mjs --generar [origen] [tema]
++import {randomUUID} from 'node:crypto';
++import {PASEO_THEMES} from '../js/lab/paseos.js';
++import {nucleusQuery} from '../js/lab/semanticResearch.js';
++import {isDeepStrictEqual} from 'node:util';
++
++if(process.argv[2]!=='--generar'){
++ console.log('Uso: node public/scripts/comparar-paseos-modelos.mjs --generar [http://localhost:3000] [felicidad|virtud|razon|fines]\nEjecuta hasta dos generaciones de pago (DIT Luna y Sol), una por modelo. No hay reintento automático.');
++ process.exit(0);
++}
++const base=new URL(process.argv[3]||'http://localhost:3000');
++if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw Error('Indicá solo el origen de tu instalación, sin credenciales.');
++const theme=PASEO_THEMES.find(t=>t.id===(process.argv[4]||'felicidad'));
++if(!theme)throw Error('Tema no admitido.');
++let cookie='';
++async function api(path,body){
++ const r=await fetch(new URL(path,base),{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(330000),headers:{...(cookie?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{method:'POST',body:JSON.stringify(body)}:{})});
++ const signed=r.headers.get('set-cookie');if(signed)cookie=signed.split(';')[0];
++ let data;try{data=await r.json();}catch{throw Error(`Respuesta no JSON (HTTP ${r.status}).`);}
++ if(!r.ok)throw Error(data.error||`HTTP ${r.status}`);return data;
++}
++try{
++ const before=await api('/api/llm/session');
++ const profiles=['dit-luna','dit-sol'];
++ if(!profiles.every(id=>before.paseoProfiles?.some(p=>p.id===id&&p.provider==='dit')))throw Error('Los dos perfiles DIT no están configurados. Revisá DIT_API_KEY y reiniciá Express con 21.3.');
++ if(!Number.isInteger(before.remaining)||before.remaining<2)throw Error('Se requieren dos generaciones disponibles en esta sesión de diagnóstico.');
++ const lectura=await api('/api/labo/lectura');
++ if(!lectura.revision||! /^[a-f0-9]{64}$/.test(lectura.sha256_texto||''))throw Error('No se confirmó el corpus activo.');
++ const body={mode:'semantica',semanticPresentation:'paseo',question:theme.question,semanticQuery:nucleusQuery(theme.nucleus),revision:lectura.revision,semanticHash:lectura.sha256_texto};
++ console.log(`# Comparación de Paseos · ${theme.title}\n\n${body.question}\n\nConsulta: ${body.semanticQuery}\nRevisión: ${body.revision}\nSHA-256: ${body.semanticHash}\n\nSe solicitan dos generaciones; no se reutilizan explicaciones.\n`);
++ const results=[];
++ for(const id of profiles){
++  console.error(`Solicitando ${id}…`);
++  const a=await api('/api/llm/chat',{...body,requestId:randomUUID(),paseoProfile:id});
++  const expected=before.paseoProfiles.find(p=>p.id===id),trace=a.graphTrace,info=trace?.providerInfo;
++  if(a.reused===true||a.providerProfile!==id||a.provider!=='dit'||a.requestedModel!==expected.model||a.revision!==body.revision||trace?.consulta!==body.semanticQuery||trace.sha256!==body.semanticHash||trace.antecedente!==undefined||! /^[a-f0-9]{64}$/.test(info?.contextHash||'')||typeof a.answer!=='string'||!a.answer.trim()||a.incomplete||a.finishReason!=='stop')throw Error(`${id}: respuesta incompleta o contexto/procedencia no confirmados. No se hará otro intento.`);
++  const labels=new Set((a.sources||[]).map(s=>s.label)),cited=[...a.answer.matchAll(/\[(E\d+)\]/g)].map(m=>m[1]);
++  if(!cited.length||cited.some(l=>!labels.has(l)))throw Error(`${id}: citas no confirmadas.`);
++  results.push(a);
++  console.log(`## ${expected.label}\n\nSolicitado: ${a.requestedModel}\nInformado por DIT: ${a.reportedModel??'no informado'}\nLatencia proveedor (ms): ${a.providerLatencyMs??'—'}\nTokens entrada / salida: ${a.usage?.promptTokens??'—'} / ${a.usage?.completionTokens??'—'}\nGuardada: ${a.memoryStored===true?'sí':'no'}\nCupo restante: ${a.remaining}\n\n${a.answer}\n`);
++ }
++ const [a,b]=results;
++ if(a.promptVersion!==b.promptVersion||a.graphTrace.providerInfo.contextHash!==b.graphTrace.providerInfo.contextHash||!isDeepStrictEqual(a.sources,b.sources))throw Error('Los expedientes o las fuentes no coinciden. No es una comparación controlada.');
++ const after=await api('/api/llm/session');
++ if(after.remaining!==before.remaining-2)throw Error('No se confirmó el consumo esperado de dos generaciones.');
++ console.log(`## Fuentes comunes\n\n${a.sources.map(s=>`- [${s.label}] ${s.reference} (${s.id})`).join('\n')}\n\nHuella del expediente: ${a.graphTrace.providerInfo.contextHash}\nPrompt: ${a.promptVersion}\nCupo: ${before.remaining} → ${after.remaining}\n\nOK: mismo expediente y fuentes. Compará la calidad de las dos explicaciones, no solo su extensión. Los tokens no son una factura; consultá el cargo real de DIT.`);
++}catch(e){console.error(e.message);process.exitCode=1;}
+diff --git a/src/llm/paseoProviders.js b/src/llm/paseoProviders.js
+new file mode 100644
+index 0000000..f1ce5df
+--- /dev/null
++++ b/src/llm/paseoProviders.js
+@@ -0,0 +1,36 @@
++// N1-U.21.3 · Perfiles de servidor para generación manual de Paseos.
++// El navegador elige un ID cerrado, nunca URL, credencial, modelo ni parámetros.
++const fail=(status,message)=>Object.assign(new Error(message),{status});
++const key=x=>typeof x==='string'?x.trim():'';
++const bounded=(value,fallback,min,max)=>{const n=Number(value||fallback);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback;};
++const DIT='https://api.dit.ai/v1/chat/completions';
++const NVIDIA='https://integrate.api.nvidia.com/v1/chat/completions';
++const OR='https://openrouter.ai/api/v1/chat/completions';
++const ids=new Set(['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral']);
++export function validatePaseoProfile(body){
++ if(body.paseoProfile===undefined)return {};
++ if(typeof body.paseoProfile!=='string'||!ids.has(body.paseoProfile)||body.mode!=='semantica'||body.semanticPresentation!=='paseo'||typeof body.semanticQuery!=='string'||body.semanticReuse!==undefined)throw fail(400,'Perfil inválido: solo generación manual de Paseos.');
++ return {paseoProfile:body.paseoProfile};
++}
++export function createPaseoProviders({env=process.env,openrouterKey='',openrouterModel='openrouter/free',timeoutMs=60000,maxTokens=1800}={}){
++ const common={maxTokens:bounded(env.AGORA_PASEO_MAX_TOKENS,maxTokens,256,4096)};
++ const ditKey=key(env.DIT_API_KEY),nvKey=key(env.NVIDIA_API_KEY);
++ const ditTimeout=bounded(env.DIT_TIMEOUT_MS,120000,1000,300000),nvTimeout=bounded(env.NVIDIA_TIMEOUT_MS,120000,1000,300000);
++ const profiles=[
++  {...common,id:'openrouter',provider:'openrouter',label:'OpenRouter',model:openrouterModel,url:OR,apiKey:key(openrouterKey),timeoutMs},
++  {...common,id:'dit-luna',provider:'dit',label:'DIT · GPT-6 Luna',model:'gpt-6-luna',url:DIT,apiKey:ditKey,timeoutMs:ditTimeout},
++  {...common,id:'dit-sol',provider:'dit',label:'DIT · GPT-6.2 Sol',model:'gpt-6.2-sol',url:DIT,apiKey:ditKey,timeoutMs:ditTimeout},
++  ...(key(env.DIT_TERRA_MODEL)?[{...common,id:'dit-terra',provider:'dit',label:'DIT · Terra',model:key(env.DIT_TERRA_MODEL),url:DIT,apiKey:ditKey,timeoutMs:ditTimeout}]:[]),
++  {...common,id:'nvidia-mistral',provider:'nvidia',label:'NVIDIA · Mistral Large 4',model:'mistralai/mistral-large-4-1t-a52b',url:NVIDIA,apiKey:nvKey,timeoutMs:nvTimeout,reasoningEffort:env.NVIDIA_REASONING_EFFORT==='high'?'high':'none'},
++ ].filter(p=>p.apiKey);
++ const index=new Map(profiles.map(p=>[p.id,Object.freeze(p)]));
++ const requested=key(env.AGORA_PASEO_PROFILE);
++ // No sustituir un perfil configurado explícitamente pero ausente por otro de pago.
++ const defaultId=requested?(index.has(requested)?requested:null):profiles[0]?.id??null;
++ return Object.freeze({defaultId,list:()=>profiles.map(({id,provider,label,model})=>({id,provider,label,model})),select(id){const p=index.get(id??defaultId);if(!p)throw fail(503,'El perfil de generación de Paseos no está configurado. Elegí otro perfil habilitado.');return p;}});
++}
++export function paseoProviderOptions(profile,messages,signal,env=process.env){
++ const headers={'Authorization':`Bearer ${profile.apiKey}`,'Content-Type':'application/json','Accept':'application/json'};
++ if(profile.provider==='openrouter')Object.assign(headers,{'HTTP-Referer':env.OPENROUTER_SITE_URL||'http://localhost:3000','X-Title':'Ágora · Ética nicomáquea'});
++ return {method:'POST',redirect:'error',signal,headers,body:JSON.stringify({model:profile.model,stream:false,temperature:0.2,max_tokens:profile.maxTokens,messages,...(profile.provider==='nvidia'?{reasoning_effort:profile.reasoningEffort}: {})})};
++}
+diff --git a/test/browser/n1u21.2b-memoria.py b/test/browser/n1u21.2b-memoria.py
+index 141fb6e..9cf8b84 100644
+--- a/test/browser/n1u21.2b-memoria.py
++++ b/test/browser/n1u21.2b-memoria.py
+@@ -39,7 +39,7 @@ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox']);page=browser.new_page(viewport={'width':375,'height':800});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  page.set_content('<html lang="es"><head><style>:root{--bg-elevated:#fff;--bg-subtle:#eee;--border:#bbb;--text:#222;--muted:#666;--accent:#1672af;--f-ui:system-ui}*{box-sizing:border-box}body{margin:8px}</style></head><body></body></html>')
+  page.add_style_tag(content=(ROOT/'css/lab-paseos-n1u21.css').read_text())
+- page.evaluate('''([l,p])=>{window.lectura=l;window.pilot=p;window.posts=[];window.failure=0;window.configured=true;window.memory=true;window.remaining=6;window.legacy=false;window.sessionFailure=false;window.memoryState="aprobado";window.badSource=false;window.fetch=async(url,opts={})=>{if(url==='/api/labo/lectura')return new Response(JSON.stringify(l));if(url==='/lab/n1u1935e-nucleos-semanticos.json')return new Response(JSON.stringify(p));if(url==='/api/llm/session'){if(sessionFailure)return new Response('{}',{status:503});return new Response(JSON.stringify({configured:window.configured,remaining:window.remaining,...(legacy?{}:{paseoMemoryEnabled:window.memory})}));}if(url==='/api/llm/chat'){const q=JSON.parse(opts.body);posts.push(q);if(failure)return new Response(JSON.stringify({error:failure===404?'Todavía no hay una explicación compatible almacenada.':'Error simulado',remaining:window.remaining}),{status:failure});const a=window.simulate(q);if(q.semanticReuse&&!legacy){Object.assign(a,{reused:true,memoryId:'42',memoryState:window.memoryState,incomplete:false,usage:null,provider:'openrouter',remaining:window.remaining});}else{window.remaining=Math.max(0,window.remaining-1);Object.assign(a,{memoryStored:true,remaining:window.remaining});}if(badSource)a.sources[0].es='Texto ajeno';return new Response(JSON.stringify(a));}throw Error(url);};}''',[lectura,pilot])
++ page.evaluate('''([l,p])=>{window.lectura=l;window.pilot=p;window.posts=[];window.failure=0;window.configured=true;window.memory=true;window.remaining=6;window.legacy=false;window.sessionFailure=false;window.memoryState="aprobado";window.badSource=false;window.profiles=null;window.defaultProfile=null;window.badProfile=false;window.fetch=async(url,opts={})=>{if(url==='/api/labo/lectura')return new Response(JSON.stringify(l));if(url==='/lab/n1u1935e-nucleos-semanticos.json')return new Response(JSON.stringify(p));if(url==='/api/llm/session'){if(sessionFailure)return new Response('{}',{status:503});return new Response(JSON.stringify({configured:window.configured,remaining:window.remaining,...(legacy?{}:{paseoMemoryEnabled:window.memory}),...(window.profiles?{paseoProfiles:window.profiles,paseoDefaultProfile:window.defaultProfile}:{})}));}if(url==='/api/llm/chat'){const q=JSON.parse(opts.body);posts.push(q);if(failure)return new Response(JSON.stringify({error:failure===404?'Todavía no hay una explicación compatible almacenada.':'Error simulado',remaining:window.remaining}),{status:failure});const a=window.simulate(q);if(q.semanticReuse&&!legacy){Object.assign(a,{reused:true,memoryId:'42',memoryState:window.memoryState,incomplete:false,usage:null,provider:'openrouter',remaining:window.remaining});}else{window.remaining=Math.max(0,window.remaining-1);Object.assign(a,{memoryStored:true,remaining:window.remaining});if(q.paseoProfile){const p=window.profiles.find(p=>p.id===q.paseoProfile);Object.assign(a,{provider:p.provider,providerProfile:badProfile?"dit-sol":p.id,requestedModel:p.model,reportedModel:p.model,model:p.model,providerLatencyMs:123,usage:{promptTokens:100,completionTokens:40}});}}if(badSource)a.sources[0].es='Texto ajeno';return new Response(JSON.stringify(a));}throw Error(url);};}''',[lectura,pilot])
+  page.add_script_tag(content='(()=>{const mods={};'+''.join(modules.values())+'''
+  const {runSemanticQuery,buildSemanticContext}=mods['/js/lab/semanticQuery.js'];
+  const {TRANSITION_NOTES}=mods['/js/lab/semanticReview.js'];
+@@ -66,4 +66,11 @@ with sync_playwright() as pw:
+  mount(configured=True,remaining=6,memory=True,failure=409);page.locator('[data-theme-id=felicidad]').click();expect(page.get_by_role('alert')).to_contain_text('Recargá Paseos');expect(page.locator('[data-read]')).to_have_count(0);expect(page.locator('[data-next]')).to_have_count(0);print('PASS 11: cambio de revisión bloquea recuperación y lectura del paso')
+  mount(configured=True,remaining=6,memory=True,failure=0,badSource=True);page.locator('[data-theme-id=felicidad]').click();expect(page.get_by_role('alert')).to_contain_text('fuentes');expect(page.locator('[data-next]')).to_have_count(0);expect(page.locator('.paseo-turn')).to_have_count(0);print('PASS 12: respuesta recuperada con fuentes incompatibles no se acepta')
+  mount(sessionFailure=True,badSource=False);before=count();expect(page.locator('.paseo-modes summary')).to_contain_text('Lectura editorial');page.locator('[data-theme-id=felicidad]').click();expect(page.locator('[data-next]')).to_have_count(3);assert count()==before;print('PASS 13: si no se confirman capacidades, no hay llamada POST')
++ # N1-U.21.3 · perfiles disponibles, sin exponer claves; el selector no genera.
++ profiles=[{'id':'dit-luna','provider':'dit','label':'DIT · GPT-6 Luna','model':'gpt-6-luna'},{'id':'dit-sol','provider':'dit','label':'DIT · GPT-6.2 Sol','model':'gpt-6.2-sol'},{'id':'nvidia-mistral','provider':'nvidia','label':'NVIDIA · Mistral Large 4','model':'mistralai/mistral-large-4-1t-a52b'}]
++ mount(sessionFailure=False,configured=False,remaining=6,memory=True,legacy=False,failure=0,profiles=profiles,defaultProfile='dit-luna',badProfile=False);before=count();page.locator('.paseo-modes summary').click();expect(page.locator('[data-profile]')).to_have_value('dit-luna');expect(page.locator('[data-mode=generate]')).to_be_enabled();assert count()==before;page.locator('[data-profile]').select_option('dit-sol');expect(page.locator('[data-profile]')).to_have_value('dit-sol');assert count()==before;page.locator('[data-mode=generate]').click();page.locator('[data-theme-id=felicidad]').click();expect(page.locator('[data-next]')).to_have_count(3);assert posts()[-1]['paseoProfile']=='dit-sol';expect(page.locator('.paseo-turn').last).to_contain_text('dit gpt-6.2-sol');page.get_by_text('Datos de generación',exact=True).click();expect(page.locator('.paseo-turn').last).to_contain_text('123 ms');expect(page.locator('.paseo-turn').last).to_contain_text('100 / 40');print('PASS 14: DIT sin OpenRouter, selección explícita de Sol y datos técnicos')
++ page.locator('.paseo-modes summary').click();page.locator('[data-profile]').select_option('nvidia-mistral');page.evaluate('window.failure=503');before=count();page.locator('[data-next=n08]').click();expect(page.locator('[data-retry]')).to_be_visible();assert count()==before+1 and posts()[-1]['paseoProfile']=='nvidia-mistral';page.wait_for_timeout(200);assert count()==before+1;page.locator('.paseo-modes summary').click();page.locator('[data-profile]').select_option('dit-luna');assert count()==before+1;page.evaluate('window.failure=0');page.locator('[data-retry]').click();expect(page.locator('[data-next=n09]')).to_be_visible();assert count()==before+2 and posts()[-1]['paseoProfile']=='dit-luna';print('PASS 15: error de NVIDIA sin fallback; cambio voluntario a Luna')
++ mode('reuse');before=count();page.locator('[data-next=n09]').click();expect(page.locator('[data-free]')).to_be_visible();assert count()==before+1 and posts()[-1]['semanticReuse'] and 'paseoProfile' not in posts()[-1];expect(page.locator('.paseo-turn').last).to_contain_text('openrouter');print('PASS 16: la memoria conserva el proveedor original')
++ mount(configured=False,remaining=6,defaultProfile='ausente',badProfile=False);before=count();page.locator('.paseo-modes summary').click();expect(page.locator('[data-mode=generate]')).to_be_disabled();page.locator('[data-profile]').select_option('dit-luna');expect(page.locator('[data-mode=generate]')).to_be_enabled();assert count()==before;print('PASS 17: ningún sustituto automático de un perfil ausente')
++ page.locator('[data-mode=generate]').click();page.evaluate('window.badProfile=true');page.locator('[data-theme-id=felicidad]').click();expect(page.get_by_role('alert')).to_contain_text('perfil');expect(page.locator('.paseo-turn')).to_have_count(0);assert count()==before+1;print('PASS 18: se rechaza procedencia distinta de la elegida')
+  assert not errors,errors;browser.close()

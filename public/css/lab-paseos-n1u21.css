@@ -25,3 +25,7 @@
 /* N1-U.21.2b · Preferencia de lectura, sin sumar acciones al camino principal. */
 .paseo-modes > div {display:flex;flex-wrap:wrap;gap:.5rem;}
 .paseo-modes [data-mode][aria-pressed="true"] {border-color:var(--accent)!important;background:var(--bg-subtle)!important;font-weight:600!important;}
+
+.paseo-profile {display:block;margin-top:.8rem;font-size:.9rem;}
+.paseo-profile select {display:block;width:100%;max-width:100%;margin-top:.35rem;padding:.55rem;color:var(--text);background:var(--bg-elevated);border:1px solid var(--border);border-radius:6px;font:inherit;}
+.paseo-profile select:focus-visible {outline:2px solid var(--accent);outline-offset:2px;}
