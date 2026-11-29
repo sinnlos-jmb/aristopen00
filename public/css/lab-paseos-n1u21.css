@@ -22,3 +22,6 @@
 .paseo-inner [data-mode] {margin-top:.5rem;}
 .paseo-inner textarea {display:block;width:100%;box-sizing:border-box;margin:.5rem 0;padding:.7rem;min-height:4rem;resize:vertical;font:inherit;color:inherit;background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;}
 @media(max-width:550px){.paseo-themes{grid-template-columns:1fr;}}
+/* N1-U.21.2b · Preferencia de lectura, sin sumar acciones al camino principal. */
+.paseo-modes > div {display:flex;flex-wrap:wrap;gap:.5rem;}
+.paseo-modes [data-mode][aria-pressed="true"] {border-color:var(--accent)!important;background:var(--bg-subtle)!important;font-weight:600!important;}
