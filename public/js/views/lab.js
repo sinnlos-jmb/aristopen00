@@ -5,7 +5,8 @@ import { createLabTreesView } from './labTreesView.js';
 import { createLabEnigmaView } from './labEnigmaView.js';
 import { createLabEsfingeView } from './labEsfingeView.js';
 import { createLabConsultaView } from './labConsultaView.js';
-import { renderCatalogHeader, renderCatalogCard } from './shared.js';
+import { renderCatalogHeader } from './shared.js';
+import { renderLabGroups } from '../lab/labCatalogGroups.js';
 import { renderTrajectoriesView } from './labTrajectoriesView.js';
 import { renderAuditView } from './labAuditView.js';
 import { renderQuestionBench } from './labQuestionBench.js';
@@ -22,8 +23,8 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 export const EXPERIMENTS = Object.freeze({
   'consultas-semanticas': {
     id: 'consultas-semanticas', tab: 1, title: 'Consultas semánticas',
-    desc: 'Consultá manifestaciones, relaciones locales, evidencias y continuaciones; prepará contexto para el diálogo.',
-    tag: 'N1-U.19.3.6a · Solo lectura', icon: '🔎', featured: false
+    desc: 'Consultá manifestaciones, relaciones locales, evidencias y continuaciones; dialogá con el LLM sobre evidencias verificadas.',
+    tag: 'N1-U.19.3.6b · Consulta y diálogo', icon: '🔎', featured: false
   },
   bibliografia: {
     id: 'bibliografia', tab: 1, title: 'Bibliografía secundaria',
@@ -37,7 +38,7 @@ export const EXPERIMENTS = Object.freeze({
   },
   arboles: {
     id: 'arboles', tab: 1, title: 'Árboles conceptuales y textuales',
-    desc: 'Descubrí conceptos y distinciones del Libro I a partir de arboless, pistas y pasajes.',
+    desc: 'Descubrí conceptos y distinciones del Libro I a partir de árboles, sentidos y pasajes.',
     tag: 'N1-U.19.3 · Exploratorio', icon: '🌳', featured: false
   },
   enigma: {
@@ -72,8 +73,8 @@ export const EXPERIMENTS = Object.freeze({
   },
   orientador: {
     id: 'orientador', tab: 4, title: 'Orientador de consultas',
-    desc: 'Precisá una inquietud en diálogo y examiná la génesis de cada decisión. V1 no genera trayectos.',
-    tag: 'Experimento 4', icon: '🧭', featured: false
+    desc: 'Precisá una inquietud en diálogo y examiná la génesis de cada decisión. Revisá la continuidad y registrá voluntariamente la consulta.',
+    tag: 'V2 · Piloto', icon: '🧭', featured: false
   },
   motor: {
     id: 'motor',
@@ -113,26 +114,22 @@ export const EXPERIMENTS = Object.freeze({
   }
 });
 
-// 1. Vista del catálogo inicial de experimentos
+// N1-U.20.1 · Seis ámbitos de actividad; las rutas originales permanecen.
 export function createLabCatalogView() {
   const el = document.createElement('div');
   el.className = 'scrollable has-scroll catalog-view';
 
-  const renderCard = exp => renderCatalogCard({
-    href: `#/lab/${exp.id}`, ...exp, action: 'Abrir experimento',
-  });
-
-  const cardsHtml = Object.values(EXPERIMENTS).map(renderCard).join('');
+  const cardsHtml = renderLabGroups(EXPERIMENTS, esc);
 
   el.innerHTML = `
     <div class="catalog-view__content">
       ${renderCatalogHeader({
         eyebrow: 'Entorno de pruebas',
         title: 'Laboratorio de Aristóteles',
-        description: 'Probá una pregunta e inspeccioná la interpretación del motor, sus alternativas y el recorrido que produciría el diálogo.',
+        description: 'Exploración, investigación y elaboración filosófica. Elegí un ámbito y abrí sus instrumentos.',
       })}
       <section class="section catalog-section">
-        <div class="card-grid card-grid--catalog" role="list">${cardsHtml}</div>
+        <div class="card-grid card-grid--catalog lab-groups" role="list">${cardsHtml}</div>
       </section>
     </div>`;
 

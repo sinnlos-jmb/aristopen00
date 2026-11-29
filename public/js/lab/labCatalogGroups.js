@@ -1,0 +1,38 @@
+// N1-U.20.1 · Agrupación de accesos, sin sustituir el registro de rutas.
+export const LAB_GROUPS = Object.freeze([
+  { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual']] },
+  { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación']] },
+  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM']] },
+  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
+  { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
+  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus']] },
+]);
+// Ambas rutas ya abren la misma pestaña. No se elimina el alias histórico.
+export const LAB_CATALOG_ALIASES = Object.freeze({ editor: 'trayectorias' });
+
+export function renderLabGroups(experiments, esc) {
+  const byId = new Map(Object.values(experiments).map(exp => [exp.id, exp]));
+  const used = new Set();
+  const renderLink = ([id, label]) => {
+    const exp = byId.get(id);
+    if (!exp) return '';
+    used.add(id);
+    return `<li><a href="#/lab/${esc(id)}"><span>${esc(label)}</span><span aria-hidden="true">→</span></a></li>`;
+  };
+  const renderGroup = group => {
+    const links = group.items.map(renderLink).join('');
+    return `<article class="card lab-group" role="listitem" aria-labelledby="lab-group-${esc(group.id)}">
+      <div class="card__media"><div class="card__icon" aria-hidden="true">${esc(group.icon)}</div></div>
+      <div class="card__body">
+        <h2 class="card__title" id="lab-group-${esc(group.id)}" tabindex="-1">${esc(group.title)}</h2>
+        <p class="card__text">${esc(group.desc)}</p>
+        <ul class="lab-group__links">${links}</ul>
+      </div>
+    </article>`;
+  };
+  const cards = LAB_GROUPS.map(renderGroup);
+  // Un experimento nuevo no desaparece si aún no fue clasificado.
+  const remaining = [...byId.values()].filter(e => !used.has(e.id) && !used.has(LAB_CATALOG_ALIASES[e.id]));
+  if (remaining.length) cards.push(renderGroup({id:'otros',title:'Otros experimentos',icon:'🔬',desc:'Accesos pendientes de clasificación.',items:remaining.map(e=>[e.id,e.title])}));
+  return cards.join('');
+}

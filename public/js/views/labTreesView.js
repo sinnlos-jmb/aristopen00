@@ -1,10 +1,9 @@
 import { esc } from '../ui.js';
-import { parseBook } from '../reader/text.js';
+import { fetchLabJSON, loadLabCorpus } from '../lab/labCorpus.js';
 import { buildEvidenceDocuments, buildSheetLinks } from '../../labo/js/vectorial-engine.js';
 import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
 import { CONCEPTS, buildTree } from '../lab/conceptTrees.js';
 import { mountTagTrees } from './tagTreesPanel.js';
-const json=async(url,signal)=>{const r=await fetch(url,{cache:'no-store',signal});if(!r.ok)throw Error(`${url}: HTTP ${r.status}`);return r.json();};
 const link=f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title)}</a>`;
 const highlighted=(text,hits)=>{let start=0,result='';for(const hit of hits){result+=esc(text.slice(start,hit.start))+`<mark>${esc(hit.form)}</mark>`;start=hit.end;}return result+esc(text.slice(start));};
 function refMarkup(r){return `<li><details><summary>${esc(r.id)} · ${esc(r.role)}</summary><p>${r.registered?'Apoyo vinculado en el catálogo editorial; función propuesta para este árbol.':'Selección provisional para curaduría; no es una arista editorial validada.'}</p>${r.doc?`<p>${esc(r.doc.title)}</p><div class="trees-bilingual"><p>${esc(r.doc.es)}</p><p lang="grc">${esc(r.doc.gr)}</p></div>`:'<p>Texto bilingüe no disponible para este identificador en la revisión activa.</p>'}<div class="esfinge-links">${r.sheets.map(link).join('')}</div></details></li>`;}
@@ -22,6 +21,6 @@ export function createLabTreesView(){
  function change(e){if(e.target.matches('[data-tree-concept]')){selected=e.target.value;render();el.querySelector('[data-tree-concept]')?.focus();}}
  function click(e){const tab=e.target.closest('[data-trees-mode]');if(tab&&el.contains(tab)){if(tab.dataset.treesMode!==mode){mode=tab.dataset.treesMode;render();el.querySelector('[data-trees-mode][aria-pressed="true"]')?.focus();}return;}const b=e.target.closest('[data-reader-font-step]');if(b&&el.contains(b))cambiarTamanoLector(el,Number(b.dataset.readerFontStep));}
  el.addEventListener('change',change);el.addEventListener('click',click);
- Promise.all([json('/api/labo/lectura',abort.signal),fetch('/api/texto/EN_libro1_v8.txt',{cache:'no-store',signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Texto bilingüe no disponible');return r.text();}),...['n1u5-fichas-explicativas','n1u6-puentes-explicativos','n1u7-fichas-red-piloto'].map(n=>json(`/lab/${n}.json`,abort.signal).catch(()=>null))]).then(([lectura,raw,f5,f6,f7])=>{if(destroyed)return;const corpus=buildEvidenceDocuments(lectura,parseBook(raw));const ready=!!lectura.revision&&[f5,f6,f7].every(f=>f?.fuente?.revision===lectura.revision);data={lectura,docs:corpus.documents,revision:lectura.revision,ready,links:ready?buildSheetLinks([f5,f7],f6):new Map()};render();}).catch(e=>{if(!destroyed)el.innerHTML=`<div class="esfinge-inner"><a href="#/lab">← Laboratorio</a><p role="alert">${esc(e.message)}</p></div>`;});
+ Promise.all([loadLabCorpus(abort.signal),...['n1u5-fichas-explicativas','n1u6-puentes-explicativos','n1u7-fichas-red-piloto'].map(n=>fetchLabJSON(`/lab/${n}.json`,abort.signal).catch(()=>null))]).then(([{lectura,book},f5,f6,f7])=>{if(destroyed)return;const corpus=buildEvidenceDocuments(lectura,book);const ready=!!lectura.revision&&[f5,f6,f7].every(f=>f?.fuente?.revision===lectura.revision);data={lectura,docs:corpus.documents,revision:lectura.revision,ready,links:ready?buildSheetLinks([f5,f7],f6):new Map()};render();}).catch(e=>{if(!destroyed)el.innerHTML=`<div class="esfinge-inner"><a href="#/lab">← Laboratorio</a><p role="alert">${esc(e.message)}</p></div>`;});
  return {el,destroy(){destroyed=true;unmount?.();abort.abort();el.removeEventListener('change',change);el.removeEventListener('click',click);}};
 }

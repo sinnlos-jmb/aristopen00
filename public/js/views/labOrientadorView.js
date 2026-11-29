@@ -1,6 +1,7 @@
 import { esc } from '../ui.js';
 import { iniciarOrientacion, siguientePregunta, responderOrientacion, cerrarOrientacion, resumenOrientacion, buscarConceptos, responderLibre, precisarSentido, registrarEvaluacionPiloto } from '../lab/orientador.js';
 import { downloadJSON, copyJSON } from '../lab/session.js';
+import { transferLabQuestion } from '../lab/labQuestionTransfer.js';
 import { diagnosticarContinuidad } from '../../shared/orientador-piloto.js';
 
 const EJEMPLO = '¿Cuáles son las diferencias entre disposición, virtud y felicidad?';
@@ -110,6 +111,7 @@ export function createLabOrientadorView(App = null) {
           <button type="button" class="lab-btn lab-btn--ghost" id="orientador-abandonar">Abandonar</button>` : ''}
           <button type="button" class="lab-btn lab-btn--ghost" id="orientador-reiniciar">Nueva consulta</button>
           <button type="button" class="lab-btn lab-btn--ghost" id="orientador-exportar">Exportar bitácora JSON</button>
+          <button type="button" class="lab-btn lab-btn--ghost" id="orientador-transferir">Trasladar pregunta inicial a Consultas semánticas</button><p role="status" id="orientador-transfer-status"></p>
           <button type="button" class="lab-btn lab-btn--ghost" id="orientador-copiar">Copiar JSON</button>
         </div>
         ${sesion.estado !== 'en_refinamiento' ? `<section class="lab-panel" id="orientador-evaluacion-panel">
@@ -243,6 +245,7 @@ export function createLabOrientadorView(App = null) {
         event.currentTarget.disabled = false;
       }
     });
+    el.querySelector('#orientador-transferir')?.addEventListener('click', () => {try{transferLabQuestion('consultas-semanticas',sesion.textoInicial);}catch(e){el.querySelector('#orientador-transfer-status').textContent=e.message;}});
     el.querySelector('#orientador-exportar')?.addEventListener('click', () => downloadJSON(sesion, 'agora-orientador-v2.json'));
     el.querySelector('#orientador-copiar')?.addEventListener('click', async () => {
       const status = el.querySelector('#orientador-estado');

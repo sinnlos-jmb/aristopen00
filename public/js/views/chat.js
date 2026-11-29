@@ -2,6 +2,7 @@ import { esc } from '../ui.js';
 import { V } from '../bot/voice.js';
 import { createPassageModal, citationHTML } from '../reader/modal.js';
 import { createGraphModal } from '../graphs/modal.js';
+import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
 // Velocidad del streaming en ms POR PALABRA (los espacios ya no suman pausa).
 // Ajustar acá para acelerar/ralentizar globalmente.
 const STREAM_SPEED = {
@@ -29,6 +30,7 @@ el.innerHTML = `
 <h1 class="chat__name">Aristóteles</h1>
 <p class="chat__sub">Diálogo introductorio · nivel básico</p>
 </div>
+${controlesTamanoLector()}
 </header>
 <div class="chat__messages" id="messages" role="log" aria-live="polite"></div>
 <button type="button" class="chat__follow" id="follow-btn" hidden>↓ Seguir la respuesta</button>
@@ -85,6 +87,17 @@ followLive = true; followBtn.hidden = true;
 }
 });
 followBtn.addEventListener('click', () => setFollow(true));
+// La preferencia del lector se comparte con el Lab y los pasajes bilingües.
+const fontTools = el.querySelector('.agora-reader-tools');
+fontTools.setAttribute('aria-label', 'Tamaño del texto del diálogo');
+const onFontChange = e => { actualizarLectura(el, e.detail?.value); scrollBottom(); };
+const onFontClick = e => {
+  const button = e.target.closest('[data-reader-font-step]');
+  if (button && fontTools.contains(button)) cambiarTamanoLector(el, Number(button.dataset.readerFontStep));
+};
+actualizarLectura(el);
+fontTools.addEventListener('click', onFontClick);
+document.addEventListener('agora:reader-font-change', onFontChange);
 function streamSpeed(msg) {
 if (reducedMotion()) return 0;
 return STREAM_SPEED[msg.kind] || STREAM_SPEED.default;
@@ -114,6 +127,8 @@ node.style.minHeight = '';
 function buildShell(msg) {
 const li = document.createElement('div');
 li.className = 'msg msg--' + msg.role + (msg.kind ? ' msg--' + msg.kind : '');
+li.setAttribute('role', 'group');
+li.setAttribute('aria-label', msg.role === 'bot' ? 'Aristóteles' : 'Interlocutor');
 if (msg.role === 'bot' && msg.kind === 'definition') {
 const etapasTotal = msg.etapas ? msg.etapas.intro.length + msg.etapas.avanzadas.length : 0;
 li.innerHTML = `
@@ -354,6 +369,8 @@ return {
 el,
 destroy() {
 destroyed = true;
+fontTools.removeEventListener('click', onFontClick);
+document.removeEventListener('agora:reader-font-change', onFontChange);
 cancelPendingConfirmation?.();
 passageModal.destroy();
 graphModal.destroy();

@@ -1,0 +1,352 @@
+diff --git a/public/js/views/lab.js b/public/js/views/lab.js
+--- a/public/js/views/lab.js
++++ b/public/js/views/lab.js
+@@ -5,7 +5,8 @@
+ import { createLabEnigmaView } from './labEnigmaView.js';
+ import { createLabEsfingeView } from './labEsfingeView.js';
+ import { createLabConsultaView } from './labConsultaView.js';
+-import { renderCatalogHeader, renderCatalogCard } from './shared.js';
++import { renderCatalogHeader } from './shared.js';
++import { renderLabGroups } from '../lab/labCatalogGroups.js';
+ import { renderTrajectoriesView } from './labTrajectoriesView.js';
+ import { renderAuditView } from './labAuditView.js';
+ import { renderQuestionBench } from './labQuestionBench.js';
+@@ -22,8 +23,8 @@
+ export const EXPERIMENTS = Object.freeze({
+   'consultas-semanticas': {
+     id: 'consultas-semanticas', tab: 1, title: 'Consultas semánticas',
+-    desc: 'Consultá manifestaciones, relaciones locales, evidencias y continuaciones; prepará contexto para el diálogo.',
++    desc: 'Consultá manifestaciones, relaciones locales, evidencias y continuaciones; dialogá con el LLM sobre evidencias verificadas.',
+-    tag: 'N1-U.19.3.6a · Solo lectura', icon: '🔎', featured: false
++    tag: 'N1-U.19.3.6b · Consulta y diálogo', icon: '🔎', featured: false
+   },
+   bibliografia: {
+     id: 'bibliografia', tab: 1, title: 'Bibliografía secundaria',
+@@ -37,8 +38,8 @@
+   },
+   arboles: {
+     id: 'arboles', tab: 1, title: 'Árboles conceptuales y textuales',
+-    desc: 'Descubrí conceptos y distinciones del Libro I a partir de arboless, pistas y pasajes.',
++    desc: 'Descubrí conceptos y distinciones del Libro I a partir de árboles, sentidos y pasajes.',
+     tag: 'N1-U.19.3 · Exploratorio', icon: '🌳', featured: false
+   },
+   enigma: {
+     id: 'enigma', tab: 1, title: 'Enigma · Desafíos conceptuales',
+@@ -72,8 +73,8 @@
+   },
+   orientador: {
+     id: 'orientador', tab: 4, title: 'Orientador de consultas',
+-    desc: 'Precisá una inquietud en diálogo y examiná la génesis de cada decisión. V1 no genera trayectos.',
++    desc: 'Precisá una inquietud en diálogo y examiná la génesis de cada decisión. Revisá la continuidad y registrá voluntariamente la consulta.',
+-    tag: 'Experimento 4', icon: '🧭', featured: false
++    tag: 'V2 · Piloto', icon: '🧭', featured: false
+   },
+   motor: {
+     id: 'motor',
+@@ -113,32 +114,28 @@
+   }
+ });
+ 
+-// 1. Vista del catálogo inicial de experimentos
++// N1-U.20.1 · Seis ámbitos de actividad; las rutas originales permanecen.
+ export function createLabCatalogView() {
+   const el = document.createElement('div');
+   el.className = 'scrollable has-scroll catalog-view';
+ 
++  const cardsHtml = renderLabGroups(EXPERIMENTS, esc);
+-  const renderCard = exp => renderCatalogCard({
+-    href: `#/lab/${exp.id}`, ...exp, action: 'Abrir experimento',
+-  });
+-
+-  const cardsHtml = Object.values(EXPERIMENTS).map(renderCard).join('');
+ 
+   el.innerHTML = `
+     <div class="catalog-view__content">
+       ${renderCatalogHeader({
+         eyebrow: 'Entorno de pruebas',
+         title: 'Laboratorio de Aristóteles',
+-        description: 'Probá una pregunta e inspeccioná la interpretación del motor, sus alternativas y el recorrido que produciría el diálogo.',
++        description: 'Exploración, investigación y elaboración filosófica. Elegí un ámbito y abrí sus instrumentos.',
+       })}
+       <section class="section catalog-section">
+-        <div class="card-grid card-grid--catalog" role="list">${cardsHtml}</div>
++        <div class="card-grid card-grid--catalog lab-groups" role="list">${cardsHtml}</div>
+       </section>
+     </div>`;
+ 
+   return { el };
+ }
+ 
+ const EXAMPLES = [
+   { text: '¿Qué es la felicidad?',                         hint: 'definir + 1 concepto' },
+   { text: '¿Qué significa areté?',                         hint: 'definir + 1 concepto' },
+diff --git a/public/js/views/chat.js b/public/js/views/chat.js
+--- a/public/js/views/chat.js
++++ b/public/js/views/chat.js
+@@ -1,7 +1,8 @@
+ import { esc } from '../ui.js';
+ import { V } from '../bot/voice.js';
+ import { createPassageModal, citationHTML } from '../reader/modal.js';
+ import { createGraphModal } from '../graphs/modal.js';
++import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
+ // Velocidad del streaming en ms POR PALABRA (los espacios ya no suman pausa).
+ // Ajustar acá para acelerar/ralentizar globalmente.
+ const STREAM_SPEED = {
+@@ -26,10 +27,11 @@
+ <header class="chat__header">
+ <div class="chat__avatar">Α</div>
+ <div class="chat__id">
+ <h1 class="chat__name">Aristóteles</h1>
+ <p class="chat__sub">Diálogo introductorio · nivel básico</p>
+ </div>
++${controlesTamanoLector()}
+ </header>
+ <div class="chat__messages" id="messages" role="log" aria-live="polite"></div>
+ <button type="button" class="chat__follow" id="follow-btn" hidden>↓ Seguir la respuesta</button>
+ <form class="chat__form" id="form" autocomplete="off">
+@@ -83,9 +85,20 @@
+ // Volvió al final manualmente: retomar el seguimiento.
+ followLive = true; followBtn.hidden = true;
+ }
+ });
+ followBtn.addEventListener('click', () => setFollow(true));
++// La preferencia del lector se comparte con el Lab y los pasajes bilingües.
++const fontTools = el.querySelector('.agora-reader-tools');
++fontTools.setAttribute('aria-label', 'Tamaño del texto del diálogo');
++const onFontChange = e => { actualizarLectura(el, e.detail?.value); scrollBottom(); };
++const onFontClick = e => {
++  const button = e.target.closest('[data-reader-font-step]');
++  if (button && fontTools.contains(button)) cambiarTamanoLector(el, Number(button.dataset.readerFontStep));
++};
++actualizarLectura(el);
++fontTools.addEventListener('click', onFontClick);
++document.addEventListener('agora:reader-font-change', onFontChange);
+ function streamSpeed(msg) {
+ if (reducedMotion()) return 0;
+ return STREAM_SPEED[msg.kind] || STREAM_SPEED.default;
+ }
+@@ -112,9 +125,11 @@
+ }
+ }
+ function buildShell(msg) {
+ const li = document.createElement('div');
+ li.className = 'msg msg--' + msg.role + (msg.kind ? ' msg--' + msg.kind : '');
++li.setAttribute('role', 'group');
++li.setAttribute('aria-label', msg.role === 'bot' ? 'Aristóteles' : 'Interlocutor');
+ if (msg.role === 'bot' && msg.kind === 'definition') {
+ const etapasTotal = msg.etapas ? msg.etapas.intro.length + msg.etapas.avanzadas.length : 0;
+ li.innerHTML = `
+ <div class="msg__avatar">Α</div>
+@@ -352,9 +367,11 @@
+ input.focus();
+ return {
+ el,
+ destroy() {
+ destroyed = true;
++fontTools.removeEventListener('click', onFontClick);
++document.removeEventListener('agora:reader-font-change', onFontChange);
+ cancelPendingConfirmation?.();
+ passageModal.destroy();
+ graphModal.destroy();
+ faqClose.removeEventListener('click', closeFaq);
+diff --git a/public/index.html b/public/index.html
+--- a/public/index.html
++++ b/public/index.html
+@@ -25,7 +25,8 @@
+   <link rel="stylesheet" href="/css/app.css" />
+   <link rel="stylesheet" href="/css/ux-compact.css" />
+   <link rel="stylesheet" href="/css/views.css" />
+   <link rel="stylesheet" href="/css/reader-n1u14.css" />
++  <link rel="stylesheet" href="/css/lab-dialogue-n1u20.css" />
+ 
+   <!-- main.js importa shell.js: sidebar, tema, breadcrumbs y scroll dinámico -->
+   <script type="module" src="/js/main.js"></script>
+diff --git a/public/css/lab-dialogue-n1u20.css b/public/css/lab-dialogue-n1u20.css
+new file mode 100644
+--- /dev/null
++++ b/public/css/lab-dialogue-n1u20.css
+@@ -0,0 +1,46 @@
++/* N1-U.20.1 · Sólo presentación: catálogo agrupado y diálogo compartido. */
++.lab-groups .lab-group:hover { transform:none; box-shadow:none; border-color:var(--border); }
++.lab-groups .lab-group .card__text { flex:0; display:block; overflow:visible; }
++.lab-group__links { list-style:none; margin:.2rem 0 0; padding:0; display:grid; gap:.35rem; }
++.lab-group__links a { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.5rem .6rem; border:1px solid var(--border); border-radius:6px; color:var(--text); background:var(--bg-subtle); text-decoration:none; font:500 .8rem/1.4 var(--f-ui); overflow-wrap:anywhere; }
++.lab-group__links a:hover { background:var(--bg-hover); }
++.lab-group__links a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
++.lab-group__links a span:last-child { flex:none; color:var(--muted); }
++
++/* Una única gramática visual para pregunta y respuesta. Tokens de ambos temas. */
++.view-chat, .lq-view {
++  --agora-dialogue-mono:"DejaVu Sans Mono","Noto Sans Mono","FreeMono",Consolas,"Liberation Mono","Courier New",monospace;
++  --agora-dialogue-bot-bg:var(--bg-elevated);
++  --agora-dialogue-user-bg:var(--bg-subtle);
++}
++.view-chat .chat__header { flex-wrap:wrap; }
++.view-chat .chat__header .agora-reader-tools { margin-inline-start:auto; flex:none; }
++.view-chat .chat__messages .msg { width:100%; max-width:100%; align-self:stretch; flex-direction:row; gap:0; }
++.view-chat .chat__messages .msg__avatar { display:none; }
++.view-chat .chat__messages .msg__body { flex:1; min-width:0; font-family:var(--agora-dialogue-mono); font-size:var(--agora-reader-font-size,18px); }
++.view-chat .chat__messages .msg .msg__text,
++.lq-view .lq-conversation .lq-turn .lq-user-bubble,
++.lq-view .lq-conversation .lq-turn .lq-answer {
++  box-sizing:border-box; width:100%; max-width:100%; min-width:0;
++  margin:0; padding:.65em .8em; border:1px solid var(--border); border-radius:10px;
++  background:var(--agora-dialogue-bot-bg); color:var(--text);
++  font-family:var(--agora-dialogue-mono); font-size:var(--agora-reader-font-size,18px);
++  font-style:normal; font-weight:400; line-height:1.65; font-variant-ligatures:none;
++  text-align:justify; text-align-last:start; hyphens:auto; overflow-wrap:anywhere; word-break:normal;
++}
++.view-chat .chat__messages .msg--user .msg__text,
++.lq-view .lq-conversation .lq-turn .lq-user-bubble { background:var(--agora-dialogue-user-bg); }
++.view-chat .chat__messages .msg__options,
++.view-chat .chat__messages .msg__actions { margin-inline-start:0; max-width:100%; }
++.view-chat .chat__messages .msg__def-note,
++.view-chat .chat__messages .msg__def-etapas ol,
++.view-chat .chat__messages .msg__resources { font-family:var(--agora-dialogue-mono); font-size:calc(var(--agora-reader-font-size,18px) * .9); line-height:1.65; text-align:justify; overflow-wrap:anywhere; }
++.view-chat .chat__input { min-width:0; font-family:var(--agora-dialogue-mono); font-size:var(--agora-reader-font-size,18px); line-height:1.4; }
++/* Las preguntas y las respuestas del asistente LLM conservan su estructura y fuentes. */
++.lq-view .lq-conversation .lq-question { display:block; padding:0; }
++.lq-view .lq-conversation .lq-assistant { border:0; padding:0; }
++.lq-view .lq-conversation .lq-answer pre { text-align:start; hyphens:none; }
++@media (max-width:480px) {
++  .view-chat .chat__header .agora-reader-tools { margin-inline-start:0; }
++  .view-chat .chat__messages { padding:.65rem; }
++}
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+new file mode 100644
+--- /dev/null
++++ b/public/js/lab/labCatalogGroups.js
+@@ -0,0 +1,38 @@
++// N1-U.20.1 · Agrupación de accesos, sin sustituir el registro de rutas.
++export const LAB_GROUPS = Object.freeze([
++  { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual']] },
++  { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación']] },
++  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM']] },
++  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
++  { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
++  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus']] },
++]);
++// Ambas rutas ya abren la misma pestaña. No se elimina el alias histórico.
++export const LAB_CATALOG_ALIASES = Object.freeze({ editor: 'trayectorias' });
++
++export function renderLabGroups(experiments, esc) {
++  const byId = new Map(Object.values(experiments).map(exp => [exp.id, exp]));
++  const used = new Set();
++  const renderLink = ([id, label]) => {
++    const exp = byId.get(id);
++    if (!exp) return '';
++    used.add(id);
++    return `<li><a href="#/lab/${esc(id)}"><span>${esc(label)}</span><span aria-hidden="true">→</span></a></li>`;
++  };
++  const renderGroup = group => {
++    const links = group.items.map(renderLink).join('');
++    return `<article class="card lab-group" role="listitem" aria-labelledby="lab-group-${esc(group.id)}">
++      <div class="card__media"><div class="card__icon" aria-hidden="true">${esc(group.icon)}</div></div>
++      <div class="card__body">
++        <h2 class="card__title" id="lab-group-${esc(group.id)}">${esc(group.title)}</h2>
++        <p class="card__text">${esc(group.desc)}</p>
++        <ul class="lab-group__links">${links}</ul>
++      </div>
++    </article>`;
++  };
++  const cards = LAB_GROUPS.map(renderGroup);
++  // Un experimento nuevo no desaparece si aún no fue clasificado.
++  const remaining = [...byId.values()].filter(e => !used.has(e.id) && !used.has(LAB_CATALOG_ALIASES[e.id]));
++  if (remaining.length) cards.push(renderGroup({id:'otros',title:'Otros experimentos',icon:'🔬',desc:'Accesos pendientes de clasificación.',items:remaining.map(e=>[e.id,e.title])}));
++  return cards.join('');
++}
+diff --git a/public/scripts/check-n1u20.1.mjs b/public/scripts/check-n1u20.1.mjs
+new file mode 100644
+--- /dev/null
++++ b/public/scripts/check-n1u20.1.mjs
+@@ -0,0 +1,37 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {LAB_GROUPS, LAB_CATALOG_ALIASES, renderLabGroups} from '../js/lab/labCatalogGroups.js';
++const ids=['consultas-semanticas','bibliografia','nucleos','arboles','enigma','esfinge','consultas','arquitectura','visor-grafos','semantica','orientador','motor','trayectorias','corpus','editor'];
++const experiments=Object.fromEntries(ids.map(id=>[id.replaceAll('-','_'),{id,title:id}]));
++const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
++const html=renderLabGroups(experiments,esc);
++const links=s=>[...s.matchAll(/href="#\/lab\/([^"#]+)"/g)].map(m=>m[1]);
++test('seis macrotarjetas; catorce destinos visibles y un alias conservado',()=>{
++ assert.equal(LAB_GROUPS.length,6);assert.equal((html.match(/class="card lab-group"/g)||[]).length,6);
++ assert.equal(links(html).length,14);assert.equal(new Set(links(html)).size,14);
++ assert.deepEqual(new Set([...links(html),...Object.keys(LAB_CATALOG_ALIASES)]),new Set(ids));
++ assert.equal(LAB_CATALOG_ALIASES.editor,'trayectorias');
++});
++test('visor-grafos se resuelve por id, no por clave visor_grafos',()=>assert.ok(links(html).includes('visor-grafos')));
++test('experimento futuro no clasificado sigue visible',()=>{
++ const extra=renderLabGroups({...experiments,nuevo:{id:'nuevo',title:'<Nuevo>'}},esc);
++ assert.equal(links(extra).length,15);assert.match(extra,/Otros experimentos/);assert.match(extra,/&lt;Nuevo&gt;/);
++});
++test('el alias no oculta una ruta si falta su destino',()=>{
++ const copy={...experiments};delete copy.trayectorias;
++ assert.ok(links(renderLabGroups(copy,esc)).includes('editor'));
++});
++test('la agrupación no modifica el registro de experimentos',()=>{
++ const before=JSON.stringify(experiments);renderLabGroups(experiments,esc);assert.equal(JSON.stringify(experiments),before);
++});
++// Verificación del código de la instalación real, sin cargar el navegador ni el motor.
++test('registro y rutas de la aplicación conservados',{skip:process.env.AGORA20_FIXTURE==='1'},async()=>{
++ const lab=await readFile(new URL('../js/views/lab.js',import.meta.url),'utf8');
++ const main=await readFile(new URL('../js/main.js',import.meta.url),'utf8');
++ const registry=lab.split('export const EXPERIMENTS = Object.freeze({')[1]?.split('\n});')[0];
++ assert.ok(registry);assert.deepEqual(new Set([...registry.matchAll(/\bid: '([^']+)'/g)].map(m=>m[1])),new Set(ids));
++ assert.match(registry,/editor:\s*\{\s*id: 'editor',\s*tab: 2/);assert.match(registry,/trayectorias:\s*\{\s*id: 'trayectorias',\s*tab: 2/);
++ assert.match(main,/Object\.keys\(EXPERIMENTS\)/);for(const id of ['arquitectura','orientador','semantica','visor-grafos']) assert.ok(main.includes(`'/lab/${id}'`),id);
++ assert.match(lab,/renderLabGroups\(EXPERIMENTS, esc\)/);
++});
+diff --git a/test/browser/n1u20.1-styles.py b/test/browser/n1u20.1-styles.py
+new file mode 100644
+--- /dev/null
++++ b/test/browser/n1u20.1-styles.py
+@@ -0,0 +1,48 @@
++"""Offline CSS regression fixture. Requires Python playwright + Chromium.
++Run from repository root: python test/browser/n1u20.1-styles.py
++This does not run the full application or call MariaDB/OpenRouter.
++"""
++from pathlib import Path
++from playwright.sync_api import sync_playwright
++
++css = Path('public/css/lab-dialogue-n1u20.css').read_text(encoding='utf-8')
++# Representative conflicting rules and exact theme tokens from app.css/Lab.
++legacy = '''
++:root{--bg-elevated:#fff;--bg-subtle:#f0efe9;--text:#1a1815;--border:#e0ddd6;--muted:#6b6760;--bg-hover:#e8e6df;--f-ui:Arial}
++:root[data-theme=dark]{--bg-elevated:#131721;--bg-subtle:#1a1f2b;--text:#e9e4d8;--border:#2a3142;--muted:#8d8a93}
++.chat__messages{display:flex;flex-direction:column;gap:8px}
++.msg{display:flex;max-width:88%;gap:.6rem}.msg--user{align-self:flex-end;flex-direction:row-reverse}
++.msg--bot{width:88%}.msg--bot .msg__body{flex:1;min-width:0}
++.msg__text{font:1.05rem/1.45 Georgia;white-space:pre-wrap;border-top-left-radius:3px}
++.msg--user .msg__text{background:transparent;color:var(--muted);font:italic .88rem Arial;border-left:2px solid gold}
++.msg--definition .msg__text,.msg--synthesis .msg__text{font:1.15rem/1.55 Georgia;background:gold}
++.msg--bridge .msg__text{font-style:italic;border-color:gold}
++'''
++late = '''.lq-view .lq-answer,.lq-view .lq-user-bubble{font-family:inherit;font-size:inherit;line-height:1.65}
++.lq-user-bubble{font-style:italic;max-width:85%;border-left:2px solid gold;color:var(--muted)}
++.lq-question{display:flex;justify-content:flex-end;padding-left:8%}.lq-assistant{padding-left:12px;border-left:2px solid gray}'''
++body = '''<div class="view-chat" style="--agora-reader-font-size:18px"><section class="chat"><div class="chat__messages">
++<div class="msg msg--user"><div class="msg__body"><div class="msg__text">¿Qué es la felicidad?</div></div></div>
++<div class="msg msg--bot msg--definition"><div class="msg__avatar">Α</div><div class="msg__body"><div class="msg__text">Actividad del alma según la virtud completa en una vida entera. ἐνέργεια</div></div></div>
++<div class="msg msg--bot msg--bridge"><div class="msg__body"><div class="msg__text">Otra respuesta.</div></div></div></div></section></div>
++<div class="lq-view" style="--agora-reader-font-size:18px"><section class="lq-conversation"><article class="lq-turn"><div class="lq-question"><div class="lq-user-bubble">Pregunta</div></div><div class="lq-assistant"><div class="lq-answer"><p>Respuesta</p></div></div></article></section></div>'''
++with sync_playwright() as p:
++    import shutil
++    exe=shutil.which('chromium') or shutil.which('chromium-browser')
++    browser=p.chromium.launch(executable_path=exe, args=['--no-sandbox']) if exe else p.chromium.launch()
++    page=browser.new_page()
++    page.set_content(f'<html lang="es"><style>{legacy}</style><style>{css}</style><style>{late}</style>{body}</html>')
++    for width in (1100,360):
++        page.set_viewport_size({'width':width,'height':720})
++        for theme in ('light','dark'):
++            page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
++            for size in (14,18,30):
++                page.evaluate('(s)=>document.querySelectorAll(".view-chat,.lq-view").forEach(x=>x.style.setProperty("--agora-reader-font-size",s+"px"))',size)
++                data=page.evaluate('''()=>[...document.querySelectorAll('.msg__text,.lq-user-bubble,.lq-answer')].map(e=>{let s=getComputedStyle(e);return [s.fontFamily,s.fontSize,s.fontStyle,s.fontWeight,s.lineHeight,s.color,s.textAlign,s.borderLeftWidth,s.borderRadius,s.padding,s.backgroundColor,e.getBoundingClientRect().width]})''')
++                assert all(x[:10]==data[0][:10] for x in data), data
++                assert data[0][1]==f'{size}px' and data[0][6]=='justify' and 'Mono' in data[0][0]
++                assert data[0][10]==data[3][10] and data[1][10]==data[2][10]==data[4][10] and data[0][10]!=data[1][10]
++                assert all(abs(x[11]-data[0][11])<1 for x in data[:3]) and abs(data[3][11]-data[4][11])<1,data
++                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
++    browser.close()
++print('12 combinaciones de estilos: 2 temas × 2 anchos × 3 tamaños; correctas.')

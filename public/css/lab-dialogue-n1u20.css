@@ -1,0 +1,84 @@
+/* N1-U.20.1 · Sólo presentación: catálogo agrupado y diálogo compartido. */
+.lab-groups .lab-group:hover { transform:none; box-shadow:none; border-color:var(--border); }
+.lab-groups .lab-group .card__text { flex:0; display:block; overflow:visible; }
+.lab-group__links { list-style:none; margin:.2rem 0 0; padding:0; display:grid; gap:.35rem; }
+.lab-group__links a { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.5rem .6rem; border:1px solid var(--border); border-radius:6px; color:var(--text); background:var(--bg-subtle); text-decoration:none; font:500 .8rem/1.4 var(--f-ui); overflow-wrap:anywhere; }
+.lab-group__links a:hover { background:var(--bg-hover); }
+.lab-group__links a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.lab-group__links a span:last-child { flex:none; color:var(--muted); }
+
+/* Una única gramática visual para pregunta y respuesta. Tokens de ambos temas. */
+.view-chat, .lq-view {
+  --agora-dialogue-mono:"DejaVu Sans Mono","Noto Sans Mono","FreeMono",Consolas,"Liberation Mono","Courier New",monospace;
+  --agora-dialogue-bot-bg:var(--bg-elevated);
+  --agora-dialogue-user-bg:var(--bg-subtle);
+}
+.view-chat .chat__header { flex-wrap:wrap; }
+.view-chat .chat__header .agora-reader-tools { margin-inline-start:auto; flex:none; }
+.view-chat .chat__messages .msg { width:100%; max-width:100%; align-self:stretch; flex-direction:row; gap:0; }
+.view-chat .chat__messages .msg__avatar { display:none; }
+.view-chat .chat__messages .msg__body { flex:1; min-width:0; font-family:var(--agora-dialogue-mono); font-size:var(--agora-reader-font-size,18px); }
+.view-chat .chat__messages .msg .msg__text,
+.lq-view .lq-conversation .lq-turn .lq-user-bubble,
+.lq-view .lq-conversation .lq-turn .lq-answer {
+  box-sizing:border-box; width:100%; max-width:100%; min-width:0;
+  margin:0; padding:.65em .8em; border:1px solid var(--border); border-radius:10px;
+  background:var(--agora-dialogue-bot-bg); color:var(--text);
+  font-family:var(--agora-dialogue-mono); font-size:var(--agora-reader-font-size,18px);
+  font-style:normal; font-weight:400; line-height:1.65; font-variant-ligatures:none;
+  text-align:justify; text-align-last:start; hyphens:auto; overflow-wrap:anywhere; word-break:normal;
+}
+.view-chat .chat__messages .msg--user .msg__text,
+.lq-view .lq-conversation .lq-turn .lq-user-bubble { background:var(--agora-dialogue-user-bg); }
+.view-chat .chat__messages .msg__options,
+.view-chat .chat__messages .msg__actions { margin-inline-start:0; max-width:100%; }
+.view-chat .chat__messages .msg__def-note,
+.view-chat .chat__messages .msg__def-etapas ol,
+.view-chat .chat__messages .msg__resources { font-family:var(--agora-dialogue-mono); font-size:calc(var(--agora-reader-font-size,18px) * .9); line-height:1.65; text-align:justify; overflow-wrap:anywhere; }
+.view-chat .chat__input { min-width:0; font-family:var(--agora-dialogue-mono); font-size:var(--agora-reader-font-size,18px); line-height:1.4; }
+/* Las preguntas y las respuestas del asistente LLM conservan su estructura y fuentes. */
+.lq-view .lq-conversation .lq-question { display:block; padding:0; }
+.lq-view .lq-conversation .lq-assistant { border:0; padding:0; }
+.lq-view .lq-conversation .lq-answer pre { text-align:start; hyphens:none; }
+@media (max-width:480px) {
+  .view-chat .chat__header .agora-reader-tools { margin-inline-start:0; }
+  .view-chat .chat__messages { padding:.65rem; }
+}
+
+/* N1-U.20.2 · Navegación del marco. #app conserva su tamaño y sus hijos. */
+.lab-context { flex:0 0 auto; min-width:0; padding:.35rem .15rem .65rem; margin-bottom:.5rem; border-bottom:1px solid var(--border); font:500 .8rem/1.4 var(--f-ui); }
+.lab-context__head { display:flex; align-items:baseline; flex-wrap:wrap; gap:.45rem; color:var(--muted); }
+.lab-context__head strong { color:var(--text); }
+.lab-context__back { color:var(--accent); text-decoration:none; }
+.lab-context__tabs { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.45rem; }
+.lab-context__tabs a { padding:.4rem .65rem; border:1px solid var(--border); border-radius:6px; color:var(--text); background:var(--bg-elevated); text-decoration:none; overflow-wrap:anywhere; max-width:100%; }
+.lab-context__tabs a[aria-current="page"] { background:var(--bg-subtle); border-color:var(--accent); font-weight:600; }
+.lab-context a:hover { text-decoration:underline; }
+.lab-context a:focus-visible, .lab-group .card__title:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* Ajuste solicitado: pregunta compacta a la izquierda; respuesta con 5px extra. */
+.view-chat .chat__messages .msg--user { width:fit-content; max-width:100%; align-self:flex-start; }
+.view-chat .chat__messages .msg--user .msg__body { flex:0 1 auto; max-width:100%; }
+.view-chat .chat__messages .msg--user .msg__text { width:auto; }
+.view-chat .chat__messages .msg--bot { width:calc(100% - 5px); max-width:calc(100% - 5px); align-self:flex-start; }
+.lq-view .lq-conversation .lq-question { display:flex; justify-content:flex-start; padding:0; min-width:0; }
+.lq-view .lq-conversation .lq-turn .lq-user-bubble { width:fit-content; max-width:100%; }
+.lq-view .lq-conversation .lq-turn .lq-answer { width:calc(100% - 5px); }
+
+/* N1-U.20.3a · Evidencias bilingües y diálogo semántico, misma gramática visual. */
+.agora-evidence { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:1rem; margin:.6em 0; }
+.agora-evidence > div { min-width:0; }
+.agora-evidence h4 { font:600 .8rem/1.4 var(--f-ui); color:var(--muted); margin:0 0 .4rem; }
+.agora-evidence p { font-family:"DejaVu Sans Mono","Noto Sans Mono","FreeMono",Consolas,monospace; font-size:var(--agora-reader-font-size,18px); line-height:1.65; text-align:justify; text-align-last:start; white-space:pre-wrap; hyphens:auto; overflow-wrap:anywhere; }
+.semantic-query-view .agora-semantic-turn { min-width:0; display:grid; gap:.65rem; }
+.semantic-query-view .agora-semantic-turn .agora-semantic-question,
+.semantic-query-view .agora-semantic-turn .agora-semantic-answer { box-sizing:border-box; max-width:100%; min-width:0; margin:0; padding:.65em .8em; border:1px solid var(--border); border-radius:10px; color:var(--text); font:400 var(--agora-reader-font-size,18px)/1.65 "DejaVu Sans Mono","Noto Sans Mono","FreeMono",Consolas,monospace; text-align:justify; text-align-last:start; hyphens:auto; overflow-wrap:anywhere; }
+.semantic-query-view .agora-semantic-question { width:fit-content; justify-self:start; background:var(--bg-subtle); white-space:pre-wrap; }
+.semantic-query-view .agora-semantic-answer { width:calc(100% - 5px); justify-self:start; background:var(--bg-elevated); }
+.semantic-query-view .agora-semantic-answer p { margin:.45em 0; }
+.semantic-query-view .agora-semantic-answer ul,.semantic-query-view .agora-semantic-answer ol { padding-inline-start:1.6em; }
+.semantic-query-view .agora-semantic-answer pre { white-space:pre-wrap; overflow-wrap:anywhere; text-align:start; hyphens:none; }
+.semantic-query-view .agora-semantic-answer code { font:inherit; }
+.semantic-query-view button.agora-citation { display:inline; padding:0; border:0; background:transparent; color:var(--accent); font:inherit; text-decoration:underline; cursor:pointer; }
+.semantic-query-view textarea[data-question] { font-family:inherit; font-size:var(--agora-reader-font-size,18px); }
+@media(max-width:750px) { .agora-evidence { grid-template-columns:minmax(0,1fr); } }

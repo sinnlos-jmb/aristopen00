@@ -1,0 +1,271 @@
+diff --git a/public/css/lab-dialogue-n1u20.css b/public/css/lab-dialogue-n1u20.css
+index a8c4509..ae52b6a 100644
+--- a/public/css/lab-dialogue-n1u20.css
++++ b/public/css/lab-dialogue-n1u20.css
+@@ -44,3 +44,23 @@
+   .view-chat .chat__header .agora-reader-tools { margin-inline-start:0; }
+   .view-chat .chat__messages { padding:.65rem; }
+ }
++
++/* N1-U.20.2 · Navegación del marco. #app conserva su tamaño y sus hijos. */
++.lab-context { flex:0 0 auto; min-width:0; padding:.35rem .15rem .65rem; margin-bottom:.5rem; border-bottom:1px solid var(--border); font:500 .8rem/1.4 var(--f-ui); }
++.lab-context__head { display:flex; align-items:baseline; flex-wrap:wrap; gap:.45rem; color:var(--muted); }
++.lab-context__head strong { color:var(--text); }
++.lab-context__back { color:var(--accent); text-decoration:none; }
++.lab-context__tabs { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.45rem; }
++.lab-context__tabs a { padding:.4rem .65rem; border:1px solid var(--border); border-radius:6px; color:var(--text); background:var(--bg-elevated); text-decoration:none; overflow-wrap:anywhere; max-width:100%; }
++.lab-context__tabs a[aria-current="page"] { background:var(--bg-subtle); border-color:var(--accent); font-weight:600; }
++.lab-context a:hover { text-decoration:underline; }
++.lab-context a:focus-visible, .lab-group .card__title:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
++
++/* Ajuste solicitado: pregunta compacta a la derecha; respuesta con 5px extra. */
++.view-chat .chat__messages .msg--user { width:fit-content; max-width:100%; align-self:flex-end; }
++.view-chat .chat__messages .msg--user .msg__body { flex:0 1 auto; max-width:100%; }
++.view-chat .chat__messages .msg--user .msg__text { width:auto; }
++.view-chat .chat__messages .msg--bot { width:calc(100% - 5px); max-width:calc(100% - 5px); align-self:flex-start; }
++.lq-view .lq-conversation .lq-question { display:flex; justify-content:flex-end; padding:0; min-width:0; }
++.lq-view .lq-conversation .lq-turn .lq-user-bubble { width:fit-content; max-width:100%; }
++.lq-view .lq-conversation .lq-turn .lq-answer { width:calc(100% - 5px); }
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+index f288783..671a022 100644
+--- a/public/js/lab/labCatalogGroups.js
++++ b/public/js/lab/labCatalogGroups.js
+@@ -24,7 +24,7 @@ export function renderLabGroups(experiments, esc) {
+     return `<article class="card lab-group" role="listitem" aria-labelledby="lab-group-${esc(group.id)}">
+       <div class="card__media"><div class="card__icon" aria-hidden="true">${esc(group.icon)}</div></div>
+       <div class="card__body">
+-        <h2 class="card__title" id="lab-group-${esc(group.id)}">${esc(group.title)}</h2>
++        <h2 class="card__title" id="lab-group-${esc(group.id)}" tabindex="-1">${esc(group.title)}</h2>
+         <p class="card__text">${esc(group.desc)}</p>
+         <ul class="lab-group__links">${links}</ul>
+       </div>
+diff --git a/public/js/lab/labNavigation.js b/public/js/lab/labNavigation.js
+new file mode 100644
+index 0000000..1dac16e
+--- /dev/null
++++ b/public/js/lab/labNavigation.js
+@@ -0,0 +1,54 @@
++// N1-U.20.2 · Navegación entre vistas existentes, fuera de #app.
++// Las pestañas son enlaces de ruta, no paneles DOM simultáneos.
++import { LAB_GROUPS, LAB_CATALOG_ALIASES } from './labCatalogGroups.js';
++
++export function labNavigationContext(path) {
++  const match = /^\/lab\/([^/]+)$/.exec(path);
++  if (!match) return null;
++  const id = match[1];
++  const active = Object.hasOwn(LAB_CATALOG_ALIASES, id) ? LAB_CATALOG_ALIASES[id] : id;
++  const group = LAB_GROUPS.find(g => g.items.some(([key]) => key === active));
++  if (!group) return null;
++  // Taller ya tiene pestañas internas con estado local: no duplicarlas.
++  const items = group.id === 'taller' || group.items.length === 1 ? [] : group.items;
++  return { group, active, items };
++}
++
++export function renderLabNavigation(context, esc) {
++  const { group, active, items } = context;
++  return `<div class="lab-context__head"><a class="lab-context__back" href="#/lab">← Laboratorio</a>
++    <span aria-hidden="true">/</span><strong>${esc(group.title)}</strong></div>
++    ${items.length ? `<div class="lab-context__tabs">${items.map(([id, label]) =>
++      `<a href="#/lab/${esc(id)}" data-lab-route="${esc(id)}"${active === id ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</div>` : ''}`;
++}
++
++// El marco permanece montado al navegar dentro de un grupo: conserva el foco
++// de sus enlaces y deja intactos el destroy() y el montaje de cada vista.
++export function createLabNavigation(app, esc) {
++  let bar = null, previous = null;
++  return function update(path) {
++    const context = labNavigationContext(path);
++    const returning = path === '/lab' ? previous?.group.id : null;
++    if (!context) {
++      bar?.remove(); bar = null; previous = null;
++      if (returning) {
++        const heading = app.querySelector(`#lab-group-${returning}`);
++        heading?.focus({ preventScroll: true });
++        heading?.scrollIntoView({ block: 'nearest' });
++      }
++      return;
++    }
++    if (!bar) {
++      bar = app.ownerDocument.createElement('nav');
++      bar.className = 'lab-context';
++      bar.setAttribute('aria-label', 'Secciones del Laboratorio');
++      app.before(bar);
++    }
++    if (previous?.group.id !== context.group.id) bar.innerHTML = renderLabNavigation(context, esc);
++    for (const a of bar.querySelectorAll('[data-lab-route]')) {
++      if (a.dataset.labRoute === context.active) a.setAttribute('aria-current', 'page');
++      else a.removeAttribute('aria-current');
++    }
++    previous = context;
++  };
++}
+diff --git a/public/js/main.js b/public/js/main.js
+index 2d6de91..258a418 100644
+--- a/public/js/main.js
++++ b/public/js/main.js
+@@ -17,6 +17,7 @@ import { createLabView, createLabCatalogView, EXPERIMENTS } from './views/lab.js
+ import { createLabOrientadorView } from './views/labOrientadorView.js';
+ import { createLabSemanticExplorerView } from './views/labSemanticExplorerView.js';
+ import { createLabGraphPilotView } from './views/labGraphPilotView.js';
++import { createLabNavigation } from './lab/labNavigation.js';
+ 
+ const App = {
+   S: null,
+@@ -54,6 +55,7 @@ async function loadFromApi() {
+ 
+ // Marco de la app: sidebar, tema, breadcrumbs, scroll dinámico (ver shell.js)
+ const shell = initShell();
++const updateLabNavigation = createLabNavigation(document.getElementById('app'), esc);
+ 
+ const router = createRouter({
+   routes: {
+@@ -78,6 +80,7 @@ const router = createRouter({
+     // '/lab/motor' -> 'lab', '/grafos/x' -> 'grafos': coincide con data-nav del sidebar
+     const key = path === '/' ? 'home' : path.replace(/^\//, '').split('/')[0];
+     shell.setActiveNav(key);
++    updateLabNavigation(path);
+     shell.refreshScrollables();
+   },
+ });
+diff --git a/public/scripts/check-n1u20.2.mjs b/public/scripts/check-n1u20.2.mjs
+new file mode 100644
+index 0000000..100e34b
+--- /dev/null
++++ b/public/scripts/check-n1u20.2.mjs
+@@ -0,0 +1,26 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { LAB_GROUPS } from '../js/lab/labCatalogGroups.js';
++import { labNavigationContext, renderLabNavigation } from '../js/lab/labNavigation.js';
++const esc = x => String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
++test('cada acceso de portada encuentra su propio grupo y destino',()=>{
++ for(const group of LAB_GROUPS) for(const [id] of group.items){
++   const c=labNavigationContext('/lab/'+id);assert.equal(c.group,group);assert.equal(c.active,id);
++ }
++});
++test('editor conserva alias y Taller no duplica sus pestañas internas',()=>{
++ const c=labNavigationContext('/lab/editor');assert.equal(c.active,'trayectorias');assert.equal(c.group.id,'taller');assert.deepEqual(c.items,[]);
++ for(const id of ['motor','trayectorias','corpus'])assert.deepEqual(labNavigationContext('/lab/'+id).items,[]);
++});
++test('sin navegación contextual en portada, rutas públicas o desconocidas',()=>{
++ for(const p of ['/','/lab','/chat','/fichas','/grafos','/reading','/lab/inexistente','/lab/nucleos/otro','/lab/toString'])assert.equal(labNavigationContext(p),null,p);
++});
++test('las pestañas contienen sólo enlaces del grupo y una página activa',()=>{
++ for(const group of LAB_GROUPS.filter(g=>g.items.length>1&&g.id!=='taller')) for(const [id] of group.items){
++   const html=renderLabNavigation(labNavigationContext('/lab/'+id),esc);
++   assert.deepEqual([...html.matchAll(/href="#\/lab\/([^"/]+)"/g)].map(m=>m[1]),group.items.map(i=>i[0]));
++   assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
++   assert.ok(html.includes(`data-lab-route="${id}" aria-current="page"`));
++   assert.ok(html.includes('href="#/lab"'));
++ }
++});
+diff --git a/test/browser/n1u20.1-styles.py b/test/browser/n1u20.1-styles.py
+index 2b08225..a789a6d 100644
+--- a/test/browser/n1u20.1-styles.py
++++ b/test/browser/n1u20.1-styles.py
+@@ -22,7 +22,7 @@ late = '''.lq-view .lq-answer,.lq-view .lq-user-bubble{font-family:inherit;font-
+ .lq-user-bubble{font-style:italic;max-width:85%;border-left:2px solid gold;color:var(--muted)}
+ .lq-question{display:flex;justify-content:flex-end;padding-left:8%}.lq-assistant{padding-left:12px;border-left:2px solid gray}'''
+ body = '''<div class="view-chat" style="--agora-reader-font-size:18px"><section class="chat"><div class="chat__messages">
+-<div class="msg msg--user"><div class="msg__body"><div class="msg__text">¿Qué es la felicidad?</div></div></div>
++<div class="msg msg--user"><div class="msg__body"><div class="msg__text">¿Qué?</div></div></div>
+ <div class="msg msg--bot msg--definition"><div class="msg__avatar">Α</div><div class="msg__body"><div class="msg__text">Actividad del alma según la virtud completa en una vida entera. ἐνέργεια</div></div></div>
+ <div class="msg msg--bot msg--bridge"><div class="msg__body"><div class="msg__text">Otra respuesta.</div></div></div></div></section></div>
+ <div class="lq-view" style="--agora-reader-font-size:18px"><section class="lq-conversation"><article class="lq-turn"><div class="lq-question"><div class="lq-user-bubble">Pregunta</div></div><div class="lq-assistant"><div class="lq-answer"><p>Respuesta</p></div></div></article></section></div>'''
+@@ -42,7 +42,27 @@ with sync_playwright() as p:
+                 assert all(x[:10]==data[0][:10] for x in data), data
+                 assert data[0][1]==f'{size}px' and data[0][6]=='justify' and 'Mono' in data[0][0]
+                 assert data[0][10]==data[3][10] and data[1][10]==data[2][10]==data[4][10] and data[0][10]!=data[1][10]
+-                assert all(abs(x[11]-data[0][11])<1 for x in data[:3]) and abs(data[3][11]-data[4][11])<1,data
++                assert data[0][11]<=data[1][11]+5 and abs(data[1][11]-data[2][11])<1 and data[3][11]<data[4][11],data
++                # El ancho de la pregunta breve se ajusta al contenido, y el del bot
++                # reserva exactamente 5px al final del área útil de cada diálogo.
++                widths=page.evaluate("""()=>{
++                    const box=e=>e.getBoundingClientRect();
++                    const user=document.querySelector('.msg--user .msg__text'),bot=document.querySelector('.msg--bot .msg__text');
++                    const q=document.querySelector('.lq-user-bubble'),a=document.querySelector('.lq-answer');
++                    const content=document.querySelector('.chat__messages'),lab=document.querySelector('.lq-assistant');
++                    const end=e=>{const r=box(e),s=getComputedStyle(e);return r.right-parseFloat(s.paddingRight)-parseFloat(s.borderRightWidth);};
++                    const start=e=>{const r=box(e),s=getComputedStyle(e);return r.left+parseFloat(s.paddingLeft)+parseFloat(s.borderLeftWidth);};
++                    const intrinsic=e=>{const range=document.createRange();range.selectNodeContents(e);const s=getComputedStyle(e);return range.getBoundingClientRect().width+parseFloat(s.paddingLeft)+parseFloat(s.paddingRight)+parseFloat(s.borderLeftWidth)+parseFloat(s.borderRightWidth);};
++                    return {gap:end(content)-box(bot).right,labGap:end(lab)-box(a).right,userEnd:end(content)-box(user).right,labUserEnd:box(document.querySelector('.lq-question')).right-box(q).right,short:box(user).width,available:end(content)-start(content),labShort:box(q).width,labAvailable:box(document.querySelector('.lq-question')).width,labIntrinsic:intrinsic(q),userIntrinsic:intrinsic(user)};
++                }""")
++                assert abs(widths['gap']-5)<1 and abs(widths['labGap']-5)<1,widths
++                assert abs(widths['userEnd'])<1 and abs(widths['labUserEnd'])<1,widths
++                assert widths['short']<widths['available'] and widths['labShort']<widths['labAvailable'],widths
++                assert abs(widths['short']-widths['userIntrinsic'])<1,widths
++                assert abs(widths['labShort']-widths['labIntrinsic'])<1,widths
++                page.evaluate("""()=>{for(const e of document.querySelectorAll('.msg--user .msg__text,.lq-user-bubble')){e.dataset.old=e.textContent;e.textContent='ἀρετή'.repeat(150);}}""")
++                assert page.evaluate("""()=>[...document.querySelectorAll('.msg--user .msg__text,.lq-user-bubble')].every(e=>e.scrollWidth<=e.clientWidth+1)""")
+                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
++                page.evaluate("""()=>{for(const e of document.querySelectorAll('.msg--user .msg__text,.lq-user-bubble'))e.textContent=e.dataset.old;}""")
+     browser.close()
+ print('12 combinaciones de estilos: 2 temas × 2 anchos × 3 tamaños; correctas.')
+diff --git a/test/browser/n1u20.2-navigation.py b/test/browser/n1u20.2-navigation.py
+new file mode 100644
+index 0000000..16c62f7
+--- /dev/null
++++ b/test/browser/n1u20.2-navigation.py
+@@ -0,0 +1,62 @@
++"""Offline regression: real router and navigation modules, stub experiment views.
++Run from repository root with Python Playwright + Chromium installed.
++No backend, corpus or LLM requests are made.
++"""
++from pathlib import Path
++import re
++import shutil
++from playwright.sync_api import sync_playwright
++
++
++def source(path):
++    return re.sub(r'^import .*?;\n', '', Path(path).read_text(encoding='utf-8'), flags=re.M).replace('export ', '')
++
++code = '\n'.join(source(p) for p in ('public/js/lab/labCatalogGroups.js', 'public/js/lab/labNavigation.js', 'public/js/router.js'))
++code += '''
++const app=document.getElementById('app');
++const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
++const update=createLabNavigation(app,esc);
++const ids=LAB_GROUPS.flatMap(g=>g.items.map(([id])=>id)).concat('editor');
++const experiments=Object.fromEntries(ids.map(id=>[id,{id,title:id}]));
++window.disposals=[];
++const view=(id)=>{const el=document.createElement('section');el.dataset.view=id;el.textContent=id;return {el,destroy(){disposals.push(id);}};};
++const routes=Object.fromEntries(ids.map(id=>['/lab/'+id,()=>view(id)]));
++routes['/lab']=()=>{const v=view('catalogo');v.el.innerHTML=renderLabGroups(experiments,esc);return v;};
++routes['/chat']=()=>view('chat');
++window.router=createRouter({routes,notFound:()=>view('inicio'),onChange:update});router.start();
++'''
++css=Path('public/css/lab-dialogue-n1u20.css').read_text(encoding='utf-8')
++with sync_playwright() as p:
++    exe=shutil.which('chromium') or shutil.which('chromium-browser')
++    browser=p.chromium.launch(executable_path=exe, args=['--no-sandbox']) if exe else p.chromium.launch()
++    page=browser.new_page(viewport={'width':360,'height':700})
++    page.set_content(f'<style>:root{{--border:#ddd;--text:#222;--accent:#245;--bg-elevated:white;--bg-subtle:#eee;--f-ui:Arial}}{css}</style><div id="frame"><div id="app"></div></div>')
++    page.add_script_tag(content=code)
++    page.evaluate("location.hash='/lab/nucleos'")
++    page.wait_for_selector('[data-view=nucleos]')
++    assert page.locator('.lab-context').count()==1
++    assert page.locator('.lab-context [aria-current=page]').get_attribute('href')=='#/lab/nucleos'
++    page.evaluate("window.originalBar=document.querySelector('.lab-context')")
++    page.locator('.lab-context a[href="#/lab/consultas-semanticas"]').click()
++    page.wait_for_selector('[data-view=consultas-semanticas]')
++    assert page.evaluate("originalBar===document.querySelector('.lab-context')")
++    assert page.locator('.lab-context [aria-current=page]').get_attribute('href')=='#/lab/consultas-semanticas'
++    assert page.evaluate("disposals.includes('nucleos') && document.querySelector('#app').children.length===1")
++    assert page.evaluate("document.activeElement.dataset.labRoute==='consultas-semanticas'")
++    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
++    page.go_back()
++    page.wait_for_selector('[data-view=nucleos]')
++    assert page.locator('.lab-context [aria-current=page]').get_attribute('href')=='#/lab/nucleos'
++    page.locator('.lab-context__back').click()
++    page.wait_for_selector('[data-view=catalogo]')
++    assert page.locator('.lab-context').count()==0
++    assert page.evaluate("document.activeElement.id==='lab-group-investigacion'")
++    page.evaluate("location.hash='/lab/editor'")
++    page.wait_for_selector('[data-view=editor]')
++    assert 'Taller editorial' in page.locator('.lab-context').inner_text()
++    assert page.locator('.lab-context__tabs').count()==0
++    page.evaluate("location.hash='/chat'")
++    page.wait_for_selector('[data-view=chat]')
++    assert page.locator('.lab-context').count()==0
++    browser.close()
++print('Navegación: enlace directo, cambio de vista, historial, foco de retorno, alias, salida pública y ciclo de vida: correctos.')

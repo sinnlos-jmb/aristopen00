@@ -1,0 +1,449 @@
+diff --git a/public/css/lab-dialogue-n1u20.css b/public/css/lab-dialogue-n1u20.css
+index ae52b6a..7e5c94d 100644
+--- a/public/css/lab-dialogue-n1u20.css
++++ b/public/css/lab-dialogue-n1u20.css
+@@ -56,11 +56,29 @@
+ .lab-context a:hover { text-decoration:underline; }
+ .lab-context a:focus-visible, .lab-group .card__title:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+ 
+-/* Ajuste solicitado: pregunta compacta a la derecha; respuesta con 5px extra. */
+-.view-chat .chat__messages .msg--user { width:fit-content; max-width:100%; align-self:flex-end; }
++/* Ajuste solicitado: pregunta compacta a la izquierda; respuesta con 5px extra. */
++.view-chat .chat__messages .msg--user { width:fit-content; max-width:100%; align-self:flex-start; }
+ .view-chat .chat__messages .msg--user .msg__body { flex:0 1 auto; max-width:100%; }
+ .view-chat .chat__messages .msg--user .msg__text { width:auto; }
+ .view-chat .chat__messages .msg--bot { width:calc(100% - 5px); max-width:calc(100% - 5px); align-self:flex-start; }
+-.lq-view .lq-conversation .lq-question { display:flex; justify-content:flex-end; padding:0; min-width:0; }
++.lq-view .lq-conversation .lq-question { display:flex; justify-content:flex-start; padding:0; min-width:0; }
+ .lq-view .lq-conversation .lq-turn .lq-user-bubble { width:fit-content; max-width:100%; }
+ .lq-view .lq-conversation .lq-turn .lq-answer { width:calc(100% - 5px); }
++
++/* N1-U.20.3a · Evidencias bilingües y diálogo semántico, misma gramática visual. */
++.agora-evidence { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:1rem; margin:.6em 0; }
++.agora-evidence > div { min-width:0; }
++.agora-evidence h4 { font:600 .8rem/1.4 var(--f-ui); color:var(--muted); margin:0 0 .4rem; }
++.agora-evidence p { font-family:"DejaVu Sans Mono","Noto Sans Mono","FreeMono",Consolas,monospace; font-size:var(--agora-reader-font-size,18px); line-height:1.65; text-align:justify; text-align-last:start; white-space:pre-wrap; hyphens:auto; overflow-wrap:anywhere; }
++.semantic-query-view .agora-semantic-turn { min-width:0; display:grid; gap:.65rem; }
++.semantic-query-view .agora-semantic-turn .agora-semantic-question,
++.semantic-query-view .agora-semantic-turn .agora-semantic-answer { box-sizing:border-box; max-width:100%; min-width:0; margin:0; padding:.65em .8em; border:1px solid var(--border); border-radius:10px; color:var(--text); font:400 var(--agora-reader-font-size,18px)/1.65 "DejaVu Sans Mono","Noto Sans Mono","FreeMono",Consolas,monospace; text-align:justify; text-align-last:start; hyphens:auto; overflow-wrap:anywhere; }
++.semantic-query-view .agora-semantic-question { width:fit-content; justify-self:start; background:var(--bg-subtle); white-space:pre-wrap; }
++.semantic-query-view .agora-semantic-answer { width:calc(100% - 5px); justify-self:start; background:var(--bg-elevated); }
++.semantic-query-view .agora-semantic-answer p { margin:.45em 0; }
++.semantic-query-view .agora-semantic-answer ul,.semantic-query-view .agora-semantic-answer ol { padding-inline-start:1.6em; }
++.semantic-query-view .agora-semantic-answer pre { white-space:pre-wrap; overflow-wrap:anywhere; text-align:start; hyphens:none; }
++.semantic-query-view .agora-semantic-answer code { font:inherit; }
++.semantic-query-view button.agora-citation { display:inline; padding:0; border:0; background:transparent; color:var(--accent); font:inherit; text-decoration:underline; cursor:pointer; }
++.semantic-query-view textarea[data-question] { font-family:inherit; font-size:var(--agora-reader-font-size,18px); }
++@media(max-width:750px) { .agora-evidence { grid-template-columns:minmax(0,1fr); } }
+diff --git a/public/js/lab/evidencePresentation.js b/public/js/lab/evidencePresentation.js
+new file mode 100644
+index 0000000..8e93377
+--- /dev/null
++++ b/public/js/lab/evidencePresentation.js
+@@ -0,0 +1,43 @@
++import { esc } from '../ui.js';
++// Presentación solamente: no recorta, interpreta, traduce ni cambia referencias.
++export function renderBilingualEvidence(passage) {
++  const es = typeof passage?.es === 'string' && passage.es.trim() ? passage.es : null;
++  const gr = typeof passage?.gr === 'string' && passage.gr.trim() ? passage.gr : null;
++  const incomplete = es === null || gr === null ? '<p role="alert">Texto bilingüe no disponible o incompleto.</p>' : '';
++  return `${incomplete}<div class="agora-evidence"><div><h4>Castellano</h4><p lang="es">${es===null?'No disponible.':esc(es)}</p></div><div><h4>Griego</h4><p lang="grc">${gr===null?'No disponible.':esc(gr)}</p></div></div>`;
++}
++export function renderSemanticSource(source) {
++  const label = typeof source.label === 'string' && /^E\d+$/.test(source.label) ? source.label : '';
++  return `<details${label?` data-semantic-source="${esc(label)}"`:''}><summary>${label?`[${esc(label)}] `:''}${esc(source.reference)}${source.title?` · ${esc(source.title)}`:''}</summary>${source.truncated?'<p>Fragmento recortado.</p>':''}${renderBilingualEvidence(source)}</details>`;
++}
++// Solo convierte citas existentes y comprobables en controles locales. El texto
++// generado nunca se interpreta como HTML. Los bloques de código no se alteran.
++export function bindSemanticCitations(root) {
++  const answer = root.querySelector('[data-semantic-answer-text]');
++  if (!answer) return;
++  const sources = new Map();
++  for (const source of root.querySelectorAll('[data-semantic-source]')) {
++    const label = source.dataset.semanticSource;
++    if (sources.has(label)) sources.set(label,null); else sources.set(label,source);
++  }
++  const doc = root.ownerDocument;
++  const walker = doc.createTreeWalker(answer, 4); // SHOW_TEXT
++  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
++  for (const node of nodes) {
++    if (node.parentElement?.closest('code,pre,button,a')) continue;
++    const value = node.nodeValue; let start = 0, changed = false;
++    const fragment = doc.createDocumentFragment();
++    for (const match of value.matchAll(/\[(E\d+)\]/g)) {
++      const source = sources.get(match[1]); if (!source) continue;
++      changed = true; fragment.append(value.slice(start,match.index));
++      const button = doc.createElement('button'); button.type='button'; button.className='agora-citation'; button.textContent=match[0];
++      button.setAttribute('aria-label',`Abrir evidencia ${match[1]}`);
++      button.addEventListener('click',()=>{
++        for(let parent=source;parent&&root.contains(parent);parent=parent.parentElement) if(parent.tagName==='DETAILS')parent.open=true;
++        const summary=source.querySelector('summary'); summary?.focus({preventScroll:true}); summary?.scrollIntoView({block:'nearest'});
++      });
++      fragment.append(button); start=match.index+match[0].length;
++    }
++    if(changed){fragment.append(value.slice(start));node.replaceWith(fragment);}
++  }
++}
+diff --git a/public/js/lab/labCorpus.js b/public/js/lab/labCorpus.js
+new file mode 100644
+index 0000000..78e977d
+--- /dev/null
++++ b/public/js/lab/labCorpus.js
+@@ -0,0 +1,16 @@
++// N1-U.20.3a: una sola instantánea por apertura. No caché global ni fallback.
++import { parseBook } from '../reader/text.js';
++export async function fetchLabJSON(url, signal, request = globalThis.fetch) {
++  const response = await request(url, {cache:'no-store', signal});
++  if (!response.ok) throw Error(`${url}: HTTP ${response.status}`);
++  return response.json();
++}
++export async function loadLabCorpus(signal, request = globalThis.fetch) {
++  const lectura = await fetchLabJSON('/api/labo/lectura', signal, request);
++  if (typeof lectura?.revision !== 'string' || !lectura.revision.trim()) throw Error('La API de lectura no devolvió una revisión activa.');
++  if (typeof lectura.txt !== 'string' || !lectura.txt.trim()) throw Error('La API de lectura no devolvió el texto bilingüe.');
++  const book = parseBook(lectura.txt);
++  const ids = book.chapters.flatMap(c => c.paragraphs.map(p => p.number));
++  if (!ids.length || ids.some(id => !Number.isInteger(id) || id < 1) || new Set(ids).size !== ids.length) throw Error('Identidad de párrafo inválida o ambigua en el Libro I.');
++  return {lectura, book};
++}
+diff --git a/public/js/lab/labQuestionTransfer.js b/public/js/lab/labQuestionTransfer.js
+new file mode 100644
+index 0000000..eeddcdf
+--- /dev/null
++++ b/public/js/lab/labQuestionTransfer.js
+@@ -0,0 +1,19 @@
++// Borrador explícito, de una sola entrega, en memoria de la SPA.
++// No conserva respuestas, fuentes, hipótesis ni historial; no inicia consultas.
++const limits = Object.freeze({'consultas':1500,'consultas-semanticas':1000});
++let pending = null;
++export function queueLabQuestion(target, text) {
++  if (!Object.hasOwn(limits,target)) throw Error('Destino de investigación inválido.');
++  const question = typeof text === 'string' ? text.trim() : '';
++  if (!question) throw Error('Escribí una pregunta primero.');
++  if (question.length > limits[target]) throw Error(`La pregunta supera los ${limits[target]} caracteres admitidos por el destino. Acortala antes de trasladarla.`);
++  pending = {target, question};
++}
++export function takeLabQuestion(target) {
++  if (pending?.target !== target) return null;
++  const {question} = pending; pending = null; return question;
++}
++export function transferLabQuestion(target, question) {
++  queueLabQuestion(target, question);
++  globalThis.location.hash = '#/lab/' + target;
++}
+diff --git a/public/js/views/labSemanticQueryView.js b/public/js/views/labSemanticQueryView.js
+index 938a9e3..9693f81 100644
+--- a/public/js/views/labSemanticQueryView.js
++++ b/public/js/views/labSemanticQueryView.js
+@@ -1,5 +1,9 @@
+ import {esc} from '../ui.js';
+-import {parseBook} from '../reader/text.js';
++import {fetchLabJSON,loadLabCorpus} from '../lab/labCorpus.js';
++import {renderBilingualEvidence,renderSemanticSource,bindSemanticCitations} from '../lab/evidencePresentation.js';
++import {renderLLMMarkdown} from '../lab/llmMarkdown.js';
++import {controlesTamanoLector,actualizarLectura,cambiarTamanoLector} from '../reader/fontPreferences.js';
++import {takeLabQuestion,transferLabQuestion} from '../lab/labQuestionTransfer.js';
+ import {buildTagTrees} from '../lab/tagTreesGraph.js';
+ import {inspectNuclei} from '../lab/semanticNuclei.js';
+ import {inspectSemanticContract,inspectProposedSenses} from '../lab/semanticContract.js';
+@@ -8,14 +12,20 @@ import {SEMANTIC_EXAMPLES,runSemanticQuery,buildSemanticContext} from '../lab/se
+ import {TRANSITION_NOTES} from '../lab/semanticReview.js';
+ import {downloadJSON} from '../lab/session.js';
+ import {semanticDialogueBlocker,semanticHashStatus} from '../lab/semanticDialogueReadiness.js';
+-const get=async(url,signal)=>{const r=await fetch(url,{cache:'no-store',signal});if(!r.ok)throw Error(`${url}: HTTP ${r.status}`);return r.json();};
+ const manifest=m=>`<p><b>${esc(m.concepto)}${m.sentido?' #'+esc(m.sentido):''}</b>${m.sentido_candidato?' · candidato #'+esc(m.sentido_candidato):''} · ${m.expreso?'expreso':'implícito'}</p><p>${esc(m.determinacion)}</p>`;
+-function rowHtml(row,check){return `<article class="nuc-card"><h3>${esc(row.n.id)} · ${esc(row.n.unidad)}</h3><p>${esc(row.n.formulacion)}</p><small>${esc(row.n.voz)} · ${esc(row.n.estado)}</small>${row.m?manifest(row.m):''}${row.relacion?`${manifest(row.a)}<p><b>${esc(row.relacion.rel)}</b> → ${esc(row.relacion.familia)} · ${esc(row.relacion.voz)} · ${esc(row.relacion.estado)}</p>${manifest(row.b)}<p>${esc(row.relacion.justificacion)}</p>`:''}${row.transicion?`<p><b>Continuación editorial (no deducción):</b> ${esc(row.transicion.pregunta)}</p><p>${esc(row.s.id)} · ${esc(row.s.formulacion)}</p><p>${esc(row.transicion.justificacion)}</p>${row.nota_editorial?`<p><small>${esc(row.nota_editorial.movimiento)}: ${esc(row.nota_editorial.nota)}</small></p>`:''}`:''}<details><summary>Límites y evidencias</summary><p>${esc(row.n.limite)}</p>${row.s?`<p>${esc(row.s.limite)}</p>`:''}${[...row.evidencias,...(row.evidencias_destino||[])].map(e=>{const p=check.paragraphs.get(e.parrafo_local);return `<details><summary>${esc(e.uid)} · EN I · ${esc(e.subunidad)} · §${esc(e.parrafo_local)}</summary><p lang="grc">${esc(e.gr_ancla)}</p><p>Contexto bilingüe del párrafo completo:</p><p>${esc(p.es)}</p><p lang="grc">${esc(p.gr)}</p></details>`}).join('')}</details></article>`;}
++function rowHtml(row,check){return `<article class="nuc-card"><h3>${esc(row.n.id)} · ${esc(row.n.unidad)}</h3><p>${esc(row.n.formulacion)}</p><small>${esc(row.n.voz)} · ${esc(row.n.estado)}</small>${row.m?manifest(row.m):''}${row.relacion?`${manifest(row.a)}<p><b>${esc(row.relacion.rel)}</b> → ${esc(row.relacion.familia)} · ${esc(row.relacion.voz)} · ${esc(row.relacion.estado)}</p>${manifest(row.b)}<p>${esc(row.relacion.justificacion)}</p>`:''}${row.transicion?`<p><b>Continuación editorial (no deducción):</b> ${esc(row.transicion.pregunta)}</p><p>${esc(row.s.id)} · ${esc(row.s.formulacion)}</p><p>${esc(row.transicion.justificacion)}</p>${row.nota_editorial?`<p><small>${esc(row.nota_editorial.movimiento)}: ${esc(row.nota_editorial.nota)}</small></p>`:''}`:''}<details><summary>Límites y evidencias</summary><p>${esc(row.n.limite)}</p>${row.s?`<p>${esc(row.s.limite)}</p>`:''}${[...row.evidencias,...(row.evidencias_destino||[])].map(e=>{const p=check.paragraphs.get(e.parrafo_local);return `<details><summary>${esc(e.uid)} · EN I · ${esc(e.subunidad)} · §${esc(e.parrafo_local)}</summary><p lang="grc">${esc(e.gr_ancla)}</p><p>Contexto bilingüe del párrafo completo:</p>${renderBilingualEvidence(p)}</details>`}).join('')}</details></article>`;}
+ export function createLabSemanticQueryView(){
+- const el=document.createElement('div');el.className='scrollable has-scroll nuc-view';const abort=new AbortController();let disposed=false,data=null,result=null,busy=false,loadState='loading',loadError='';
++ const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view';const abort=new AbortController();let disposed=false,data=null,result=null,busy=false,loadState='loading',loadError='';
+  if(!document.querySelector('link[data-nuclei-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-nuclei-n1u1935c.css';css.dataset.nucleiStyles='1';document.head.appendChild(css);}
+- el.innerHTML=`<main class="nuc-inner"><nav><a href="#/lab">← Laboratorio</a> · <a href="#/lab/nucleos">Articulaciones semánticas</a></nav><h1>Consultas semánticas · N1-U.19.3.6b.1</h1><p>Subconjunto de Cypher de solo lectura. Las consultas son locales; el diálogo llama a OpenRouter solo si lo solicitás. Conserva las voces y los estados editoriales.</p><p data-status role="status">Cargando datos activos…</p><section class="nuc-card"><label>Ejemplos <select data-example>${SEMANTIC_EXAMPLES.map(([name],i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select></label><p><label>Patrón de consulta<br><textarea data-query rows="5" maxlength="1500" spellcheck="false" style="width:100%">${esc(SEMANTIC_EXAMPLES[0][1])}</textarea></label></p><button type="button" data-run disabled>Consultar</button><p role="alert" data-error></p></section><section data-results aria-live="polite"></section><section class="nuc-card"><h2>Dialogar con las articulaciones</h2><p>Escribí tu pregunta. Podés dialogar sobre una consulta que hayas ejecutado o pedir al modelo que elija un patrón. El servidor verifica nuevamente los datos antes de generar la respuesta.</p><label>Pregunta del interlocutor<textarea data-question aria-describedby="semantic-dialogue-readiness" rows="3" maxlength="1000" style="width:100%"></textarea></label><p id="semantic-dialogue-readiness" data-readiness role="status">Cargando y verificando el corpus…</p><p><button type="button" data-dialogue>Dialogar con esta consulta</button> <button type="button" data-auto>Elegir consulta y dialogar</button></p><p class="nuc-note">OpenRouter: una llamada en modo manual, hasta dos en automático. La pregunta y el contexto recuperado se envían al proveedor; el registro editorial existente puede guardar la interacción si está habilitado.</p><p role="status" data-dialogue-status aria-live="polite"></p><section data-answer aria-live="polite"></section><details><summary>Expediente técnico (opcional)</summary><p>Exportación JSON local para revisión; no genera una respuesta ni se envía al proveedor.</p><button type="button" data-export disabled>Exportar contexto JSON</button><p role="status" data-export-status></p></details></section></main>`;
++ el.innerHTML=`<main class="nuc-inner"><nav><a href="#/lab">← Laboratorio</a> · <a href="#/lab/nucleos">Articulaciones semánticas</a></nav>${controlesTamanoLector()}<h1>Consultas semánticas · N1-U.20.3a</h1><p>Subconjunto de Cypher de solo lectura. Las consultas son locales; el diálogo llama a OpenRouter solo si lo solicitás. Conserva las voces y los estados editoriales.</p><p data-status role="status">Cargando datos activos…</p><section class="nuc-card"><label>Ejemplos <select data-example>${SEMANTIC_EXAMPLES.map(([name],i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select></label><p><label>Patrón de consulta<br><textarea data-query rows="5" maxlength="1500" spellcheck="false" style="width:100%">${esc(SEMANTIC_EXAMPLES[0][1])}</textarea></label></p><button type="button" data-run disabled>Consultar</button><p role="alert" data-error></p></section><section data-results aria-live="polite"></section><section class="nuc-card"><h2>Dialogar con las articulaciones</h2><p>Escribí tu pregunta. Podés dialogar sobre una consulta que hayas ejecutado o pedir al modelo que elija un patrón. El servidor verifica nuevamente los datos antes de generar la respuesta.</p><label>Pregunta del interlocutor<textarea data-question aria-describedby="semantic-dialogue-readiness" rows="3" maxlength="1000" style="width:100%"></textarea></label><p id="semantic-dialogue-readiness" data-readiness role="status">Cargando y verificando el corpus…</p><p><button type="button" data-dialogue>Dialogar con esta consulta</button> <button type="button" data-auto>Elegir consulta y dialogar</button> <button type="button" data-transfer>Trasladar pregunta a Recuperación</button></p><p class="nuc-note">OpenRouter: una llamada en modo manual, hasta dos en automático. La pregunta y el contexto recuperado se envían al proveedor; el registro editorial existente puede guardar la interacción si está habilitado.</p><p role="status" data-dialogue-status aria-live="polite"></p><section data-answer aria-live="polite"></section><details><summary>Expediente técnico (opcional)</summary><p>Exportación JSON local para revisión; no genera una respuesta ni se envía al proveedor.</p><button type="button" data-export disabled>Exportar contexto JSON</button><p role="status" data-export-status></p></details></section></main>`;
+  const $=s=>el.querySelector(s);
++ const onFont=e=>actualizarLectura(el,e.detail?.value);
++ document.addEventListener('agora:reader-font-change',onFont);
++ el.querySelectorAll('[data-reader-font-step]').forEach(b=>b.addEventListener('click',()=>cambiarTamanoLector(el,Number(b.dataset.readerFontStep))));
++ actualizarLectura(el);
++ const draft=takeLabQuestion('consultas-semanticas');
++ if(draft){$('[data-question]').value=draft;$('[data-dialogue-status]').textContent='Pregunta trasladada. Revisala antes de generar una respuesta.';}
++ $('[data-transfer]').addEventListener('click',()=>{try{transferLabQuestion('consultas',$('[data-question]').value);}catch(e){$('[data-dialogue-status]').textContent=e.message;}});
+  const blocker=(automatic)=>semanticDialogueBlocker({loadState,loadError,data,result,automatic});
+  const updateReadiness=()=>{const reason=blocker(true),manual=blocker(false);$('[data-readiness]').textContent=reason|| (manual?'Corpus verificado. Modo automático disponible. Modo manual: '+manual:'Corpus verificado. Podés usar ambas modalidades.');$('[data-export]').disabled=busy||!!manual;};
+  const reset=()=>{result=null;$('[data-results]').innerHTML='';$('[data-answer]').innerHTML='';$('[data-dialogue-status]').textContent='';$('[data-error]').textContent='';$('[data-export-status]').textContent='';updateReadiness();};
+@@ -28,26 +38,24 @@ export function createLabSemanticQueryView(){
+   const reason=blocker(automatic);if(reason){$('[data-dialogue-status]').textContent=reason;return;}
+   const question=$('[data-question]').value.trim();if(!question){$('[data-dialogue-status]').textContent='Escribí una pregunta.';$('[data-question]').focus();return;}
+   if(!automatic){try{buildSemanticContext(result,data.check,question);}catch(e){$('[data-dialogue-status]').textContent=e.message;return;}}
+-  busy=true;const controls=['[data-example]','[data-query]','[data-run]','[data-question]','[data-dialogue]','[data-auto]','[data-export]'];const previous=controls.map(s=>$(s).disabled);controls.forEach(s=>$(s).disabled=true);
++  busy=true;const controls=['[data-example]','[data-query]','[data-run]','[data-question]','[data-dialogue]','[data-auto]','[data-transfer]','[data-export]'];const previous=controls.map(s=>$(s).disabled);controls.forEach(s=>$(s).disabled=true);
+   $('[data-answer]').innerHTML='';$('[data-dialogue-status]').textContent=automatic?'Seleccionando consulta y verificando evidencias…':'Reconstruyendo el contexto y generando respuesta…';
+   try{
+    const requestId=globalThis.crypto?.randomUUID?.()||`sem-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const response=await fetch('/api/llm/chat',{method:'POST',credentials:'same-origin',signal:abort.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'semantica',requestId,question,revision:data.options.revision,semanticHash:data.options.textHash,...(automatic?{}:{semanticQuery:result.query})})});
+    let answer;try{answer=await response.json();}catch{throw Error(`El servidor devolvió una respuesta no JSON (HTTP ${response.status}). Revisá que Express esté actualizado.`);}if(disposed)return;if(!response.ok)throw Error(`HTTP ${response.status}: ${answer.error||'No se pudo completar el diálogo.'}`);
+    const trace=answer.graphTrace;if(trace?.schema!=='agora.semantic-dialogue.v1'||!answer.answer)throw Error('Respuesta semántica incompleta.');
+-   $('[data-answer]').innerHTML=`<h3>Respuesta del interlocutor</h3><p class="nuc-note">Generada por ${esc(answer.model||'OpenRouter')}; no validada filosóficamente.${answer.incomplete?' Respuesta incompleta.':''}</p><div style="white-space:pre-wrap">${esc(answer.answer)}</div><details><summary>Consulta y fuentes utilizadas (${esc(answer.sources?.length||0)})</summary><pre style="white-space:pre-wrap">${esc(trace.consulta)}</pre><p>${esc(trace.filas)} de ${esc(trace.total)} filas · ${esc(trace.modo)}</p>${(answer.sources||[]).map(p=>`<details><summary>[${esc(p.label)}] ${esc(p.reference)}</summary><p>${esc(p.es)}</p><p lang="grc">${esc(p.gr)}</p></details>`).join('')}</details>`;
++   $('[data-answer]').innerHTML=`<h3>Respuesta del interlocutor</h3><p class="nuc-note">Generada por ${esc(answer.model||'OpenRouter')}; no validada filosóficamente.${answer.incomplete?' Respuesta incompleta.':''}</p><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${renderLLMMarkdown(answer.answer)}</div></div><details><summary>Consulta y fuentes utilizadas (${esc(answer.sources?.length||0)})</summary><pre style="white-space:pre-wrap">${esc(trace.consulta)}</pre><p>${esc(trace.filas)} de ${esc(trace.total)} filas · ${esc(trace.modo)}</p>${(answer.sources||[]).map(renderSemanticSource).join('')}</details>`;
++   bindSemanticCitations($('[data-answer]'));
+    $('[data-dialogue-status]').textContent=`Consulta terminada. ${Number.isInteger(answer.remaining)?'Generaciones restantes: '+answer.remaining+'.':''}`;
+   }catch(e){if(!disposed)$('[data-dialogue-status]').textContent=e.message;}finally{busy=false;if(!disposed){controls.forEach((s,i)=>$(s).disabled=previous[i]);updateReadiness();}}
+  }
+  $('[data-dialogue]').addEventListener('click',()=>dialogue(false));$('[data-auto]').addEventListener('click',()=>dialogue(true));
+  $('[data-question]').addEventListener('input',()=>{$('[data-answer]').innerHTML='';$('[data-dialogue-status]').textContent='';});
+- Promise.all([get('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),get('/api/labo/lectura',abort.signal)]).then(([pilot,lectura])=>{
++ Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal)]).then(([pilot,{lectura,book}])=>{
+   if(disposed)return;
+   // El texto y el hash proceden de la misma instantánea que usa el backend LLM.
+   // No depender de Web Crypto (no disponible en HTTP sobre IP de red local).
+-  if(typeof lectura.txt!=='string'||!lectura.txt.trim())throw Error('La API de lectura no devolvió el texto bilingüe.');
+-  const book=parseBook(lectura.txt),ids=book.chapters.flatMap(c=>c.paragraphs.map(p=>p.number));
+-  if(new Set(ids).size!==ids.length)throw Error('Identidad de párrafo ambigua en el Libro I.');
+   const graph=buildTagTrees(lectura);
+   const subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));
+   const check=inspectNuclei(pilot,graph,book,subs);
+@@ -60,5 +68,5 @@ export function createLabSemanticQueryView(){
+   $('[data-status]').textContent=`Referencias verificadas en párrafo. ${lectura.revision===pilot.revision_catalogo?'Revisión original.':'Revisión activa distinta de la histórica.'} ${semanticHashStatus(data)||'SHA-256 del servidor coincide con el catálogo.'}`;
+   $('[data-run]').disabled=false;updateReadiness();
+  }).catch(e=>{if(!disposed){loadState='error';loadError=e.message;$('[data-status]').textContent=e.message;updateReadiness();}});
+- return {el,destroy(){disposed=true;abort.abort();}};
++ return {el,destroy(){disposed=true;abort.abort();document.removeEventListener('agora:reader-font-change',onFont);}};
+ }
+diff --git a/public/scripts/check-n1u20.3a.mjs b/public/scripts/check-n1u20.3a.mjs
+new file mode 100644
+index 0000000..8475b6a
+--- /dev/null
++++ b/public/scripts/check-n1u20.3a.mjs
+@@ -0,0 +1,37 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {loadLabCorpus} from '../js/lab/labCorpus.js';
++import {queueLabQuestion,takeLabQuestion} from '../js/lab/labQuestionTransfer.js';
++import {renderBilingualEvidence,renderSemanticSource} from '../js/lab/evidencePresentation.js';
++const raw='1\n{"parrafo_nro":1}\nEl bien.\nἀγαθόν.';
++const response = data => async () => ({ok:true,json:async()=>data});
++test('texto, revisión y hash pertenecen a la misma respuesta; sin segunda API',async()=>{
++ const signal=new AbortController().signal; const data={revision:'rev',txt:raw,sha256_texto:'hash'}; const calls=[];
++ const {lectura,book}=await loadLabCorpus(signal,async(url,opts)=>{calls.push([url,opts]);return {ok:true,json:async()=>data};});
++ assert.deepEqual(calls,[['/api/labo/lectura',{cache:'no-store',signal}]]); assert.equal(lectura,data); assert.equal(book.chapters[0].paragraphs[0].gr,'ἀγαθόν.');
++});
++test('no hay caché de cliente entre aperturas',async()=>{
++ const a=await loadLabCorpus(null,response({revision:'a',txt:raw}));const b=await loadLabCorpus(null,response({revision:'b',txt:raw.replace('El bien.','Otro texto.')}));
++ assert.notEqual(a.lectura.revision,b.lectura.revision);assert.notEqual(a.book.chapters[0].paragraphs[0].es,b.book.chapters[0].paragraphs[0].es);
++});
++test('sin fallback si falta revisión, texto, párrafo o la API falla',async()=>{
++ for(const data of [{txt:raw},{revision:'a'},{revision:'a',txt:'1'},{revision:'a',txt:raw+'\n'+raw.split('\n').slice(1).join('\n')},{revision:'a',txt:'1\n{"parrafo_nro":1}\nEl bien.'}])await assert.rejects(loadLabCorpus(null,response(data)));
++ await assert.rejects(loadLabCorpus(null,async()=>({ok:false,status:503})),/503/);
++ await assert.rejects(loadLabCorpus(null,async()=>{throw new DOMException('Cancelado','AbortError');}),{name:'AbortError'});
++});
++test('traslado explícito de un borrador al destino; una sola entrega',()=>{
++ queueLabQuestion('consultas-semanticas','  ¿Qué es λόγος?  ');assert.equal(takeLabQuestion('consultas'),null);assert.equal(takeLabQuestion('consultas-semanticas'),'¿Qué es λόγος?');assert.equal(takeLabQuestion('consultas-semanticas'),null);
++ queueLabQuestion('consultas','otra');assert.equal(takeLabQuestion('consultas'),'otra');
++});
++test('rechaza destino, vacío y exceso de longitud sin truncar',()=>{
++ for(const [target,q] of [['chat','hola'],['consultas',' '],['consultas-semanticas','a'.repeat(1001)]]) assert.throws(()=>queueLabQuestion(target,q));
++ assert.equal(takeLabQuestion('consultas-semanticas'),null);
++});
++test('evidencia bilingüe escapada, etiquetas de lengua y sin pérdida de texto',()=>{
++ const s=renderBilingualEvidence({es:'<script>mal</script>\nTexto',gr:'λόγος & ἔργον'});
++ assert.ok(s.includes('&lt;script&gt;mal&lt;/script&gt;\nTexto'));assert.ok(s.includes('λόγος &amp; ἔργον'));assert.ok(s.includes('lang="grc"'));assert.ok(!s.includes('<script>'));assert.match(renderBilingualEvidence({es:'solo'}),/incompleto/);
++});
++test('la cita solo acepta identificadores E-numéricos y conserva referencia y recorte',()=>{
++ const s=renderSemanticSource({label:'E2',reference:'EN I · 1098a7',title:'Párrafo',es:'Texto',gr:'λόγος',truncated:true});assert.match(s,/data-semantic-source="E2"/);assert.match(s,/1098a7/);assert.match(s,/recortado/);
++ assert.doesNotMatch(renderSemanticSource({label:'E2" onclick="evil()',reference:'x',es:'a',gr:'α'}),/data-semantic-source|onclick/);
++});
+diff --git a/test/browser/n1u20.1-styles.py b/test/browser/n1u20.1-styles.py
+index a789a6d..3998b21 100644
+--- a/test/browser/n1u20.1-styles.py
++++ b/test/browser/n1u20.1-styles.py
+@@ -53,10 +53,10 @@ with sync_playwright() as p:
+                     const end=e=>{const r=box(e),s=getComputedStyle(e);return r.right-parseFloat(s.paddingRight)-parseFloat(s.borderRightWidth);};
+                     const start=e=>{const r=box(e),s=getComputedStyle(e);return r.left+parseFloat(s.paddingLeft)+parseFloat(s.borderLeftWidth);};
+                     const intrinsic=e=>{const range=document.createRange();range.selectNodeContents(e);const s=getComputedStyle(e);return range.getBoundingClientRect().width+parseFloat(s.paddingLeft)+parseFloat(s.paddingRight)+parseFloat(s.borderLeftWidth)+parseFloat(s.borderRightWidth);};
+-                    return {gap:end(content)-box(bot).right,labGap:end(lab)-box(a).right,userEnd:end(content)-box(user).right,labUserEnd:box(document.querySelector('.lq-question')).right-box(q).right,short:box(user).width,available:end(content)-start(content),labShort:box(q).width,labAvailable:box(document.querySelector('.lq-question')).width,labIntrinsic:intrinsic(q),userIntrinsic:intrinsic(user)};
++                    return {gap:end(content)-box(bot).right,labGap:end(lab)-box(a).right,userStart:box(user).left-start(content),labUserStart:box(q).left-box(document.querySelector('.lq-question')).left,botStart:box(bot).left-start(content),labBotStart:box(a).left-start(lab),short:box(user).width,available:end(content)-start(content),labShort:box(q).width,labAvailable:box(document.querySelector('.lq-question')).width,labIntrinsic:intrinsic(q),userIntrinsic:intrinsic(user)};
+                 }""")
+                 assert abs(widths['gap']-5)<1 and abs(widths['labGap']-5)<1,widths
+-                assert abs(widths['userEnd'])<1 and abs(widths['labUserEnd'])<1,widths
++                assert all(abs(widths[k])<1 for k in ('userStart','labUserStart','botStart','labBotStart')),widths
+                 assert widths['short']<widths['available'] and widths['labShort']<widths['labAvailable'],widths
+                 assert abs(widths['short']-widths['userIntrinsic'])<1,widths
+                 assert abs(widths['labShort']-widths['labIntrinsic'])<1,widths
+diff --git a/test/browser/n1u20.3a-semantic.py b/test/browser/n1u20.3a-semantic.py
+new file mode 100644
+index 0000000..7ea28c6
+--- /dev/null
++++ b/test/browser/n1u20.3a-semantic.py
+@@ -0,0 +1,64 @@
++# Prueba opcional de navegador. Requiere Python + Playwright + Chromium.
++# No usa red, MariaDB, Express ni OpenRouter; las API y los validadores son dobles de prueba.
++import os
++from playwright.sync_api import sync_playwright, expect
++from pathlib import Path
++import json, hashlib
++ROOT=Path(__file__).resolve().parents[2]/'public'
++raw='1\n{"parrafo_nro":27}\nRazón.\nλόγος\n'
++hash_=hashlib.sha256(raw.encode()).hexdigest()
++e={'obra':'EN','libro':1,'unidad':'ergon','subunidad':'1098a16-18','parrafo_local':27,'gr_ancla':'λόγος'}
++m={'id':'razon','concepto':'estatico:logos','sentido':'razon','expreso':True,'evidencia':0,'determinacion':'Razón'}
++n={'id':'n04','unidad':'ergon','formulacion':'Actividad excelente','voz':'nuestra','estado':'propuesto','limite':'No deducir equivalencias.','evidencias':[e],'manifestaciones':[m],'relaciones':[]}
++pilot={'nucleos':[n],'transiciones':[],'familias_relacion':{},'revision_catalogo':'historica','texto':{'archivo':'EN_libro1_v8.txt','sha256':hash_},'estado':'propuesto','incremento':'N1-U.19.3.5e','propuestas_sentidos':[]}
++lectura={'revision':'rev','txt':raw,'sha256_texto':hash_,'tags':{'unidades':[]}}
++stubs={
++
++
++ '/js/lab/tagTreesGraph.js':"export const buildTagTrees=l=>({issues:l.testIssues||[]});",
++ '/js/lab/semanticNuclei.js':"export const inspectNuclei=(p,g,b)=>({issues:[],nodes:new Map(p.nucleos.map(n=>[n.id,n])),concepts:new Map([['estatico:logos',{uid:'estatico:logos',id:'logos',label:'Lógos'}]]),paragraphs:new Map(b.chapters[0].paragraphs.map(p=>[p.number,p]))});",
++ '/js/lab/semanticContract.js':"export const inspectSemanticContract=()=>[];const inspectProposedSenses=()=>[];",
++ '/js/lab/semanticHorizon.js':"export const inspectHorizons=()=>[];",
++ '/js/lab/semanticReview.js':"export const TRANSITION_NOTES={};",
++ '/js/lab/session.js':"export const downloadJSON=()=>{};",
++}
++import re
++# Browser's DOM is real; fetch and source validators are simulated.
++with sync_playwright() as pw:
++ browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True)
++ page=browser.new_page(); errors=[]; page.on('pageerror',lambda e: errors.append(str(e)))
++ page.set_content('<!doctype html><html><body></body></html>')
++ page.evaluate("""()=>{Object.defineProperty(globalThis,'crypto',{value:{},configurable:true});window.posts=[];window.fetch=async(url,opts={})=>{if(url==='/api/labo/lectura')return new Response(JSON.stringify(window.testState.lectura));if(url.startsWith('/lab/'))return new Response(JSON.stringify(window.testPilot));if(url==='/api/llm/chat'){const payload=JSON.parse(opts.body);window.posts.push(payload);const status=window.testState.post_status;if(status!==200)return new Response(JSON.stringify({error:'Modelo no disponible'}),{status});return new Response(JSON.stringify({answer:'**Explicación de prueba** [E1] y [E99]. `<script> [E1]`',model:'simulado',remaining:5,sources:[{label:'E1',reference:'EN I · 1098a7',es:'Razón.',gr:'λόγος'}],graphTrace:{schema:'agora.semantic-dialogue.v1',consulta:payload.semanticQuery||'consulta automática',filas:1,total:1,modo:payload.semanticQuery?'manual':'automatico'}}));}throw Error('URL inesperada: '+url);};}""")
++ bundle='\n'.join(stubs.values())+'\n'+'\n'.join(((ROOT/p).read_text().split('\nfunction languageIndex(',1)[0] if p=='js/reader/text.js' else (ROOT/p).read_text()) for p in ['shared/escape-html.js','js/reader/text.js','js/lab/semanticQuery.js','js/lab/semanticDialogueReadiness.js','js/lab/labCorpus.js','js/lab/labQuestionTransfer.js','js/lab/evidencePresentation.js','js/lab/llmMarkdown.js','js/reader/fontPreferences.js','js/views/labSemanticQueryView.js'])
++ bundle=re.sub(r'^export ', '', re.sub(r'^import .*?;\s*$', '',bundle, flags=re.M), flags=re.M)
++ page.add_script_tag(content='(()=>{'+bundle+'\nwindow.queueDraft=queueLabQuestion;window.takeDraft=takeLabQuestion;window.mountTest=()=>{window.testView?.destroy();window.testView=createLabSemanticQueryView();document.body.replaceChildren(window.testView.el);};})();')
++ state={'lectura':lectura,'post_status':200}
++ def load():
++  page.evaluate('([state,pilot])=>{window.testState=state;window.testPilot=pilot;window.mountTest();}',[state,pilot]);expect(page.locator('[data-status]')).not_to_have_text('Cargando datos activos…')
++ def posts():return page.evaluate('window.posts')
++ def click(s):page.locator(s).click()
++ def status(t):expect(page.locator('[data-dialogue-status]')).to_contain_text(t)
++ load(); assert page.evaluate('!crypto.subtle'); print('Ausencia de Web Crypto simulada')
++ expect(page.locator('[data-readiness]')).to_contain_text('automático disponible'); assert page.locator('[data-dialogue]').count()==page.locator('[data-auto]').count()==1
++ click('[data-auto]');status('Escribí una pregunta');assert len(posts())==0;print('PASS pregunta vacía visible')
++ page.locator('[data-question]').fill('¿Qué significa lógos?');click('[data-dialogue]');status('Ejecutá primero');assert len(posts())==0;print('PASS manual sin consulta visible')
++ click('[data-auto]');status('Consulta terminada');assert len(posts())==1 and 'semanticQuery' not in posts()[0] and posts()[0]['semanticHash']==hash_;expect(page.locator('[data-answer]')).to_contain_text('Explicación de prueba');print('PASS automático envía POST y muestra respuesta')
++ click('[data-run]');expect(page.locator('[data-results]')).to_contain_text('1 de 1 resultados');click('[data-dialogue]');status('Consulta terminada');assert len(posts())==2 and posts()[1]['semanticQuery'].startswith('MATCH');print('PASS manual envía POST y muestra respuesta')
++ state['post_status']=503;page.evaluate('window.testState.post_status=503');click('[data-auto]');status('HTTP 503: Modelo no disponible');assert page.locator('[data-auto]').is_enabled();print('PASS error de servidor visible, botones recuperados')
++ state['lectura']={**lectura,'sha256_texto':'f'*64};load();expect(page.locator('[data-readiness]')).to_contain_text('difiere');click('[data-auto]');status('No se enviará al LLM');assert len(posts())==3;print('PASS hash diferente bloquea POST con diagnóstico')
++ state['lectura']={k:v for k,v in lectura.items() if k!='sha256_texto'};load();click('[data-auto]');status('Reiniciá Express');assert len(posts())==3;print('PASS servidor antiguo diagnosticado')
++ state['lectura']={**lectura,'testIssues':[{'id':'bad'}]};load();click('[data-auto]');status('incidencias de integridad');assert len(posts())==3;print('PASS incidencias bloquean POST con diagnóstico')
++ state['lectura']=lectura;state['post_status']=200;load()
++ page.evaluate("queueDraft('consultas-semanticas','¿Qué es el bien?')");load();expect(page.locator('[data-question]')).to_have_value('¿Qué es el bien?');assert len(posts())==3
++ click('[data-auto]');status('Consulta terminada');assert len(posts())==4
++ expect(page.locator('[data-semantic-answer-text] strong')).to_have_text('Explicación de prueba')
++ assert page.locator('button.agora-citation').count()==1
++ assert page.locator('[data-semantic-answer-text] code').inner_text()=='<script> [E1]'
++ click('button.agora-citation');assert page.locator('[data-semantic-source=E1]').evaluate('(e)=>e.open && e.parentElement.open')
++ expect(page.locator('[data-semantic-source=E1] [lang=grc]')).to_have_text('λόγος')
++ click('[data-reader-font-step="2"]');expect(page.locator('[data-reader-font-value]')).to_have_text('20 px')
++ assert page.locator('.semantic-query-view').evaluate("e=>e.style.getPropertyValue('--agora-reader-font-size')")=='20px'
++ click('[data-transfer]');assert page.evaluate("location.hash")=='#/lab/consultas';assert page.evaluate("takeDraft('consultas')")=='¿Qué es el bien?';assert len(posts())==4
++ print('PASS borrador, Markdown seguro, cita local, tipografía y transferencia sin generación adicional')
++ assert not errors,errors
++ browser.close()
+diff --git a/public/js/views/labTreesView.js b/public/js/views/labTreesView.js
+--- a/public/js/views/labTreesView.js
++++ b/public/js/views/labTreesView.js
+@@ -1,8 +1,7 @@
+ import { esc } from '../ui.js';
+-import { parseBook } from '../reader/text.js';
++import { fetchLabJSON, loadLabCorpus } from '../lab/labCorpus.js';
+ import { buildEvidenceDocuments, buildSheetLinks } from '../../labo/js/vectorial-engine.js';
+ import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
+ import { CONCEPTS, buildTree } from '../lab/conceptTrees.js';
+ import { mountTagTrees } from './tagTreesPanel.js';
+-const json=async(url,signal)=>{const r=await fetch(url,{cache:'no-store',signal});if(!r.ok)throw Error(`${url}: HTTP ${r.status}`);return r.json();};
+ const link=f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.title)}</a>`;
+@@ -24,3 +23,3 @@
+  el.addEventListener('change',change);el.addEventListener('click',click);
+- Promise.all([json('/api/labo/lectura',abort.signal),fetch('/api/texto/EN_libro1_v8.txt',{cache:'no-store',signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Texto bilingüe no disponible');return r.text();}),...['n1u5-fichas-explicativas','n1u6-puentes-explicativos','n1u7-fichas-red-piloto'].map(n=>json(`/lab/${n}.json`,abort.signal).catch(()=>null))]).then(([lectura,raw,f5,f6,f7])=>{if(destroyed)return;const corpus=buildEvidenceDocuments(lectura,parseBook(raw));const ready=!!lectura.revision&&[f5,f6,f7].every(f=>f?.fuente?.revision===lectura.revision);data={lectura,docs:corpus.documents,revision:lectura.revision,ready,links:ready?buildSheetLinks([f5,f7],f6):new Map()};render();}).catch(e=>{if(!destroyed)el.innerHTML=`<div class="esfinge-inner"><a href="#/lab">← Laboratorio</a><p role="alert">${esc(e.message)}</p></div>`;});
++ Promise.all([loadLabCorpus(abort.signal),...['n1u5-fichas-explicativas','n1u6-puentes-explicativos','n1u7-fichas-red-piloto'].map(n=>fetchLabJSON(`/lab/${n}.json`,abort.signal).catch(()=>null))]).then(([{lectura,book},f5,f6,f7])=>{if(destroyed)return;const corpus=buildEvidenceDocuments(lectura,book);const ready=!!lectura.revision&&[f5,f6,f7].every(f=>f?.fuente?.revision===lectura.revision);data={lectura,docs:corpus.documents,revision:lectura.revision,ready,links:ready?buildSheetLinks([f5,f7],f6):new Map()};render();}).catch(e=>{if(!destroyed)el.innerHTML=`<div class="esfinge-inner"><a href="#/lab">← Laboratorio</a><p role="alert">${esc(e.message)}</p></div>`;});
+  return {el,destroy(){destroyed=true;unmount?.();abort.abort();el.removeEventListener('change',change);el.removeEventListener('click',click);}};
+diff --git a/public/js/views/labNucleiView.js b/public/js/views/labNucleiView.js
+--- a/public/js/views/labNucleiView.js
++++ b/public/js/views/labNucleiView.js
+@@ -4,7 +4,6 @@
+ import {esc} from '../ui.js';
+-import {parseBook} from '../reader/text.js';
++import {fetchLabJSON,loadLabCorpus} from '../lab/labCorpus.js';
+ import {buildTagTrees} from '../lab/tagTreesGraph.js';
+ import {inspectNuclei,continuations,anchorMarkup} from '../lab/semanticNuclei.js';
+ import {controlesTamanoLector,actualizarLectura,cambiarTamanoLector} from '../reader/fontPreferences.js';
+-const get=async(url,signal,json=true)=>{const r=await fetch(url,{cache:'no-store',signal});if(!r.ok)throw Error(`${url}: HTTP ${r.status}`);return json?r.json():r.text();};
+ const button=(id,label,attr='data-nucleus')=>`<button type="button" ${attr}="${esc(id)}">${esc(label)}</button>`;
+@@ -26,3 +25,3 @@
+  el.addEventListener('click',click);el.addEventListener('change',change);const font=e=>actualizarLectura(el,e.detail?.value);document.addEventListener('agora:reader-font-change',font);
+- Promise.all([get('/lab/n1u1935e-nucleos-semanticos.json',controller.signal),get('/api/labo/lectura',controller.signal),get('/api/texto/EN_libro1_v8.txt',controller.signal,false)]).then(([p,lectura,raw])=>{if(destroyed)return;pilot=p;revision=lectura.revision;const subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));const contract=inspectSemanticContract(p);if(contract.length)throw Error("Contrato semántico inválido: "+contract.map(x=>x.id+": "+x.message).join("; "));const graph=buildTagTrees(lectura);check=inspectNuclei(p,graph,parseBook(raw),subs);check.issues.push(...inspectHorizons(p));for(const s of inspectProposedSenses(p,graph))if(s.estado!=="propuesto")check.issues.push({id:s.id,message:s.estado});if(!p.recorridos?.length||p.recorridos.some(r=>!check.nodes.has(r.orden?.[0])))throw Error('Recorridos piloto incompletos');route=p.recorridos[0].id;history=[p.recorridos[0].orden[0]];render();}).catch(e=>{if(!destroyed)el.innerHTML=shell(`<p role="alert">${esc(e.message)}</p>`);});
++ Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',controller.signal),loadLabCorpus(controller.signal)]).then(([p,{lectura,book}])=>{if(destroyed)return;pilot=p;revision=lectura.revision;const subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));const contract=inspectSemanticContract(p);if(contract.length)throw Error("Contrato semántico inválido: "+contract.map(x=>x.id+": "+x.message).join("; "));const graph=buildTagTrees(lectura);check=inspectNuclei(p,graph,book,subs);check.issues.push(...inspectHorizons(p));for(const s of inspectProposedSenses(p,graph))if(s.estado!=="propuesto")check.issues.push({id:s.id,message:s.estado});if(!p.recorridos?.length||p.recorridos.some(r=>!check.nodes.has(r.orden?.[0])))throw Error('Recorridos piloto incompletos');route=p.recorridos[0].id;history=[p.recorridos[0].orden[0]];render();}).catch(e=>{if(!destroyed)el.innerHTML=shell(`<p role="alert">${esc(e.message)}</p>`);});
+  return {el,destroy(){destroyed=true;controller.abort();el.removeEventListener('click',click);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
+diff --git a/public/js/views/labConsultaView.js b/public/js/views/labConsultaView.js
+--- a/public/js/views/labConsultaView.js
++++ b/public/js/views/labConsultaView.js
+@@ -4,3 +4,5 @@
+ import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
+-import { parseBook } from '../reader/text.js';
++import { fetchLabJSON, loadLabCorpus } from '../lab/labCorpus.js';
++import { renderBilingualEvidence } from '../lab/evidencePresentation.js';
++import { takeLabQuestion, transferLabQuestion } from '../lab/labQuestionTransfer.js';
+ import { buildEvidenceDocuments, buildSheetLinks, makeIndex, searchIndex, categoryChoices } from '../../labo/js/vectorial-engine.js';
+@@ -37,16 +39,10 @@
+ 
+-async function fetchJSON(url, signal) {
+-  const response = await fetch(url,{cache:'no-store',signal});
+-  if(!response.ok) throw Error(`${url}: HTTP ${response.status}`);
+-  return response.json();
+-}
+ async function loadData(signal) {
+-  const [lectura,raw,f5,f6,f7] = await Promise.all([
+-    fetchJSON('/api/labo/lectura',signal),
+-    fetch('/api/texto/EN_libro1_v8.txt',{cache:'no-store',signal}).then(r=>{if(!r.ok)throw Error('Texto bilingüe no disponible.');return r.text();}),
+-    fetchJSON('/lab/n1u5-fichas-explicativas.json',signal).catch(()=>null),
+-    fetchJSON('/lab/n1u6-puentes-explicativos.json',signal).catch(()=>null),
+-    fetchJSON('/lab/n1u7-fichas-red-piloto.json',signal).catch(()=>null),
++  const [{lectura,book},f5,f6,f7] = await Promise.all([
++    loadLabCorpus(signal),
++    fetchLabJSON('/lab/n1u5-fichas-explicativas.json',signal).catch(()=>null),
++    fetchLabJSON('/lab/n1u6-puentes-explicativos.json',signal).catch(()=>null),
++    fetchLabJSON('/lab/n1u7-fichas-red-piloto.json',signal).catch(()=>null),
+   ]);
+-  const corpus=buildEvidenceDocuments(lectura,parseBook(raw));
++  const corpus=buildEvidenceDocuments(lectura,book);
+   const index=makeIndex(corpus.documents);
+@@ -195,4 +191,4 @@
+           ${m.fichas?.length&&m.mode!=='cypher'?`<details><summary>${m.fichas.length} fichas explicativas relacionadas (interpretación editorial)</summary>${m.fichas.map(f=>`<div class="lq-source"><strong>${data.sheets.has(f.id)?`<a href="${esc(data.sheets.get(f.id).url)}">${esc(f.title)}</a>`:esc(f.title)}</strong> · <small>${esc(f.estado)}</small><p>${esc(f.introduccion)}</p></div>`).join('')}</details>`:''}
+-          ${m.sources?.length?`<details><summary>${m.sources.length} fuentes verificadas</summary>${m.sources.map((src,k)=>`<div class="lq-source"><b>[${esc(src.label||`E${k+1}`)}] ${esc(src.reference)} · ${esc(src.title)}</b>${src.origin?` <small>${esc(src.origin)}${src.truncated?' · fragmento recortado':''}</small>`:''}<p>${esc(src.es)}</p><p lang="grc">${esc(src.gr)}</p></div>`).join('')}</details>`:''}
++          ${m.sources?.length?`<details><summary>${m.sources.length} fuentes verificadas</summary>${m.sources.map((src,k)=>`<div class="lq-source"><b>[${esc(src.label||`E${k+1}`)}] ${esc(src.reference)} · ${esc(src.title)}</b>${src.origin?` <small>${esc(src.origin)}${src.truncated?' · fragmento recortado':''}</small>`:''}${renderBilingualEvidence(src)}</div>`).join('')}</details>`:''}
+           ${m.promptVersion?'<p class="lq-hint">Respuesta generada, no validada editorialmente.</p>':''}
+         </div>
+@@ -207,3 +203,3 @@
+         <div class="lq-actions"><button type="submit" class="lq-primary" ${llm.pending||!status?.configured||status?.remaining===0?'disabled':''}>${llm.pending?'Generando…':'Enviar pregunta · 1 crédito'}</button>
+-        <button type="button" data-llm-status ${llm.pending?'disabled':''}>Actualizar cupo</button></div>
++        <button type="button" data-llm-status ${llm.pending?'disabled':''}>Actualizar cupo</button> <button type="button" data-transfer-semantic ${llm.pending?'disabled':''}>Trasladar pregunta a Consultas semánticas</button></div>
+       </form>
+@@ -315,3 +311,4 @@
+     el.querySelector('[data-llm-status]')?.addEventListener('click',()=>{state.llm.error='';loadLLMStatus();});
+     el.querySelector('[data-llm-sources-clear]')?.addEventListener('click',()=>{rememberFields();state.llm.selected=[];render();});
++    el.querySelector('[data-transfer-semantic]')?.addEventListener('click',()=>{rememberFields();try{transferLabQuestion('consultas-semanticas',state.llm.question);}catch(e){state.llm.error=e.message;render();}});
+     el.querySelectorAll('[data-tag]').forEach(input=>input.addEventListener('change',()=>{
+@@ -338,3 +335,3 @@
+   }
+-  loadData(abort.signal).then(d=>{if(destroyed)return;data=d;render();}).catch(error=>{
++  loadData(abort.signal).then(d=>{if(destroyed)return;data=d;const draft=takeLabQuestion('consultas');if(draft){state.mode='llm';state.llm.question=draft;}render();if(draft)loadLLMStatus();}).catch(error=>{
+     if(destroyed)return;el.innerHTML=`<div class="lq-inner" role="alert"><a href="#/lab">← Laboratorio</a><h2>No se pudo preparar el experimento</h2><p>${esc(error.message)}</p></div>`;
+diff --git a/public/js/views/labOrientadorView.js b/public/js/views/labOrientadorView.js
+--- a/public/js/views/labOrientadorView.js
++++ b/public/js/views/labOrientadorView.js
+@@ -1,4 +1,5 @@
+ import { esc } from '../ui.js';
+ import { iniciarOrientacion, siguientePregunta, responderOrientacion, cerrarOrientacion, resumenOrientacion, buscarConceptos, responderLibre, precisarSentido, registrarEvaluacionPiloto } from '../lab/orientador.js';
+ import { downloadJSON, copyJSON } from '../lab/session.js';
++import { transferLabQuestion } from '../lab/labQuestionTransfer.js';
+ import { diagnosticarContinuidad } from '../../shared/orientador-piloto.js';
+@@ -111,3 +112,4 @@
+           <button type="button" class="lab-btn lab-btn--ghost" id="orientador-reiniciar">Nueva consulta</button>
+           <button type="button" class="lab-btn lab-btn--ghost" id="orientador-exportar">Exportar bitácora JSON</button>
++          <button type="button" class="lab-btn lab-btn--ghost" id="orientador-transferir">Trasladar pregunta inicial a Consultas semánticas</button><p role="status" id="orientador-transfer-status"></p>
+           <button type="button" class="lab-btn lab-btn--ghost" id="orientador-copiar">Copiar JSON</button>
+@@ -245,3 +247,4 @@
+     });
++    el.querySelector('#orientador-transferir')?.addEventListener('click', () => {try{transferLabQuestion('consultas-semanticas',sesion.textoInicial);}catch(e){el.querySelector('#orientador-transfer-status').textContent=e.message;}});
+     el.querySelector('#orientador-exportar')?.addEventListener('click', () => downloadJSON(sesion, 'agora-orientador-v2.json'));
+     el.querySelector('#orientador-copiar')?.addEventListener('click', async () => {

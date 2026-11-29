@@ -17,6 +17,7 @@ import { createLabView, createLabCatalogView, EXPERIMENTS } from './views/lab.js
 import { createLabOrientadorView } from './views/labOrientadorView.js';
 import { createLabSemanticExplorerView } from './views/labSemanticExplorerView.js';
 import { createLabGraphPilotView } from './views/labGraphPilotView.js';
+import { createLabNavigation } from './lab/labNavigation.js';
 
 const App = {
   S: null,
@@ -54,6 +55,7 @@ async function loadFromApi() {
 
 // Marco de la app: sidebar, tema, breadcrumbs, scroll dinámico (ver shell.js)
 const shell = initShell();
+const updateLabNavigation = createLabNavigation(document.getElementById('app'), esc);
 
 const router = createRouter({
   routes: {
@@ -78,6 +80,7 @@ const router = createRouter({
     // '/lab/motor' -> 'lab', '/grafos/x' -> 'grafos': coincide con data-nav del sidebar
     const key = path === '/' ? 'home' : path.replace(/^\//, '').split('/')[0];
     shell.setActiveNav(key);
+    updateLabNavigation(path);
     shell.refreshScrollables();
   },
 });

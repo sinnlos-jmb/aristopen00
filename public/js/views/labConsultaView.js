@@ -2,7 +2,9 @@
 // Reutiliza el índice local N1-U.15; sin duplicación, SQL ni consultas remotas arbitrarias.
 import { esc } from '../ui.js';
 import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
-import { parseBook } from '../reader/text.js';
+import { fetchLabJSON, loadLabCorpus } from '../lab/labCorpus.js';
+import { renderBilingualEvidence } from '../lab/evidencePresentation.js';
+import { takeLabQuestion, transferLabQuestion } from '../lab/labQuestionTransfer.js';
 import { buildEvidenceDocuments, buildSheetLinks, makeIndex, searchIndex, categoryChoices } from '../../labo/js/vectorial-engine.js';
 import { parseQuery, graphMatches, scopeFor, queryWarning } from '../lab/queryMultimodal.js';
 import { renderLLMGraph, hydrateLLMGraphs } from '../lab/llmGraphView.js';
@@ -35,20 +37,14 @@ const modes = [
 ];
 const options = (choices, current) => choices.map(([value,label]) => `<option value="${esc(value)}" ${value===current?'selected':''}>${esc(label)}</option>`).join('');
 
-async function fetchJSON(url, signal) {
-  const response = await fetch(url,{cache:'no-store',signal});
-  if(!response.ok) throw Error(`${url}: HTTP ${response.status}`);
-  return response.json();
-}
 async function loadData(signal) {
-  const [lectura,raw,f5,f6,f7] = await Promise.all([
-    fetchJSON('/api/labo/lectura',signal),
-    fetch('/api/texto/EN_libro1_v8.txt',{cache:'no-store',signal}).then(r=>{if(!r.ok)throw Error('Texto bilingüe no disponible.');return r.text();}),
-    fetchJSON('/lab/n1u5-fichas-explicativas.json',signal).catch(()=>null),
-    fetchJSON('/lab/n1u6-puentes-explicativos.json',signal).catch(()=>null),
-    fetchJSON('/lab/n1u7-fichas-red-piloto.json',signal).catch(()=>null),
+  const [{lectura,book},f5,f6,f7] = await Promise.all([
+    loadLabCorpus(signal),
+    fetchLabJSON('/lab/n1u5-fichas-explicativas.json',signal).catch(()=>null),
+    fetchLabJSON('/lab/n1u6-puentes-explicativos.json',signal).catch(()=>null),
+    fetchLabJSON('/lab/n1u7-fichas-red-piloto.json',signal).catch(()=>null),
   ]);
-  const corpus=buildEvidenceDocuments(lectura,parseBook(raw));
+  const corpus=buildEvidenceDocuments(lectura,book);
   const index=makeIndex(corpus.documents);
   const rev=[f5?.fuente?.revision,f6?.fuente?.revision,f7?.fuente?.revision];
   const ready=rev.every(r=>r && r===lectura.revision);
@@ -193,7 +189,7 @@ export function createLabConsultaView(_App) {
           ${m.incomplete?'<p class="lq-alert">La generación alcanzó el límite de tokens: esta respuesta puede estar incompleta.</p>':''}
           ${m.error?`<p class="lq-alert">${esc(m.error)}${m.answer?' Se conserva el fragmento recibido.':''}</p>`:''}
           ${m.fichas?.length&&m.mode!=='cypher'?`<details><summary>${m.fichas.length} fichas explicativas relacionadas (interpretación editorial)</summary>${m.fichas.map(f=>`<div class="lq-source"><strong>${data.sheets.has(f.id)?`<a href="${esc(data.sheets.get(f.id).url)}">${esc(f.title)}</a>`:esc(f.title)}</strong> · <small>${esc(f.estado)}</small><p>${esc(f.introduccion)}</p></div>`).join('')}</details>`:''}
-          ${m.sources?.length?`<details><summary>${m.sources.length} fuentes verificadas</summary>${m.sources.map((src,k)=>`<div class="lq-source"><b>[${esc(src.label||`E${k+1}`)}] ${esc(src.reference)} · ${esc(src.title)}</b>${src.origin?` <small>${esc(src.origin)}${src.truncated?' · fragmento recortado':''}</small>`:''}<p>${esc(src.es)}</p><p lang="grc">${esc(src.gr)}</p></div>`).join('')}</details>`:''}
+          ${m.sources?.length?`<details><summary>${m.sources.length} fuentes verificadas</summary>${m.sources.map((src,k)=>`<div class="lq-source"><b>[${esc(src.label||`E${k+1}`)}] ${esc(src.reference)} · ${esc(src.title)}</b>${src.origin?` <small>${esc(src.origin)}${src.truncated?' · fragmento recortado':''}</small>`:''}${renderBilingualEvidence(src)}</div>`).join('')}</details>`:''}
           ${m.promptVersion?'<p class="lq-hint">Respuesta generada, no validada editorialmente.</p>':''}
         </div>
       </article>`).join('')}</section>`:'<p class="lq-intro">Formulá una pregunta para comenzar. Las respuestas aparecerán aquí, en orden de conversación.</p>'}
@@ -205,7 +201,7 @@ export function createLabConsultaView(_App) {
         ${llm.mode!=='cypher'?`<p class="lq-hint">${llm.selected.length?`Citas propuestas desde el buscador (${llm.selected.length}): ${llm.selected.map(x=>`<code>${esc(x.reference)}</code>`).join(' · ')}. El servidor verifica los identificadores.`:'Sin citas seleccionadas: hasta cuatro subunidades pertinentes, más citas anteriores y contexto cercano cuando corresponda.'}</p>
         ${llm.selected.length?'<button type="button" class="lq-link" data-llm-sources-clear>Quitar selección de citas</button>':''}`:''}
         <div class="lq-actions"><button type="submit" class="lq-primary" ${llm.pending||!status?.configured||status?.remaining===0?'disabled':''}>${llm.pending?'Generando…':'Enviar pregunta · 1 crédito'}</button>
-        <button type="button" data-llm-status ${llm.pending?'disabled':''}>Actualizar cupo</button></div>
+        <button type="button" data-llm-status ${llm.pending?'disabled':''}>Actualizar cupo</button> <button type="button" data-transfer-semantic ${llm.pending?'disabled':''}>Trasladar pregunta a Consultas semánticas</button></div>
       </form>
       ${llm.error?`<p class="lq-alert" role="alert">${esc(llm.error)}</p>`:''}
       <p class="lq-hint">${status?.auditEnabled?'Las preguntas y respuestas se registran en MariaDB para revisión editorial.':'El registro en MariaDB requiere activar AGORA_LLM_AUDIT_ENABLED=1 tras aplicar la migración.'} No envíes datos personales ni claves. OpenRouter y el modelo seleccionado procesan las consultas y las fuentes; verificá cada explicación con el texto.</p>
@@ -314,6 +310,7 @@ export function createLabConsultaView(_App) {
     el.querySelector('#lq-llm-form')?.addEventListener('submit',e=>{e.preventDefault();sendLLM();});
     el.querySelector('[data-llm-status]')?.addEventListener('click',()=>{state.llm.error='';loadLLMStatus();});
     el.querySelector('[data-llm-sources-clear]')?.addEventListener('click',()=>{rememberFields();state.llm.selected=[];render();});
+    el.querySelector('[data-transfer-semantic]')?.addEventListener('click',()=>{rememberFields();try{transferLabQuestion('consultas-semanticas',state.llm.question);}catch(e){state.llm.error=e.message;render();}});
     el.querySelectorAll('[data-tag]').forEach(input=>input.addEventListener('change',()=>{
       rememberFields();const key=input.dataset.tag==='static'?'staticTags':'functionalTags';
       state[key]=input.checked?[...new Set([...state[key],input.value])]:state[key].filter(x=>x!==input.value);
@@ -336,7 +333,7 @@ export function createLabConsultaView(_App) {
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
   }
-  loadData(abort.signal).then(d=>{if(destroyed)return;data=d;render();}).catch(error=>{
+  loadData(abort.signal).then(d=>{if(destroyed)return;data=d;const draft=takeLabQuestion('consultas');if(draft){state.mode='llm';state.llm.question=draft;}render();if(draft)loadLLMStatus();}).catch(error=>{
     if(destroyed)return;el.innerHTML=`<div class="lq-inner" role="alert"><a href="#/lab">← Laboratorio</a><h2>No se pudo preparar el experimento</h2><p>${esc(error.message)}</p></div>`;
   });
   return {el,destroy(){destroyed=true;disposeGraphs();abort.abort();}};
