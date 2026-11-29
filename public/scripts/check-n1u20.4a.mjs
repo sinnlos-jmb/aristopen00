@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {esc} from '../js/ui.js';
+import {buildResearchSheetIndex,researchSheetsForEvidence,buildResearchMap,renderResearchMap,renderResearchMapDetail} from '../js/lab/semanticResearchMap.js';
+import {runSemanticQuery,SEMANTIC_EXAMPLES} from '../js/lab/semanticQuery.js';
+import {selectedTransitionQuery} from '../js/lab/semanticContinuations.js';
+import {TRANSITION_NOTES} from '../js/lab/semanticReview.js';
+const revision='rev', textHash='a'.repeat(64);
+const evidence=(unidad,subunidad,parrafo_local)=>({obra:'EN',libro:1,unidad,subunidad,parrafo_local,gr_ancla:'λόγος'});
+const nucleus=(id,unidad,es)=>({id,unidad,formulacion:'Formulación '+id,voz:'nuestra',estado:'propuesto',limite:'Límite editorial',evidencias:es,manifestaciones:[{id:'m1',concepto:'estatico:logos',evidencia:0,expreso:true}],relaciones:[]});
+const n04=nucleus('n04','ergon',[evidence('ergon','1098a16-18',27),evidence('ergon','1098a18-20',27)]),n14=nucleus('n14','elogio',[evidence('elogio','1102a2-4',45)]),n06=nucleus('n06','forma_fin',[evidence('forma_fin','1097a34-b6',23)]);
+const pilot={nucleos:[n04,n14,n06],transiciones:[{de:'n04',a:'n14',tipo:'abre',pregunta:'¿En qué sentido es un principio?',justificacion:'Examinar el fin.',voz:'nuestra',estado:'propuesto'}],horizontes_abiertos:[],familias_relacion:{},revision_catalogo:revision,texto:{sha256:textHash,archivo:'EN_libro1_v8.txt'},estado:'propuesto'};
+const check={issues:[],nodes:new Map(pilot.nucleos.map(n=>[n.id,n])),paragraphs:new Map([23,27,45].map(p=>[p,{es:'Texto <seguro>',gr:'λόγος'}])),concepts:new Map([['estatico:logos',{uid:'estatico:logos',id:'logos',label:'Lógos'}]])};
+const lectura={revision,tags:{unidades:pilot.nucleos.map(n=>({id:n.unidad,subunidades:n.evidencias.map(e=>({id:e.subunidad}))}))}};
+const files=[{fuente:{revision},fichas:[]},{fuente:{revision},puentes:[]},{fuente:{revision},fichas:[]}];
+const buildLinks=()=>new Map([['1098a16-18',[{id:'faq.lab.felicidad',title:'Felicidad <b>',url:'javascript:alert(1)'},{id:'faq.lab.ergon',title:'Función'}]],['1098a18-20',[{id:'faq.lab.felicidad',title:'Felicidad <b>'}]],['1097a34-b6',[{id:'faq.lab.felicidad',title:'Felicidad'}]],['1102a2-4',[{id:'unknown',title:'No pública'}]]]);
+const sheetIndex=buildResearchSheetIndex(lectura,files,buildLinks);
+const data={pilot,check,options:{revision,textHash,transitionNotes:TRANSITION_NOTES},sheetIndex};
+const traceFor=query=>{const r=runSemanticQuery(query,pilot,check,data.options);return {schema:'agora.semantic-dialogue.v1',consulta:query,sha256:textHash,revision_catalogo:revision,filas:r.rows.length,total:r.total,truncado:r.truncado,nucleos:[...new Set(r.rows.flatMap(x=>[x.n.id,...(x.s?[x.s.id]:[])]))]};};
+const transition=selectedTransitionQuery('n04','n14');
+test('apoyos exactos, deduplicación y URL pública controlada',()=>{const fs=researchSheetsForEvidence(n04.evidencias,sheetIndex);assert.equal(fs.length,2);assert.equal(fs[0].supports.length,2);assert.equal(fs[0].url,'/#/fichas/felicidad');});
+test('revisión distinta, catálogos ausentes y error de índice son fallos aislados',()=>{for(const f of [[...files.slice(0,2),{fuente:{revision:'otra'},fichas:[]}],[null,...files.slice(1)]]){const i=buildResearchSheetIndex(lectura,f,buildLinks);assert.equal(i.ready,false);assert.deepEqual(researchSheetsForEvidence(n04.evidencias,i),[]);}assert.equal(buildResearchSheetIndex(lectura,files,()=>{throw Error('error');}).ready,false);});
+test('no equipara referencias por coincidencia de párrafo o unidad incorrecta',()=>{assert.deepEqual(researchSheetsForEvidence([evidence('ergon','1098a7-8',27),evidence('otra','1098a16-18',27)],sheetIndex),[]);assert.deepEqual(researchSheetsForEvidence([{...n04.evidencias[0],libro:2}],sheetIndex),[]);});
+test('subunidad ambigua no produce remisión',()=>{const dup={...lectura,tags:{unidades:[...lectura.tags.unidades,{id:'otra',subunidades:[{id:'1098a16-18'}]}]}};assert.deepEqual(researchSheetsForEvidence([n04.evidencias[0]],buildResearchSheetIndex(dup,files,buildLinks)),[]);});
+test('transición recuperada: dos nodos, una flecha dirigida, evidencia por núcleo',()=>{const m=buildResearchMap(data,traceFor(transition),revision);assert.deepEqual(m.nodes.map(n=>n.id),['n04','n14']);assert.deepEqual(m.edges.map(e=>[e.from,e.to,e.note]),[['n04','n14','Apertura al fin']]);assert.deepEqual(m.nodes.map(n=>n.evidences.map(e=>e.parrafo_local)),[[27,27],[45]]);assert.equal(m.nodes[1].sheets.length,0);});
+test('manifestaciones: no se amplía a otras anclas ni se inventa flecha entre núcleos',()=>{const m=buildResearchMap(data,traceFor(SEMANTIC_EXAMPLES[0][1]),revision);assert.equal(m.nodes.length,3);assert.equal(m.edges.length,0);assert.equal(m.nodes[0].evidences.length,1);assert.equal(m.nodes[0].sheets[0].supports.length,1);});
+test('traza incompatible, hash y alcance alterados se rechazan',()=>{const t=traceFor(transition);for(const bad of [{...t,sha256:'b'.repeat(64)},{...t,nucleos:['n04']},{...t,filas:2}])assert.throws(()=>buildResearchMap(data,bad,revision));assert.throws(()=>buildResearchMap(data,t,'otra'));});
+test('fichas incompatibles no bloquean mapa ni alteran evidencias',()=>{const m=buildResearchMap({...data,sheetIndex:buildResearchSheetIndex({...lectura,revision:'otra'},files,buildLinks)},traceFor(transition),revision);assert.equal(m.sheetsReady,false);assert.equal(m.edges.length,1);assert.equal(m.nodes[0].evidences.length,2);});
+test('presentación segura: destinos públicos, enlaces en nueva pestaña y texto escapado',()=>{const m=buildResearchMap(data,traceFor(transition),revision);const h=renderResearchMap(m,esc),detail=renderResearchMapDetail(m,'n04',check,esc);assert.match(h,/data-map-node="n04"/);assert.match(h,/Apertura al fin/);assert.match(detail,/href="\/#\/fichas\/felicidad" target="_blank" rel="noopener noreferrer"/);assert.match(detail,/Felicidad &lt;b&gt;/);assert.match(detail,/Texto &lt;seguro&gt;/);assert.doesNotMatch(detail,/javascript:|<seguro>/);assert.equal(renderResearchMapDetail(m,'n99',check,esc),'');});
+// Prueba opcional con archivos instalados: usa el índice real de Recuperación.
+const fileNames=['n1u5-fichas-explicativas','n1u6-puentes-explicativos','n1u7-fichas-red-piloto'];
+let installed=null;try{installed=await Promise.all(fileNames.map(async n=>JSON.parse(await readFile(new URL(`../lab/${n}.json`,import.meta.url),'utf8'))));}catch(e){if(e.code!=='ENOENT')throw e;}
+test('catálogo instalado: n04 comparte el apoyo 1098a16-18 con felicidad y érgon',{skip:!installed},async()=>{const {buildSheetLinks}=await import('../labo/js/vectorial-engine.js');const revision=installed[0].fuente.revision;const index=buildResearchSheetIndex({...lectura,revision},installed,buildSheetLinks);assert.equal(index.ready,true);const links=researchSheetsForEvidence(n04.evidencias,index);assert.deepEqual(links.map(f=>f.id).sort(),['faq.lab.ergon','faq.lab.felicidad']);});

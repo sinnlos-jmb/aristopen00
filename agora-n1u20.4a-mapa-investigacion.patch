@@ -1,0 +1,313 @@
+diff --git a/public/css/lab-research-map-n1u204a.css b/public/css/lab-research-map-n1u204a.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..a6df65fee6ec0fd5ad82a881e029d9742fb92208
+--- /dev/null
++++ b/public/css/lab-research-map-n1u204a.css
+@@ -0,0 +1,21 @@
++/* N1-U.20.4a · Interacción por preguntas y mapa de contexto, acotado a Consultas. */
++.semantic-query-view [data-query-panel] { margin:1rem 0; min-width:0; }
++.semantic-query-view .research-actions { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
++.semantic-query-view button.research-primary { background:var(--bg-subtle); border-color:var(--accent); font-weight:600; }
++.semantic-query-view .research-map { margin:1rem 0; padding:.85rem; border:1px solid var(--border); border-radius:8px; background:var(--bg); min-width:0; }
++.semantic-query-view .research-map h4 { margin:.35rem 0 .55rem; }
++.semantic-query-view .research-map-nodes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:.5rem; margin:.7rem 0; }
++.semantic-query-view button.research-map-node { display:grid; gap:.2rem; text-align:start; background:var(--bg-elevated); border:1px solid var(--border); border-radius:8px; min-width:0; overflow-wrap:anywhere; }
++.semantic-query-view button.research-map-node[aria-pressed=true] { border-color:var(--accent); background:var(--bg-subtle); box-shadow:inset 0 0 0 1px var(--accent); }
++.semantic-query-view .research-map-edge { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:.4rem; align-items:center; margin:.65rem 0; text-align:center; overflow-wrap:anywhere; }
++.semantic-query-view .research-map-edge > span:not(.research-map-arrow) { padding:.55rem; border:1px solid var(--border); border-radius:6px; background:var(--bg-elevated); }
++.semantic-query-view .research-map-arrow { display:grid; gap:.15rem; color:var(--accent); }
++.semantic-query-view .research-map-arrow > span { font-size:1.6rem; }
++.semantic-query-view .research-map-edge > p { grid-column:1/-1; margin:0; }
++.semantic-query-view .research-map-detail { border-top:1px solid var(--border); margin-top:.8rem; padding-top:.8rem; overflow-wrap:anywhere; }
++.semantic-query-view .research-map-sheets { padding-inline-start:1.3em; }
++.semantic-query-view .research-map-sheets li { margin:.55em 0; }
++.semantic-query-view .research-map-sheets small { display:block; }
++.semantic-query-view .research-map a { color:var(--accent); text-decoration:underline; }
++.semantic-query-view .research-map button:focus-visible,.semantic-query-view .research-map a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
++@media(max-width:480px) { .semantic-query-view .research-map-edge { grid-template-columns:1fr; } .semantic-query-view .research-map-edge > p { grid-column:auto; } .semantic-query-view .research-map-arrow > span { transform:rotate(90deg); } }
+diff --git a/public/js/lab/semanticResearchMap.js b/public/js/lab/semanticResearchMap.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c9bb3fc3c010fca18edbfddd4ddb3d375088776e
+--- /dev/null
++++ b/public/js/lab/semanticResearchMap.js
+@@ -0,0 +1,79 @@
++// N1-U.20.4a · Mapa del contexto recuperado. No crea relaciones filosóficas.
++import {runSemanticQuery} from './semanticQuery.js';
++import {continuationChoices} from './semanticContinuations.js';
++import {renderBilingualEvidence} from './evidencePresentation.js';
++import {FICHAS_PUBLICAS} from './architecturePublicRoutes.js';
++
++// Etiquetas de presentación ya utilizadas en Articulaciones; el ID es la identidad.
++const labels = Object.freeze({n01:'Actividad y obra',n02:'Función humana',n03:'Excelencia',n04:'Bien humano',n05:'Posesión y ejercicio',n06:'Fin por sí mismo',n07:'Disposición elogiable',n08:'Fortuna',n09:'Vida mortal',n10:'Aprendizaje y cultivo',n11:'Lógos: argumento y rigor',n12:'Lógos: razón en ejercicio',n13:'Desde y hacia los principios',n14:'Felicidad como principio',n15:'Bien de la ciudad',n16:'Lógos: palabra y deseo'});
++const name=n=>labels[n.id]||n.unidad||n.id;
++const slugs=new Map(Object.entries(FICHAS_PUBLICAS).map(([slug,id])=>[id,slug]));
++
++// Reutiliza el índice de apoyos de Recuperación. Las fichas usan sub_id sin unidad:
++// solo se admite una coincidencia si el sub_id identifica una única subunidad activa.
++// Fallo de fichas no bloquea las consultas semánticas.
++export function buildResearchSheetIndex(lectura, files, buildSheetLinks){
++  const [f5,f6,f7]=files;
++  const unavailable=reason=>({ready:false,reason,bySub:new Map(),units:new Map()});
++  if(!lectura?.revision||![f5,f6,f7].every(f=>f?.fuente?.revision===lectura.revision))return unavailable('Las fichas no están disponibles para esta revisión del corpus.');
++  if(!Array.isArray(f5.fichas)||!Array.isArray(f6.puentes)||!Array.isArray(f7.fichas))return unavailable('Catálogos de fichas incompletos.');
++  if(!Array.isArray(lectura.tags?.unidades))return unavailable('No se pudo comprobar la identidad de las subunidades.');
++  const units=new Map();
++  for(const u of lectura.tags.unidades)for(const s of u.subunidades||[]){
++    if(!units.has(s.id))units.set(s.id,u.id);else units.set(s.id,null);
++  }
++  try{return {ready:true,reason:'',bySub:buildSheetLinks([f5,f7],f6),units};}
++  catch{return unavailable('No se pudo preparar el índice de apoyos editoriales.');}
++}
++
++export function researchSheetsForEvidence(evidences,index){
++  const found=new Map();
++  if(!index?.ready)return [];
++  for(const e of evidences){
++    if(e.obra!=='EN'||e.libro!==1||index.units.get(e.subunidad)!==e.unidad)continue;
++    for(const f of index.bySub.get(e.subunidad)||[]){
++      const slug=slugs.get(f.id);if(!slug)continue;
++      if(!found.has(f.id))found.set(f.id,{id:f.id,title:f.title,url:`/#/fichas/${slug}`,supports:new Map()});
++      found.get(f.id).supports.set(`${e.unidad}/${e.subunidad}`,{unidad:e.unidad,subunidad:e.subunidad});
++    }
++  }
++  return [...found.values()].map(f=>({...f,supports:[...f.supports.values()]}));
++}
++
++// Se reconstruye el turno con el mismo control de alcance de 20.3c.
++// Solo las transiciones realmente recuperadas aparecen como flechas; ni las
++// coincidencias de concepto ni los apoyos compartidos se vuelven aristas.
++export function buildResearchMap(data,trace,revision){
++  const choices=continuationChoices(data,trace,revision);
++  const result=runSemanticQuery(trace.consulta,data.pilot,data.check,data.options);
++  const nodes=new Map(choices.map(c=>[c.id,{id:c.id,title:name(c.nucleus),nucleus:c.nucleus,evidences:new Map()}]));
++  const edges=new Map();
++  for(const row of result.rows){
++    for(const e of row.evidencias)nodes.get(row.n.id).evidences.set(e.uid,e);
++    if(row.s){
++      for(const e of row.evidencias_destino||[])nodes.get(row.s.id).evidences.set(e.uid,e);
++      if(row.transicion)edges.set(`${row.n.id}/${row.s.id}`,{from:row.n.id,to:row.s.id,question:row.transicion.pregunta,kind:row.transicion.tipo,voice:row.transicion.voz,state:row.transicion.estado,note:row.nota_editorial?.movimiento||''});
++    }
++  }
++  const visible=[...nodes.values()].map(n=>{
++    const evidences=[...n.evidences.values()];
++    return {...n,evidences,sheets:researchSheetsForEvidence(evidences,data.sheetIndex)};
++  });
++  return {nodes:visible,edges:[...edges.values()],sheetsReady:!!data.sheetIndex?.ready,sheetsReason:data.sheetIndex?.reason||'No se pudo consultar el catálogo de fichas.'};
++}
++
++export function renderResearchMap(map,esc){
++  const names=new Map(map.nodes.map(n=>[n.id,n.title]));
++  return `<section class="research-map" aria-label="Mapa de la respuesta"><h4>Explorá esta respuesta</h4><p class="nuc-note">Elegí un núcleo para ver sus pasajes y las fichas con apoyos coincidentes. El mapa representa el contexto recuperado, no una demostración ni el razonamiento interno del modelo.</p>
++    <div class="research-map-nodes" role="group" aria-label="Núcleos recuperados">${map.nodes.map((n,i)=>`<button type="button" class="research-map-node" data-map-node="${esc(n.id)}" aria-pressed="${i===0}"><small>${esc(n.id)}</small><strong>${esc(n.title)}</strong><small>${n.evidences.length} anclas</small></button>`).join('')}</div>
++    ${map.edges.length?`<div class="research-map-edges" aria-label="Transiciones consultadas">${map.edges.map(e=>`<div class="research-map-edge"><span>${esc(names.get(e.from))}</span><span class="research-map-arrow"><span aria-hidden="true">→</span><small>${esc(e.note||e.kind)} · ${esc(e.state)}</small></span><span>${esc(names.get(e.to))}</span><p>${esc(e.question)} <small>Voz: ${esc(e.voice)} · no deducción</small></p></div>`).join('')}</div>`:'<p class="nuc-note">No se consultaron transiciones entre núcleos; no se dibujan flechas por coaparición.</p>'}
++    <div data-map-detail aria-live="polite"></div></section>`;
++}
++
++export function renderResearchMapDetail(map,id,check,esc){
++  const n=map.nodes.find(x=>x.id===id);if(!n)return '';
++  return `<section class="research-map-detail"><h4>${esc(n.title)}</h4><p>${esc(n.nucleus.formulacion)}</p><p class="nuc-note">${esc(n.nucleus.voz)} · ${esc(n.nucleus.estado)}. Límite: ${esc(n.nucleus.limite)}</p>
++    <details><summary>Leer los pasajes (${n.evidences.length} anclas)</summary>${n.evidences.map(e=>`<details><summary>EN I · ${esc(e.subunidad)} · §${esc(e.parrafo_local)}</summary><p lang="grc">${esc(e.gr_ancla)}</p><p class="nuc-note">Párrafo bilingüe completo, no traducción aislada del ancla.</p>${renderBilingualEvidence(check.paragraphs.get(e.parrafo_local))}</details>`).join('')}</details>
++    <h4>Fichas y grafos relacionados</h4>${!map.sheetsReady?`<p class="nuc-note">${esc(map.sheetsReason)}</p>`:n.sheets.length?`<p class="nuc-note">Coinciden en pasajes de apoyo seleccionados editorialmente; esto no equivale a una relación conceptual ni a una validación de la ficha.</p><ul class="research-map-sheets">${n.sheets.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.title)} · Abrir ficha y grafo ↗</a><small>Apoyo compartido: ${esc(f.supports.map(s=>s.subunidad).join(' · '))}</small></li>`).join('')}</ul>`:'<p class="nuc-note">No hay fichas con estos apoyos exactos en el catálogo activo.</p>'}
++    <button type="button" data-map-investigate="${esc(n.id)}">Investigar este núcleo</button><p class="nuc-note">Prepara una consulta local de sus evidencias, sin generar una respuesta.</p></section>`;
++}
+diff --git a/public/js/views/labSemanticQueryView.js b/public/js/views/labSemanticQueryView.js
+index aacb503c2d5029f683f8d5a4ebfcb1ae1444c10f..f2ab06ceece05d02c7a500aa98bb6dbe3edf06a1 100644
+--- a/public/js/views/labSemanticQueryView.js
++++ b/public/js/views/labSemanticQueryView.js
+@@ -14,13 +14,16 @@ import {downloadJSON} from '../lab/session.js';
+ import {semanticDialogueBlocker,semanticHashStatus} from '../lab/semanticDialogueReadiness.js';
+ import {groupSemanticRows,nucleusQuery,verifySemanticFocus} from '../lab/semanticResearch.js';
+ import {continuationChoices,prepareEditorialContinuation,renderContinuationChoices} from '../lab/semanticContinuations.js';
++import {buildResearchSheetIndex,buildResearchMap,renderResearchMap,renderResearchMapDetail} from '../lab/semanticResearchMap.js';
++import {buildSheetLinks} from '../../labo/js/vectorial-engine.js';
+ const manifest=m=>`<p><b>${esc(m.concepto)}${m.sentido?' #'+esc(m.sentido):''}</b>${m.sentido_candidato?' · candidato #'+esc(m.sentido_candidato):''} · ${m.expreso?'expreso':'implícito'}</p><p>${esc(m.determinacion)}</p>`;
+ function rowDetail(row){return `<div>${row.m?manifest(row.m):''}${row.relacion?`${manifest(row.a)}<p><b>${esc(row.relacion.rel)}</b> → ${esc(row.relacion.familia)} · ${esc(row.relacion.voz)} · ${esc(row.relacion.estado)}</p>${manifest(row.b)}<p>${esc(row.relacion.justificacion)}</p>`:''}${row.e?`<p>${esc(row.e.uid)} · ${esc(row.e.subunidad)} · §${esc(row.e.parrafo_local)}</p>`:''}${row.transicion?`<p><b>Continuación editorial (no deducción):</b> ${esc(row.transicion.pregunta)}</p><p>${esc(row.s.id)} · ${esc(row.s.formulacion)}</p><p>${esc(row.transicion.justificacion)}</p><p>Límite: ${esc(row.s.limite)}</p>${row.nota_editorial?`<p><small>${esc(row.nota_editorial.movimiento)}: ${esc(row.nota_editorial.nota)}</small></p>`:''}`:''}</div>`;}
+ function groupHtml(group,check){return `<article class="nuc-card"><h3>${esc(group.n.id)} · ${esc(group.n.unidad)}</h3><p>${esc(group.n.formulacion)}</p><small>${esc(group.n.voz)} · ${esc(group.n.estado)} · ${group.rows.length} filas</small>${group.rows.map(rowDetail).join('')}<details><summary>Límites y evidencias (${group.evidences.length} anclas)</summary><p>${esc(group.n.limite)}</p>${group.evidences.map(e=>`<details><summary>${esc(e.uid)} · EN I · ${esc(e.subunidad)} · §${esc(e.parrafo_local)}</summary><p lang="grc">${esc(e.gr_ancla)}</p><p>Contexto bilingüe del párrafo completo:</p>${renderBilingualEvidence(check.paragraphs.get(e.parrafo_local))}</details>`).join('')}</details><button type="button" data-open-nucleus="${esc(group.n.id)}">Explorar este núcleo en Articulaciones</button></article>`;}
+ export function createLabSemanticQueryView(){
+  const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view';const abort=new AbortController();let disposed=false,data=null,result=null,busy=false,loadState='loading',loadError='',continuation=null;
+  if(!document.querySelector('link[data-nuclei-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-nuclei-n1u1935c.css';css.dataset.nucleiStyles='1';document.head.appendChild(css);}
+- el.innerHTML=`<main class="nuc-inner"><nav><a href="#/lab">← Laboratorio</a> · <a href="#/lab/nucleos">Articulaciones semánticas</a></nav>${controlesTamanoLector()}<h1>Consultas semánticas · N1-U.20.3c</h1><p>Subconjunto de Cypher de solo lectura. Las consultas son locales; el diálogo llama a OpenRouter solo si lo solicitás. Conserva las voces y los estados editoriales.</p><p data-status role="status">Cargando datos activos…</p><section class="nuc-card"><label>Ejemplos <select data-example>${SEMANTIC_EXAMPLES.map(([name],i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select></label><p><label>Patrón de consulta<br><textarea data-query rows="5" maxlength="1500" spellcheck="false" style="width:100%">${esc(SEMANTIC_EXAMPLES[0][1])}</textarea></label></p><button type="button" data-run disabled>Consultar</button><p role="alert" data-error></p></section><section data-results aria-live="polite"></section><section class="nuc-card"><h2>Dialogar con las articulaciones</h2><p>Escribí tu pregunta. Podés dialogar sobre una consulta que hayas ejecutado o pedir al modelo que elija un patrón. El servidor verifica nuevamente los datos antes de generar la respuesta.</p><label>Pregunta del interlocutor<textarea data-question aria-describedby="semantic-dialogue-readiness" rows="3" maxlength="1000" style="width:100%"></textarea></label><p id="semantic-dialogue-readiness" data-readiness role="status">Cargando y verificando el corpus…</p><p><button type="button" data-dialogue>Dialogar con esta consulta</button> <button type="button" data-auto>Elegir consulta y dialogar</button> <button type="button" data-transfer>Trasladar pregunta a Recuperación</button></p><p class="nuc-note">OpenRouter: una llamada en modo manual, hasta dos en automático. La pregunta y el contexto recuperado se envían al proveedor; el registro editorial existente puede guardar la interacción si está habilitado.</p><p role="status" data-dialogue-status aria-live="polite"></p><p data-continuation role="status"></p><button type="button" data-new-research>Iniciar nueva investigación</button><section data-answer aria-live="polite"></section><details><summary>Expediente técnico (opcional)</summary><p>Exportación JSON local para revisión; no genera una respuesta ni se envía al proveedor.</p><button type="button" data-export disabled>Exportar contexto JSON</button><p role="status" data-export-status></p></details></section></main>`;
++ if(!document.querySelector('link[data-research-map-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-research-map-n1u204a.css';css.dataset.researchMapStyles='1';document.head.appendChild(css);}
++ el.innerHTML=`<main class="nuc-inner"><nav><a href="#/lab">← Laboratorio</a> · <a href="#/lab/nucleos">Articulaciones semánticas</a></nav>${controlesTamanoLector()}<h1>Consultas semánticas · N1-U.20.4a</h1><p>Preguntá por el texto y explorá sus fundamentos, pasajes y fichas. No necesitás conocer Cypher para iniciar una investigación.</p><p data-status role="status">Cargando datos activos…</p><section class="nuc-card"><h2>Dialogar con las articulaciones</h2><p>Escribí tu pregunta y pulsá Preguntar. Si seleccionaste un contexto, podés dialogar con esas fuentes. El servidor verifica nuevamente los datos.</p><label>Pregunta del interlocutor<textarea data-question aria-describedby="semantic-dialogue-readiness" rows="3" maxlength="1000" style="width:100%"></textarea></label><p id="semantic-dialogue-readiness" data-readiness role="status">Cargando y verificando el corpus…</p><p data-context-summary class="nuc-note" role="status"></p><p class="research-actions"><button type="button" data-auto class="research-primary">Preguntar · selección automática</button> <button type="button" data-dialogue>Dialogar con esta consulta</button> <button type="button" data-transfer>Trasladar pregunta a Recuperación</button></p><p class="nuc-note">OpenRouter: una llamada en modo manual, hasta dos en automático. La pregunta y el contexto recuperado se envían al proveedor; el registro editorial existente puede guardar la interacción si está habilitado.</p><p role="status" data-dialogue-status aria-live="polite"></p><p data-continuation role="status"></p><button type="button" data-new-research>Iniciar nueva investigación</button><details class="nuc-card" data-query-panel><summary>Consulta avanzada · Cypher y resultados</summary><label>Ejemplos <select data-example>${SEMANTIC_EXAMPLES.map(([name],i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select></label><p><label>Patrón de consulta<br><textarea data-query rows="5" maxlength="1500" spellcheck="false" style="width:100%">${esc(SEMANTIC_EXAMPLES[0][1])}</textarea></label></p><button type="button" data-run disabled>Consultar</button><p role="alert" data-error></p><section data-results aria-live="polite"></section></details><section data-answer aria-live="polite"></section><details><summary>Expediente técnico (opcional)</summary><p>Exportación JSON local para revisión; no genera una respuesta ni se envía al proveedor.</p><button type="button" data-export disabled>Exportar contexto JSON</button><p role="status" data-export-status></p></details></section></main>`;
+  const $=s=>el.querySelector(s);
+  const onFont=e=>actualizarLectura(el,e.detail?.value);
+  document.addEventListener('agora:reader-font-change',onFont);
+@@ -31,10 +34,10 @@ export function createLabSemanticQueryView(){
+  if(draft){$('[data-question]').value=draft;$('[data-dialogue-status]').textContent='Pregunta trasladada. Revisala antes de generar una respuesta.';}
+  $('[data-transfer]').addEventListener('click',()=>{try{transferLabQuestion('consultas',$('[data-question]').value);}catch(e){$('[data-dialogue-status]').textContent=e.message;}});
+  const blocker=(automatic)=>semanticDialogueBlocker({loadState,loadError,data,result,automatic});
+- const updateReadiness=()=>{const reason=blocker(true),manual=blocker(false);$('[data-readiness]').textContent=reason|| (manual?'Corpus verificado. Modo automático disponible. Modo manual: '+manual:'Corpus verificado. Podés usar ambas modalidades.');$('[data-export]').disabled=busy||!!manual;};
++ const updateReadiness=()=>{const reason=blocker(true),manual=blocker(false);$('[data-readiness]').textContent=reason|| (manual?'Corpus verificado. Podés preguntar en modo automático. '+(result?manual:'Para elegir las fuentes manualmente, abrí Consulta avanzada.'):'Corpus verificado. Podés dialogar con el contexto preparado.');$('[data-export]').disabled=busy||!!manual;$('[data-context-summary]').textContent=result?`Contexto preparado: ${result.rows.length} de ${result.total} filas. Revisá las fuentes en Consulta avanzada.`:'';$('[data-auto]').classList.toggle('research-primary',!!manual);$('[data-dialogue]').classList.toggle('research-primary',!manual);};
+  const setContinuation=value=>{continuation=value;$('[data-continuation]').textContent=value?'Continuación preparada: mismas fuentes del turno seleccionado. Escribí tu nueva pregunta y usá el botón manual.':'';$('[data-dialogue]').textContent=value?'Continuar con estas fuentes':'Dialogar con esta consulta';};
+  const reset=()=>{result=null;setContinuation(null);$('[data-results]').innerHTML='';$('[data-dialogue-status]').textContent='';$('[data-error]').textContent='';$('[data-export-status]').textContent='';updateReadiness();};
+- function execute(query){reset();try{result=runSemanticQuery(query,data.pilot,data.check,data.options);const groups=groupSemanticRows(result.rows);$('[data-results]').innerHTML=`<h2>${result.rows.length} de ${result.total} filas · ${groups.length} núcleos visibles</h2>${result.truncado?'<p>Resultados limitados por LIMIT.</p>':''}${groups.map(g=>groupHtml(g,data.check)).join('')||'<p>No hay manifestaciones registradas para esta consulta.</p>'}`;updateReadiness();return true;}catch(e){result=null;$('[data-error]').textContent=e.message;updateReadiness();return false;}}
++ function execute(query){reset();try{result=runSemanticQuery(query,data.pilot,data.check,data.options);const groups=groupSemanticRows(result.rows);$('[data-results]').innerHTML=`<h2>${result.rows.length} de ${result.total} filas · ${groups.length} núcleos visibles</h2>${result.truncado?'<p>Resultados limitados por LIMIT.</p>':''}${groups.map(g=>groupHtml(g,data.check)).join('')||'<p>No hay manifestaciones registradas para esta consulta.</p>'}`;updateReadiness();return true;}catch(e){result=null;$('[data-error]').textContent=e.message;$('[data-dialogue-status]').textContent=e.message;updateReadiness();return false;}}
+  $('[data-example]').addEventListener('change',e=>{$('[data-query]').value=SEMANTIC_EXAMPLES[Number(e.target.value)][1];reset();});
+  $('[data-query]').addEventListener('input',reset);
+  $('[data-run]').addEventListener('click',()=>execute($('[data-query]').value));
+@@ -59,6 +62,32 @@ export function createLabSemanticQueryView(){
+    const turn=document.createElement('article');turn.className='nuc-card';turn.innerHTML=`<h3>Respuesta del interlocutor</h3><p class="nuc-note">Generada por ${esc(answer.model||'OpenRouter')}; no validada filosóficamente.${answer.incomplete?' Respuesta incompleta.':''}</p><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${renderLLMMarkdown(answer.answer)}</div></div><details><summary>Consulta y fuentes utilizadas (${esc(answer.sources?.length||0)})</summary><pre style="white-space:pre-wrap">${esc(trace.consulta)}</pre><p>${esc(trace.filas)} de ${esc(trace.total)} filas · ${esc(trace.modo)}${trace.antecedente?' · continuación de un turno anterior':''}</p>${(answer.sources||[]).map(renderSemanticSource).join('')}</details><button type="button" data-continue-turn>Continuar sobre estas fuentes</button>`;
+    $('[data-answer]').append(turn);bindSemanticCitations(turn);setContinuation(null);
+    turn.querySelector('[data-continue-turn]').addEventListener('click',()=>{if(busy)return;$('[data-query]').value=trace.consulta;if(execute(trace.consulta)){setContinuation({id:requestId});$('[data-question]').value='';$('[data-question]').focus();}});
++   // El mapa no envía datos al proveedor; se reconstruye desde el turno verificado.
++   const mapArea=document.createElement('section');turn.append(mapArea);
++   try{
++    const map=buildResearchMap(data,trace,answer.revision);
++    mapArea.innerHTML=renderResearchMap(map,esc);
++    const select=id=>{
++      if(!map.nodes.some(n=>n.id===id))return;
++      mapArea.querySelectorAll('[data-map-node]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mapNode===id)));
++      mapArea.querySelector('[data-map-detail]').innerHTML=renderResearchMapDetail(map,id,data.check,esc);
++    };
++    select(map.nodes[0].id);
++    mapArea.addEventListener('click',e=>{
++      const node=e.target.closest('[data-map-node]');if(node){select(node.dataset.mapNode);return;}
++      const b=e.target.closest('[data-map-investigate]');if(!b||busy||disposed)return;
++      try{
++        const id=b.dataset.mapInvestigate;
++        if(!map.nodes.some(n=>n.id===id))throw Error('El núcleo no pertenece a este turno.');
++        verifySemanticFocus({id,revision:answer.revision,textHash:trace.sha256},{...data.options,pilot:data.pilot,check:data.check});
++        const query=nucleusQuery(id);$('[data-query]').value=query;
++        if(!execute(query))return;
++        $('[data-question]').value=question;
++        $('[data-dialogue-status]').textContent='Contexto del núcleo '+id+' preparado. Revisá o reformulá la pregunta; pulsá Dialogar con esta consulta. No se envía el antecedente.';
++        $('[data-question]').focus();
++      }catch(err){$('[data-dialogue-status]').textContent=err.message;}
++    });
++   }catch(err){mapArea.textContent='Mapa no disponible: '+err.message;}
+    // Las opciones son locales y se reconstruyen a partir del alcance del turno.
+    const editorial=document.createElement('section');turn.append(editorial);
+    try{
+@@ -80,7 +109,7 @@ export function createLabSemanticQueryView(){
+  }
+  $('[data-dialogue]').addEventListener('click',()=>dialogue(false));$('[data-auto]').addEventListener('click',()=>dialogue(true));
+  $('[data-question]').addEventListener('input',()=>{$('[data-dialogue-status]').textContent='';});
+- Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal)]).then(([pilot,{lectura,book}])=>{
++ Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal),...['n1u5-fichas-explicativas','n1u6-puentes-explicativos','n1u7-fichas-red-piloto'].map(n=>fetchLabJSON(`/lab/${n}.json`,abort.signal).catch(()=>null))]).then(([pilot,{lectura,book},...sheetFiles])=>{
+   if(disposed)return;
+   // El texto y el hash proceden de la misma instantánea que usa el backend LLM.
+   // No depender de Web Crypto (no disponible en HTTP sobre IP de red local).
+@@ -89,7 +118,7 @@ export function createLabSemanticQueryView(){
+   const check=inspectNuclei(pilot,graph,book,subs);
+   const contractIssues=[...inspectSemanticContract(pilot),...inspectHorizons(pilot),...inspectProposedSenses(pilot,graph).filter(s=>s.estado!=='propuesto').map(s=>({id:s.id,message:s.estado}))];
+   const textHash=lectura.sha256_texto??null;
+-  data={pilot,check,options:{revision:lectura.revision,textHash,contractIssues,graphIssues:graph.issues,transitionNotes:TRANSITION_NOTES}};
++  data={pilot,check,sheetIndex:buildResearchSheetIndex(lectura,sheetFiles,buildSheetLinks),options:{revision:lectura.revision,textHash,contractIssues,graphIssues:graph.issues,transitionNotes:TRANSITION_NOTES}};
+   const issues=[...check.issues,...contractIssues,...graph.issues];
+   if(issues.length){loadState='error';loadError=`${issues.length} incidencias de integridad; consulta y diálogo bloqueados.`;$('[data-status]').textContent=loadError;$('[data-results]').textContent=issues.slice(0,20).map(i=>`${i.id||i.tipo}: ${i.message||i.referencia||i.desde||''}`).join(' · ');updateReadiness();return;}
+   loadState='ready';
+diff --git a/public/scripts/check-n1u20.4a.mjs b/public/scripts/check-n1u20.4a.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5f31507b5fc6efdeb4186bc19e4a43ee9c5ef1b
+--- /dev/null
++++ b/public/scripts/check-n1u20.4a.mjs
+@@ -0,0 +1,34 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {esc} from '../js/ui.js';
++import {buildResearchSheetIndex,researchSheetsForEvidence,buildResearchMap,renderResearchMap,renderResearchMapDetail} from '../js/lab/semanticResearchMap.js';
++import {runSemanticQuery,SEMANTIC_EXAMPLES} from '../js/lab/semanticQuery.js';
++import {selectedTransitionQuery} from '../js/lab/semanticContinuations.js';
++import {TRANSITION_NOTES} from '../js/lab/semanticReview.js';
++const revision='rev', textHash='a'.repeat(64);
++const evidence=(unidad,subunidad,parrafo_local)=>({obra:'EN',libro:1,unidad,subunidad,parrafo_local,gr_ancla:'λόγος'});
++const nucleus=(id,unidad,es)=>({id,unidad,formulacion:'Formulación '+id,voz:'nuestra',estado:'propuesto',limite:'Límite editorial',evidencias:es,manifestaciones:[{id:'m1',concepto:'estatico:logos',evidencia:0,expreso:true}],relaciones:[]});
++const n04=nucleus('n04','ergon',[evidence('ergon','1098a16-18',27),evidence('ergon','1098a18-20',27)]),n14=nucleus('n14','elogio',[evidence('elogio','1102a2-4',45)]),n06=nucleus('n06','forma_fin',[evidence('forma_fin','1097a34-b6',23)]);
++const pilot={nucleos:[n04,n14,n06],transiciones:[{de:'n04',a:'n14',tipo:'abre',pregunta:'¿En qué sentido es un principio?',justificacion:'Examinar el fin.',voz:'nuestra',estado:'propuesto'}],horizontes_abiertos:[],familias_relacion:{},revision_catalogo:revision,texto:{sha256:textHash,archivo:'EN_libro1_v8.txt'},estado:'propuesto'};
++const check={issues:[],nodes:new Map(pilot.nucleos.map(n=>[n.id,n])),paragraphs:new Map([23,27,45].map(p=>[p,{es:'Texto <seguro>',gr:'λόγος'}])),concepts:new Map([['estatico:logos',{uid:'estatico:logos',id:'logos',label:'Lógos'}]])};
++const lectura={revision,tags:{unidades:pilot.nucleos.map(n=>({id:n.unidad,subunidades:n.evidencias.map(e=>({id:e.subunidad}))}))}};
++const files=[{fuente:{revision},fichas:[]},{fuente:{revision},puentes:[]},{fuente:{revision},fichas:[]}];
++const buildLinks=()=>new Map([['1098a16-18',[{id:'faq.lab.felicidad',title:'Felicidad <b>',url:'javascript:alert(1)'},{id:'faq.lab.ergon',title:'Función'}]],['1098a18-20',[{id:'faq.lab.felicidad',title:'Felicidad <b>'}]],['1097a34-b6',[{id:'faq.lab.felicidad',title:'Felicidad'}]],['1102a2-4',[{id:'unknown',title:'No pública'}]]]);
++const sheetIndex=buildResearchSheetIndex(lectura,files,buildLinks);
++const data={pilot,check,options:{revision,textHash,transitionNotes:TRANSITION_NOTES},sheetIndex};
++const traceFor=query=>{const r=runSemanticQuery(query,pilot,check,data.options);return {schema:'agora.semantic-dialogue.v1',consulta:query,sha256:textHash,revision_catalogo:revision,filas:r.rows.length,total:r.total,truncado:r.truncado,nucleos:[...new Set(r.rows.flatMap(x=>[x.n.id,...(x.s?[x.s.id]:[])]))]};};
++const transition=selectedTransitionQuery('n04','n14');
++test('apoyos exactos, deduplicación y URL pública controlada',()=>{const fs=researchSheetsForEvidence(n04.evidencias,sheetIndex);assert.equal(fs.length,2);assert.equal(fs[0].supports.length,2);assert.equal(fs[0].url,'/#/fichas/felicidad');});
++test('revisión distinta, catálogos ausentes y error de índice son fallos aislados',()=>{for(const f of [[...files.slice(0,2),{fuente:{revision:'otra'},fichas:[]}],[null,...files.slice(1)]]){const i=buildResearchSheetIndex(lectura,f,buildLinks);assert.equal(i.ready,false);assert.deepEqual(researchSheetsForEvidence(n04.evidencias,i),[]);}assert.equal(buildResearchSheetIndex(lectura,files,()=>{throw Error('error');}).ready,false);});
++test('no equipara referencias por coincidencia de párrafo o unidad incorrecta',()=>{assert.deepEqual(researchSheetsForEvidence([evidence('ergon','1098a7-8',27),evidence('otra','1098a16-18',27)],sheetIndex),[]);assert.deepEqual(researchSheetsForEvidence([{...n04.evidencias[0],libro:2}],sheetIndex),[]);});
++test('subunidad ambigua no produce remisión',()=>{const dup={...lectura,tags:{unidades:[...lectura.tags.unidades,{id:'otra',subunidades:[{id:'1098a16-18'}]}]}};assert.deepEqual(researchSheetsForEvidence([n04.evidencias[0]],buildResearchSheetIndex(dup,files,buildLinks)),[]);});
++test('transición recuperada: dos nodos, una flecha dirigida, evidencia por núcleo',()=>{const m=buildResearchMap(data,traceFor(transition),revision);assert.deepEqual(m.nodes.map(n=>n.id),['n04','n14']);assert.deepEqual(m.edges.map(e=>[e.from,e.to,e.note]),[['n04','n14','Apertura al fin']]);assert.deepEqual(m.nodes.map(n=>n.evidences.map(e=>e.parrafo_local)),[[27,27],[45]]);assert.equal(m.nodes[1].sheets.length,0);});
++test('manifestaciones: no se amplía a otras anclas ni se inventa flecha entre núcleos',()=>{const m=buildResearchMap(data,traceFor(SEMANTIC_EXAMPLES[0][1]),revision);assert.equal(m.nodes.length,3);assert.equal(m.edges.length,0);assert.equal(m.nodes[0].evidences.length,1);assert.equal(m.nodes[0].sheets[0].supports.length,1);});
++test('traza incompatible, hash y alcance alterados se rechazan',()=>{const t=traceFor(transition);for(const bad of [{...t,sha256:'b'.repeat(64)},{...t,nucleos:['n04']},{...t,filas:2}])assert.throws(()=>buildResearchMap(data,bad,revision));assert.throws(()=>buildResearchMap(data,t,'otra'));});
++test('fichas incompatibles no bloquean mapa ni alteran evidencias',()=>{const m=buildResearchMap({...data,sheetIndex:buildResearchSheetIndex({...lectura,revision:'otra'},files,buildLinks)},traceFor(transition),revision);assert.equal(m.sheetsReady,false);assert.equal(m.edges.length,1);assert.equal(m.nodes[0].evidences.length,2);});
++test('presentación segura: destinos públicos, enlaces en nueva pestaña y texto escapado',()=>{const m=buildResearchMap(data,traceFor(transition),revision);const h=renderResearchMap(m,esc),detail=renderResearchMapDetail(m,'n04',check,esc);assert.match(h,/data-map-node="n04"/);assert.match(h,/Apertura al fin/);assert.match(detail,/href="\/#\/fichas\/felicidad" target="_blank" rel="noopener noreferrer"/);assert.match(detail,/Felicidad &lt;b&gt;/);assert.match(detail,/Texto &lt;seguro&gt;/);assert.doesNotMatch(detail,/javascript:|<seguro>/);assert.equal(renderResearchMapDetail(m,'n99',check,esc),'');});
++// Prueba opcional con archivos instalados: usa el índice real de Recuperación.
++const fileNames=['n1u5-fichas-explicativas','n1u6-puentes-explicativos','n1u7-fichas-red-piloto'];
++let installed=null;try{installed=await Promise.all(fileNames.map(async n=>JSON.parse(await readFile(new URL(`../lab/${n}.json`,import.meta.url),'utf8'))));}catch(e){if(e.code!=='ENOENT')throw e;}
++test('catálogo instalado: n04 comparte el apoyo 1098a16-18 con felicidad y érgon',{skip:!installed},async()=>{const {buildSheetLinks}=await import('../labo/js/vectorial-engine.js');const revision=installed[0].fuente.revision;const index=buildResearchSheetIndex({...lectura,revision},installed,buildSheetLinks);assert.equal(index.ready,true);const links=researchSheetsForEvidence(n04.evidencias,index);assert.deepEqual(links.map(f=>f.id).sort(),['faq.lab.ergon','faq.lab.felicidad']);});
+diff --git a/test/browser/n1u20.4a-map.py b/test/browser/n1u20.4a-map.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c9e6008bc7f77ca9056176d71eb804b9d02a84e
+--- /dev/null
++++ b/test/browser/n1u20.4a-map.py
+@@ -0,0 +1,69 @@
++# Vista real + módulos de investigación reales. API, lector/validadores y constructor
++# de índice de fichas simulados; no usa MariaDB ni OpenRouter.
++# CHROMIUM_PATH=/usr/bin/chromium python test/browser/n1u20.4a-map.py
++import json, hashlib, os, re, posixpath
++from pathlib import Path
++from playwright.sync_api import sync_playwright, expect
++ROOT=Path(__file__).resolve().parents[2]/'public'
++raw='1\n{"parrafo_nro":27}\nBien humano.\nλόγος\n{"parrafo_nro":45}\nPrincipio.\nἀρχή\n'
++hash_=hashlib.sha256(raw.encode()).hexdigest()
++def nucleus(id,unit,p,gr,sub):
++ return {'id':id,'unidad':unit,'formulacion':'Formulación '+id,'voz':'nuestra','estado':'propuesto','limite':'No deducir equivalencias.','evidencias':[{'obra':'EN','libro':1,'unidad':unit,'subunidad':sub,'parrafo_local':p,'gr_ancla':gr}],'manifestaciones':[],'relaciones':[]}
++ns=[nucleus('n04','ergon',27,'λόγος','1098a16-18'),nucleus('n14','elogio',45,'ἀρχή','1102a2-4')]
++t={'de':'n04','a':'n14','tipo':'abre','pregunta':'¿En qué sentido es un principio?','justificacion':'Examinar el fin.','voz':'nuestra','estado':'propuesto'}
++pilot={'nucleos':ns,'transiciones':[t],'horizontes_abiertos':[{'desde':'n14','estado':'pendiente','pregunta':'¿Actividad divina?','referencias':['EN X.7–8']}],'familias_relacion':{},'revision_catalogo':'rev','texto':{'archivo':'EN_libro1_v8.txt','sha256':hash_},'estado':'propuesto'}
++lectura={'revision':'rev','txt':raw,'sha256_texto':hash_,'tags':{'unidades':[{'id':n['unidad'],'subunidades':[{'id':e['subunidad']} for e in n['evidencias']]} for n in ns]}}
++files={'/lab/n1u5-fichas-explicativas.json':{'fuente':{'revision':'rev'},'fichas':[]},'/lab/n1u6-puentes-explicativos.json':{'fuente':{'revision':'rev'},'puentes':[]},'/lab/n1u7-fichas-red-piloto.json':{'fuente':{'revision':'rev'},'fichas':[]}}
++stubs={
++ '/js/reader/text.js':"export const parseBook=()=>({chapters:[{paragraphs:[{number:27,es:'Bien humano.',gr:'λόγος'},{number:45,es:'Principio.',gr:'ἀρχή'}]}]});",
++ '/js/lab/tagTreesGraph.js':"export const buildTagTrees=()=>({issues:[]});",
++ '/js/lab/semanticNuclei.js':"export const inspectNuclei=(p,g,b)=>({issues:[],nodes:new Map(p.nucleos.map(n=>[n.id,n])),concepts:new Map(),paragraphs:new Map(b.chapters[0].paragraphs.map(p=>[p.number,p]))});",
++ '/js/lab/semanticContract.js':"export const inspectSemanticContract=()=>[]; export const inspectProposedSenses=()=>[];",
++ '/js/lab/semanticHorizon.js':"export const inspectHorizons=()=>[];",
++ '/js/lab/session.js':"export const downloadJSON=()=>{};",
++ '/js/lab/llmMarkdown.js':"import {esc} from '../ui.js'; export const renderLLMMarkdown=esc;",
++ '/js/reader/fontPreferences.js':"export const controlesTamanoLector=()=>''; export const actualizarLectura=()=>{}; export const cambiarTamanoLector=()=>{};",
++ '/labo/js/vectorial-engine.js':"export const buildSheetLinks=()=>new Map([['1098a16-18',[{id:'faq.lab.felicidad',title:'¿Qué es la felicidad?'},{id:'faq.lab.ergon',title:'Función propia'}]]]);",
++}
++stubs['/js/ui.js']="import {esc} from '../shared/escape-html.js';\nexport {esc};"
++fixture='<html lang="es"><head><style>:root{--bg:#faf9f6;--bg-subtle:#f0efe9;--bg-elevated:white;--border:#e0ddd6;--accent:#3a7bc8}*{box-sizing:border-box}body{margin:10px;font-family:monospace}button,textarea{font:inherit}textarea{max-width:100%}.nuc-card{border:1px solid var(--border);padding:10px;margin:10px 0}.agora-evidence{display:grid;grid-template-columns:1fr 1fr;gap:10px}pre{overflow-wrap:anywhere}</style></head><body></body></html>'
++# Empaquetado de prueba en about:blank; mantiene el aislamiento de cada módulo ES.
++# No abre sockets ni navega hacia dominios de prueba.
++modules={}
++def bundle(path):
++ if path in modules:return
++ source=stubs.get(path)
++ if source is None:source=(ROOT/path.lstrip('/')).read_text()
++ def imp(m):
++  target=posixpath.normpath(posixpath.join(posixpath.dirname(path),m[2]));bundle(target)
++  return 'const {'+m[1]+'}=mods['+json.dumps(target)+'];'
++ source=re.sub(r"import\s*\{([^}]+)\}\s*from\s*['\"]([^'\"]+)['\"]\s*;",imp,source)
++ exports=re.findall(r'\bexport\s+(?:async\s+)?(?:function|const|let|class)\s+(\w+)',source)
++ for x in re.findall(r'export\s*\{([^}]+)\}\s*;',source):exports.extend(y.strip() for y in x.split(','))
++ source=re.sub(r'export\s*\{[^}]+\}\s*;','',source)
++ source=re.sub(r'\bexport\s+(?=(?:async\s+)?(?:function|const|let|class)\b)','',source)
++ modules[path]='mods['+json.dumps(path)+']=(()=>{'+source+'\nreturn {'+','.join(exports)+'};})();'
++bundle('/js/views/labSemanticQueryView.js')
++with sync_playwright() as pw:
++ browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox']);page=browser.new_page(viewport={'width':1000,'height':850});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
++ page.set_content(fixture)
++ page.add_style_tag(content=(ROOT/'css/lab-research-map-n1u204a.css').read_text())
++ page.evaluate("""([l,p,f])=>{window.lectura=l;window.pilot=p;window.sheetFiles=f;window.posts=[];window.bad=false;window.stale=false;window.fetch=async(url,opts={})=>{if(url==='/api/labo/lectura')return new Response(JSON.stringify(l));if(url==='/lab/n1u1935e-nucleos-semanticos.json')return new Response(JSON.stringify(p));if(url in f)return new Response(JSON.stringify({...f[url],fuente:{revision:window.stale?'otra':'rev'}}));if(url==='/api/llm/chat'){const q=JSON.parse(opts.body);posts.push(q);return new Response(JSON.stringify(window.simulateResponse(q)));}throw Error(url);};}""",[lectura,pilot,files])
++ page.add_script_tag(content='(()=>{const mods={};'+''.join(modules.values())+"""
++ const {runSemanticQuery,buildSemanticContext}=mods['/js/lab/semanticQuery.js'];
++ const {TRANSITION_NOTES}=mods['/js/lab/semanticReview.js'];
++ const {inspectNuclei}=mods['/js/lab/semanticNuclei.js'];
++ const {parseBook}=mods['/js/reader/text.js'];
++ window.simulateResponse=q=>{const query=q.semanticQuery||"MATCH (n:Nucleo)-[:FUNDAMENTADO_EN]->(e:Evidencia) WHERE n.id = 'n04' RETURN n, e LIMIT 12";const check=inspectNuclei(pilot,null,parseBook());const r=runSemanticQuery(query,pilot,check,{revision:lectura.revision,textHash:lectura.sha256_texto,transitionNotes:TRANSITION_NOTES});const packet=buildSemanticContext(r,check,q.question);return {revision:lectura.revision,answer:'Respuesta simulada [E1]',model:'simulado',remaining:5,sources:packet.parrafos.map((p,i)=>({...p,label:'E'+(i+1),reference:p.id})),graphTrace:{schema:'agora.semantic-dialogue.v1',consulta:query,filas:r.rows.length,total:r.total,truncado:r.truncado,nucleos:window.bad?['n99']:[...new Set(r.rows.flatMap(x=>[x.n.id,...(x.s?[x.s.id]:[])]))],sha256:lectura.sha256_texto,revision_catalogo:pilot.revision_catalogo,modo:q.semanticQuery?'manual':'automatico'}}};
++ window.mount=()=>{window.view?.destroy();window.view=mods['/js/views/labSemanticQueryView.js'].createLabSemanticQueryView();document.body.replaceChildren(view.el);};mount();})();""")
++ def posts():return page.evaluate('window.posts')
++ expect(page.locator('[data-readiness]')).to_contain_text('Corpus verificado')
++ expect(page.locator('[data-query-panel]')).not_to_have_attribute('open','');expect(page.locator('[data-query]')).not_to_be_visible();page.locator('[data-question]').fill('¿Qué es el bien humano?');page.locator('[data-auto]').click();expect(page.locator('[data-dialogue-status]')).to_contain_text('Consulta terminada');assert len(posts())==1 and 'semanticQuery' not in posts()[0];print('PASS pregunta inicial sin Cypher visible')
++ m=page.locator('.research-map').first;expect(m.locator('[data-map-node]')).to_have_count(1);expect(m.locator('.research-map-edge')).to_have_count(0);expect(m.get_by_role('link',name='¿Qué es la felicidad? · Abrir ficha y grafo ↗')).to_have_attribute('href','/#/fichas/felicidad');expect(m.get_by_role('link').first).to_have_attribute('target','_blank');expect(m.get_by_text('Apoyo compartido: 1098a16-18').first).to_be_visible();print('PASS mapa de turno y fichas con apoyo exacto')
++ m.get_by_text('Leer los pasajes (1 anclas)').click();m.get_by_text('EN I · 1098a16-18 · §27').click();expect(m.get_by_text('Bien humano.',exact=True)).to_be_visible();assert len(posts())==1;print('PASS lectura bilingüe local')
++ panel=page.locator('.semantic-editorial-continuations').first;panel.locator(':scope > summary').click();panel.locator(':scope > details > summary').click();panel.locator('[data-editorial-to=n14]').click();expect(page.locator('[data-context-summary]')).to_contain_text('1 de 1 filas');assert len(posts())==1;page.locator('[data-dialogue]').click();expect(page.locator('[data-dialogue-status]')).to_contain_text('Consulta terminada');m2=page.locator('.research-map').last;expect(m2.locator('[data-map-node]')).to_have_count(2);expect(m2.locator('.research-map-edge')).to_have_count(1);m2.locator('[data-map-node=n14]').click();expect(m2.get_by_text('No hay fichas con estos apoyos exactos en el catálogo activo.')).to_be_visible();assert len(posts())==2;print('PASS transición dirigida y selección de nodo sin POST')
++ m2.locator('[data-map-investigate=n14]').click();expect(page.locator('[data-dialogue-status]')).to_contain_text('Contexto del núcleo n14 preparado');expect(page.locator('[data-query]')).to_have_value("MATCH (n:Nucleo)-[:FUNDAMENTADO_EN]->(e:Evidencia) WHERE n.id = 'n14' RETURN n, e LIMIT 12");assert len(posts())==2 and page.locator('[data-answer] > article').count()==2;print('PASS investigar un núcleo conserva los turnos, no genera')
++ page.set_viewport_size({'width':375,'height':800});assert m2.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1');print('PASS mapa responsive en 375 px')
++ page.evaluate("window.bad=true");page.locator('[data-dialogue]').click();expect(page.locator('[data-answer] > article').last).to_contain_text('Mapa no disponible');assert page.locator('[data-answer] > article').last.locator('[data-map-node]').count()==0;print('PASS traza incompatible no publica mapa')
++ page.evaluate("window.bad=false;window.stale=true;window.mount()");expect(page.locator('[data-readiness]')).to_contain_text('Corpus verificado');page.locator('[data-question]').fill('¿Qué es el bien humano?');page.locator('[data-auto]').click();expect(page.locator('.research-map')).to_contain_text('Las fichas no están disponibles para esta revisión');assert page.locator('.research-map a').count()==0;print('PASS revisión de fichas incompatible no bloquea diálogo')
++ assert not errors,errors;browser.close()
