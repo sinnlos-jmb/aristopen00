@@ -1,3 +1,4 @@
+import { createLabPaseosView } from './labPaseosView.js';
 import { createLabSemanticQueryView } from './labSemanticQueryView.js';
 import { createLabBibliographyView } from './labBibliographyView.js';
 import { createLabNucleiView } from './labNucleiView.js';
@@ -21,6 +22,11 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  paseos: {
+    id: 'paseos', tab: 1, title: 'Paseos · recorridos guiados',
+    desc: 'Elegí un tema y explorá la Ética paso a paso, con explicaciones y alternativas acotadas.',
+    tag: 'N1-U.21.1 · Piloto', icon: '🧭', featured: false
+  },
   'consultas-semanticas': {
     id: 'consultas-semanticas', tab: 1, title: 'Consultas semánticas',
     desc: 'Consultá manifestaciones, relaciones locales, evidencias y continuaciones; dialogá con el LLM sobre evidencias verificadas.',
@@ -148,6 +154,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (opts.exp === 'paseos') return createLabPaseosView();
   if (opts.exp === 'consultas-semanticas') return createLabSemanticQueryView();
   if (opts.exp === 'bibliografia') return createLabBibliographyView();
   // N1-U.19.3.5c: nueva vista del Lab, sin modificar los experimentos existentes.

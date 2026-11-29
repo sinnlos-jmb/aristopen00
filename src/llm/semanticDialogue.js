@@ -15,7 +15,8 @@ export function validateSemanticBody(body){
  }
  if(body.historyIds?.length||body.sourceIds?.length||body.history?.length)throw fail(400,'Este piloto no admite historial ni citas del cliente.');
  if(body.semanticPreviousId!==undefined&&(typeof body.semanticPreviousId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.semanticPreviousId)||body.semanticQuery===undefined||body.semanticPreviousId===body.requestId))throw fail(400,'Continuación inválida: elegí un turno anterior y su consulta verificada.');
- return {semanticQuery:body.semanticQuery,semanticHash:body.semanticHash,...(body.semanticPreviousId===undefined?{}:{semanticPreviousId:body.semanticPreviousId})};
+ if(body.semanticPresentation!==undefined&&body.semanticPresentation!=='paseo')throw fail(400,'Presentación semántica inválida.');
+ return {semanticQuery:body.semanticQuery,semanticHash:body.semanticHash,...(body.semanticPresentation===undefined?{}:{semanticPresentation:body.semanticPresentation}),...(body.semanticPreviousId===undefined?{}:{semanticPreviousId:body.semanticPreviousId})};
 }
 export async function loadSemanticData(corpus,publicDir){
  const [{parseBook},{buildTagTrees},{inspectNuclei},{inspectSemanticContract,inspectProposedSenses},{inspectHorizons}]=await Promise.all([
@@ -53,7 +54,7 @@ export function reconstructSemanticContext(data,body,query,label){
  const refs=new Map();for(const row of packet.resultados)for(const e of [...row.evidencias,...(row.evidencias_destino||[])]){const list=refs.get(e.identidad_parrafo)||new Set();list.add(e.subunidad);refs.set(e.identidad_parrafo,list);}
  const sources=packet.parrafos.map(p=>({id:p.id,label:label(p.id),origin:'semantica',reference:`EN I · ${[...refs.get(p.id)].join('; ')}`,title:'Párrafo bilingüe completo',kind:'parrafo',es:p.es,gr:p.gr,truncated:false}));
  // La etiqueta identifica el párrafo; cada referencia Bekker es el ancla del catálogo, no el rango del párrafo entero.
- const trace={schema:'agora.semantic-dialogue.v1',state:'consultado',consulta:query,total:result.total,truncado:result.truncado,filas:result.rows.length,nucleos:[...new Set(result.rows.flatMap(r=>[r.n.id,...(r.s?[r.s.id]:[])]))],sha256:packet.sha256_activo,revision_catalogo:packet.revision_catalogo,modo:body.semanticQuery===undefined?'automatico':'manual',planningUsage:[],semanticContext:packet};
+ const trace={schema:'agora.semantic-dialogue.v1',state:'consultado',consulta:query,total:result.total,truncado:result.truncado,filas:result.rows.length,nucleos:[...new Set(result.rows.flatMap(r=>[r.n.id,...(r.s?[r.s.id]:[])]))],sha256:packet.sha256_activo,revision_catalogo:packet.revision_catalogo,modo:body.semanticQuery===undefined?'automatico':'manual',planningUsage:[],...(body.semanticPresentation==='paseo'?{presentacion:'paseo'}:{}),semanticContext:packet};
  return {sources,trace};
 }
 export function publicSemanticTrace(trace){if(trace?.schema!=='agora.semantic-dialogue.v1')return trace;const {semanticContext,...summary}=trace;return summary;}

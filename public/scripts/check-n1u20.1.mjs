@@ -2,21 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {LAB_GROUPS, LAB_CATALOG_ALIASES, renderLabGroups} from '../js/lab/labCatalogGroups.js';
-const ids=['consultas-semanticas','bibliografia','nucleos','arboles','enigma','esfinge','consultas','arquitectura','visor-grafos','semantica','orientador','motor','trayectorias','corpus','editor'];
+const ids=['paseos','consultas-semanticas','bibliografia','nucleos','arboles','enigma','esfinge','consultas','arquitectura','visor-grafos','semantica','orientador','motor','trayectorias','corpus','editor'];
 const experiments=Object.fromEntries(ids.map(id=>[id.replaceAll('-','_'),{id,title:id}]));
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const html=renderLabGroups(experiments,esc);
 const links=s=>[...s.matchAll(/href="#\/lab\/([^"#]+)"/g)].map(m=>m[1]);
-test('seis macrotarjetas; catorce destinos visibles y un alias conservado',()=>{
+test('seis macrotarjetas; quince destinos visibles y un alias conservado',()=>{
  assert.equal(LAB_GROUPS.length,6);assert.equal((html.match(/class="card lab-group"/g)||[]).length,6);
- assert.equal(links(html).length,14);assert.equal(new Set(links(html)).size,14);
+ assert.equal(links(html).length,15);assert.equal(new Set(links(html)).size,15);
  assert.deepEqual(new Set([...links(html),...Object.keys(LAB_CATALOG_ALIASES)]),new Set(ids));
  assert.equal(LAB_CATALOG_ALIASES.editor,'trayectorias');
 });
 test('visor-grafos se resuelve por id, no por clave visor_grafos',()=>assert.ok(links(html).includes('visor-grafos')));
 test('experimento futuro no clasificado sigue visible',()=>{
  const extra=renderLabGroups({...experiments,nuevo:{id:'nuevo',title:'<Nuevo>'}},esc);
- assert.equal(links(extra).length,15);assert.match(extra,/Otros experimentos/);assert.match(extra,/&lt;Nuevo&gt;/);
+ assert.equal(links(extra).length,16);assert.match(extra,/Otros experimentos/);assert.match(extra,/&lt;Nuevo&gt;/);
 });
 test('el alias no oculta una ruta si falta su destino',()=>{
  const copy={...experiments};delete copy.trayectorias;
