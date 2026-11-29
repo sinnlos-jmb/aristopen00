@@ -14,7 +14,8 @@ export function validateSemanticBody(body){
   try{compileSemanticQuery(body.semanticQuery);}catch(e){throw fail(400,e.message);}
  }
  if(body.historyIds?.length||body.sourceIds?.length||body.history?.length)throw fail(400,'Este piloto no admite historial ni citas del cliente.');
- return {semanticQuery:body.semanticQuery,semanticHash:body.semanticHash};
+ if(body.semanticPreviousId!==undefined&&(typeof body.semanticPreviousId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(body.semanticPreviousId)||body.semanticQuery===undefined||body.semanticPreviousId===body.requestId))throw fail(400,'Continuación inválida: elegí un turno anterior y su consulta verificada.');
+ return {semanticQuery:body.semanticQuery,semanticHash:body.semanticHash,...(body.semanticPreviousId===undefined?{}:{semanticPreviousId:body.semanticPreviousId})};
 }
 export async function loadSemanticData(corpus,publicDir){
  const [{parseBook},{buildTagTrees},{inspectNuclei},{inspectSemanticContract,inspectProposedSenses},{inspectHorizons}]=await Promise.all([
@@ -64,4 +65,16 @@ export function semanticPromptData(trace,sources){
 export function validateSemanticCitations(answer,sources){
  const labels=new Set(sources.map(s=>s.label));const cited=[...String(answer||'').matchAll(/\[(E\d+)\]/g)].map(m=>m[1]);
  if(!cited.length||cited.some(x=>!labels.has(x)))throw fail(422,'La respuesta no contiene referencias verificables o cita identificadores ajenos al contexto. Probá nuevamente.');
+}
+
+// Solo un antecedente de la misma sesión, con la misma consulta y texto.
+// El resultado previo no se reutiliza como fuente: se reconstruye el expediente.
+export function resolveSemanticPrevious(body,session,sessions){
+ if(body.semanticPreviousId===undefined)return [];
+ const record=session.requests.get(body.semanticPreviousId);
+ const prior=record?.status==='done'?record.result:null;
+ const trace=prior?.graphTrace;
+ const history=sessions.history(session,[body.semanticPreviousId],body.revision);
+ if(!history||history.length!==1||trace?.schema!=='agora.semantic-dialogue.v1'||trace.sha256!==body.semanticHash||trace.consulta!==body.semanticQuery||prior.revision!==body.revision)throw fail(409,'El antecedente no pertenece a esta sesión, revisión o consulta. Iniciá una nueva pregunta sin continuidad.');
+ return history.map(h=>({question:String(h.question||'').slice(0,1000),answer:String(h.answer||'').slice(0,2200)}));
 }
