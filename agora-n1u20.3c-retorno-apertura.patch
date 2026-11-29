@@ -1,0 +1,284 @@
+diff --git a/public/js/lab/semanticContinuations.js b/public/js/lab/semanticContinuations.js
+new file mode 100644
+index 0000000..b7385dc
+--- /dev/null
++++ b/public/js/lab/semanticContinuations.js
+@@ -0,0 +1,59 @@
++// N1-U.20.3c. Opciones editoriales, nunca inferencias ni perfiles del interlocutor.
++import {runSemanticQuery,buildSemanticContext} from './semanticQuery.js';
++import {verifySemanticFocus} from './semanticResearch.js';
++import {TRANSITION_NOTES} from './semanticReview.js';
++
++const labels = Object.freeze({retorno:'Retorno a los fundamentos',apertura:'Apertura hacia los fines',otras:'Otras continuaciones registradas'});
++const category = note => ['Retorno a una distinción','Retorno al principio del conocer'].includes(note?.movimiento)?'retorno':note?.movimiento==='Apertura al fin'?'apertura':'otras';
++const unique = xs => [...new Set(xs)];
++const checkedIds = rows => unique(rows.flatMap(r=>[r.n.id,...(r.s?[r.s.id]:[])]));
++
++export function selectedTransitionQuery(from,to){
++  if(![from,to].every(x=>typeof x==='string'&&/^n\d{2,8}$/.test(x)))throw Error('Identidad de transición inválida.');
++  return `MATCH (n:Nucleo)-[:CONTINUA_CON]->(s:Nucleo) WHERE n.id = '${from}' AND s.id = '${to}' RETURN n, s LIMIT 12`;
++}
++
++// Reconstruye el alcance del turno, sin utilizar su respuesta como evidencia.
++export function continuationChoices(data,trace,revision){
++  const {pilot,check,options}=data;
++  if(trace?.schema!=='agora.semantic-dialogue.v1'||revision!==options.revision||trace.sha256!==options.textHash||trace.revision_catalogo!==pilot.revision_catalogo)throw Error('El turno no coincide con el catálogo activo.');
++  const result=runSemanticQuery(trace.consulta,pilot,check,options);
++  buildSemanticContext(result,check); // mismos límites y condiciones documentales del diálogo
++  const ids=checkedIds(result.rows);
++  if(!Array.isArray(trace.nucleos)||trace.nucleos.length!==ids.length||ids.some(id=>!trace.nucleos.includes(id))||trace.filas!==result.rows.length||trace.total!==result.total||trace.truncado!==result.truncado)throw Error('No se pudo confirmar el alcance del turno.');
++  return ids.map(id=>{
++    verifySemanticFocus({id,revision,textHash:trace.sha256},{...options,pilot,check});
++    const n=check.nodes.get(id);
++    const groups={retorno:[],apertura:[],otras:[]};
++    for(const t of pilot.transiciones.filter(t=>t.de===id)){
++      const note=TRANSITION_NOTES[`${t.de}/${t.a}`]??null;
++      const target=check.nodes.get(t.a);
++      if(!target)throw Error('Destino editorial no localizado.');
++      groups[category(note)].push({transition:t,note,target});
++    }
++    return {id,nucleus:n,groups:Object.entries(groups).map(([key,items])=>({key,label:labels[key],items})),horizons:(pilot.horizontes_abiertos||[]).filter(h=>h.desde===id&&h.estado==='pendiente')};
++  });
++}
++
++// Una selección explícita abre un contexto nuevo, no el historial del LLM.
++export function prepareEditorialContinuation(data,trace,revision,from,to){
++  const node=continuationChoices(data,trace,revision).find(x=>x.id===from);
++  const choices=node?.groups.flatMap(g=>g.items).filter(x=>x.transition.a===to)||[];
++  if(choices.length!==1)throw Error('La transición elegida no pertenece a las opciones verificadas de este turno.');
++  const choice=choices[0],query=selectedTransitionQuery(from,to);
++  const result=runSemanticQuery(query,data.pilot,data.check,data.options);
++  if(result.rows.length!==1||result.total!==1)throw Error('La transición no es inequívoca en el catálogo activo.');
++  const question=choice.transition.pregunta;
++  if(typeof question!=='string'||!question.trim())throw Error('Falta la pregunta editorial.');
++  buildSemanticContext(result,data.check,question);
++  return {query,question,from,to,note:choice.note};
++}
++
++export function renderContinuationChoices(choices,esc){
++  return `<details class="semantic-editorial-continuations"><summary>¿Por dónde seguir? · propuestas editoriales</summary>
++    <p class="nuc-note">Opciones del catálogo, no sugerencias inferidas por el modelo. Podés examinar fundamentos, fines u otras continuaciones, sin que se te atribuya ningún presupuesto. Al elegir se prepara una nueva consulta con ambos núcleos; no se genera una respuesta.</p>
++    ${choices.map(c=>`<details><summary>${esc(c.id)} · ${esc(c.nucleus.unidad)}</summary><p>${esc(c.nucleus.formulacion)}</p>
++      ${c.groups.filter(g=>g.items.length).map(g=>`<section><h4>${esc(g.label)}</h4>${g.items.map(({transition:t,note,target})=>`<div class="nuc-choice"><button type="button" data-editorial-from="${esc(t.de)}" data-editorial-to="${esc(t.a)}">${esc(t.pregunta)}</button><p><small>${esc(t.de)} → ${esc(t.a)} · ${esc(t.tipo)} · ${esc(t.voz)} · ${esc(t.estado)}</small></p><p>${esc(t.justificacion)}</p>${note?`<p class="nuc-note">${esc(note.movimiento)}: ${esc(note.nota)}</p>`:''}<details><summary>Destino y límite</summary><p>${esc(target.formulacion)}</p><p>${esc(target.limite)}</p></details></div>`).join('')}</section>`).join('')}
++      ${c.groups.every(g=>!g.items.length)?'<p>No hay continuaciones registradas para este núcleo.</p>':''}
++      ${c.horizons.length?`<section><h4>Horizontes abiertos · pendientes de elaboración</h4>${c.horizons.map(h=>`<p>${esc(h.pregunta)} <small>${esc(h.referencias.join('; '))}</small></p>`).join('')}<p class="nuc-note">Referencias para investigar; no son fuentes recuperadas ni consultas ejecutables.</p></section>`:''}</details>`).join('')}</details>`;
++}
+diff --git a/public/js/lab/semanticQuery.js b/public/js/lab/semanticQuery.js
+index bb82c36..f43731b 100644
+--- a/public/js/lab/semanticQuery.js
++++ b/public/js/lab/semanticQuery.js
+@@ -4,7 +4,8 @@ const patterns = [
+  ['manifestaciones',`MATCH \\(n:Nucleo\\)-\\[:CONTIENE\\]->\\(m:Manifestacion\\)-\\[:MANIFIESTA\\]->\\(c:Concepto\\) WHERE c.uid = '${identifier}' RETURN n, m, c`],
+  ['relaciones',`MATCH \\(n:Nucleo\\)-\\[:CONTIENE\\]->\\(a:Manifestacion\\)-\\[:RELACION_CONTEXTUAL\\]->\\(b:Manifestacion\\) WHERE n.id = '${identifier}' RETURN n, a, b`],
+  ['evidencias',`MATCH \\(n:Nucleo\\)-\\[:FUNDAMENTADO_EN\\]->\\(e:Evidencia\\) WHERE n.id = '${identifier}' RETURN n, e`],
+- ['continuaciones',`MATCH \\(n:Nucleo\\)-\\[:CONTINUA_CON\\]->\\(s:Nucleo\\) WHERE n.id = '${identifier}' RETURN n, s`]
++ ['continuaciones',`MATCH \\(n:Nucleo\\)-\\[:CONTINUA_CON\\]->\\(s:Nucleo\\) WHERE n.id = '${identifier}' RETURN n, s`],
++ ['continuacion_elegida',`MATCH \\(n:Nucleo\\)-\\[:CONTINUA_CON\\]->\\(s:Nucleo\\) WHERE n.id = '${identifier}' AND s.id = '${identifier}' RETURN n, s`]
+ ];
+ export const SEMANTIC_EXAMPLES = Object.freeze([
+  ['Manifestaciones de lógos',"MATCH (n:Nucleo)-[:CONTIENE]->(m:Manifestacion)-[:MANIFIESTA]->(c:Concepto) WHERE c.uid = 'estatico:logos' RETURN n, m, c LIMIT 20"],
+@@ -20,10 +21,12 @@ export function compileSemanticQuery(source) {
+  for(const [kind,pattern] of patterns){
+   const m=new RegExp(`^${pattern}(?: LIMIT ([0-9]{1,2}))?;?$`).exec(normalized);
+   if(!m)continue;
+-  const limit=m[2]===undefined?20:Number(m[2]);
++  const selected=kind==='continuacion_elegida';
++  const rawLimit=m[selected?3:2];
++  const limit=rawLimit===undefined?20:Number(rawLimit);
+   if(limit<1||limit>50)throw Error('LIMIT debe estar entre 1 y 50.');
+   if(kind==='manifestaciones'&&!/^(estatico|funcional):[A-Za-z0-9_.-]+$/.test(m[1]))throw Error('Usá el UID exacto con espacio de nombres.');
+-  return {kind,id:m[1],limit};
++  return {kind:selected?'continuaciones':kind,id:m[1],limit,...(selected?{target:m[2]}:{})};
+  }
+  throw Error('Patrón no admitido. Elegí uno de los cuatro ejemplos; solo lectura, dirección explícita y LIMIT 1–50.');
+ }
+@@ -36,6 +39,7 @@ export function runSemanticQuery(source,pilot,check,{contractIssues=[],graphIssu
+  if(!check||!Array.isArray(check.issues)||check.issues.length||contractIssues.length||graphIssues.length)throw Error('Hay incidencias de integridad: no se generan resultados reutilizables.');
+  if(ast.kind==='manifestaciones'&&!check.concepts.has(ast.id))throw Error('Concepto ausente del catálogo activo.');
+  if(ast.kind!=='manifestaciones'&&!check.nodes.has(ast.id))throw Error('Núcleo inexistente.');
++ if(ast.target!==undefined&&!check.nodes.has(ast.target))throw Error('Núcleo de destino inexistente.');
+  let rows=[];
+  const add=(n,other={},indices=n.evidencias.map((_,i)=>i))=>rows.push({n:pick(n),...other,evidencias:[...new Set(indices)].map(i=>evidence(n,n.evidencias[i],i))});
+  if(ast.kind==='manifestaciones'){
+@@ -45,8 +49,9 @@ export function runSemanticQuery(source,pilot,check,{contractIssues=[],graphIssu
+   const n=check.nodes.get(ast.id);
+   if(ast.kind==='relaciones')for(const r of n.relaciones){const a=n.manifestaciones.find(m=>m.id===r.de),b=n.manifestaciones.find(m=>m.id===r.a);add(n,{a:manifestation(n,a),b:manifestation(n,b),relacion:{...r,familia:pilot.familias_relacion[r.rel]}},[a.evidencia,b.evidencia]);}
+   if(ast.kind==='evidencias')n.evidencias.forEach((e,i)=>add(n,{e:evidence(n,e,i)},[i]));
+-  if(ast.kind==='continuaciones')for(const t of pilot.transiciones.filter(t=>t.de===n.id)){const s=check.nodes.get(t.a);add(n,{s:pick(s),transicion:{...t},nota_editorial:transitionNotes[`${t.de}/${t.a}`]??null,evidencias_destino:s.evidencias.map((e,i)=>evidence(s,e,i))});}
++  if(ast.kind==='continuaciones')for(const t of pilot.transiciones.filter(t=>t.de===n.id&&(ast.target===undefined||t.a===ast.target))){const s=check.nodes.get(t.a);add(n,{s:pick(s),transicion:{...t},nota_editorial:transitionNotes[`${t.de}/${t.a}`]??null,evidencias_destino:s.evidencias.map((e,i)=>evidence(s,e,i))});}
+  }
++ if(ast.target!==undefined&&rows.length>1)throw Error('La transición seleccionada no es inequívoca.');
+  return {schema:'agora.semantic-query.v1',query:String(source).trim(),ast,revision_activa:revision,revision_catalogo:pilot.revision_catalogo,archivo:pilot.texto.archivo,sha256_esperado:pilot.texto.sha256,sha256_activo:textHash,estado_catalogo:pilot.estado,incremento_catalogo:pilot.incremento,propuestas_sentidos:(pilot.propuestas_sentidos||[]).filter(p=>rows.slice(0,ast.limit).some(r=>[r.m,r.a,r.b].some(m=>m?.concepto===p.concepto&&m?.sentido_candidato===p.id))),total:rows.length,truncado:rows.length>ast.limit,rows:rows.slice(0,ast.limit)};
+ }
+ export function buildSemanticContext(result,check,question=''){
+diff --git a/public/js/views/labSemanticQueryView.js b/public/js/views/labSemanticQueryView.js
+index 1a60554..aacb503 100644
+--- a/public/js/views/labSemanticQueryView.js
++++ b/public/js/views/labSemanticQueryView.js
+@@ -13,13 +13,14 @@ import {TRANSITION_NOTES} from '../lab/semanticReview.js';
+ import {downloadJSON} from '../lab/session.js';
+ import {semanticDialogueBlocker,semanticHashStatus} from '../lab/semanticDialogueReadiness.js';
+ import {groupSemanticRows,nucleusQuery,verifySemanticFocus} from '../lab/semanticResearch.js';
++import {continuationChoices,prepareEditorialContinuation,renderContinuationChoices} from '../lab/semanticContinuations.js';
+ const manifest=m=>`<p><b>${esc(m.concepto)}${m.sentido?' #'+esc(m.sentido):''}</b>${m.sentido_candidato?' · candidato #'+esc(m.sentido_candidato):''} · ${m.expreso?'expreso':'implícito'}</p><p>${esc(m.determinacion)}</p>`;
+ function rowDetail(row){return `<div>${row.m?manifest(row.m):''}${row.relacion?`${manifest(row.a)}<p><b>${esc(row.relacion.rel)}</b> → ${esc(row.relacion.familia)} · ${esc(row.relacion.voz)} · ${esc(row.relacion.estado)}</p>${manifest(row.b)}<p>${esc(row.relacion.justificacion)}</p>`:''}${row.e?`<p>${esc(row.e.uid)} · ${esc(row.e.subunidad)} · §${esc(row.e.parrafo_local)}</p>`:''}${row.transicion?`<p><b>Continuación editorial (no deducción):</b> ${esc(row.transicion.pregunta)}</p><p>${esc(row.s.id)} · ${esc(row.s.formulacion)}</p><p>${esc(row.transicion.justificacion)}</p><p>Límite: ${esc(row.s.limite)}</p>${row.nota_editorial?`<p><small>${esc(row.nota_editorial.movimiento)}: ${esc(row.nota_editorial.nota)}</small></p>`:''}`:''}</div>`;}
+ function groupHtml(group,check){return `<article class="nuc-card"><h3>${esc(group.n.id)} · ${esc(group.n.unidad)}</h3><p>${esc(group.n.formulacion)}</p><small>${esc(group.n.voz)} · ${esc(group.n.estado)} · ${group.rows.length} filas</small>${group.rows.map(rowDetail).join('')}<details><summary>Límites y evidencias (${group.evidences.length} anclas)</summary><p>${esc(group.n.limite)}</p>${group.evidences.map(e=>`<details><summary>${esc(e.uid)} · EN I · ${esc(e.subunidad)} · §${esc(e.parrafo_local)}</summary><p lang="grc">${esc(e.gr_ancla)}</p><p>Contexto bilingüe del párrafo completo:</p>${renderBilingualEvidence(check.paragraphs.get(e.parrafo_local))}</details>`).join('')}</details><button type="button" data-open-nucleus="${esc(group.n.id)}">Explorar este núcleo en Articulaciones</button></article>`;}
+ export function createLabSemanticQueryView(){
+  const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view';const abort=new AbortController();let disposed=false,data=null,result=null,busy=false,loadState='loading',loadError='',continuation=null;
+  if(!document.querySelector('link[data-nuclei-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-nuclei-n1u1935c.css';css.dataset.nucleiStyles='1';document.head.appendChild(css);}
+- el.innerHTML=`<main class="nuc-inner"><nav><a href="#/lab">← Laboratorio</a> · <a href="#/lab/nucleos">Articulaciones semánticas</a></nav>${controlesTamanoLector()}<h1>Consultas semánticas · N1-U.20.3b</h1><p>Subconjunto de Cypher de solo lectura. Las consultas son locales; el diálogo llama a OpenRouter solo si lo solicitás. Conserva las voces y los estados editoriales.</p><p data-status role="status">Cargando datos activos…</p><section class="nuc-card"><label>Ejemplos <select data-example>${SEMANTIC_EXAMPLES.map(([name],i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select></label><p><label>Patrón de consulta<br><textarea data-query rows="5" maxlength="1500" spellcheck="false" style="width:100%">${esc(SEMANTIC_EXAMPLES[0][1])}</textarea></label></p><button type="button" data-run disabled>Consultar</button><p role="alert" data-error></p></section><section data-results aria-live="polite"></section><section class="nuc-card"><h2>Dialogar con las articulaciones</h2><p>Escribí tu pregunta. Podés dialogar sobre una consulta que hayas ejecutado o pedir al modelo que elija un patrón. El servidor verifica nuevamente los datos antes de generar la respuesta.</p><label>Pregunta del interlocutor<textarea data-question aria-describedby="semantic-dialogue-readiness" rows="3" maxlength="1000" style="width:100%"></textarea></label><p id="semantic-dialogue-readiness" data-readiness role="status">Cargando y verificando el corpus…</p><p><button type="button" data-dialogue>Dialogar con esta consulta</button> <button type="button" data-auto>Elegir consulta y dialogar</button> <button type="button" data-transfer>Trasladar pregunta a Recuperación</button></p><p class="nuc-note">OpenRouter: una llamada en modo manual, hasta dos en automático. La pregunta y el contexto recuperado se envían al proveedor; el registro editorial existente puede guardar la interacción si está habilitado.</p><p role="status" data-dialogue-status aria-live="polite"></p><p data-continuation role="status"></p><button type="button" data-new-research>Iniciar nueva investigación</button><section data-answer aria-live="polite"></section><details><summary>Expediente técnico (opcional)</summary><p>Exportación JSON local para revisión; no genera una respuesta ni se envía al proveedor.</p><button type="button" data-export disabled>Exportar contexto JSON</button><p role="status" data-export-status></p></details></section></main>`;
++ el.innerHTML=`<main class="nuc-inner"><nav><a href="#/lab">← Laboratorio</a> · <a href="#/lab/nucleos">Articulaciones semánticas</a></nav>${controlesTamanoLector()}<h1>Consultas semánticas · N1-U.20.3c</h1><p>Subconjunto de Cypher de solo lectura. Las consultas son locales; el diálogo llama a OpenRouter solo si lo solicitás. Conserva las voces y los estados editoriales.</p><p data-status role="status">Cargando datos activos…</p><section class="nuc-card"><label>Ejemplos <select data-example>${SEMANTIC_EXAMPLES.map(([name],i)=>`<option value="${i}">${esc(name)}</option>`).join('')}</select></label><p><label>Patrón de consulta<br><textarea data-query rows="5" maxlength="1500" spellcheck="false" style="width:100%">${esc(SEMANTIC_EXAMPLES[0][1])}</textarea></label></p><button type="button" data-run disabled>Consultar</button><p role="alert" data-error></p></section><section data-results aria-live="polite"></section><section class="nuc-card"><h2>Dialogar con las articulaciones</h2><p>Escribí tu pregunta. Podés dialogar sobre una consulta que hayas ejecutado o pedir al modelo que elija un patrón. El servidor verifica nuevamente los datos antes de generar la respuesta.</p><label>Pregunta del interlocutor<textarea data-question aria-describedby="semantic-dialogue-readiness" rows="3" maxlength="1000" style="width:100%"></textarea></label><p id="semantic-dialogue-readiness" data-readiness role="status">Cargando y verificando el corpus…</p><p><button type="button" data-dialogue>Dialogar con esta consulta</button> <button type="button" data-auto>Elegir consulta y dialogar</button> <button type="button" data-transfer>Trasladar pregunta a Recuperación</button></p><p class="nuc-note">OpenRouter: una llamada en modo manual, hasta dos en automático. La pregunta y el contexto recuperado se envían al proveedor; el registro editorial existente puede guardar la interacción si está habilitado.</p><p role="status" data-dialogue-status aria-live="polite"></p><p data-continuation role="status"></p><button type="button" data-new-research>Iniciar nueva investigación</button><section data-answer aria-live="polite"></section><details><summary>Expediente técnico (opcional)</summary><p>Exportación JSON local para revisión; no genera una respuesta ni se envía al proveedor.</p><button type="button" data-export disabled>Exportar contexto JSON</button><p role="status" data-export-status></p></details></section></main>`;
+  const $=s=>el.querySelector(s);
+  const onFont=e=>actualizarLectura(el,e.detail?.value);
+  document.addEventListener('agora:reader-font-change',onFont);
+@@ -58,6 +59,22 @@ export function createLabSemanticQueryView(){
+    const turn=document.createElement('article');turn.className='nuc-card';turn.innerHTML=`<h3>Respuesta del interlocutor</h3><p class="nuc-note">Generada por ${esc(answer.model||'OpenRouter')}; no validada filosóficamente.${answer.incomplete?' Respuesta incompleta.':''}</p><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${renderLLMMarkdown(answer.answer)}</div></div><details><summary>Consulta y fuentes utilizadas (${esc(answer.sources?.length||0)})</summary><pre style="white-space:pre-wrap">${esc(trace.consulta)}</pre><p>${esc(trace.filas)} de ${esc(trace.total)} filas · ${esc(trace.modo)}${trace.antecedente?' · continuación de un turno anterior':''}</p>${(answer.sources||[]).map(renderSemanticSource).join('')}</details><button type="button" data-continue-turn>Continuar sobre estas fuentes</button>`;
+    $('[data-answer]').append(turn);bindSemanticCitations(turn);setContinuation(null);
+    turn.querySelector('[data-continue-turn]').addEventListener('click',()=>{if(busy)return;$('[data-query]').value=trace.consulta;if(execute(trace.consulta)){setContinuation({id:requestId});$('[data-question]').value='';$('[data-question]').focus();}});
++   // Las opciones son locales y se reconstruyen a partir del alcance del turno.
++   const editorial=document.createElement('section');turn.append(editorial);
++   try{
++    editorial.innerHTML=renderContinuationChoices(continuationChoices(data,trace,answer.revision),esc);
++    editorial.addEventListener('click',e=>{
++     const b=e.target.closest('[data-editorial-from][data-editorial-to]');if(!b||busy||disposed)return;
++     try{
++      const next=prepareEditorialContinuation(data,trace,answer.revision,b.dataset.editorialFrom,b.dataset.editorialTo);
++      $('[data-query]').value=next.query;
++      if(!execute(next.query))return;
++      $('[data-question]').value=next.question;
++      $('[data-dialogue-status]').textContent='Nueva consulta editorial '+next.from+' → '+next.to+'. Se recuperaron ambos núcleos; revisá la pregunta y pulsá Dialogar con esta consulta. No se enviará el antecedente como historial.';
++      $('[data-question]').focus();
++     }catch(err){$('[data-dialogue-status]').textContent=err.message;}
++    });
++   }catch(err){editorial.textContent='Continuaciones no disponibles: '+err.message;}
+    $('[data-dialogue-status]').textContent=`Consulta terminada. ${Number.isInteger(answer.remaining)?'Generaciones restantes: '+answer.remaining+'.':''}`;
+   }catch(e){if(!disposed)$('[data-dialogue-status]').textContent=e.message;}finally{busy=false;if(!disposed){controls.forEach((s,i)=>$(s).disabled=previous[i]);updateReadiness();}}
+  }
+diff --git a/public/scripts/check-n1u20.3c.mjs b/public/scripts/check-n1u20.3c.mjs
+new file mode 100644
+index 0000000..add872e
+--- /dev/null
++++ b/public/scripts/check-n1u20.3c.mjs
+@@ -0,0 +1,74 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import {compileSemanticQuery,runSemanticQuery,buildSemanticContext,SEMANTIC_EXAMPLES} from '../js/lab/semanticQuery.js';
++import {continuationChoices,prepareEditorialContinuation,renderContinuationChoices,selectedTransitionQuery} from '../js/lab/semanticContinuations.js';
++import {TRANSITION_NOTES} from '../js/lab/semanticReview.js';
++import {validateSemanticBody,reconstructSemanticContext,semanticPromptData,resolveSemanticPrevious} from '../../src/llm/semanticDialogue.js';
++const hash='a'.repeat(64),revision='activa';
++const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
++function fixture(){
++ const ids=['n04','n08','n09','n14','n15','n05','n03','n11','n13'];
++ const nodes=ids.map((id,i)=>({id,unidad:'u'+i,formulacion:'Formulación '+id,voz:'nuestra',estado:'propuesto',limite:'Límite '+id,evidencias:[{obra:'EN',libro:1,subunidad:'s'+i,parrafo_local:i+1,gr_ancla:'λόγος'}],manifestaciones:[],relaciones:[]}));
++ const transiciones=[['n04','n08'],['n04','n09'],['n04','n14'],['n14','n15'],['n05','n03'],['n11','n13'],['n13','n14']].map(([de,a])=>({de,a,pregunta:`¿${de} → ${a}?`,justificacion:'Propuesta <editorial>',voz:'nuestra',estado:'propuesto',tipo:'abre',orientaciones:['principios']}));
++ const pilot={nucleos:nodes,transiciones,horizontes_abiertos:[{id:'h',desde:'n14',pregunta:'¿Actividad divina?',referencias:['EN X.7–8'],estado:'pendiente'}],texto:{archivo:'EN_libro1_v8.txt',sha256:hash},revision_catalogo:'histórica',estado:'propuesto'};
++ const check={issues:[],nodes:new Map(nodes.map(n=>[n.id,n])),paragraphs:new Map(nodes.map((n,i)=>[i+1,{es:'Texto '+n.id,gr:'λόγος'}])),concepts:new Map()};
++ return {pilot,check,options:{revision,textHash:hash,transitionNotes:TRANSITION_NOTES}};
++}
++function makeTrace(data,query){const r=runSemanticQuery(query,data.pilot,data.check,data.options);return {schema:'agora.semantic-dialogue.v1',consulta:query,sha256:data.options.textHash,revision_catalogo:data.pilot.revision_catalogo,nucleos:[...new Set(r.rows.flatMap(x=>[x.n.id,...(x.s?[x.s.id]:[])]))],filas:r.rows.length,total:r.total,truncado:r.truncado};}
++const ev=id=>SEMANTIC_EXAMPLES[2][1].replace('n04',id);
++const run=(d,q)=>runSemanticQuery(q,d.pilot,d.check,d.options);
++const choices=(d,id)=>continuationChoices(d,makeTrace(d,ev(id)),revision);
++test('se conserva la gramática anterior y la variante selecciona un único destino',()=>{
++ assert.deepEqual(SEMANTIC_EXAMPLES.map(([_,q])=>compileSemanticQuery(q).kind),['manifestaciones','relaciones','evidencias','continuaciones']);
++ assert.deepEqual(compileSemanticQuery(selectedTransitionQuery('n04','n14')),{kind:'continuaciones',id:'n04',target:'n14',limit:12});
++ const d=fixture();assert.equal(run(d,SEMANTIC_EXAMPLES[3][1]).total,3);
++ const r=run(d,selectedTransitionQuery('n04','n14'));assert.equal(r.total,1);assert.equal(r.rows[0].s.id,'n14');assert.equal(r.rows[0].nota_editorial.movimiento,'Apertura al fin');
++});
++test('gramática estricta: no admite inversión, escritura, otros predicados ni IDs inyectados',()=>{
++ const q=selectedTransitionQuery('n04','n14');
++ for(const v of [q.replace('->(s','<-(s'),q+' DELETE n',q.replace('AND s.id','OR s.id'),q.replace('s.id','s.nombre'),q.replace('LIMIT 12','LIMIT 51')])assert.throws(()=>compileSemanticQuery(v));
++ assert.throws(()=>selectedTransitionQuery("n04' RETURN *",'n14'));
++});
++test('no se crean aristas inversas o nuevas; destino desconocido falla',()=>{
++ const d=fixture();assert.equal(run(d,selectedTransitionQuery('n14','n04')).total,0);assert.equal(run(d,selectedTransitionQuery('n04','n15')).total,0);assert.throws(()=>run(d,selectedTransitionQuery('n04','n99')));
++});
++test('clasificación solo desde notas explícitas, no por orientación ni tipo',()=>{
++ const d=fixture();const [n]=choices(d,'n04');assert.deepEqual(n.groups.map(g=>g.items.map(x=>x.target.id)),[[],['n14'],['n08','n09']]);
++ assert.equal(choices(d,'n05')[0].groups[0].items[0].target.id,'n03');assert.equal(choices(d,'n11')[0].groups[0].items[0].target.id,'n13');
++});
++test('el turno limita el origen y el horizonte externo no genera consulta',()=>{
++ const d=fixture(),trace=makeTrace(d,ev('n14'));const [n]=continuationChoices(d,trace,revision);assert.equal(n.horizons[0].referencias[0],'EN X.7–8');assert.equal(n.groups.flatMap(g=>g.items).length,1);
++ const markup=renderContinuationChoices([n],escape);assert.match(markup,/pendientes de elaboración/);assert.match(markup,/EN X.7–8/);assert.equal((markup.match(/data-editorial-to=/g)||[]).length,1);
++ assert.throws(()=>prepareEditorialContinuation(d,trace,revision,'n04','n14'));
++});
++test('selección conserva ambos contextos y la pregunta registrada sin cambiar catálogo',()=>{
++ const d=fixture(),before=JSON.stringify(d.pilot);const next=prepareEditorialContinuation(d,makeTrace(d,ev('n04')),revision,'n04','n14');const packet=buildSemanticContext(run(d,next.query),d.check,next.question);
++ assert.equal(next.question,'¿n04 → n14?');assert.equal(packet.resultados.length,1);assert.equal(packet.resultados[0].evidencias_destino[0].uid,'n14/e0');assert.deepEqual(packet.parrafos.map(p=>p.id),['EN:1:p1','EN:1:p4']);assert.equal(JSON.stringify(d.pilot),before);
++});
++test('cambio de revisión, hash, alcance o incidencias bloquean las propuestas',()=>{
++ const d=fixture(),t=makeTrace(d,ev('n04'));
++ for(const patch of [{sha256:'b'.repeat(64)},{revision_catalogo:'otra'},{nucleos:['n14']},{filas:99},{truncado:true}])assert.throws(()=>continuationChoices(d,{...t,...patch},revision));
++ assert.throws(()=>continuationChoices(d,t,'otra'));d.check.issues.push({message:'error'});assert.throws(()=>continuationChoices(d,t,revision));
++});
++test('una transición duplicada o sin párrafo bilingüe no se puede preparar',()=>{
++ const d=fixture(),t=makeTrace(d,ev('n04'));d.pilot.transiciones.push(d.pilot.transiciones[2]);assert.throws(()=>prepareEditorialContinuation(d,t,revision,'n04','n14'));d.pilot.transiciones.pop();d.check.paragraphs.delete(4);assert.throws(()=>prepareEditorialContinuation(d,t,revision,'n04','n14'));
++});
++test('presentación escapa texto y no inventa controles para horizontes',()=>{
++ const d=fixture(),markup=renderContinuationChoices(choices(d,'n04'),escape);assert.match(markup,/&lt;editorial&gt;/);assert.doesNotMatch(markup,/<editorial>/);assert.equal((markup.match(/data-editorial-to=/g)||[]).length,3);
++});
++const catalogURL=new URL('../lab/n1u1935e-nucleos-semanticos.json',import.meta.url);
++test('catálogo instalado: las seis notas corresponden a transiciones únicas; las 22 transiciones conservan su dirección',{skip:!fs.existsSync(catalogURL)},()=>{
++ const p=JSON.parse(fs.readFileSync(catalogURL,'utf8')),check={issues:[],nodes:new Map(p.nucleos.map(n=>[n.id,n])),concepts:new Map()};
++ for(const key of Object.keys(TRANSITION_NOTES))assert.equal(p.transiciones.filter(t=>`${t.de}/${t.a}`===key).length,1);
++ for(const t of p.transiciones){const r=runSemanticQuery(selectedTransitionQuery(t.de,t.a),p,check,{transitionNotes:TRANSITION_NOTES});assert.equal(r.total,1);assert.equal(r.rows[0].transicion.de,t.de);assert.equal(r.rows[0].transicion.a,t.a);assert.equal(r.rows[0].transicion.pregunta,t.pregunta);}
++});
++
++test('el módulo real del servidor reconstruye ambos núcleos y no admite historia de otra consulta',()=>{
++ const d=fixture(),query=selectedTransitionQuery('n04','n14'),body={question:'¿En qué sentido es un principio?',revision,semanticHash:hash,semanticQuery:query,requestId:'request-01'};
++ assert.equal(validateSemanticBody(body).semanticQuery,query);
++ let i=0;const built=reconstructSemanticContext(d,body,query,()=>`E${++i}`);assert.deepEqual(built.trace.nucleos,['n04','n14']);assert.equal(built.sources.length,2);
++ const payload=JSON.parse(semanticPromptData(built.trace,built.sources));assert.equal(payload.resultados[0].nota_editorial.movimiento,'Apertura al fin');assert.deepEqual(payload.parrafos.map(p=>p.label),['E1','E2']);
++ const prev='request-00',session={requests:new Map([[prev,{status:'done',result:{revision,graphTrace:{...built.trace,consulta:ev('n04')}}}]])};
++ assert.throws(()=>resolveSemanticPrevious({...body,semanticPreviousId:prev},session,{history:()=>[{question:'otra',answer:'anterior'}]}),e=>e.status===409);
++});
+diff --git a/test/browser/n1u20.3c-editorial.py b/test/browser/n1u20.3c-editorial.py
+new file mode 100644
+index 0000000..2d07eae
+--- /dev/null
++++ b/test/browser/n1u20.3c-editorial.py
+@@ -0,0 +1,42 @@
++# DOM real y módulos de consulta reales; API y validadores simulados.
++# Ejecutar con CHROMIUM_PATH=/usr/bin/chromium python test/browser/n1u20.3c-editorial.py
++import os, re, hashlib
++from pathlib import Path
++from playwright.sync_api import sync_playwright, expect
++ROOT=Path(__file__).resolve().parents[2]/'public'
++raw='1\n{"parrafo_nro":27}\nBien humano.\nλόγος\n{"parrafo_nro":45}\nPrincipio.\nἀρχή\n'
++hash_=hashlib.sha256(raw.encode()).hexdigest()
++def nucleus(id,p,gr):
++ return {'id':id,'unidad':'ergon' if p==27 else 'elogio','formulacion':'Formulación '+id,'voz':'nuestra','estado':'propuesto','limite':'No deducir equivalencias.','evidencias':[{'obra':'EN','libro':1,'subunidad':'s'+str(p),'parrafo_local':p,'gr_ancla':gr}],'manifestaciones':[],'relaciones':[]}
++ns=[nucleus('n04',27,'λόγος'),nucleus('n14',45,'ἀρχή'),nucleus('n08',27,'λόγος')]
++t={'de':'n04','a':'n14','tipo':'abre','pregunta':'¿En qué sentido es un principio?','justificacion':'Examinar el fin.','voz':'nuestra','estado':'propuesto'}
++pilot={'nucleos':ns,'transiciones':[t,{**t,'a':'n08','pregunta':'¿Depende de la suerte?'}],'horizontes_abiertos':[{'desde':'n14','estado':'pendiente','pregunta':'¿Actividad divina?','referencias':['EN X.7–8']}],'familias_relacion':{},'revision_catalogo':'historica','texto':{'archivo':'EN_libro1_v8.txt','sha256':hash_},'estado':'propuesto'}
++lectura={'revision':'rev','txt':raw,'sha256_texto':hash_,'tags':{'unidades':[]}}
++stub='''
++const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
++const parseBook=()=>({chapters:[{paragraphs:[{number:27,es:'Bien humano.',gr:'λόγος'},{number:45,es:'Principio.',gr:'ἀρχή'}]}]});
++const buildTagTrees=l=>({issues:[]});
++const inspectNuclei=(p,g,b)=>({issues:[],nodes:new Map(p.nucleos.map(n=>[n.id,n])),concepts:new Map(),paragraphs:new Map(b.chapters[0].paragraphs.map(p=>[p.number,p]))});
++const inspectSemanticContract=()=>[],inspectProposedSenses=()=>[],inspectHorizons=()=>[],downloadJSON=()=>{};
++const renderLLMMarkdown=esc,controlesTamanoLector=()=>'',actualizarLectura=()=>{},cambiarTamanoLector=()=>{};
++'''
++files=['js/lab/semanticQuery.js','js/lab/semanticResearch.js','js/lab/semanticReview.js','js/lab/semanticContinuations.js','js/lab/semanticDialogueReadiness.js','js/lab/labCorpus.js','js/lab/labQuestionTransfer.js','js/lab/evidencePresentation.js','js/views/labSemanticQueryView.js']
++bundle=stub+'\n'+'\n'.join((ROOT/p).read_text() for p in files)
++bundle=re.sub(r'^export ', '', re.sub(r'^import .*?;\s*$', '',bundle, flags=re.M), flags=re.M)
++with sync_playwright() as pw:
++ browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None,headless=True,args=['--no-sandbox']);page=browser.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
++ page.set_content('<!doctype html><html><body></body></html>')
++ page.evaluate('''([l,p])=>{window.lectura=l;window.pilot=p;window.posts=[];window.badTrace=false;window.fetch=async(url,opts={})=>{if(url==='/api/labo/lectura')return new Response(JSON.stringify(l));if(url.startsWith('/lab/'))return new Response(JSON.stringify(p));if(url==='/api/llm/chat'){const q=JSON.parse(opts.body);posts.push(q);return new Response(JSON.stringify(window.simulateResponse(q)));}throw Error(url);};}''',[lectura,pilot])
++ page.add_script_tag(content='(()=>{'+bundle+'''
++ window.simulateResponse=q=>{const check=inspectNuclei(pilot,null,parseBook());const query=q.semanticQuery||SEMANTIC_EXAMPLES[2][1];const r=runSemanticQuery(query,pilot,check,{revision:lectura.revision,textHash:lectura.sha256_texto,transitionNotes:TRANSITION_NOTES});const packet=buildSemanticContext(r,check,q.question);return {revision:lectura.revision,answer:'Respuesta simulada [E1]',model:'simulado',remaining:4,sources:packet.parrafos.map((p,i)=>({...p,label:'E'+(i+1),reference:p.id})),graphTrace:{schema:'agora.semantic-dialogue.v1',consulta:query,filas:r.rows.length,total:r.total,truncado:r.truncado,nucleos:badTrace?['n99']:[...new Set(r.rows.flatMap(x=>[x.n.id,...(x.s?[x.s.id]:[])]))],sha256:lectura.sha256_texto,revision_catalogo:pilot.revision_catalogo,modo:q.semanticQuery?'manual':'automatico',...(q.semanticPreviousId?{antecedente:q.semanticPreviousId}:{})}}};
++ window.view=createLabSemanticQueryView();document.body.replaceChildren(view.el);})();''')
++ def click(s):page.locator(s).click()
++ def status(t):expect(page.locator('[data-dialogue-status]')).to_contain_text(t)
++ def posts():return page.evaluate('window.posts')
++ expect(page.locator('[data-run]')).to_be_enabled();page.locator('[data-example]').select_option('2');click('[data-run]');page.locator('[data-question]').fill('¿Qué es el bien humano?');click('[data-dialogue]');status('Consulta terminada');assert len(posts())==1
++ panel=page.locator('.semantic-editorial-continuations').first;panel.locator(':scope > summary').click();panel.locator(':scope > details > summary').click();expect(panel.get_by_text('Apertura hacia los fines',exact=True)).to_be_visible();expect(panel.get_by_text('Otras continuaciones registradas',exact=True)).to_be_visible();print('PASS clasificación explícita y otras opciones visibles')
++ panel.locator('[data-editorial-to=n14]').click();status('Nueva consulta editorial n04 → n14');expect(page.locator('[data-question]')).to_have_value(t['pregunta']);expect(page.locator('[data-query]')).to_have_value("MATCH (n:Nucleo)-[:CONTINUA_CON]->(s:Nucleo) WHERE n.id = 'n04' AND s.id = 'n14' RETURN n, s LIMIT 12");expect(page.locator('[data-results] h2')).to_contain_text('1 de 1 filas');assert len(posts())==1;print('PASS selección reconstruye una sola transición sin POST')
++ expect(page.locator('[data-continuation]')).to_have_text('');click('[data-dialogue]');status('Consulta terminada');assert 'semanticPreviousId' not in posts()[-1];assert page.locator('[data-answer] > article').count()==2;print('PASS contexto nuevo sin antecedente, turno anterior conservado')
++ panel2=page.locator('.semantic-editorial-continuations').last;panel2.locator(':scope > summary').click();panel2.locator(':scope > details > summary').last.click();expect(panel2.get_by_text('EN X.7–8',exact=True)).to_be_visible();assert panel2.locator('[data-editorial-from=n14]').count()==0;print('PASS horizonte externo solo informativo')
++ page.evaluate('window.badTrace=true');click('[data-dialogue]');status('Consulta terminada');expect(page.locator('[data-answer] > article').last).to_contain_text('Continuaciones no disponibles');assert page.locator('[data-answer] > article').last.locator('[data-editorial-to]').count()==0;print('PASS alcance incompatible no ofrece navegación')
++ assert not errors,errors;browser.close()
