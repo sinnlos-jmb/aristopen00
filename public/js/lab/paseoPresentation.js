@@ -2,7 +2,7 @@
 import {checkPaseoStep,verifyPaseoAnswer} from './paseos.js';
 export const PASEO_MODES=Object.freeze({reuse:'Reutilizar explicaciones',generate:'Generar con IA',editorial:'Lectura editorial'});
 // Los perfiles se anuncian desde el servidor; nunca se transmiten claves ni URLs.
-const PROFILE_PROVIDERS=Object.freeze({'openrouter':'openrouter','dit-luna':'dit','dit-sol':'dit','dit-terra':'dit','nvidia-mistral':'nvidia'});
+const PROFILE_PROVIDERS=Object.freeze({'openrouter':'openrouter','dit-luna':'dit','dit-sol':'dit','dit-terra':'dit','nvidia-mistral':'nvidia','openai-luna':'openai','openai-terra':'openai','openai-sol':'openai'});
 export function paseoCapabilities(status){
  const base={memory:status?.paseoMemoryEnabled===true,configured:status?.configured===true,remaining:Number.isInteger(status?.remaining)&&status.remaining>=0?status.remaining:null};
  if(!Array.isArray(status?.paseoProfiles))return base; // servidor 21.2a: solo OpenRouter

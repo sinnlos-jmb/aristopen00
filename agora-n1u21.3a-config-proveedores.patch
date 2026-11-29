@@ -1,0 +1,341 @@
+diff --git a/src/llm/gateway.js b/src/llm/gateway.js
+--- a/src/llm/gateway.js
++++ b/src/llm/gateway.js
+@@ -18,2 +18,3 @@
+ import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from './paseoProviders.js';
++import {readProviderEnv,openRouterGeneration,milliseconds,modelId} from './providerConfig.js';
+ 
+@@ -32,8 +33,3 @@
+ const MAX_SOURCES=4;
+-// Presupuesto acotado: el límite de salida incluye tokens de razonamiento en algunos modelos.
+-// En producción se puede ajustar con OPENROUTER_MAX_TOKENS (256..4096).
+-const OUTPUT_TOKENS = (() => {
+-  const n=Number(process.env.OPENROUTER_MAX_TOKENS || 1800);
+-  return Number.isInteger(n) && n>=256 && n<=4096 ? n : 1800;
+-})();
++// El presupuesto de generación se resuelve al crear la pasarela, desde .env.
+ // Un modelo de chat puede devolver content como string o lista de bloques de texto.
+@@ -97,6 +93,7 @@
+ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
+-  apiKey=process.env.OPENROUTER_API_KEY||'', model=process.env.OPENROUTER_MODEL||'openrouter/free',
+-  sessions=createSessionStore(), loadEngine=null, editorialLoader=null, timeoutMs=60000, rateLimit=24,
++  providerEnv=readProviderEnv(), apiKey=providerEnv.OPENROUTER_API_KEY||'', model=modelId(providerEnv,'OPENROUTER_MODEL','openrouter/free'),
++  sessions=createSessionStore(), loadEngine=null, editorialLoader=null, timeoutMs=milliseconds(providerEnv,'OPENROUTER_TIMEOUT_MS',60000), rateLimit=24,
+   audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory(), paseoProviders=null}={}) {
+-  const providers=paseoProviders||createPaseoProviders({openrouterKey:apiKey,openrouterModel:model,timeoutMs,maxTokens:OUTPUT_TOKENS});
++  const general=openRouterGeneration(providerEnv);
++  const providers=paseoProviders||createPaseoProviders({env:providerEnv,openrouterKey:apiKey,openrouterModel:model,timeoutMs,maxTokens:general.maxTokens,openrouterTemperature:general.temperature});
+   let loaded;
+@@ -224,4 +221,4 @@
+         'Authorization':`Bearer ${apiKey}`,'Content-Type':'application/json',
+-        'HTTP-Referer':process.env.OPENROUTER_SITE_URL||'http://localhost:3000','X-Title':'Ágora · Ética nicomáquea',
+-      },body:JSON.stringify({model,stream,temperature:0.2,max_tokens:OUTPUT_TOKENS,messages,...extra})};}
++        'HTTP-Referer':providerEnv.OPENROUTER_SITE_URL||'http://localhost:3000','X-Title':'Ágora · Ética nicomáquea',
++      },body:JSON.stringify({model,stream,temperature:general.temperature,max_tokens:general.maxTokens,messages,...extra})};}
+   async function explore(body,s,found,req,signal,onProgress=()=>{}){
+@@ -233,3 +230,3 @@
+         try{
+-          const response=await fetchImpl(OR_URL,providerOptions(planningMessagesForSemantic(body.question,found.semanticData),ctrl.signal,false,{max_tokens:Math.min(OUTPUT_TOKENS,1200)}));
++          const response=await fetchImpl(OR_URL,providerOptions(planningMessagesForSemantic(body.question,found.semanticData),ctrl.signal,false,{max_tokens:general.planningMaxTokens}));
+           if(!response.ok)throw error(502,`OpenRouter no pudo planificar la consulta (HTTP ${response.status}).`);
+@@ -278,3 +275,3 @@
+         requireRate(req);trace.providerCalls++;onProgress(trace);
+-        const response=await fetchImpl(OR_URL,providerOptions(messages,ctrl.signal,false,{tools:GRAPH_TOOLS,tool_choice:'auto',max_tokens:Math.min(OUTPUT_TOKENS,1200)}));
++        const response=await fetchImpl(OR_URL,providerOptions(messages,ctrl.signal,false,{tools:GRAPH_TOOLS,tool_choice:'auto',max_tokens:general.planningMaxTokens}));
+         if(!response.ok)throw error(502,`OpenRouter no pudo explorar el grafo (HTTP ${response.status}). Probá otro modelo compatible con herramientas o lectura guiada.`);
+@@ -364,3 +361,3 @@
+       const messages=messagesFor(question,mode,sources,history,fichas,graphTrace);
+-      const response=await fetchImpl(profile?.url||OR_URL,profile?paseoProviderOptions(profile,messages,ctrl.signal):providerOptions(messages,ctrl.signal,false));
++      const response=await fetchImpl(profile?.url||OR_URL,profile?paseoProviderOptions(profile,messages,ctrl.signal,providerEnv):providerOptions(messages,ctrl.signal,false));
+       if(!response.ok)throw error(502,`${name} no completó la generación (HTTP ${response.status}). No se cambiará de proveedor automáticamente.`);
+@@ -375,3 +372,3 @@
+         throw error(502,exhausted
+-          ? `${name} agotó el límite de salida sin generar texto (${details}). Revisá el límite de tokens del perfil.`
++          ? `${name} agotó el límite de salida sin generar texto (${details}; max_tokens_solicitado=${profile?.maxTokens??general.maxTokens}). Revisá el límite de tokens del perfil.`
+           : `${name} no devolvió texto visible (${details}). Revisá el modelo de chat y su respuesta.`);
+@@ -433,3 +430,3 @@
+     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas. Reintentá después.'});
+-    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled,paseoMemoryEnabled:paseoMemory.enabled,paseoProfiles:providers.list(),paseoDefaultProfile:providers.defaultId});
++    return json(res,200,{...sessions.summary(s),configured:!!apiKey,model:apiKey?model:null,promptVersion:LLM_PROMPT_VERSION,auditEnabled:audit.enabled,paseoMemoryEnabled:paseoMemory.enabled,paseoProfiles:providers.list(),paseoDefaultProfile:providers.defaultId,providerConfigVersion:'21.3a',openrouterConfig:{...general,timeoutMs}});
+   }
+@@ -481,3 +478,3 @@
+         const context=paseoMemoryContext(body,found);
+-        found.graphTrace.providerInfo={provider:llm.provider,profile:llm.providerProfile,requestedModel:llm.requestedModel,reportedModel:llm.reportedModel,latencyMs:llm.providerLatencyMs,contextHash:context?.contextHash??null};
++        found.graphTrace.providerInfo={provider:llm.provider,profile:llm.providerProfile,requestedModel:llm.requestedModel,reportedModel:llm.reportedModel,latencyMs:llm.providerLatencyMs,contextHash:context?.contextHash??null,maxTokens:profile.maxTokens,timeoutMs:profile.timeoutMs,temperature:profile.temperature,...(profile.reasoningEffort===undefined?{}:{reasoningEffort:profile.reasoningEffort})};
+       }
+diff --git a/docs/AGORA_N1U21.3A_CONFIG_PROVEEDORES.md b/docs/AGORA_N1U21.3A_CONFIG_PROVEEDORES.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..091ef78ae7bc7f2a75e87a59f3fd81404a09cb50
+--- /dev/null
++++ b/docs/AGORA_N1U21.3A_CONFIG_PROVEEDORES.md
+@@ -0,0 +1,85 @@
++# Ágora · N1-U.21.3a — Configuración efectiva de proveedores
++
++## Motivo
++
++Los valores OPENROUTER_MAX_TOKENS=9000 y AGORA_PASEO_MAX_TOKENS=16000 se reemplazaban por 1800 al superar los 4096 del código anterior. El correctivo elimina ese máximo artificial en las generaciones y separa la planificación automática del presupuesto de respuesta. El límite del proveedor remoto sigue vigente. Los números presentes pero inválidos provocan un error con el nombre de la variable, sin imprimir su valor. El timeout admite el máximo técnico de setTimeout en Node (2147483647 ms); la temperatura debe estar entre 0 y 2. Un modelo puede admitir un rango más estrecho.
++
++## Instalación
++
++Extraer el ZIP en la raíz de aristopen (rama updating, con 21.3 ya instalado). Ejecutar:
++
++```bat
++git apply --check agora-n1u21.3a-config-proveedores.patch
++git apply agora-n1u21.3a-config-proveedores.patch
++node --test public/scripts/check-n1u21.3a.mjs public/scripts/check-n1u21.3.mjs public/scripts/check-n1u21.2a.mjs public/scripts/check-n1u21.2b.mjs public/scripts/check-n1u21.1.mjs
++```
++
++Node 22 recomendado (util.parseEnv se usa para leer .env). No hay migración de MariaDB ni cambios de interfaz. Reiniciar completamente Express tras editar .env. Si el servidor no inicia, revisar la variable señalada en la terminal. El navegador no tiene autoridad sobre valores, URLs ni claves, solo elige un perfil cerrado.
++
++## Configuración sugerida
++
++Conservar las claves reales, OPENROUTER_MODEL, auditoría, EDITOR_TOKEN y cualquier configuración de MariaDB/puerto existente. Reemplazar o agregar las siguientes líneas, sin duplicar variables. No copiar un '?' encima de una clave. El archivo parametros-proveedores.env.example incluido es solo un fragmento de ajustes, no un .env completo.
++
++```ini
++OPENROUTER_MAX_TOKENS=9000
++OPENROUTER_TIMEOUT_MS=180000
++OPENROUTER_TEMPERATURE=0.2
++OPENROUTER_PLANNING_MAX_TOKENS=1200
++AGORA_PASEO_PROFILE=nvidia-mistral
++AGORA_PASEO_MAX_TOKENS=16000
++AGORA_PASEO_TEMPERATURE=0.2
++OPENROUTER_PASEO_MAX_TOKENS=9000
++DIT_LUNA_MODEL=gpt-6-luna
++DIT_SOL_MODEL=gpt-6.2-sol
++DIT_MAX_TOKENS=9000
++DIT_TIMEOUT_MS=120000
++DIT_TEMPERATURE=0.2
++NVIDIA_MODEL=mistralai/mistral-large-4-1t-a52b
++NVIDIA_MAX_TOKENS=16000
++NVIDIA_TIMEOUT_MS=180000
++NVIDIA_REASONING_EFFORT=high
++NVIDIA_TEMPERATURE=0.5
++```
++
++Se propone NVIDIA como perfil predeterminado mientras DIT devuelve el bloqueo comercial. La modalidad de Paseos sigue siendo reutilización si la memoria está habilitada. El usuario conserva la posibilidad de elegir otro perfil. OPENROUTER_PASEO_MAX_TOKENS es opcional: lo sugerimos para no aumentar inadvertidamente el presupuesto de los modelos pagos. Sin esa línea, el perfil de OpenRouter en Paseos hereda 16000. No se cambia de proveedor automáticamente.
++
++## Fuente y precedencia
++
++La pasarela obtiene una instantánea de la configuración al crearse. Para parámetros de proveedores, el archivo .env del proyecto (la raíz donde está src/) prevalece incluso sobre valores heredados del shell. Para despliegues sin archivo o variables no escritas en él, se conservan las variables de entorno del proceso. Si una variable no existe en ninguna de las dos fuentes, se usa el valor predeterminado documentado; si existe y es inválida no se reemplaza por un default. Para deshabilitar un proveedor explícitamente puede dejarse su API key vacía en .env. No se cambia la carga de configuración no relacionada con proveedores (base de datos, auditoría, etc.).
++
++| Parámetro | Prioridad |
++| --- | --- |
++| OpenRouter general | OPENROUTER_MAX_TOKENS (1800 si ausente) |
++| Planificación/exploración OpenRouter | OPENROUTER_PLANNING_MAX_TOKENS (si ausente, mínimo entre 1200 y el límite general) |
++| Paseos común | AGORA_PASEO_MAX_TOKENS > OpenRouter general |
++| OpenRouter en Paseos | OPENROUTER_PASEO_MAX_TOKENS > Paseos común |
++| DIT en Paseos | DIT_MAX_TOKENS > Paseos común |
++| NVIDIA en Paseos | NVIDIA_MAX_TOKENS > Paseos común |
++| Temperatura general | OPENROUTER_TEMPERATURE (0.2 si ausente) |
++| Temperatura de Paseos | OPENROUTER_PASEO_TEMPERATURE / DIT_TEMPERATURE / NVIDIA_TEMPERATURE > AGORA_PASEO_TEMPERATURE > general |
++| Tiempo OpenRouter | OPENROUTER_TIMEOUT_MS (60000 si ausente) |
++| Tiempos DIT/NVIDIA | DIT_TIMEOUT_MS / NVIDIA_TIMEOUT_MS (120000 si ausente) |
++| Razonamiento NVIDIA | NVIDIA_REASONING_EFFORT (high si ausente; none también puede solicitarse explícitamente, pero produjo 400 en la instalación) |
++| Identificadores | OPENROUTER_MODEL, DIT_LUNA_MODEL, DIT_SOL_MODEL, NVIDIA_MODEL, DIT_TERRA_MODEL (Terra solo si se configura) |
++
++Las credenciales y los endpoints no se reciben del navegador. Los endpoints permanecen fijados en el código como medida de seguridad. Los presupuestos de salida incluyen razonamiento si el proveedor lo cuenta. Se conservan los límites internos de longitud de texto visible, auditoría, historial y almacenamiento, que no son max_tokens de la API. Los cupos locales y los controles de integridad y rate limit no cambian. Un proveedor puede rechazar una configuración válida localmente, y aumentar max_tokens puede aumentar el costo/latencia de una generación.
++
++## Prueba A — configuración efectiva sin IA
++
++Con Express reiniciado:
++
++```bat
++node public/scripts/diagnosticar-config-proveedores.mjs
++```
++
++Si el puerto es otro, añadir el origen, por ejemplo http://localhost:3001. Se consulta exclusivamente GET /api/llm/session. El script no lee .env ni consume generaciones. El resultado esperado para los parámetros sugeridos: OpenRouter general max_tokens=9000, planificación 1200; OpenRouter Paseos 9000; DIT Luna/Sol 9000; NVIDIA 16000, timeout_ms=180000, temperature=0.5, reasoning_effort=high. Los perfiles anunciados son los que tienen clave configurada, no certifican autorización, saldo o disponibilidad. No muestra claves, cookie ni mensajes de proveedor. La configuración pública contiene únicamente modelos y parámetros no secretos.
++
++## Prueba B — generación real
++
++Laboratorio > Experiencias filosóficas > Paseos · recorridos guiados. Elegir Generar con IA, NVIDIA · Mistral Large 4, La felicidad. Si llega una explicación, comprobar citas y cupo. Si se agota la salida sin texto, el error indicará max_tokens_solicitado=16000 junto con los tokens informados por el proveedor. Si aparece otro error, enviar el texto del error y la salida del diagnóstico, nunca las credenciales. Si existe un 403 comercial de DIT no se resuelve aumentando tokens. Un fallo no consume un crédito local de Ágora, aunque el proveedor puede contabilizar solicitudes/tokens.
++
++## Pruebas y límites de esta entrega
++
++52 pruebas Node superadas y 1 omitida, incluyendo 9 pruebas nuevas unitarias, una nueva comprobación del flujo de pasarela, la regresión de configuración anterior corregida y las de Paseos/memoria. Se utilizó el código real de perfiles y configuración, módulos semánticos y una pasarela reducida de pruebas con fragmentos reales del flujo de chat y dependencias simuladas. El CLI se ejecutó con un GET simulado, comprobando que no imprime claves. No se ejecutaron solicitudes autenticadas ni una instancia real de Express/MariaDB. El archivo de perfiles y el test anterior se verificaron mediante sus hashes de GitHub; los hunks de gateway.js se construyeron y comprobaron con fragmentos exactos del blob 2ac0784b82917a2cc230e77c8d9274f98d587327 (no una copia completa). La comprobación de aplicación/reversión del parche sobre tu clon real es indispensable antes de aplicar. El gateway completo no se probó localmente.
++
++Para revertir código: git apply -R --check ... y git apply -R ... (si aún coincide la versión). Retirar las variables nuevas que no se quieran conservar y reiniciar. No toca datos existentes de MariaDB ni GitHub remoto.
+diff --git a/public/scripts/check-n1u21.3.mjs b/public/scripts/check-n1u21.3.mjs
+index 1ede6c72667c126c40ce306bd7855a80e85c28b8..73cb41517688e60703614905d6706f6101587c9b 100644
+--- a/public/scripts/check-n1u21.3.mjs
++++ b/public/scripts/check-n1u21.3.mjs
+@@ -19,8 +19,8 @@ const providers=create({DIT_API_KEY:'dit-test',NVIDIA_API_KEY:'nv-test'});
+ const status={configured:false,remaining:6,paseoMemoryEnabled:true,paseoProfiles:providers.list(),paseoDefaultProfile:'dit-luna'};
+ const body={mode:'semantica',semanticPresentation:'paseo',semanticQuery:step.query};
+ test('registro cerrado con modelos documentados y claves excluidas del anuncio',()=>{assert.deepEqual(providers.list().map(p=>p.id),['openrouter','dit-luna','dit-sol','nvidia-mistral']);assert.equal(providers.select('dit-luna').model,'gpt-6-luna');assert.equal(providers.select('dit-sol').model,'gpt-6.2-sol');assert.equal(providers.select('nvidia-mistral').model,'mistralai/mistral-large-4-1t-a52b');assert.ok(!/apiKey|dit-test|nv-test|or-test|url/.test(JSON.stringify(providers.list())));assert.throws(()=>providers.select('https://otro'),e=>e.status===503);});
+-test('clave por proveedor, mismo expediente y mismo límite para Luna y Sol',()=>{const m=[{role:'system',content:'Prompt'},{role:'user',content:'Expediente'}];const ctrl=new AbortController();const luna=paseoProviderOptions(providers.select('dit-luna'),m,ctrl.signal),sol=paseoProviderOptions(providers.select('dit-sol'),m,ctrl.signal),nv=paseoProviderOptions(providers.select('nvidia-mistral'),m,ctrl.signal),or=paseoProviderOptions(providers.select('openrouter'),m,ctrl.signal);assert.equal(luna.headers.Authorization,'Bearer dit-test');assert.equal(sol.headers.Authorization,'Bearer dit-test');assert.equal(nv.headers.Authorization,'Bearer nv-test');assert.equal(or.headers.Authorization,'Bearer or-test');assert.equal(luna.redirect,'error');assert.equal(providers.select('dit-luna').url,'https://api.dit.ai/v1/chat/completions');assert.equal(providers.select('nvidia-mistral').url,'https://integrate.api.nvidia.com/v1/chat/completions');assert.deepEqual({...JSON.parse(luna.body),model:'gpt-6.2-sol'},JSON.parse(sol.body));assert.equal(JSON.parse(nv.body).reasoning_effort,'none');assert.equal(JSON.parse(nv.body).stream,false);assert.ok(!('reasoning_effort'in JSON.parse(sol.body)));});
+-test('configuración y tiempos acotados; Terra solo con slug explícito',()=>{const p=create({DIT_API_KEY:'x',DIT_TERRA_MODEL:'terra-verificado',NVIDIA_API_KEY:'y',NVIDIA_REASONING_EFFORT:'high',NVIDIA_TIMEOUT_MS:'150000',AGORA_PASEO_MAX_TOKENS:'4096'});assert.equal(p.select('dit-terra').model,'terra-verificado');assert.equal(p.select('nvidia-mistral').timeoutMs,150000);assert.equal(p.select('nvidia-mistral').reasoningEffort,'high');assert.equal(p.select('dit-sol').maxTokens,4096);assert.equal(create({DIT_API_KEY:'x',DIT_TIMEOUT_MS:'-1',AGORA_PASEO_MAX_TOKENS:'100000'}).select('dit-sol').timeoutMs,120000);});
++test('clave por proveedor, mismo expediente y mismo límite para Luna y Sol',()=>{const m=[{role:'system',content:'Prompt'},{role:'user',content:'Expediente'}];const ctrl=new AbortController();const luna=paseoProviderOptions(providers.select('dit-luna'),m,ctrl.signal),sol=paseoProviderOptions(providers.select('dit-sol'),m,ctrl.signal),nv=paseoProviderOptions(providers.select('nvidia-mistral'),m,ctrl.signal),or=paseoProviderOptions(providers.select('openrouter'),m,ctrl.signal);assert.equal(luna.headers.Authorization,'Bearer dit-test');assert.equal(sol.headers.Authorization,'Bearer dit-test');assert.equal(nv.headers.Authorization,'Bearer nv-test');assert.equal(or.headers.Authorization,'Bearer or-test');assert.equal(luna.redirect,'error');assert.equal(providers.select('dit-luna').url,'https://api.dit.ai/v1/chat/completions');assert.equal(providers.select('nvidia-mistral').url,'https://integrate.api.nvidia.com/v1/chat/completions');assert.deepEqual({...JSON.parse(luna.body),model:'gpt-6.2-sol'},JSON.parse(sol.body));assert.equal(JSON.parse(nv.body).reasoning_effort,'high');assert.equal(JSON.parse(nv.body).stream,false);assert.ok(!('reasoning_effort'in JSON.parse(sol.body)));});
++test('configuración estricta; Terra solo con slug explícito',()=>{const p=create({DIT_API_KEY:'x',DIT_TERRA_MODEL:'terra-verificado',NVIDIA_API_KEY:'y',NVIDIA_REASONING_EFFORT:'high',NVIDIA_TIMEOUT_MS:'150000',AGORA_PASEO_MAX_TOKENS:'4096'});assert.equal(p.select('dit-terra').model,'terra-verificado');assert.equal(p.select('nvidia-mistral').timeoutMs,150000);assert.equal(p.select('nvidia-mistral').reasoningEffort,'high');assert.equal(p.select('dit-sol').maxTokens,4096);assert.throws(()=>create({DIT_API_KEY:'x',DIT_TIMEOUT_MS:'-1',AGORA_PASEO_MAX_TOKENS:'100000'}),/DIT_TIMEOUT_MS/);});
+ test('puede funcionar sin OpenRouter; no sustituye un default explícito ausente',()=>{const p=createPaseoProviders({env:{DIT_API_KEY:'x'}});assert.equal(p.defaultId,'dit-luna');assert.equal(p.select().provider,'dit');const q=createPaseoProviders({env:{NVIDIA_API_KEY:'x',AGORA_PASEO_PROFILE:'dit-sol'}});assert.equal(q.defaultId,null);assert.throws(()=>q.select());assert.equal(q.select('nvidia-mistral').provider,'nvidia');assert.equal(create({}).defaultId,'openrouter');});
+ test('selector explícito solo para generación manual de Paseos',()=>{assert.deepEqual(validatePaseoProfile({...body,paseoProfile:'dit-luna'}),{paseoProfile:'dit-luna'});for(const x of [{paseoProfile:'malicioso'},{paseoProfile:null},{paseoProfile:'dit-sol',mode:'lectura'},{paseoProfile:'dit-sol',semanticPresentation:undefined},{paseoProfile:'dit-sol',semanticQuery:undefined},{paseoProfile:'dit-sol',semanticReuse:true}])assert.throws(()=>validatePaseoProfile({...body,...x}),e=>e.status===400);assert.deepEqual(validatePaseoProfile(body),{});});
+ test('cliente conserva modalidad predeterminada y permite DIT sin clave OR',()=>{const c=paseoCapabilities(status);assert.equal(defaultPaseoMode(c),'reuse');assert.equal(canGenerate(c),true);assert.equal(activePaseoProfile(c).id,'dit-luna');assert.ok(setPaseoProfile(c,'dit-sol'));assert.equal(activePaseoProfile(c).id,'dit-sol');assert.equal(setPaseoProfile(c,'otro'),false);assert.equal(paseoCapabilities({...status,paseoProfiles:[]}).configured,false);});
+@@ -40,3 +40,14 @@ test('pasarela: dos perfiles DIT con mismo prompt, memoria y cupo; falla NVIDIA
+  const cache=await call('chat',{...base,paseoProfile:undefined,semanticReuse:true,requestId:'paseo-reuse-123'});assert.equal(cache.code,404);assert.equal(calls.length,3);assert.equal((await call('session')).payload.remaining,1);
+  const rejected=await call('chat',{...base,paseoProfile:'https://otro',requestId:'paseo-otro-123'});assert.equal(rejected.code,400);assert.equal(calls.length,3);
+ });
++// 21.3a: comprobación del cuerpo enviado y del diagnóstico de la misma instancia.
++test('pasarela: valores efectivos 9000/16000, sin recorte ni claves en el diagnóstico',{skip:process.env.AGORA213_FIXTURE==='1'},async()=>{
++ const {createLLMGateway}=await import('../../src/llm/gateway.js');
++ const {createSessionStore}=await import('../../src/llm/session.js');
++ const env={OPENROUTER_API_KEY:'or-config-test',OPENROUTER_MODEL:'or-model',OPENROUTER_MAX_TOKENS:'9000',OPENROUTER_TIMEOUT_MS:'180000',AGORA_PASEO_MAX_TOKENS:'16000',AGORA_PASEO_PROFILE:'nvidia-mistral',NVIDIA_API_KEY:'nv-config-test',NVIDIA_TIMEOUT_MS:'180000',NVIDIA_REASONING_EFFORT:'high',NVIDIA_TEMPERATURE:'0.5'};
++ const calls=[];const gateway=createLLMGateway({providerEnv:env,sessions:createSessionStore({limit:3}),service:{obtener:async()=>({sourceHash:revision})},semanticLoader:async()=>data,audit:{enabled:false,record:async()=>false},paseoMemory:{enabled:false,store:async()=>false},fetchImpl:async(url,opt)=>{const req=JSON.parse(opt.body);calls.push({url,req});return new Response(JSON.stringify({model:req.model,choices:[{finish_reason:'stop',message:{content:'Explicación [E1]'}}],usage:{prompt_tokens:100,completion_tokens:40}}));}});
++ let cookie='';const call=async(method,body)=>{const r={headers:{cookie},ip:'fixture',get:()=>undefined,body},res={code:0,status(n){this.code=n;return this;},set(){return this;},setHeader(k,v){if(k==='Set-Cookie')cookie=v.split(';')[0];},json(payload){this.payload=payload;return this;}};await gateway[method](r,res);return res;};
++ const status=(await call('session')).payload;assert.equal(status.providerConfigVersion,'21.3a');assert.equal(status.openrouterConfig.maxTokens,9000);assert.equal(status.paseoProfiles.find(p=>p.id==='nvidia-mistral').maxTokens,16000);assert.doesNotMatch(JSON.stringify(status),/or-config-test|nv-config-test|apiKey/);assert.equal(calls.length,0);
++ const base=paseoRequest(data,step,'generate',paseoCapabilities(status),'config-nvidia-01');const n=await call('chat',base);assert.equal(n.code,200,JSON.stringify(n.payload));assert.equal(calls[0].req.max_tokens,16000);assert.equal(calls[0].req.reasoning_effort,'high');assert.equal(calls[0].req.temperature,0.5);assert.equal(n.payload.graphTrace.providerInfo.maxTokens,16000);assert.equal(n.payload.graphTrace.providerInfo.timeoutMs,180000);
++ const general=await call('chat',{...base,requestId:'config-general-01',semanticPresentation:undefined,paseoProfile:undefined});assert.equal(general.code,200,JSON.stringify(general.payload));assert.equal(calls[1].req.max_tokens,9000);assert.equal(calls[1].req.model,'or-model');
++});
+diff --git a/public/scripts/check-n1u21.3a.mjs b/public/scripts/check-n1u21.3a.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..113be0991da06c0284773286f1a09fde090fa1bd
+--- /dev/null
++++ b/public/scripts/check-n1u21.3a.mjs
+@@ -0,0 +1,19 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {readProviderEnv,openRouterGeneration,positiveInteger,milliseconds,temperature,modelId,reasoningEffort} from '../../src/llm/providerConfig.js';
++import {createPaseoProviders,paseoProviderOptions} from '../../src/llm/paseoProviders.js';
++const current={OPENROUTER_API_KEY:'or-test',OPENROUTER_MODEL:'openai/gpt-6-luna-pro',OPENROUTER_MAX_TOKENS:'9000',AGORA_PASEO_PROFILE:'dit-luna',AGORA_PASEO_MAX_TOKENS:'16000',DIT_API_KEY:'dit-test',DIT_TIMEOUT_MS:'120000',NVIDIA_API_KEY:'nv-test',NVIDIA_TIMEOUT_MS:'180000',NVIDIA_REASONING_EFFORT:'high'};
++const full={...current,AGORA_PASEO_PROFILE:'nvidia-mistral',OPENROUTER_TIMEOUT_MS:'180000',OPENROUTER_TEMPERATURE:'0.2',AGORA_PASEO_TEMPERATURE:'0.2',DIT_LUNA_MODEL:'gpt-6-luna',DIT_SOL_MODEL:'gpt-6.2-sol',DIT_MAX_TOKENS:'9000',DIT_TEMPERATURE:'0.2',NVIDIA_MODEL:'mistralai/mistral-large-4-1t-a52b',NVIDIA_MAX_TOKENS:'16000',NVIDIA_TEMPERATURE:'0.5'};
++const body=p=>JSON.parse(paseoProviderOptions(p,[{role:'user',content:'Prueba'}],new AbortController().signal,{}).body);
++test('el .env prevalece sobre el shell, incluso una clave vacía; sin mutar process.env',()=>{const dir=mkdtempSync(join(tmpdir(),'agora-env-'));try{const file=join(dir,'.env');writeFileSync(file,'OPENROUTER_MAX_TOKENS=9000\nAGORA_PASEO_MAX_TOKENS=16000\nNVIDIA_API_KEY=\n');const inherited={OPENROUTER_MAX_TOKENS:'1800',AGORA_PASEO_MAX_TOKENS:'4096',NVIDIA_API_KEY:'no-debe-usarse',DIT_API_KEY:'inherited'};const e=readProviderEnv({env:inherited,file});assert.equal(e.OPENROUTER_MAX_TOKENS,'9000');assert.equal(e.AGORA_PASEO_MAX_TOKENS,'16000');assert.equal(e.NVIDIA_API_KEY,'');assert.equal(e.DIT_API_KEY,'inherited');assert.equal(inherited.NVIDIA_API_KEY,'no-debe-usarse');assert.deepEqual(readProviderEnv({env:inherited,file:join(dir,'missing')}),inherited);}finally{rmSync(dir,{recursive:true,force:true});}});
++test('configuración exacta del usuario: 9000 generales, 16000 en Paseos, sin recorte',()=>{const g=openRouterGeneration(current),p=createPaseoProviders({env:current});assert.equal(g.maxTokens,9000);assert.equal(p.defaultId,'dit-luna');for(const id of ['openrouter','dit-luna','dit-sol','nvidia-mistral'])assert.equal(body(p.select(id)).max_tokens,16000);assert.equal(body(p.select('nvidia-mistral')).reasoning_effort,'high');assert.equal(p.select('nvidia-mistral').timeoutMs,180000);});
++test('parámetros específicos y payload exacto de NVIDIA, DIT y OpenRouter',()=>{const p=createPaseoProviders({env:full});assert.equal(p.defaultId,'nvidia-mistral');assert.deepEqual(body(p.select('nvidia-mistral')),{model:full.NVIDIA_MODEL,stream:false,temperature:0.5,max_tokens:16000,messages:[{role:'user',content:'Prueba'}],reasoning_effort:'high'});for(const id of ['dit-luna','dit-sol']){assert.equal(body(p.select(id)).max_tokens,9000);assert.equal(body(p.select(id)).temperature,0.2);assert.equal(p.select(id).timeoutMs,120000);assert.ok(!('reasoning_effort' in body(p.select(id))));}assert.equal(p.select('openrouter').maxTokens,16000);assert.equal(p.select('openrouter').timeoutMs,180000);});
++test('OpenRouter distingue generación general, planificación y paseo explícito',()=>{const e={...full,OPENROUTER_PLANNING_MAX_TOKENS:'2200',OPENROUTER_PASEO_MAX_TOKENS:'12000',OPENROUTER_PASEO_TEMPERATURE:'0.1'};const g=openRouterGeneration(e),p=createPaseoProviders({env:e});assert.deepEqual(g,{maxTokens:9000,planningMaxTokens:2200,timeoutMs:180000,temperature:0.2});assert.equal(body(p.select('openrouter')).max_tokens,12000);assert.equal(body(p.select('openrouter')).temperature,0.1);});
++test('no limita tokens al antiguo máximo ni timeouts a cinco minutos',()=>{const p=createPaseoProviders({env:{...full,NVIDIA_MAX_TOKENS:'32000',NVIDIA_TIMEOUT_MS:'600000',DIT_MAX_TOKENS:'64000'}});assert.equal(p.select('nvidia-mistral').maxTokens,32000);assert.equal(p.select('nvidia-mistral').timeoutMs,600000);assert.equal(p.select('dit-luna').maxTokens,64000);});
++test('valores ausentes heredan y temperatura cero se conserva',()=>{const p=createPaseoProviders({env:{OPENROUTER_MAX_TOKENS:'9000',OPENROUTER_TEMPERATURE:'0',NVIDIA_API_KEY:'x'}});assert.equal(p.select('nvidia-mistral').maxTokens,9000);assert.equal(body(p.select('nvidia-mistral')).temperature,0);assert.equal(body(p.select('nvidia-mistral')).reasoning_effort,'high');assert.equal(openRouterGeneration({}).maxTokens,1800);});
++test('inválidos informan variable sin revelar el valor; ningún fallback silencioso',()=>{for(const [name,raw] of [['OPENROUTER_MAX_TOKENS','-5'],['AGORA_PASEO_MAX_TOKENS',''],['NVIDIA_MAX_TOKENS','1.2'],['DIT_MAX_TOKENS','1e4'],['OPENROUTER_TIMEOUT_MS','2147483648'],['DIT_TIMEOUT_MS','-1'],['NVIDIA_TIMEOUT_MS','0'],['DIT_TEMPERATURE','3'],['NVIDIA_TEMPERATURE','no-numero'],['NVIDIA_REASONING_EFFORT','medium'],['DIT_SOL_MODEL','https://malicious host']])assert.throws(()=>createPaseoProviders({env:{...full,[name]:raw}}),e=>e.message.includes(name)&&!e.message.includes('dit-test'));});
++test('anuncio de configuración efectiva coincide con el perfil sin claves ni URLs',()=>{const p=createPaseoProviders({env:full});const list=p.list();assert.equal(list.length,4);for(const pub of list){const priv=p.select(pub.id);assert.equal(pub.maxTokens,body(priv).max_tokens);assert.equal(pub.temperature,body(priv).temperature);assert.equal(pub.timeoutMs,priv.timeoutMs);assert.equal(pub.reasoningEffort,priv.reasoningEffort);assert.deepEqual(Object.keys(pub).sort(),['id','label','maxTokens','model','provider','temperature','timeoutMs',...(pub.reasoningEffort?['reasoningEffort']:[])].sort());}assert.doesNotMatch(JSON.stringify(list),/apiKey|or-test|dit-test|nv-test|https:\/\//);});
++test('modelo configurable y sin sustitución automática de perfil ausente',()=>{const p=createPaseoProviders({env:{DIT_API_KEY:'x',DIT_LUNA_MODEL:'luna-otro',AGORA_PASEO_PROFILE:'nvidia-mistral'}});assert.equal(p.select('dit-luna').model,'luna-otro');assert.equal(p.defaultId,null);assert.throws(()=>p.select(),e=>e.status===503);});
+diff --git a/public/scripts/diagnosticar-config-proveedores.mjs b/public/scripts/diagnosticar-config-proveedores.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e06ce43f38f20cee111b528dc34b716f11d1554a
+--- /dev/null
++++ b/public/scripts/diagnosticar-config-proveedores.mjs
+@@ -0,0 +1,22 @@
++// GET de solo lectura contra Express. Nunca lee .env, solicita IA ni muestra claves.
++// node public/scripts/diagnosticar-config-proveedores.mjs [http://localhost:3000]
++try{
++ const base=new URL(process.argv[2]||'http://localhost:3000');
++ if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.pathname!=='/'||base.search||base.hash)throw Error('Indicá solo el origen del servidor, sin credenciales.');
++ const r=await fetch(new URL('/api/llm/session',base),{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});
++ if(!r.ok)throw Error(`Express respondió HTTP ${r.status}.`);
++ const s=await r.json();
++ if(s.providerConfigVersion!=='21.3a'||!s.openrouterConfig||!Array.isArray(s.paseoProfiles))throw Error('Express todavía no informa la configuración 21.3a. Aplicá el parche y reiniciá el proceso.');
++ const number=(v)=>typeof v==='number'&&Number.isFinite(v)?String(v):'no informado';
++ const model=(v)=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(v)?v:'no informado';
++ const generation=p=>`max_tokens=${number(p.maxTokens)} · timeout_ms=${number(p.timeoutMs)} · temperature=${number(p.temperature)}`;
++ console.log('Ágora · Configuración efectiva de Express · 21.3a');
++ console.log(`Perfil predeterminado: ${['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral'].includes(s.paseoDefaultProfile)?s.paseoDefaultProfile:'no habilitado'}`);
++ console.log(`OpenRouter general: ${s.configured?'configurado':'sin clave'} · ${model(s.model)}\n  ${generation(s.openrouterConfig)} · planning_max_tokens=${number(s.openrouterConfig.planningMaxTokens)}`);
++ console.log('Perfiles Paseos (solo habilitados; clave presente no implica acceso autorizado):');
++ for(const p of s.paseoProfiles){
++  if(!['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral'].includes(p.id))continue;
++  console.log(`  ${p.id} · ${model(p.model)}\n    ${generation(p)}${['none','high'].includes(p.reasoningEffort)?` · reasoning_effort=${p.reasoningEffort}`:''}`);
++ }
++ console.log('OK: consulta de configuración; 0 generaciones solicitadas.');
++}catch(e){console.error(e.message);process.exitCode=1;}
+diff --git a/src/llm/paseoProviders.js b/src/llm/paseoProviders.js
+index f1ce5df08fa0e5fbd7809026ec0a6c64db987674..48c0f5f421721e50005d8f7b67a644f6afd5d5b0 100644
+--- a/src/llm/paseoProviders.js
++++ b/src/llm/paseoProviders.js
+@@ -1,8 +1,8 @@
+-// N1-U.21.3 · Perfiles de servidor para generación manual de Paseos.
++// N1-U.21.3a · Perfiles de servidor para generación manual de Paseos.
+ // El navegador elige un ID cerrado, nunca URL, credencial, modelo ni parámetros.
+ const fail=(status,message)=>Object.assign(new Error(message),{status});
+ const key=x=>typeof x==='string'?x.trim():'';
+-const bounded=(value,fallback,min,max)=>{const n=Number(value||fallback);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback;};
++import {readProviderEnv,positiveInteger,milliseconds,temperature,modelId,reasoningEffort,openRouterGeneration} from './providerConfig.js';
+ const DIT='https://api.dit.ai/v1/chat/completions';
+ const NVIDIA='https://integrate.api.nvidia.com/v1/chat/completions';
+ const OR='https://openrouter.ai/api/v1/chat/completions';
+@@ -12,25 +12,27 @@ export function validatePaseoProfile(body){
+  if(typeof body.paseoProfile!=='string'||!ids.has(body.paseoProfile)||body.mode!=='semantica'||body.semanticPresentation!=='paseo'||typeof body.semanticQuery!=='string'||body.semanticReuse!==undefined)throw fail(400,'Perfil inválido: solo generación manual de Paseos.');
+  return {paseoProfile:body.paseoProfile};
+ }
+-export function createPaseoProviders({env=process.env,openrouterKey='',openrouterModel='openrouter/free',timeoutMs=60000,maxTokens=1800}={}){
+- const common={maxTokens:bounded(env.AGORA_PASEO_MAX_TOKENS,maxTokens,256,4096)};
++export function createPaseoProviders({env=readProviderEnv(),openrouterKey=env.OPENROUTER_API_KEY||'',openrouterModel=modelId(env,'OPENROUTER_MODEL','openrouter/free'),timeoutMs,maxTokens,openrouterTemperature}={}){
++ const general=openRouterGeneration(env);
++ const common={maxTokens:positiveInteger(env,'AGORA_PASEO_MAX_TOKENS',maxTokens??general.maxTokens),temperature:temperature(env,'AGORA_PASEO_TEMPERATURE',openrouterTemperature??general.temperature)};
+  const ditKey=key(env.DIT_API_KEY),nvKey=key(env.NVIDIA_API_KEY);
+- const ditTimeout=bounded(env.DIT_TIMEOUT_MS,120000,1000,300000),nvTimeout=bounded(env.NVIDIA_TIMEOUT_MS,120000,1000,300000);
++ const dit={maxTokens:positiveInteger(env,'DIT_MAX_TOKENS',common.maxTokens),timeoutMs:milliseconds(env,'DIT_TIMEOUT_MS',120000),temperature:temperature(env,'DIT_TEMPERATURE',common.temperature)};
++ const nv={maxTokens:positiveInteger(env,'NVIDIA_MAX_TOKENS',common.maxTokens),timeoutMs:milliseconds(env,'NVIDIA_TIMEOUT_MS',120000),temperature:temperature(env,'NVIDIA_TEMPERATURE',common.temperature)};
+  const profiles=[
+-  {...common,id:'openrouter',provider:'openrouter',label:'OpenRouter',model:openrouterModel,url:OR,apiKey:key(openrouterKey),timeoutMs},
+-  {...common,id:'dit-luna',provider:'dit',label:'DIT · GPT-6 Luna',model:'gpt-6-luna',url:DIT,apiKey:ditKey,timeoutMs:ditTimeout},
+-  {...common,id:'dit-sol',provider:'dit',label:'DIT · GPT-6.2 Sol',model:'gpt-6.2-sol',url:DIT,apiKey:ditKey,timeoutMs:ditTimeout},
+-  ...(key(env.DIT_TERRA_MODEL)?[{...common,id:'dit-terra',provider:'dit',label:'DIT · Terra',model:key(env.DIT_TERRA_MODEL),url:DIT,apiKey:ditKey,timeoutMs:ditTimeout}]:[]),
+-  {...common,id:'nvidia-mistral',provider:'nvidia',label:'NVIDIA · Mistral Large 4',model:'mistralai/mistral-large-4-1t-a52b',url:NVIDIA,apiKey:nvKey,timeoutMs:nvTimeout,reasoningEffort:env.NVIDIA_REASONING_EFFORT==='high'?'high':'none'},
++  {id:'openrouter',provider:'openrouter',label:'OpenRouter',model:openrouterModel,url:OR,apiKey:key(openrouterKey),timeoutMs:timeoutMs??general.timeoutMs,maxTokens:positiveInteger(env,'OPENROUTER_PASEO_MAX_TOKENS',common.maxTokens),temperature:temperature(env,'OPENROUTER_PASEO_TEMPERATURE',common.temperature)},
++  {...dit,id:'dit-luna',provider:'dit',label:'DIT · GPT-6 Luna',model:modelId(env,'DIT_LUNA_MODEL','gpt-6-luna'),url:DIT,apiKey:ditKey},
++  {...dit,id:'dit-sol',provider:'dit',label:'DIT · GPT-6.2 Sol',model:modelId(env,'DIT_SOL_MODEL','gpt-6.2-sol'),url:DIT,apiKey:ditKey},
++  ...(key(env.DIT_TERRA_MODEL)?[{...dit,id:'dit-terra',provider:'dit',label:'DIT · Terra',model:modelId(env,'DIT_TERRA_MODEL'),url:DIT,apiKey:ditKey}]:[]),
++  {...nv,id:'nvidia-mistral',provider:'nvidia',label:'NVIDIA · Mistral Large 4',model:modelId(env,'NVIDIA_MODEL','mistralai/mistral-large-4-1t-a52b'),url:NVIDIA,apiKey:nvKey,reasoningEffort:reasoningEffort(env,'NVIDIA_REASONING_EFFORT')},
+  ].filter(p=>p.apiKey);
+  const index=new Map(profiles.map(p=>[p.id,Object.freeze(p)]));
+  const requested=key(env.AGORA_PASEO_PROFILE);
+  // No sustituir un perfil configurado explícitamente pero ausente por otro de pago.
+  const defaultId=requested?(index.has(requested)?requested:null):profiles[0]?.id??null;
+- return Object.freeze({defaultId,list:()=>profiles.map(({id,provider,label,model})=>({id,provider,label,model})),select(id){const p=index.get(id??defaultId);if(!p)throw fail(503,'El perfil de generación de Paseos no está configurado. Elegí otro perfil habilitado.');return p;}});
++ return Object.freeze({defaultId,list:()=>profiles.map(({id,provider,label,model,maxTokens,timeoutMs,temperature,reasoningEffort})=>({id,provider,label,model,maxTokens,timeoutMs,temperature,...(reasoningEffort===undefined?{}:{reasoningEffort})})),select(id){const p=index.get(id??defaultId);if(!p)throw fail(503,'El perfil de generación de Paseos no está configurado. Elegí otro perfil habilitado.');return p;}});
+ }
+ export function paseoProviderOptions(profile,messages,signal,env=process.env){
+  const headers={'Authorization':`Bearer ${profile.apiKey}`,'Content-Type':'application/json','Accept':'application/json'};
+  if(profile.provider==='openrouter')Object.assign(headers,{'HTTP-Referer':env.OPENROUTER_SITE_URL||'http://localhost:3000','X-Title':'Ágora · Ética nicomáquea'});
+- return {method:'POST',redirect:'error',signal,headers,body:JSON.stringify({model:profile.model,stream:false,temperature:0.2,max_tokens:profile.maxTokens,messages,...(profile.provider==='nvidia'?{reasoning_effort:profile.reasoningEffort}: {})})};
++ return {method:'POST',redirect:'error',signal,headers,body:JSON.stringify({model:profile.model,stream:false,temperature:profile.temperature,max_tokens:profile.maxTokens,messages,...(profile.provider==='nvidia'?{reasoning_effort:profile.reasoningEffort}: {})})};
+ }
+diff --git a/src/llm/providerConfig.js b/src/llm/providerConfig.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f1355e879439c8e83e0f6ac00af864ce40cdac0
+--- /dev/null
++++ b/src/llm/providerConfig.js
+@@ -0,0 +1,43 @@
++// N1-U.21.3a · Configuración de generación leída una vez al crear la pasarela.
++import {readFileSync} from 'node:fs';
++import {parseEnv} from 'node:util';
++
++// El .env del proyecto tiene prioridad sobre variables heredadas del shell.
++// Sin archivo, admite variables de entorno de despliegue. No modifica process.env.
++export function readProviderEnv({env=process.env,file=new URL('../../.env',import.meta.url)}={}){
++ let values;
++ try{values=parseEnv(readFileSync(file,'utf8'));}
++ catch(e){if(e.code!=='ENOENT')throw new Error('No se pudo leer la configuración .env de proveedores.');}
++ return {...env,...values};
++}
++const missing=v=>v===undefined||v===null;
++const invalid=(name,expected)=>new Error(`Configuración inválida: ${name} (${expected}). Revisá .env y reiniciá Express.`);
++// Sin un máximo arbitrario de tokens: el proveedor aplica su límite real.
++export function positiveInteger(env,name,fallback,max=Number.MAX_SAFE_INTEGER){
++ const raw=env[name];if(missing(raw))return fallback;
++ const text=String(raw).trim(),n=Number(text);
++ if(!/^\d+$/.test(text)||!Number.isSafeInteger(n)||n<1||n>max)throw invalid(name,max===2147483647?'milisegundos enteros entre 1 y 2147483647':'entero positivo seguro');
++ return n;
++}
++export const milliseconds=(env,name,fallback)=>positiveInteger(env,name,fallback,2147483647);
++export function temperature(env,name,fallback){
++ const raw=env[name];if(missing(raw))return fallback;
++ const text=String(raw).trim(),n=Number(text);
++ if(!text||!Number.isFinite(n)||n<0||n>2)throw invalid(name,'número entre 0 y 2');
++ return n;
++}
++export function modelId(env,name,fallback){
++ const raw=env[name];if(missing(raw))return fallback;
++ const value=String(raw).trim();
++ if(!/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(value))throw invalid(name,'identificador de modelo');
++ return value;
++}
++export function reasoningEffort(env,name,fallback='high'){
++ const raw=env[name];if(missing(raw))return fallback;
++ const value=String(raw).trim();if(!['none','high'].includes(value))throw invalid(name,'none o high');
++ return value;
++}
++export function openRouterGeneration(env){
++ const maxTokens=positiveInteger(env,'OPENROUTER_MAX_TOKENS',1800);
++ return Object.freeze({maxTokens,planningMaxTokens:positiveInteger(env,'OPENROUTER_PLANNING_MAX_TOKENS',Math.min(maxTokens,1200)),timeoutMs:milliseconds(env,'OPENROUTER_TIMEOUT_MS',60000),temperature:temperature(env,'OPENROUTER_TEMPERATURE',0.2)});
++}

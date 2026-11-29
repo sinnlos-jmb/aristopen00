@@ -1,0 +1,287 @@
+diff --git a/docs/AGORA_N1U21.3C_OPENAI.md b/docs/AGORA_N1U21.3C_OPENAI.md
+new file mode 100644
+index 0000000..36ccd75
+--- /dev/null
++++ b/docs/AGORA_N1U21.3C_OPENAI.md
+@@ -0,0 +1,71 @@
++# Ágora · N1-U.21.3c — OpenAI directo
++
++## Objetivo
++
++Generar explicaciones de Paseos con Luna y Terra mediante Responses API de OpenAI; elegir proveedor/modelo antes de cada generación, conservar memoria editorial, citas verificadas, cupo y ausencia de fallback automático. Sol queda reservado para la futura etapa de enigmas en sentido propio; se permite habilitarlo temporalmente para pruebas explícitas. No se implementan enigmas en este incremento.
++
++## Instalación
++
++Base: 21.3a instalado localmente (incluida la corrección manual de NVIDIA). GitHub updating todavía contenía 21.3 al momento de preparar el parche. El parche se construyó a partir de los archivos reconstruidos desde los ZIP previos y dos hunks exactos de gateway.js, no de una copia completa de la rama local. No modificar ni sobrescribir `.env`. No se modifica MariaDB. No se modifica `providerConfig.js`, de modo que se conserva tu modificación manual para NVIDIA. Guardá o committeá tus cambios locales antes de aplicar el parche.
++
++```bat
++git apply --check agora-n1u21.3c-openai.patch
++git apply agora-n1u21.3c-openai.patch
++```
++
++Si `--check` falla, no forzar con `--reject`; enviar la salida. No publicar `.env` ni claves.
++
++## Configuración
++
++Conservar OPENAI_API_KEY real ya configurada. Reemplazar o agregar las líneas sin duplicados:
++
++```ini
++AGORA_PASEO_PROFILE=openai-luna
++OPENAI_LUNA_MODEL=gpt-6-luna
++OPENAI_TERRA_MODEL=gpt-6.1-terra
++OPENAI_SOL_MODEL=gpt-6.2-sol
++OPENAI_MAX_TOKENS=8192
++OPENAI_TIMEOUT_MS=120000
++OPENAI_REASONING_EFFORT=low
++OPENAI_LUNA_REASONING_EFFORT=low
++OPENAI_TERRA_REASONING_EFFORT=low
++OPENAI_SOL_REASONING_EFFORT=high
++OPENAI_PASEO_SOL_ENABLED=0
++```
++
++OPENAI_MAX_TOKENS hereda AGORA_PASEO_MAX_TOKENS si no se configura. Por modelo, OPENAI_LUNA_MAX_TOKENS, OPENAI_TERRA_MAX_TOKENS, OPENAI_SOL_MAX_TOKENS, y sus correspondientes *_TIMEOUT_MS y *_REASONING_EFFORT sobrescriben los valores comunes. El .env tiene prioridad sobre las variables heredadas, como en 21.3a. No se envía temperature para los modelos de razonamiento de OpenAI. No se modifica el presupuesto de otros proveedores. OPENAI_PASEO_SOL_ENABLED=1 habilita el perfil Sol directo en Paseos para una prueba explícita, no habilita aún enigmas. No se modifica NVIDIA_REASONING_EFFORT: conservar el valor local funcional. Los perfiles DIT siguen disponibles si tienen clave, sin afirmar que su bloqueo comercial haya sido resuelto.
++
++## Pruebas de instalación
++
++```bat
++node --test public/scripts/check-n1u21.1.mjs public/scripts/check-n1u21.2a.mjs public/scripts/check-n1u21.2b.mjs public/scripts/check-n1u21.3.mjs public/scripts/check-n1u21.3a.mjs public/scripts/check-n1u21.3c.mjs
++npm start
++```
++
++Con Express reiniciado, en otra terminal:
++
++```bat
++node public/scripts/diagnosticar-config-proveedores.mjs
++```
++
++Deben aparecer openai-luna y openai-terra, max_tokens=8192, timeout_ms=120000, reasoning_effort=low; Sol ausente por defecto. El diagnóstico mantiene el identificador de esquema de configuración 21.3a por compatibilidad. No realiza llamadas al proveedor.
++
++Ctrl+F5. Laboratorio → Experiencias filosóficas → Paseos · recorridos guiados. Encabezado N1-U.21.3c. Selector visible, agrupado por proveedor. Elegir Generar con IA, OpenAI · GPT-6 Luna, La felicidad. Confirmar texto, fuentes, modelo solicitado/informado, latencia, tokens y aviso de guardado (si memoria activa y variante completa). Cambiar a Terra antes de pulsar la siguiente pregunta; confirmar procedencia y cupo. Cambiar modelo por sí solo no llama a la API. Probar Reutilizar explicaciones; el origen de una variante recuperada se conserva y no consume crédito. Si falta variante, el botón de generación identifica el perfil actualmente elegido. Si falla una llamada, no se cambia automáticamente de proveedor.
++
++## Comparación controlada (opcional; consume hasta dos generaciones reales)
++
++```bat
++node public/scripts/comparar-paseos-modelos.mjs --generar http://localhost:3000 felicidad openai-luna openai-terra > comparacion-luna-terra.md
++```
++
++Se mantiene el mismo expediente, huella, revisión, prompt y fuentes. La comparación por defecto ahora es Luna/Terra de OpenAI. Se pueden elegir dos perfiles anunciados distintos, incluidos los anteriores. Para comparación más estricta, igualar max tokens y effort en .env; diferencias de precio, latencia y uso no constituyen evaluación filosófica. El script no reintenta ni genera si falta un perfil. El cupo de Ágora no equivale a la factura del proveedor. Incluso un fallo local podría haber sido facturado por el proveedor.
++
++## Contrato técnico
++
++OpenAI usa POST https://api.openai.com/v1/responses, input con los mismos mensajes del expediente, max_output_tokens, reasoning.effort, store:false y stream:false. Sin herramientas ni estado remoto conversacional. store:false no equivale a garantía de retención cero. El adaptador extrae solo output_text de mensajes assistant, descarta razonamiento, normaliza input_tokens/output_tokens y mapea incomplete/max_output_tokens a length. Refusals, filtros y estados no utilizables se rechazan. La validación de citas y memoria existentes se conserva. No se alteran prompts, corpus o esquema SQL; los demás instrumentos siguen usando OpenRouter como antes. La clave solo se usa en servidor; /session no anuncia claves ni URLs.
++
++Referencias: https://developers.openai.com/api/docs/models y https://developers.openai.com/api/reference/resources/responses/methods/create
++
++## Validación realizada
++
++57 pruebas Node superadas (8 nuevas y 49 regresiones), 5 omitidas por falta de la pasarela completa (incluye una integración nueva disponible en la suite). Se utilizaron módulos reales reconstruidos de paquetes previos. Se verificó sintaxis de los módulos completos modificados; no se ejecutó el navegador ni una llamada autenticada, ni se probó contra MariaDB real. El parche se comprobó sobre esa base reconstruida y fragmentos de gateway. Pendientes: pruebas completas de instalación y respuesta real de OpenAI. No se modificó GitHub ni el .env del usuario.
+diff --git a/public/js/lab/paseoPresentation.js b/public/js/lab/paseoPresentation.js
+index 15c85aa..e2061e7 100644
+--- a/public/js/lab/paseoPresentation.js
++++ b/public/js/lab/paseoPresentation.js
+@@ -4,3 +4,3 @@ export const PASEO_MODES=Object.freeze({reuse:'Reutilizar explicaciones',generat
+ // Los perfiles se anuncian desde el servidor; nunca se transmiten claves ni URLs.
+-const PROFILE_PROVIDERS=Object.freeze({'openrouter':'openrouter','dit-luna':'dit','dit-sol':'dit','dit-terra':'dit','nvidia-mistral':'nvidia'});
++const PROFILE_PROVIDERS=Object.freeze({'openrouter':'openrouter','dit-luna':'dit','dit-sol':'dit','dit-terra':'dit','nvidia-mistral':'nvidia','openai-luna':'openai','openai-terra':'openai','openai-sol':'openai'});
+ export function paseoCapabilities(status){
+diff --git a/public/js/views/labPaseosView.js b/public/js/views/labPaseosView.js
+index 091bee4..2c1d546 100644
+--- a/public/js/views/labPaseosView.js
++++ b/public/js/views/labPaseosView.js
+@@ -21,5 +21,5 @@ export function createLabPaseosView(){
+  function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.provider||'')} ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}`}</p>${t.providerProfile?`<details><summary>Datos de generación</summary><p class="paseo-note">Modelo solicitado: ${esc(t.requestedModel||'—')} · Modelo informado: ${esc(t.reportedModel||'no informado')} · Latencia: ${t.providerLatencyMs==null?'—':esc(t.providerLatencyMs)+' ms'} · Tokens de entrada / salida: ${esc(t.usage?.promptTokens??'—')} / ${esc(t.usage?.completionTokens??'—')}</p></details>`:''}<details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map(renderSemanticSource).join('')}</details></article>`;}
+- function profileHtml(){if(!cap.profiles)return '';return `<label class="paseo-profile">Modelo para nuevas explicaciones<select data-profile ${busy||stale||!cap.profiles.length?'disabled':''}>${!activePaseoProfile(cap)?'<option value="" selected disabled>Elegí un modelo habilitado</option>':''}${cap.profiles.map(p=>`<option value="${esc(p.id)}" ${cap.profile===p.id?'selected':''}>${esc(p.label)} · ${esc(p.model)}</option>`).join('')}</select></label><p class="paseo-note">Solo para generar; la memoria conserva el proveedor original. Configurado no significa que el proveedor esté disponible. Sin cambio automático ante un error.</p>`;}
+- function modeHtml(){return `<details class="paseo-modes"><summary>Modo: ${esc(PASEO_MODES[mode])}${mode==='generate'&&activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}${Number.isInteger(cap.remaining)?` · ${cap.remaining} generaciones disponibles`:''}</summary><p class="paseo-note">Elegí cómo avanzar. Solo se llama a la IA si elegís generar. La memoria no consume créditos.</p><div role="group" aria-label="Modo del paseo">${Object.entries(PASEO_MODES).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="${mode===key}" ${busy||stale||!availablePaseoMode(key,cap)?'disabled':''}>${esc(label)}</button>`).join('')}</div>${profileHtml()}${!cap.memory?'<p class="paseo-note">Memoria no habilitada o no confirmada por el servidor.</p>':''}${!canGenerate(cap)?'<p class="paseo-note">Generación no disponible: verificá la configuración o el cupo de IA.</p>':''}</details>`;}
+- function pendingHtml(){return `<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>${attemptMode==='reuse'?'Elegí cómo continuar este paso':'No se completó este paso'}</h2><p>${esc(pending.question)}</p>${canGenerate(cap)?`<button type="button" data-retry>${attemptMode==='generate'?'Reintentar con IA':'Generar este paso con IA'}</button>`:''}${pending.kind!=='libre'?`${cap.memory&&attemptMode!=='reuse'?'<button type="button" data-reuse>Buscar explicación guardada</button>':''}<button type="button" data-read>Leer este paso sin IA</button>`:''}<button type="button" data-cancel>Volver</button></section>`;}
++ function profileHtml(){if(!cap.profiles)return '';return `<label class="paseo-profile">Proveedor y modelo para nuevas explicaciones<select data-profile ${busy||stale||!cap.profiles.length?'disabled':''}>${!activePaseoProfile(cap)?'<option value="" selected disabled>Elegí un modelo habilitado</option>':''}${['openai','openrouter','dit','nvidia'].map(provider=>{const group=cap.profiles.filter(p=>p.provider===provider);return group.length?`<optgroup label="${esc({openai:'OpenAI directo',openrouter:'OpenRouter',dit:'DIT',nvidia:'NVIDIA'}[provider])}">${group.map(p=>`<option value="${esc(p.id)}" ${cap.profile===p.id?'selected':''}>${esc(p.label)} · ${esc(p.model)}</option>`).join('')}</optgroup>`:'';}).join('')}</select></label><p class="paseo-note">Solo para generar; la memoria conserva el proveedor original. Configurado no significa que el proveedor esté disponible. Sin cambio automático ante un error.</p>`;}
++ function modeHtml(){return `<details class="paseo-modes"><summary>Modo: ${esc(PASEO_MODES[mode])}${mode==='generate'&&activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}${Number.isInteger(cap.remaining)?` · ${cap.remaining} generaciones disponibles`:''}</summary><p class="paseo-note">Elegí cómo avanzar. Solo se llama a la IA si elegís generar. La memoria no consume créditos.</p><div role="group" aria-label="Modo del paseo">${Object.entries(PASEO_MODES).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="${mode===key}" ${busy||stale||!availablePaseoMode(key,cap)?'disabled':''}>${esc(label)}</button>`).join('')}</div>${!cap.memory?'<p class="paseo-note">Memoria no habilitada o no confirmada por el servidor.</p>':''}${!canGenerate(cap)?'<p class="paseo-note">Generación no disponible: verificá la configuración o el cupo de IA.</p>':''}</details>${profileHtml()}`;}
++ function pendingHtml(){return `<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>${attemptMode==='reuse'?'Elegí cómo continuar este paso':'No se completó este paso'}</h2><p>${esc(pending.question)}</p>${canGenerate(cap)?`<button type="button" data-retry>${attemptMode==='generate'?'Reintentar con IA':'Generar este paso con IA'}${activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}</button>`:''}${pending.kind!=='libre'?`${cap.memory&&attemptMode!=='reuse'?'<button type="button" data-reuse>Buscar explicación guardada</button>':''}<button type="button" data-read>Leer este paso sin IA</button>`:''}<button type="button" data-cancel>Volver</button></section>`;}
+  function render(){
+@@ -27,3 +27,3 @@ export function createLabPaseosView(){
+   const t=last();let choices=null;if(t&&!pending&&!busy&&!stale)try{choices=paseoChoices(data,t,history);}catch(e){error=e.message;}
+-  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.3 · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p></div>${controlesTamanoLector()}</header>
++  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.3c · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p></div>${controlesTamanoLector()}</header>
+   ${loading?'<p role="status">Preparando el texto de Aristóteles…</p>':!data?`<p role="alert">${esc(error)}</p>`:`${modeHtml()}<p class="paseo-note">${mode==='reuse'?'Se buscan explicaciones compatibles ya guardadas. Si faltan, vos decidís cómo seguir.':mode==='editorial'?'Lectura del catálogo · sin IA.':'Las explicaciones se generan con IA. Tu pregunta y las fuentes se envían al proveedor; pueden registrarse si está habilitada la auditoría.'}</p>
+@@ -72,3 +72,3 @@ export function createLabPaseosView(){
+  function submit(event){if(!event.target.matches('[data-free-form]'))return;event.preventDefault();if(busy||!canGenerate(cap))return;freeDraft=event.target.elements.question.value;try{walk(freePaseoStep(data,last(),history,freeDraft),'generate');}catch(e){error=e.message;render();}}
+- function change(event){if(!event.target.matches('[data-profile]')||busy||stale||!data)return;if(setPaseoProfile(cap,event.target.value)){if(!pending)error='';render();const m=$('.paseo-modes');if(m){m.open=true;m.querySelector('[data-profile]')?.focus();}}}
++ function change(event){if(!event.target.matches('[data-profile]')||busy||stale||!data)return;if(setPaseoProfile(cap,event.target.value)){if(!pending)error='';render();const m=$('.paseo-modes');if(m)m.open=true;$('[data-profile]')?.focus();}}
+  function input(event){if(event.target.matches('[data-free-form] textarea'))freeDraft=event.target.value;}
+diff --git a/public/scripts/check-n1u21.3a.mjs b/public/scripts/check-n1u21.3a.mjs
+index 113be09..b3825fe 100644
+--- a/public/scripts/check-n1u21.3a.mjs
++++ b/public/scripts/check-n1u21.3a.mjs
+@@ -16,3 +16,3 @@ test('no limita tokens al antiguo máximo ni timeouts a cinco minutos',()=>{cons
+ test('valores ausentes heredan y temperatura cero se conserva',()=>{const p=createPaseoProviders({env:{OPENROUTER_MAX_TOKENS:'9000',OPENROUTER_TEMPERATURE:'0',NVIDIA_API_KEY:'x'}});assert.equal(p.select('nvidia-mistral').maxTokens,9000);assert.equal(body(p.select('nvidia-mistral')).temperature,0);assert.equal(body(p.select('nvidia-mistral')).reasoning_effort,'high');assert.equal(openRouterGeneration({}).maxTokens,1800);});
+-test('inválidos informan variable sin revelar el valor; ningún fallback silencioso',()=>{for(const [name,raw] of [['OPENROUTER_MAX_TOKENS','-5'],['AGORA_PASEO_MAX_TOKENS',''],['NVIDIA_MAX_TOKENS','1.2'],['DIT_MAX_TOKENS','1e4'],['OPENROUTER_TIMEOUT_MS','2147483648'],['DIT_TIMEOUT_MS','-1'],['NVIDIA_TIMEOUT_MS','0'],['DIT_TEMPERATURE','3'],['NVIDIA_TEMPERATURE','no-numero'],['NVIDIA_REASONING_EFFORT','medium'],['DIT_SOL_MODEL','https://malicious host']])assert.throws(()=>createPaseoProviders({env:{...full,[name]:raw}}),e=>e.message.includes(name)&&!e.message.includes('dit-test'));});
++test('inválidos informan variable sin revelar el valor; ningún fallback silencioso',()=>{for(const [name,raw] of [['OPENROUTER_MAX_TOKENS','-5'],['AGORA_PASEO_MAX_TOKENS',''],['NVIDIA_MAX_TOKENS','1.2'],['DIT_MAX_TOKENS','1e4'],['OPENROUTER_TIMEOUT_MS','2147483648'],['DIT_TIMEOUT_MS','-1'],['NVIDIA_TIMEOUT_MS','0'],['DIT_TEMPERATURE','3'],['NVIDIA_TEMPERATURE','no-numero'],['NVIDIA_REASONING_EFFORT','ultra'],['DIT_SOL_MODEL','https://malicious host']])assert.throws(()=>createPaseoProviders({env:{...full,[name]:raw}}),e=>e.message.includes(name)&&!e.message.includes('dit-test'));});
+ test('anuncio de configuración efectiva coincide con el perfil sin claves ni URLs',()=>{const p=createPaseoProviders({env:full});const list=p.list();assert.equal(list.length,4);for(const pub of list){const priv=p.select(pub.id);assert.equal(pub.maxTokens,body(priv).max_tokens);assert.equal(pub.temperature,body(priv).temperature);assert.equal(pub.timeoutMs,priv.timeoutMs);assert.equal(pub.reasoningEffort,priv.reasoningEffort);assert.deepEqual(Object.keys(pub).sort(),['id','label','maxTokens','model','provider','temperature','timeoutMs',...(pub.reasoningEffort?['reasoningEffort']:[])].sort());}assert.doesNotMatch(JSON.stringify(list),/apiKey|or-test|dit-test|nv-test|https:\/\//);});
+diff --git a/public/scripts/check-n1u21.3c.mjs b/public/scripts/check-n1u21.3c.mjs
+new file mode 100644
+index 0000000..8536927
+--- /dev/null
++++ b/public/scripts/check-n1u21.3c.mjs
+@@ -0,0 +1,34 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from '../../src/llm/paseoProviders.js';
++import {normalizeOpenAIResponse} from '../../src/llm/openaiResponses.js';
++import {paseoCapabilities,activePaseoProfile,setPaseoProfile,canGenerate,paseoRequest,receivedPaseoTurn} from '../js/lab/paseoPresentation.js';
++import {startPaseo} from '../js/lab/paseos.js';
++import {reconstructSemanticContext,publicSemanticTrace,validateSemanticBody} from '../../src/llm/semanticDialogue.js';
++const env={OPENAI_API_KEY:'fake-openai',AGORA_PASEO_PROFILE:'openai-luna',OPENAI_MAX_TOKENS:'8192',OPENAI_TIMEOUT_MS:'120000',OPENAI_LUNA_REASONING_EFFORT:'low',OPENAI_TERRA_REASONING_EFFORT:'medium'};
++const registry=createPaseoProviders({env});
++const messages=[{role:'system',content:'Prompt'},{role:'user',content:'Expediente'}];
++const response=(model='gpt-6-luna',status='completed',text='Explicación [E1]')=>({status,model,output:[{type:'reasoning',summary:[{type:'summary_text',text:'NO PUBLICAR'}]},{type:'message',role:'assistant',content:[{type:'output_text',text}]}],usage:{input_tokens:80,output_tokens:40,output_tokens_details:{reasoning_tokens:12}}});
++const rev='rev',hash='a'.repeat(64),n={id:'n04',unidad:'u',formulacion:'Formulación n04',limite:'Límite',estado:'propuesto',voz:'nuestra',manifestaciones:[],relaciones:[],evidencias:[{obra:'EN',libro:1,unidad:'u',subunidad:'sub0',parrafo_local:1,gr_ancla:'λόγος'}]};
++const data={pilot:{nucleos:[n],transiciones:[],horizontes_abiertos:[],revision_catalogo:rev,texto:{archivo:'EN_libro1_v8.txt',sha256:hash},familias_relacion:{},estado:'propuesto'},check:{issues:[],nodes:new Map([[n.id,n]]),concepts:new Map(),paragraphs:new Map([[1,{es:'Pasaje n04',gr:'λόγος'}]])},options:{revision:rev,textHash:hash,contractIssues:[],graphIssues:[],transitionNotes:{}}};
++const step=startPaseo(data,'felicidad');const state=()=>paseoCapabilities({configured:false,paseoMemoryEnabled:true,remaining:6,paseoProfiles:registry.list(),paseoDefaultProfile:registry.defaultId});
++const request=()=>paseoRequest(data,step,'generate',state(),'openai-test-123');
++test('OpenAI directo funciona sin ninguna otra clave; Luna y Terra, Sol reservado',()=>{assert.deepEqual(registry.list().map(p=>p.id),['openai-luna','openai-terra']);assert.equal(registry.defaultId,'openai-luna');assert.throws(()=>registry.select('openai-sol'),e=>e.status===503);assert.doesNotMatch(JSON.stringify(registry.list()),/fake-openai|apiKey|https:/);assert.equal(createPaseoProviders({env:{}}).list().length,0);});
++test('Sol habilitable expresamente, con configuración independiente',()=>{const p=createPaseoProviders({env:{...env,OPENAI_PASEO_SOL_ENABLED:'1',OPENAI_SOL_MODEL:'gpt-6.2-sol',OPENAI_SOL_MAX_TOKENS:'16000',OPENAI_SOL_REASONING_EFFORT:'high'}}).select('openai-sol');assert.equal(p.maxTokens,16000);assert.equal(p.reasoningEffort,'high');assert.equal(p.model,'gpt-6.2-sol');});
++test('Responses exacta: mismos mensajes, sin temperatura, store false ni claves ajenas',()=>{for(const id of ['openai-luna','openai-terra']){const p=registry.select(id),o=paseoProviderOptions(p,messages,new AbortController().signal);assert.equal(p.url,'https://api.openai.com/v1/responses');assert.equal(o.headers.Authorization,'Bearer fake-openai');assert.equal(o.redirect,'error');assert.deepEqual(JSON.parse(o.body),{model:p.model,input:messages,stream:false,store:false,max_output_tokens:8192,reasoning:{effort:p.reasoningEffort}});}});
++test('parámetros por modelo, sin truncar valores ni aceptar configuración inválida',()=>{const p=createPaseoProviders({env:{...env,OPENAI_TERRA_MAX_TOKENS:'16000',OPENAI_TERRA_TIMEOUT_MS:'180000'}});assert.equal(p.select('openai-terra').maxTokens,16000);assert.equal(p.select('openai-terra').timeoutMs,180000);for(const e of [{OPENAI_MAX_TOKENS:'0'},{OPENAI_TIMEOUT_MS:'0'},{OPENAI_LUNA_REASONING_EFFORT:'invalid'},{OPENAI_PASEO_SOL_ENABLED:'yes'},{OPENAI_PASEO_SOL_ENABLED:'1',OPENAI_SOL_REASONING_EFFORT:'none'}])assert.throws(()=>createPaseoProviders({env:{...env,...e}}),/Configuración inválida/);});
++test('normalización excluye razonamiento y conserva tokens y modelo',()=>{const p=normalizeOpenAIResponse(response());assert.equal(p.model,'gpt-6-luna');assert.equal(p.choices[0].finish_reason,'stop');assert.equal(p.choices[0].message.content,'Explicación [E1]');assert.equal(p.usage.prompt_tokens,80);assert.equal(p.usage.completion_tokens,40);assert.equal(p.usage.completion_tokens_details.reasoning_tokens,12);assert.doesNotMatch(JSON.stringify(p),/NO PUBLICAR/);});
++test('incompleta por tokens queda marcada, incluso sin texto; otras causas rechazadas',()=>{const p=normalizeOpenAIResponse({...response('gpt-6-luna','incomplete',''),incomplete_details:{reason:'max_output_tokens'}});assert.equal(p.choices[0].finish_reason,'length');assert.equal(p.choices[0].message.content,'');for(const payload of [{...response(),status:'failed'},{...response(),status:'incomplete',incomplete_details:{reason:'content_filter'}},{...response(),output:null},{...response(),error:{code:'error'}},{...response(),output:[{type:'message',role:'assistant',content:[{type:'refusal',refusal:'no'}]}]}])assert.throws(()=>normalizeOpenAIResponse(payload),e=>e.status===502);});
++test('cliente permite alternar Luna y Terra explícitamente, recuperación sin perfil',()=>{const c=state();assert.equal(activePaseoProfile(c).id,'openai-luna');assert.equal(canGenerate(c),true);assert.equal(request().paseoProfile,'openai-luna');assert.ok(setPaseoProfile(c,'openai-terra'));assert.equal(paseoRequest(data,step,'generate',c,'openai-test-456').paseoProfile,'openai-terra');assert.equal(paseoRequest(data,step,'reuse',c,'openai-reuse-123').paseoProfile,undefined);assert.equal(setPaseoProfile(c,'openai-sol'),false);assert.throws(()=>validatePaseoProfile({...request(),semanticReuse:true}),e=>e.status===400);});
++test('cliente valida procedencia de la respuesta OpenAI; recuperación conserva la procedencia anterior',()=>{const b=request(),f=reconstructSemanticContext(data,{...b,...validateSemanticBody(b)},step.query,()=> 'E1');const answer={answer:'Explicación [E1]',revision:rev,sources:f.sources,graphTrace:publicSemanticTrace(f.trace),provider:'openai',providerProfile:'openai-luna',requestedModel:'gpt-6-luna',model:'gpt-6-luna',incomplete:false};assert.equal(receivedPaseoTurn(data,step,answer,'generate',b.requestId,state()).provider,'openai');assert.throws(()=>receivedPaseoTurn(data,step,{...answer,providerProfile:'openai-terra'},'generate',b.requestId,state()),/perfil/);});
++// Ejecutar en instalación completa: Express/pasarela reales, fetch remoto simulado.
++test('pasarela completa: Responses, misma evidencia, memoria, cupo y fallo sin fallback',{skip:process.env.AGORA213C_FIXTURE==='1'},async()=>{
++ const {createLLMGateway}=await import('../../src/llm/gateway.js');const {createSessionStore}=await import('../../src/llm/session.js');
++ const calls=[],stored=[];let fail=false;
++ const gateway=createLLMGateway({providerEnv:env,apiKey:'',paseoProviders:registry,sessions:createSessionStore({limit:3}),service:{obtener:async()=>({sourceHash:rev})},semanticLoader:async()=>data,audit:{enabled:false,record:async()=>false},paseoMemory:{enabled:true,store:async(b,f,llm,p)=>{stored.push({p,llm});return true;},reuse:async()=>null},fetchImpl:async(url,opt)=>{const req=JSON.parse(opt.body);calls.push({url,req});if(fail)return new Response('{}',{status:429});return new Response(JSON.stringify(response(req.model)));}});
++ let cookie='';const call=async(method,body)=>{const req={headers:{cookie},ip:'fixture',get:()=>undefined,body},res={code:0,status(n){this.code=n;return this;},set(){return this;},setHeader(k,v){if(k==='Set-Cookie')cookie=v.split(';')[0];},json(payload){this.payload=payload;return this;}};await gateway[method](req,res);return res;};
++ const session=await call('session');assert.equal(session.payload.paseoDefaultProfile,'openai-luna');assert.equal(calls.length,0);
++ const a=await call('chat',request()),b=await call('chat',{...request(),requestId:'openai-terra-123',paseoProfile:'openai-terra'});assert.equal(a.code,200,JSON.stringify(a.payload));assert.equal(b.code,200,JSON.stringify(b.payload));assert.equal(a.payload.provider,'openai');assert.equal(b.payload.providerProfile,'openai-terra');assert.deepEqual(calls[0].req.input,calls[1].req.input);assert.equal(a.payload.graphTrace.providerInfo.contextHash,b.payload.graphTrace.providerInfo.contextHash);assert.equal(a.payload.usage.completionTokens,40);assert.equal(b.payload.remaining,1);assert.deepEqual(stored.map(s=>s.p),['openai','openai']);
++ fail=true;const c=await call('chat',{...request(),requestId:'openai-failed-123'});assert.equal(c.code,502);assert.equal(calls.length,3);assert.equal(stored.length,2);assert.equal((await call('session')).payload.remaining,1);
++ const reuse=await call('chat',{...request(),paseoProfile:undefined,semanticReuse:true,requestId:'openai-reuse-123'});assert.equal(reuse.code,404);assert.equal(calls.length,3);assert.equal((await call('session')).payload.remaining,1);
++});
+diff --git a/public/scripts/comparar-paseos-modelos.mjs b/public/scripts/comparar-paseos-modelos.mjs
+index 4336359..12dad22 100644
+--- a/public/scripts/comparar-paseos-modelos.mjs
++++ b/public/scripts/comparar-paseos-modelos.mjs
+@@ -1,3 +1,3 @@
+ // Comparación explícita de dos generaciones REALES. No lee ni muestra claves.
+-// node public/scripts/comparar-paseos-modelos.mjs --generar [origen] [tema]
++// node public/scripts/comparar-paseos-modelos.mjs --generar [origen] [tema] [perfil A] [perfil B]
+ import {randomUUID} from 'node:crypto';
+@@ -8,3 +8,3 @@ import {isDeepStrictEqual} from 'node:util';
+ if(process.argv[2]!=='--generar'){
+- console.log('Uso: node public/scripts/comparar-paseos-modelos.mjs --generar [http://localhost:3000] [felicidad|virtud|razon|fines]\nEjecuta hasta dos generaciones de pago (DIT Luna y Sol), una por modelo. No hay reintento automático.');
++ console.log('Uso: node public/scripts/comparar-paseos-modelos.mjs --generar [http://localhost:3000] [felicidad|virtud|razon|fines] [openai-luna] [openai-terra]\nEjecuta hasta dos generaciones (por defecto OpenAI Luna y Terra), una por modelo. No hay reintento automático.');
+  process.exit(0);
+@@ -24,4 +24,5 @@ try{
+  const before=await api('/api/llm/session');
+- const profiles=['dit-luna','dit-sol'];
+- if(!profiles.every(id=>before.paseoProfiles?.some(p=>p.id===id&&p.provider==='dit')))throw Error('Los dos perfiles DIT no están configurados. Revisá DIT_API_KEY y reiniciá Express con 21.3.');
++ const profiles=[process.argv[5]||'openai-luna',process.argv[6]||'openai-terra'];
++ if(profiles[0]===profiles[1])throw Error('Elegí dos perfiles distintos.');
++ if(!profiles.every(id=>before.paseoProfiles?.some(p=>p.id===id)))throw Error('Los dos perfiles elegidos no están habilitados. Revisá el .env y reiniciá Express.');
+  if(!Number.isInteger(before.remaining)||before.remaining<2)throw Error('Se requieren dos generaciones disponibles en esta sesión de diagnóstico.');
+@@ -36,3 +37,3 @@ try{
+   const expected=before.paseoProfiles.find(p=>p.id===id),trace=a.graphTrace,info=trace?.providerInfo;
+-  if(a.reused===true||a.providerProfile!==id||a.provider!=='dit'||a.requestedModel!==expected.model||a.revision!==body.revision||trace?.consulta!==body.semanticQuery||trace.sha256!==body.semanticHash||trace.antecedente!==undefined||! /^[a-f0-9]{64}$/.test(info?.contextHash||'')||typeof a.answer!=='string'||!a.answer.trim()||a.incomplete||a.finishReason!=='stop')throw Error(`${id}: respuesta incompleta o contexto/procedencia no confirmados. No se hará otro intento.`);
++  if(a.reused===true||a.providerProfile!==id||a.provider!==expected.provider||a.requestedModel!==expected.model||a.revision!==body.revision||trace?.consulta!==body.semanticQuery||trace.sha256!==body.semanticHash||trace.antecedente!==undefined||! /^[a-f0-9]{64}$/.test(info?.contextHash||'')||typeof a.answer!=='string'||!a.answer.trim()||a.incomplete||a.finishReason!=='stop')throw Error(`${id}: respuesta incompleta o contexto/procedencia no confirmados. No se hará otro intento.`);
+   const labels=new Set((a.sources||[]).map(s=>s.label)),cited=[...a.answer.matchAll(/\[(E\d+)\]/g)].map(m=>m[1]);
+@@ -40,3 +41,3 @@ try{
+   results.push(a);
+-  console.log(`## ${expected.label}\n\nSolicitado: ${a.requestedModel}\nInformado por DIT: ${a.reportedModel??'no informado'}\nLatencia proveedor (ms): ${a.providerLatencyMs??'—'}\nTokens entrada / salida: ${a.usage?.promptTokens??'—'} / ${a.usage?.completionTokens??'—'}\nGuardada: ${a.memoryStored===true?'sí':'no'}\nCupo restante: ${a.remaining}\n\n${a.answer}\n`);
++  console.log(`## ${expected.label}\n\nSolicitado: ${a.requestedModel}\nInformado por el proveedor: ${a.reportedModel??'no informado'}\nLatencia proveedor (ms): ${a.providerLatencyMs??'—'}\nTokens entrada / salida: ${a.usage?.promptTokens??'—'} / ${a.usage?.completionTokens??'—'}\nGuardada: ${a.memoryStored===true?'sí':'no'}\nCupo restante: ${a.remaining}\n\n${a.answer}\n`);
+  }
+@@ -46,3 +47,3 @@ try{
+  if(after.remaining!==before.remaining-2)throw Error('No se confirmó el consumo esperado de dos generaciones.');
+- console.log(`## Fuentes comunes\n\n${a.sources.map(s=>`- [${s.label}] ${s.reference} (${s.id})`).join('\n')}\n\nHuella del expediente: ${a.graphTrace.providerInfo.contextHash}\nPrompt: ${a.promptVersion}\nCupo: ${before.remaining} → ${after.remaining}\n\nOK: mismo expediente y fuentes. Compará la calidad de las dos explicaciones, no solo su extensión. Los tokens no son una factura; consultá el cargo real de DIT.`);
++ console.log(`## Fuentes comunes\n\n${a.sources.map(s=>`- [${s.label}] ${s.reference} (${s.id})`).join('\n')}\n\nHuella del expediente: ${a.graphTrace.providerInfo.contextHash}\nPrompt: ${a.promptVersion}\nCupo: ${before.remaining} → ${after.remaining}\n\nOK: mismo expediente y fuentes. Compará la calidad de las dos explicaciones, no solo su extensión. Los tokens no son una factura; consultá el cargo real de cada proveedor.`);
+ }catch(e){console.error(e.message);process.exitCode=1;}
+diff --git a/public/scripts/diagnosticar-config-proveedores.mjs b/public/scripts/diagnosticar-config-proveedores.mjs
+index e06ce43..cccf5f2 100644
+--- a/public/scripts/diagnosticar-config-proveedores.mjs
++++ b/public/scripts/diagnosticar-config-proveedores.mjs
+@@ -11,5 +11,5 @@ try{
+  const model=(v)=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(v)?v:'no informado';
+- const generation=p=>`max_tokens=${number(p.maxTokens)} · timeout_ms=${number(p.timeoutMs)} · temperature=${number(p.temperature)}`;
++ const generation=p=>`max_tokens=${number(p.maxTokens)} · timeout_ms=${number(p.timeoutMs)} · ${p.provider==='openai'?'temperature=no enviada (Responses)':`temperature=${number(p.temperature)}`}`;
+  console.log('Ágora · Configuración efectiva de Express · 21.3a');
+- console.log(`Perfil predeterminado: ${['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral'].includes(s.paseoDefaultProfile)?s.paseoDefaultProfile:'no habilitado'}`);
++ console.log(`Perfil predeterminado: ${['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol'].includes(s.paseoDefaultProfile)?s.paseoDefaultProfile:'no habilitado'}`);
+  console.log(`OpenRouter general: ${s.configured?'configurado':'sin clave'} · ${model(s.model)}\n  ${generation(s.openrouterConfig)} · planning_max_tokens=${number(s.openrouterConfig.planningMaxTokens)}`);
+@@ -17,4 +17,4 @@ try{
+  for(const p of s.paseoProfiles){
+-  if(!['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral'].includes(p.id))continue;
+-  console.log(`  ${p.id} · ${model(p.model)}\n    ${generation(p)}${['none','high'].includes(p.reasoningEffort)?` · reasoning_effort=${p.reasoningEffort}`:''}`);
++  if(!['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol'].includes(p.id))continue;
++  console.log(`  ${p.id} · ${model(p.model)}\n    ${generation(p)}${['none','low','medium','high','xhigh','max'].includes(p.reasoningEffort)?` · reasoning_effort=${p.reasoningEffort}`:''}`);
+  }
+diff --git a/src/llm/gateway.js b/src/llm/gateway.js
+--- a/src/llm/gateway.js
++++ b/src/llm/gateway.js
+@@ -19,2 +19,3 @@ import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from './
+ import {readProviderEnv,openRouterGeneration,milliseconds,modelId} from './providerConfig.js';
++import {normalizeOpenAIResponse} from './openaiResponses.js';
+ 
+@@ -367,2 +368,3 @@ import {readProviderEnv,openRouterGeneration,milliseconds,modelId} from './provi
+       if(payload?.error)throw error(502,`${name} devolvió un error de generación.`);
++      if(profile?.provider==='openai')payload=normalizeOpenAIResponse(payload);
+       const content=visibleText(payload?.choices?.[0]?.message?.content);
+diff --git a/src/llm/openaiResponses.js b/src/llm/openaiResponses.js
+new file mode 100644
+index 0000000..9fa2f5c
+--- /dev/null
++++ b/src/llm/openaiResponses.js
+@@ -0,0 +1,35 @@
++// N1-U.21.3c · Adaptador de Responses API, sin SDK ni estado remoto de conversación.
++import {positiveInteger,milliseconds,modelId} from './providerConfig.js';
++const fail=message=>Object.assign(new Error(message),{status:502});
++const URL='https://api.openai.com/v1/responses';
++function effort(env,name,fallback,sol=false){
++ const value=env[name]===undefined?fallback:String(env[name]).trim();
++ if(!['none','low','medium','high','xhigh','max'].includes(value)||(sol&&value==='none'))throw Error(`Configuración inválida: ${name}. Revisá .env y reiniciá Express.`);
++ return value;
++}
++export function openAIProfiles(env,common){
++ const apiKey=String(env.OPENAI_API_KEY??'').trim();if(!apiKey)return [];
++ const solEnabled=env.OPENAI_PASEO_SOL_ENABLED??'0';
++ if(!['0','1'].includes(solEnabled))throw Error('Configuración inválida: OPENAI_PASEO_SOL_ENABLED (0 o 1).');
++ const maxTokens=positiveInteger(env,'OPENAI_MAX_TOKENS',common.maxTokens),timeoutMs=milliseconds(env,'OPENAI_TIMEOUT_MS',120000);
++ const commonEffort=effort(env,'OPENAI_REASONING_EFFORT','low');
++ return [['luna','GPT-6 Luna','gpt-6-luna'],['terra','GPT-6.1 Terra','gpt-6.1-terra'],...(solEnabled==='1'?[['sol','GPT-6.2 Sol','gpt-6.2-sol']]:[])].map(([id,label,model])=>{
++  const prefix=`OPENAI_${id.toUpperCase()}`;
++  return {id:`openai-${id}`,provider:'openai',label:`OpenAI · ${label}`,model:modelId(env,`${prefix}_MODEL`,model),apiKey,url:URL,maxTokens:positiveInteger(env,`${prefix}_MAX_TOKENS`,maxTokens),timeoutMs:milliseconds(env,`${prefix}_TIMEOUT_MS`,timeoutMs),reasoningEffort:effort(env,`${prefix}_REASONING_EFFORT`,commonEffort,id==='sol')};
++ });
++}
++export function openAIOptions(profile,messages,signal){
++ return {method:'POST',redirect:'error',signal,headers:{Authorization:`Bearer ${profile.apiKey}`,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({model:profile.model,input:messages,stream:false,store:false,max_output_tokens:profile.maxTokens,reasoning:{effort:profile.reasoningEffort}})};
++}
++// Normalizar solamente el texto público; nunca razonamiento, herramientas o refusals.
++export function normalizeOpenAIResponse(payload){
++ if(!payload||payload.error||!['completed','incomplete'].includes(payload.status))throw fail('OpenAI no devolvió una respuesta completada o utilizable.');
++ const incomplete=payload.status==='incomplete';
++ if(incomplete&&payload.incomplete_details?.reason!=='max_output_tokens')throw fail('OpenAI interrumpió la respuesta por una causa distinta del límite de tokens.');
++ if(!Array.isArray(payload.output))throw fail('OpenAI devolvió una estructura de salida inválida.');
++ const blocks=payload.output.filter(x=>x?.type==='message'&&x.role==='assistant').flatMap(x=>Array.isArray(x.content)?x.content:[]);
++ if(blocks.some(x=>x?.type==='refusal'))throw fail('OpenAI rechazó la generación solicitada.');
++ const content=blocks.filter(x=>x?.type==='output_text'&&typeof x.text==='string').map(x=>x.text).join('\n');
++ const n=v=>Number.isSafeInteger(v)&&v>=0?v:null;
++ return {model:typeof payload.model==='string'?payload.model:undefined,choices:[{finish_reason:incomplete?'length':'stop',message:{content}}],usage:payload.usage?{prompt_tokens:n(payload.usage.input_tokens),completion_tokens:n(payload.usage.output_tokens),completion_tokens_details:{reasoning_tokens:n(payload.usage.output_tokens_details?.reasoning_tokens)}}:null};
++}
+diff --git a/src/llm/paseoProviders.js b/src/llm/paseoProviders.js
+index 48c0f5f..e7e454e 100644
+--- a/src/llm/paseoProviders.js
++++ b/src/llm/paseoProviders.js
+@@ -5,2 +5,3 @@ const key=x=>typeof x==='string'?x.trim():'';
+ import {readProviderEnv,positiveInteger,milliseconds,temperature,modelId,reasoningEffort,openRouterGeneration} from './providerConfig.js';
++import {openAIProfiles,openAIOptions} from './openaiResponses.js';
+ const DIT='https://api.dit.ai/v1/chat/completions';
+@@ -8,3 +9,3 @@ const NVIDIA='https://integrate.api.nvidia.com/v1/chat/completions';
+ const OR='https://openrouter.ai/api/v1/chat/completions';
+-const ids=new Set(['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral']);
++const ids=new Set(['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol']);
+ export function validatePaseoProfile(body){
+@@ -26,2 +27,3 @@ export function createPaseoProviders({env=readProviderEnv(),openrouterKey=env.OP
+   {...nv,id:'nvidia-mistral',provider:'nvidia',label:'NVIDIA · Mistral Large 4',model:modelId(env,'NVIDIA_MODEL','mistralai/mistral-large-4-1t-a52b'),url:NVIDIA,apiKey:nvKey,reasoningEffort:reasoningEffort(env,'NVIDIA_REASONING_EFFORT')},
++  ...openAIProfiles(env,common),
+  ].filter(p=>p.apiKey);
+@@ -35,2 +37,3 @@ export function paseoProviderOptions(profile,messages,signal,env=process.env){
+  const headers={'Authorization':`Bearer ${profile.apiKey}`,'Content-Type':'application/json','Accept':'application/json'};
++ if(profile.provider==='openai')return openAIOptions(profile,messages,signal);
+  if(profile.provider==='openrouter')Object.assign(headers,{'HTTP-Referer':env.OPENROUTER_SITE_URL||'http://localhost:3000','X-Title':'Ágora · Ética nicomáquea'});
