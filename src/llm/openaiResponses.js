@@ -2,20 +2,22 @@
 import {positiveInteger,milliseconds,modelId} from './providerConfig.js';
 const fail=message=>Object.assign(new Error(message),{status:502});
 const URL='https://api.openai.com/v1/responses';
-function effort(env,name,fallback,sol=false){
+function effort(env,name,fallback,sol=false,gpt54=false){
  const value=env[name]===undefined?fallback:String(env[name]).trim();
- if(!['none','low','medium','high','xhigh','max'].includes(value)||(sol&&value==='none'))throw Error(`Configuración inválida: ${name}. Revisá .env y reiniciá Express.`);
+ if(!['none','low','medium','high','xhigh','max'].includes(value)||(sol&&value==='none')||(gpt54&&value==='max'))throw Error(`Configuración inválida: ${name}. Revisá .env y reiniciá Express.`);
  return value;
 }
 export function openAIProfiles(env,common){
  const apiKey=String(env.OPENAI_API_KEY??'').trim();if(!apiKey)return [];
  const solEnabled=env.OPENAI_PASEO_SOL_ENABLED??'0';
  if(!['0','1'].includes(solEnabled))throw Error('Configuración inválida: OPENAI_PASEO_SOL_ENABLED (0 o 1).');
+ const flag=name=>{const v=env[name]??'0';if(!['0','1'].includes(v))throw Error(`Configuración inválida: ${name} (0 o 1).`);return v==='1';};
+ const gpt54=flag('OPENAI_PASEO_GPT54_ENABLED'),gpt54mini=flag('OPENAI_PASEO_GPT54_MINI_ENABLED');
  const maxTokens=positiveInteger(env,'OPENAI_MAX_TOKENS',common.maxTokens),timeoutMs=milliseconds(env,'OPENAI_TIMEOUT_MS',120000);
  const commonEffort=effort(env,'OPENAI_REASONING_EFFORT','low');
- return [['luna','GPT-6 Luna','gpt-6-luna'],['terra','GPT-6.1 Terra','gpt-6.1-terra'],...(solEnabled==='1'?[['sol','GPT-6.2 Sol','gpt-6.2-sol']]:[])].map(([id,label,model])=>{
-  const prefix=`OPENAI_${id.toUpperCase()}`;
-  return {id:`openai-${id}`,provider:'openai',label:`OpenAI · ${label}`,model:modelId(env,`${prefix}_MODEL`,model),apiKey,url:URL,maxTokens:positiveInteger(env,`${prefix}_MAX_TOKENS`,maxTokens),timeoutMs:milliseconds(env,`${prefix}_TIMEOUT_MS`,timeoutMs),reasoningEffort:effort(env,`${prefix}_REASONING_EFFORT`,commonEffort,id==='sol')};
+ return [['luna','GPT-6 Luna','gpt-6-luna'],['terra','GPT-6.1 Terra','gpt-6.1-terra'],...(gpt54?[['gpt54','GPT-5.4','gpt-5.4']]:[]),...(gpt54mini?[['gpt54-mini','GPT-5.4 Mini','gpt-5.4-mini']]:[]),...(solEnabled==='1'?[['sol','GPT-6.2 Sol','gpt-6.2-sol']]:[])].map(([id,label,model])=>{
+  const prefix=`OPENAI_${id.toUpperCase().replaceAll('-','_')}`;
+  return {id:`openai-${id}`,provider:'openai',label:`OpenAI · ${label}`,model:modelId(env,`${prefix}_MODEL`,model),apiKey,url:URL,maxTokens:positiveInteger(env,`${prefix}_MAX_TOKENS`,maxTokens),timeoutMs:milliseconds(env,`${prefix}_TIMEOUT_MS`,timeoutMs),reasoningEffort:effort(env,`${prefix}_REASONING_EFFORT`,commonEffort,id==='sol',id.startsWith('gpt54'))};
  });
 }
 export function openAIOptions(profile,messages,signal){

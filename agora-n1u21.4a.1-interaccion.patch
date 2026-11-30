@@ -1,0 +1,299 @@
+diff --git a/docs/AGORA_N1U21.4A1_INTERACCION.md b/docs/AGORA_N1U21.4A1_INTERACCION.md
+new file mode 100644
+index 0000000..c8c500b
+--- /dev/null
++++ b/docs/AGORA_N1U21.4A1_INTERACCION.md
+@@ -0,0 +1,51 @@
++# Ágora · N1-U.21.4a.1 — Doble clic, tema del grafo y perfiles OpenAI
++
++Base: 21.4a instalado y 21.3c. No cambia el tagueo, MariaDB, el historial, Cypher ni `providerConfig.js` (conserva los ajustes locales de NVIDIA). El encabezado del piloto conserva 21.4a.
++
++## Visor
++
++- Clic simple: inspeccionar un nodo o una arista. Doble clic (dos taps próximos en el mismo nodo, hasta 360 ms y 18 px): abrir las ramas locales disponibles de fichas y conceptos; si al menos una está abierta, cerrar ambas. Los controles independientes del inspector siguen disponibles, con la paginación existente.
++- No afecta las aperturas `horizonte:phusis` o `horizonte:theion`. Las aristas/nodos que siguen sostenidos por otra rama abierta o por un horizonte permanecen visibles. La acción Colapsar exploración sigue cerrando todo.
++- El arrastre, la navegación de cámara y la selección de aristas o del fondo reinician la detección del doble clic. Las coordenadas guardadas en memoria se conservan. Al abrir ramas se encuadra el grafo.
++- El canvas hereda el fondo `--bg-elevated` del tema activo. Cytoscape obtiene una paleta clara u oscura de acuerdo al fondo computado; se actualizan los estilos ante cambios de atributos de tema en HTML/body. No cambia preferencias del usuario ni otros visores.
++
++## OpenAI: nuevos perfiles
++
++Conservar `OPENAI_API_KEY` y las configuraciones anteriores. Añadir al `.env` (sin duplicar variables):
++
++```ini
++OPENAI_PASEO_GPT54_ENABLED=1
++OPENAI_GPT54_MODEL=gpt-5.4-2026-03-05
++OPENAI_GPT54_REASONING_EFFORT=low
++OPENAI_PASEO_GPT54_MINI_ENABLED=1
++OPENAI_GPT54_MINI_MODEL=gpt-5.4-mini-2026-03-17
++OPENAI_GPT54_MINI_REASONING_EFFORT=low
++```
++
++Los flags ausentes equivalen a 0; no se altera la selección existente. Los IDs del selector son `openai-gpt54` y `openai-gpt54-mini`. Los snapshots recomendados figuran en la lista de modelos del programa; sin override se usan los alias `gpt-5.4` y `gpt-5.4-mini`. Ambos admiten Responses API y reasoning effort none/low/medium/high/xhigh, no max. Opcionalmente, `OPENAI_GPT54_MAX_TOKENS`, `OPENAI_GPT54_TIMEOUT_MS` y los equivalentes `OPENAI_GPT54_MINI_*` permiten presupuestos independientes; si faltan heredan `OPENAI_MAX_TOKENS` y `OPENAI_TIMEOUT_MS`.
++
++Conservar `AGORA_PASEO_PROFILE=openai-luna` y `OPENAI_PASEO_SOL_ENABLED=0` si se quiere mantener Luna habitual y Sol reservado para enigmas. No se añade Nano en este incremento. No hay cambios automáticos de modelo, tarifas codificadas, ni consulta o límite local de la cuota de OpenAI. Los créditos de sesión de Ágora son independientes de los tokens gratuitos de OpenAI. Confirmar uso/costos reales en https://platform.openai.com/usage. La solicitud que supera el saldo diario puede cobrarse íntegramente. Solo el tráfico elegible compartido está incluido. Ver https://help.openai.com/en/articles/10306912-sharing-feedback-evals-and-api-data-with-openai. Para una futura apertura pública convendrá informar a los usuarios de la opción de compartir sus preguntas y fuentes; el consentimiento del desarrollador sobre sus propios materiales no sustituye el de terceros.
++
++## Instalación
++
++Extraer ZIP en la raíz de aristopen, con 21.4a y 21.3c ya aplicados:
++
++```bat
++git apply --check agora-n1u21.4a.1-interaccion.patch
++git apply agora-n1u21.4a.1-interaccion.patch
++node --test public/scripts/check-n1u21.4a.mjs public/scripts/check-n1u21.4a.1.mjs
++```
++
++Agregar parámetros al .env, reiniciar Express (`npm start`) y recargar Ctrl+F5.
++
++## Prueba local
++
++1. Abrir un paseo en Lectura editorial con tema claro; concluir. Verificar fondo claro, etiquetas/aristas legibles, y arrastrar un nodo.
++2. Doble clic sobre el paso inicial; deben abrirse sus fichas y conceptos. Doble clic nuevamente; deben colapsar. Si otra rama sostiene un nodo compartido, debe mantenerse. Un clic solo selecciona; doble clic en arista/fondo no expande; arrastrar no expande.
++3. Buscar un camino hacia phusis o theion desde el inspector; doble clic en el paso de origen; comprobar que las aristas del camino siguen presentes. Cerrar modal, cambiar al tema oscuro y volver a abrir; verificar fondo y contraste. Estas pruebas no usan IA.
++4. Ejecutar `node public/scripts/diagnosticar-config-proveedores.mjs`. Verificar IDs y snapshots de ambos modelos habilitados, sin claves.
++5. Seleccionar Generar con IA y GPT-5.4 Mini antes de empezar; probar una sola pregunta y verificar procedencia y fuentes. Comparar Luna y Mini con `node public/scripts/comparar-paseos-modelos.mjs --generar http://localhost:3000 fines openai-luna openai-gpt54-mini` (dos llamadas reales que pueden generar cargos). Consultar Usage/Costs.
++
++## Validación y límites
++
++22 pruebas Node pasaron (11 nuevas, 11 regresiones). Incluyen detección de doble tap, colapso compartido, preservación de horizontes, selección de paleta, validación de perfiles y construcción de solicitudes Responses. La comprobación del registro de IDs del cliente/diagnóstico es estática. No se probó el evento real en navegador ni se realizaron llamadas autenticadas; no se certifica la gratuidad por llamada. Base del visor reconstruida a partir de los ZIP 21.4 y 21.4a; los hashes de los módulos de proveedor/cliente coinciden con los archivos de GitHub consultados. No se modifica el repositorio remoto.
+diff --git a/public/css/lab-paseos-grafo-n1u214.css b/public/css/lab-paseos-grafo-n1u214.css
+index ae94f45..bb0c5b7 100644
+--- a/public/css/lab-paseos-grafo-n1u214.css
++++ b/public/css/lab-paseos-grafo-n1u214.css
+@@ -1,5 +1,5 @@
+ .paseo-graph {margin-top:1.2rem;min-width:0;}
+-.paseo-canvas {box-sizing:border-box;width:100%;height:clamp(320px,60vh,600px);background:#17272b;border:1px solid var(--border);border-radius:10px;}
++.paseo-canvas {box-sizing:border-box;width:100%;height:clamp(320px,60vh,600px);background:var(--bg-elevated,#fff);color:var(--text,#222);border:1px solid var(--border);border-radius:10px;}
+ .paseo-canvas[hidden] {display:none;}
+ .paseo-graph-index {display:grid;gap:.4rem;margin:.6rem 0;}
+ .paseo-graph-index [aria-pressed="true"] {border-color:var(--accent)!important;background:var(--bg-subtle)!important;}
+diff --git a/public/js/lab/paseoGraphInteraction.js b/public/js/lab/paseoGraphInteraction.js
+new file mode 100644
+index 0000000..59de194
+--- /dev/null
++++ b/public/js/lab/paseoGraphInteraction.js
+@@ -0,0 +1,36 @@
++// N1-U.21.4a.1 · Doble toque/clic y ramas locales; los horizontes son independientes.
++import {branchEdges,sheetBranch} from './paseoExploration.js';
++
++export function createGraphDoubleTap({maxDelay=360,maxDistance=18}={}){
++ let last=null;
++ return {
++  reset(){last=null;},
++  tap(id,position,time){
++   const valid=typeof id==='string'&&id&&Number.isFinite(position?.x)&&Number.isFinite(position?.y)&&Number.isFinite(time);
++   if(!valid){last=null;return false;}
++   const double=last?.id===id&&time>=last.time&&time-last.time<=maxDelay&&Math.hypot(position.x-last.x,position.y-last.y)<=maxDistance;
++   last=double?null:{id,x:position.x,y:position.y,time};
++   return !!double;
++  }
++ };
++}
++// Una sola actualización para ambas ramas: no modificar las claves horizonte:*.
++export function toggleLocalGraphBranches(model,id,opened,pages){
++ if(!model?.nodes.has(id))return {changed:false,expanded:false};
++ const branches=[['fichas',sheetBranch(model,id)],['conceptos',branchEdges(model,id,'conceptos')]].filter(([,edges])=>edges.length);
++ if(!branches.length)return {changed:false,expanded:false};
++ const collapse=branches.some(([group])=>opened.has(JSON.stringify([id,group])));
++ for(const [group,edges] of branches){
++  const key=JSON.stringify([id,group]);
++  if(collapse){opened.delete(key);pages.delete(key);}
++  else{const count=group==='fichas'&&model.base.has(id)?edges.length:18;pages.set(key,count);opened.set(key,edges.slice(0,count).map(e=>e.id));}
++ }
++ return {changed:true,expanded:!collapse};
++}
++// Cytoscape dibuja en canvas: usar colores CSS resueltos, no var() en sus estilos.
++export function graphThemePalette(background){
++ const rgb=String(background).match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
++ const dark=rgb?(.2126*Number(rgb[1])+.7152*Number(rgb[2])+.0722*Number(rgb[3]))<128:false;
++ return dark?{node:'#28584f',nodeBorder:'#83b8a8',text:'#ffffff',sheet:'#38577b',sheetBorder:'#9eb8d8',concept:'#775629',conceptBorder:'#dcb97e',free:'#4b536e',edge:'#a1b4b1',edgeText:'#ffffff',edgeBackground:'#39474b',sheetEdge:'#8eafd5',freeEdge:'#9b93c4',selected:'#f3c365'}:
++ {node:'#dcece5',nodeBorder:'#467d70',text:'#233c37',sheet:'#e0eaf6',sheetBorder:'#5078a4',concept:'#f7edd9',conceptBorder:'#9b702e',free:'#e9e5f5',edge:'#526a66',edgeText:'#253b36',edgeBackground:'#f1f5f3',sheetEdge:'#486c98',freeEdge:'#74649d',selected:'#a7620b'};
++}
+diff --git a/public/js/lab/paseoGraphView.js b/public/js/lab/paseoGraphView.js
+index 3098ee1..d60ff00 100644
+--- a/public/js/lab/paseoGraphView.js
++++ b/public/js/lab/paseoGraphView.js
+@@ -1,12 +1,27 @@
+ // Visor de cierre. El índice de botones funciona aun sin Cytoscape y con teclado.
+ import {cargarCytoscape} from './cytoscapeLoader.js';
+ import {branchEdges,sheetBranch,visiblePaseoExploration,fundamentalPath} from './paseoExploration.js';
++import {createGraphDoubleTap,toggleLocalGraphBranches,graphThemePalette} from './paseoGraphInteraction.js';
+ import {paseoGraphElements} from './paseoGraph.js';
+ import {esc} from '../ui.js';
+ import {bindSemanticCitations} from './evidencePresentation.js';
+ 
++const graphStyles=palette=>[
++   {selector:'node',style:{shape:'round-rectangle',width:238,height:92,'background-color':palette.node,'border-width':2,'border-color':palette.nodeBorder,label:'data(label)','text-wrap':'wrap','text-max-width':216,'text-valign':'center','text-halign':'center','font-size':13,color:palette.text}},
++   {selector:'node.ficha',style:{'background-color':palette.sheet,'border-color':palette.sheetBorder}},
++   {selector:'node.concepto',style:{shape:'ellipse','background-color':palette.concept,'border-color':palette.conceptBorder,width:166,height:80,'text-max-width':145}},
++   {selector:'node.libre',style:{'background-color':palette.free,'border-style':'dashed'}},
++   {selector:'edge',style:{width:2,'line-color':palette.edge,'target-arrow-shape':'triangle','target-arrow-color':palette.edge,'curve-style':'bezier',label:'data(label)','font-size':11,'text-wrap':'wrap','text-max-width':200,color:palette.edgeText,'text-background-color':palette.edgeBackground,'text-background-opacity':1,'text-background-padding':3}},
++   {selector:'edge.apoyo, edge.documental, edge.identidad',style:{'line-style':'dotted','target-arrow-shape':'none'}},
++   {selector:'edge.ficha-relacion',style:{'line-color':palette.sheetEdge,'target-arrow-color':palette.sheetEdge}},
++   {selector:'edge.libre',style:{'line-style':'dashed','line-color':palette.freeEdge,'target-arrow-color':palette.freeEdge}},
++   {selector:'node:selected',style:{'border-color':palette.selected,'border-width':4}},
++   {selector:'edge:selected',style:{'line-color':palette.selected,'target-arrow-color':palette.selected,width:4}}
++  ];
++
+ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,exploration=null,onResume=()=>{}}={}){
+- let closed=false,cy=null,selected=null;
++ let closed=false,cy=null,selected=null,themeObserver=null;
++ const doubleTap=createGraphDoubleTap();
+  const q=s=>root.querySelector(s),canvas=q('[data-paseo-canvas]'),detail=q('[data-paseo-detail]'),status=q('[data-paseo-graph-status]');
+  const items=exploration?new Map([...exploration.nodes,...exploration.edges]):new Map([...graph.nodes,...graph.edges].map(x=>[x.id,x]));
+  const opened=new Map(),positions=new Map(),pages=new Map();
+@@ -54,29 +69,34 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
+   }
+   detail.insertAdjacentHTML('afterbegin',extraControls(item));
+  }
+- const click=event=>{const button=event.target.closest('[data-graph-item]'),branch=event.target.closest('[data-graph-branch]'),more=event.target.closest('[data-graph-more]'),horizon=event.target.closest('[data-graph-horizon]');if(button&&root.contains(button))select(button.dataset.graphItem);else if(branch)toggle(branch.dataset.branchId,branch.dataset.graphBranch);else if(more)toggle(more.dataset.branchId,more.dataset.graphMore,true);else if(horizon&&exploration){const result=fundamentalPath(exploration,selected,horizon.dataset.graphHorizon);if(result.status==='encontrado'){const k='horizonte:'+horizon.dataset.graphHorizon;opened.set(k,[...new Set([...(opened.get(k)||[]),...result.edges])]);sync();select(result.target);status.textContent='Camino registrado localizado (se admite recorrer aristas en ambos sentidos). No es una demostración.';cy?.fit(undefined,24);}else status.textContent=result.status==='ausente'?'El concepto fundamental no se localizó por identidad exacta en el catálogo.':'No hay un camino registrado desde esta selección.';}else if(event.target.closest('[data-graph-collapse]')){opened.clear();pages.clear();sync();}else if(event.target.closest('[data-graph-fit]')&&cy)cy.fit(undefined,24);};
++ const click=event=>{if(!canvas.contains(event.target))doubleTap.reset();const button=event.target.closest('[data-graph-item]'),branch=event.target.closest('[data-graph-branch]'),more=event.target.closest('[data-graph-more]'),horizon=event.target.closest('[data-graph-horizon]');if(button&&root.contains(button))select(button.dataset.graphItem);else if(branch)toggle(branch.dataset.branchId,branch.dataset.graphBranch);else if(more)toggle(more.dataset.branchId,more.dataset.graphMore,true);else if(horizon&&exploration){const result=fundamentalPath(exploration,selected,horizon.dataset.graphHorizon);if(result.status==='encontrado'){const k='horizonte:'+horizon.dataset.graphHorizon;opened.set(k,[...new Set([...(opened.get(k)||[]),...result.edges])]);sync();select(result.target);status.textContent='Camino registrado localizado (se admite recorrer aristas en ambos sentidos). No es una demostración.';cy?.fit(undefined,24);}else status.textContent=result.status==='ausente'?'El concepto fundamental no se localizó por identidad exacta en el catálogo.':'No hay un camino registrado desde esta selección.';}else if(event.target.closest('[data-graph-collapse]')){opened.clear();pages.clear();sync();}else if(event.target.closest('[data-graph-fit]')&&cy)cy.fit(undefined,24);};
+  root.addEventListener('click',click);select(graph.nodes.at(-1).id);
+  const ready=Promise.resolve().then(load).then(cytoscape=>{
+   if(closed||!root.isConnected)return;
+-  cy=cytoscape({container:canvas,elements:paseoGraphElements(graph),layout:{name:'preset',fit:true,padding:24},minZoom:.15,maxZoom:2.5,boxSelectionEnabled:false,autoungrabify:false,style:[
+-   {selector:'node',style:{shape:'round-rectangle',width:238,height:92,'background-color':'#28584f','border-width':2,'border-color':'#83b8a8',label:'data(label)','text-wrap':'wrap','text-max-width':216,'text-valign':'center','text-halign':'center','font-size':13,color:'#ffffff'}},
+-   {selector:'node.ficha',style:{'background-color':'#38577b','border-color':'#9eb8d8'}},
+-   {selector:'node.concepto',style:{shape:'ellipse','background-color':'#775629','border-color':'#dcb97e',width:166,height:80,'text-max-width':145}},
+-   {selector:'node.libre',style:{'background-color':'#4b536e','border-style':'dashed'}},
+-   {selector:'edge',style:{width:2,'line-color':'#7c928f','target-arrow-shape':'triangle','target-arrow-color':'#7c928f','curve-style':'bezier',label:'data(label)','font-size':11,'text-wrap':'wrap','text-max-width':200,color:'#ffffff','text-background-color':'#39474b','text-background-opacity':1,'text-background-padding':3}},
+-   {selector:'edge.apoyo, edge.documental, edge.identidad',style:{'line-style':'dotted','target-arrow-shape':'none'}},
+-   {selector:'edge.ficha-relacion',style:{'line-color':'#8eafd5','target-arrow-color':'#8eafd5'}},
+-   {selector:'edge.libre',style:{'line-style':'dashed','line-color':'#9b93c4','target-arrow-color':'#9b93c4'}},
+-   {selector:'node:selected',style:{'border-color':'#f3c365','border-width':4}},
+-   {selector:'edge:selected',style:{'line-color':'#f3c365','target-arrow-color':'#f3c365',width:4}}
+-  ]});
+-  cy.on('tap','node, edge',evt=>select(evt.target.id()));
+-  sync();cy.getElementById(selected).select();status.textContent='Seleccioná una pregunta o una arista para examinarla.';
++  cy=cytoscape({container:canvas,elements:paseoGraphElements(graph),layout:{name:'preset',fit:true,padding:24},minZoom:.15,maxZoom:2.5,boxSelectionEnabled:false,autoungrabify:false,style:graphStyles(graphThemePalette(getComputedStyle(canvas).backgroundColor))});
++  // Un tap inspecciona; dos taps próximos sobre el mismo nodo alternan ramas locales.
++  cy.on('tap',evt=>{
++   const target=evt.target;
++   if(target===cy||!target.isNode?.()){doubleTap.reset();if(target!==cy&&target.isEdge?.())select(target.id());return;}
++   const id=target.id();select(id);
++   if(doubleTap.tap(id,evt.renderedPosition,performance.now())&&exploration&&visible.nodes.has(id)){
++    const result=toggleLocalGraphBranches(exploration,id,opened,pages);
++    if(result.changed){sync();if(result.expanded)cy.fit(undefined,24);status.textContent=result.expanded?'Ramas locales desplegadas.':'Ramas locales colapsadas. Los caminos a los fundamentos se conservan.';}
++   }
++  });
++  cy.on('drag','node',()=>doubleTap.reset());
++  cy.on('pan zoom',()=>doubleTap.reset());
++  const refreshTheme=()=>{if(!closed&&cy)cy.style(graphStyles(graphThemePalette(getComputedStyle(canvas).backgroundColor))).update();};
++  if(typeof MutationObserver==='function'){
++   themeObserver=new MutationObserver(refreshTheme);
++   for(const target of [document.documentElement,document.body])if(target)themeObserver.observe(target,{attributes:true,attributeFilter:['class','style','data-theme','data-mode','data-color-scheme']});
++  }
++  sync();cy.getElementById(selected).select();status.textContent='Un clic inspecciona; doble clic en un nodo despliega o colapsa sus ramas.';
+   q('[data-graph-fit]').disabled=false;
+  }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
+  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);
+- return {ready,destroy(){closed=true;root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
++ return {ready,destroy(){closed=true;doubleTap.reset();themeObserver?.disconnect();root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
+ }
+ export function paseoGraphHtml(graph,exploration=null){
+- return `<dialog class="paseo-graph paseo-graph-modal" data-paseo-graph aria-labelledby="paseo-graph-title"><header class="paseo-graph-header"><button type="button" data-resume>Cerrar y retomar paseo</button><button type="button" data-graph-collapse>Colapsar exploración</button></header><h2 id="paseo-graph-title" tabindex="-1" data-paseo-focus>El camino recorrido</h2><p>${graph.nodes.length} ${graph.nodes.length===1?'pregunta':'preguntas'} · ${graph.edges.filter(e=>e.kind==='guiado').length} continuaciones editoriales · ${graph.edges.filter(e=>e.kind==='libre').length} preguntas propias</p><p class="paseo-note">Arrastrá los nodos. Seleccioná una pregunta y desplegá las fichas o los conceptos desde el inspector. Las líneas discontinuas de preguntas propias no son relaciones del catálogo. Las fichas y conceptos explorados no cuentan como pasos. No se genera contenido.</p>${exploration?.sheetWarning?`<p role="alert">${esc(exploration.sheetWarning)} Podés explorar conceptos.</p>`:''}<p role="status" data-paseo-graph-status>Cargando el visor…</p><div class="paseo-graph-workspace"><div class="paseo-graph-visual"><div data-paseo-canvas class="paseo-canvas" aria-hidden="true"></div><button type="button" data-graph-fit disabled>Encuadrar grafo</button></div><aside class="paseo-graph-inspector"><details><summary>Preguntas y relaciones del recorrido</summary><div class="paseo-graph-index">${graph.nodes.map((n,i)=>`${i?`<button type="button" class="paseo-edge-choice" data-graph-item="${esc(graph.edges[i-1].id)}" aria-pressed="false">↓ ${esc(graph.edges[i-1].label)}</button>`:''}<button type="button" data-graph-item="${esc(n.id)}" aria-pressed="false">${esc(n.label)}</button>`).join('')}</div></details><details open><summary>Fichas y conceptos desplegados</summary><div data-graph-extras class="paseo-graph-index"></div></details><section data-paseo-detail aria-label="Detalle del paso o relación"></section></aside></div><p class="paseo-note">El grafo existe durante esta visita. Todavía no se guardan recorridos completos ni se exportan a PDF.</p><div class="paseo-actions"><button type="button" data-resume>Retomar este paseo</button><button type="button" data-restart>Elegir otro tema</button></div></dialog>`;
++ return `<dialog class="paseo-graph paseo-graph-modal" data-paseo-graph aria-labelledby="paseo-graph-title"><header class="paseo-graph-header"><button type="button" data-resume>Cerrar y retomar paseo</button><button type="button" data-graph-collapse>Colapsar exploración</button></header><h2 id="paseo-graph-title" tabindex="-1" data-paseo-focus>El camino recorrido</h2><p>${graph.nodes.length} ${graph.nodes.length===1?'pregunta':'preguntas'} · ${graph.edges.filter(e=>e.kind==='guiado').length} continuaciones editoriales · ${graph.edges.filter(e=>e.kind==='libre').length} preguntas propias</p><p class="paseo-note">Arrastrá los nodos. Doble clic en un nodo: desplegar o colapsar fichas y conceptos relacionados. Un clic abre el inspector, que conserva los controles por separado y las búsquedas de fundamentos. Las líneas discontinuas de preguntas propias no son relaciones del catálogo. Las fichas y conceptos explorados no cuentan como pasos. No se genera contenido.</p>${exploration?.sheetWarning?`<p role="alert">${esc(exploration.sheetWarning)} Podés explorar conceptos.</p>`:''}<p role="status" data-paseo-graph-status>Cargando el visor…</p><div class="paseo-graph-workspace"><div class="paseo-graph-visual"><div data-paseo-canvas class="paseo-canvas" aria-hidden="true"></div><button type="button" data-graph-fit disabled>Encuadrar grafo</button></div><aside class="paseo-graph-inspector"><details><summary>Preguntas y relaciones del recorrido</summary><div class="paseo-graph-index">${graph.nodes.map((n,i)=>`${i?`<button type="button" class="paseo-edge-choice" data-graph-item="${esc(graph.edges[i-1].id)}" aria-pressed="false">↓ ${esc(graph.edges[i-1].label)}</button>`:''}<button type="button" data-graph-item="${esc(n.id)}" aria-pressed="false">${esc(n.label)}</button>`).join('')}</div></details><details open><summary>Fichas y conceptos desplegados</summary><div data-graph-extras class="paseo-graph-index"></div></details><section data-paseo-detail aria-label="Detalle del paso o relación"></section></aside></div><p class="paseo-note">El grafo existe durante esta visita. Todavía no se guardan recorridos completos ni se exportan a PDF.</p><div class="paseo-actions"><button type="button" data-resume>Retomar este paseo</button><button type="button" data-restart>Elegir otro tema</button></div></dialog>`;
+ }
+diff --git a/public/js/lab/paseoPresentation.js b/public/js/lab/paseoPresentation.js
+index e2061e7..4ede86a 100644
+--- a/public/js/lab/paseoPresentation.js
++++ b/public/js/lab/paseoPresentation.js
+@@ -2,7 +2,7 @@
+ import {checkPaseoStep,verifyPaseoAnswer} from './paseos.js';
+ export const PASEO_MODES=Object.freeze({reuse:'Reutilizar explicaciones',generate:'Generar con IA',editorial:'Lectura editorial'});
+ // Los perfiles se anuncian desde el servidor; nunca se transmiten claves ni URLs.
+-const PROFILE_PROVIDERS=Object.freeze({'openrouter':'openrouter','dit-luna':'dit','dit-sol':'dit','dit-terra':'dit','nvidia-mistral':'nvidia','openai-luna':'openai','openai-terra':'openai','openai-sol':'openai'});
++const PROFILE_PROVIDERS=Object.freeze({'openrouter':'openrouter','dit-luna':'dit','dit-sol':'dit','dit-terra':'dit','nvidia-mistral':'nvidia','openai-luna':'openai','openai-terra':'openai','openai-sol':'openai','openai-gpt54':'openai','openai-gpt54-mini':'openai'});
+ export function paseoCapabilities(status){
+  const base={memory:status?.paseoMemoryEnabled===true,configured:status?.configured===true,remaining:Number.isInteger(status?.remaining)&&status.remaining>=0?status.remaining:null};
+  if(!Array.isArray(status?.paseoProfiles))return base; // servidor 21.2a: solo OpenRouter
+diff --git a/public/scripts/check-n1u21.4a.1.mjs b/public/scripts/check-n1u21.4a.1.mjs
+new file mode 100644
+index 0000000..6591a54
+--- /dev/null
++++ b/public/scripts/check-n1u21.4a.1.mjs
+@@ -0,0 +1,22 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {createGraphDoubleTap,toggleLocalGraphBranches,graphThemePalette} from '../js/lab/paseoGraphInteraction.js';
++import {visiblePaseoExploration} from '../js/lab/paseoExploration.js';
++import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from '../../src/llm/paseoProviders.js';
++import {readFile} from 'node:fs/promises';
++const xy={x:30,y:40};
++test('dos taps del mismo nodo alternan una sola vez; tercer tap no repite',()=>{const d=createGraphDoubleTap();assert.equal(d.tap('a',xy,0),false);assert.equal(d.tap('a',xy,180),true);assert.equal(d.tap('a',xy,220),false);});
++test('nodos diferentes, demora, distancia y gesto de arrastre no son doble clic',()=>{const d=createGraphDoubleTap();assert.equal(d.tap('a',xy,0),false);assert.equal(d.tap('b',xy,100),false);assert.equal(d.tap('b',xy,500),false);assert.equal(d.tap('b',{x:200,y:200},600),false);d.reset();assert.equal(d.tap('b',{x:200,y:200},700),false);assert.equal(d.tap('b',null,800),false);});
++function fixture(){const nodes=new Map(['p1','p2','f1','f2','c1','c2'].map(id=>[id,{id}]));const edges=new Map();const links=new Map();for(const [id,source,target,kind] of [['s1','p1','f1','apoyo'],['s2','p2','f1','apoyo'],['f12','f1','f2','ficha-relacion'],['m1','p1','c1','documental'],['m2','p2','c1','documental'],['h1','c1','c2','conceptual']]){edges.set(id,{id,source,target,kind});for(const k of [source,target]){if(!links.has(k))links.set(k,[]);links.get(k).push(id);}}return {nodes,edges,links,base:new Set(['p1','p2']),baseEdges:new Set()};}
++test('doble clic abre ambas ramas locales; la ficha de segundo salto conserva arista real',()=>{const m=fixture(),o=new Map(),p=new Map();assert.deepEqual(toggleLocalGraphBranches(m,'p1',o,p),{changed:true,expanded:true});const v=visiblePaseoExploration(m,o);assert.deepEqual([...v.nodes].sort(),['c1','f1','f2','p1','p2']);assert.ok(v.edges.has('f12'));assert.ok(!v.edges.has('h1'));});
++test('colapsar una rama no elimina las abiertas por otro nodo ni un horizonte',()=>{const m=fixture(),o=new Map([['horizonte:phusis',['m1','h1']]]),p=new Map();toggleLocalGraphBranches(m,'p1',o,p);toggleLocalGraphBranches(m,'p2',o,p);assert.deepEqual(toggleLocalGraphBranches(m,'p1',o,p),{changed:true,expanded:false});const v=visiblePaseoExploration(m,o);assert.ok(v.nodes.has('f1'));assert.ok(v.nodes.has('c2'));assert.deepEqual(o.get('horizonte:phusis'),['m1','h1']);assert.equal(o.has(JSON.stringify(['p1','fichas'])),false);});
++test('nodo sin ramas no cambia el estado; rama parcial se colapsa sin tocar horizonte',()=>{const m=fixture(),o=new Map([[JSON.stringify(['p1','conceptos']),['m1']],['horizonte:theion',['m2','h1']]]),p=new Map();assert.equal(toggleLocalGraphBranches(m,'inexistente',o,p).changed,false);assert.equal(toggleLocalGraphBranches(m,'p1',o,p).expanded,false);assert.equal(o.size,1);});
++test('paleta cambia según fondo computado del tema',()=>{const light=graphThemePalette('rgb(250, 249, 246)'),dark=graphThemePalette('rgb(26, 27, 30)');assert.equal(light.node,'#dcece5');assert.equal(dark.node,'#28584f');assert.notEqual(light.edgeText,dark.edgeText);assert.notEqual(light.selected,dark.selected);});
++const env={OPENAI_API_KEY:'fake-key',AGORA_PASEO_PROFILE:'openai-luna',OPENAI_MAX_TOKENS:'8192',OPENAI_REASONING_EFFORT:'low'};
++const extra={OPENAI_PASEO_GPT54_ENABLED:'1',OPENAI_PASEO_GPT54_MINI_ENABLED:'1'};
++const body={mode:'semantica',semanticPresentation:'paseo',semanticQuery:'MATCH ...'};
++test('perfiles nuevos desactivados si faltan flags; Luna Terra y reserva Sol intactas',()=>{const r=createPaseoProviders({env});assert.deepEqual(r.list().map(x=>x.id),['openai-luna','openai-terra']);assert.equal(r.defaultId,'openai-luna');assert.throws(()=>r.select('openai-gpt54'));});
++test('GPT-5.4 y Mini seleccionables explícitamente; se valida la ruta solo Paseos',()=>{const r=createPaseoProviders({env:{...env,...extra}});for(const [id,model] of [['openai-gpt54','gpt-5.4'],['openai-gpt54-mini','gpt-5.4-mini']]){assert.equal(r.select(id).model,model);assert.deepEqual(validatePaseoProfile({...body,paseoProfile:id}),{paseoProfile:id});assert.throws(()=>validatePaseoProfile({...body,paseoProfile:id,semanticReuse:true}));assert.throws(()=>validatePaseoProfile({...body,paseoProfile:id,mode:'cypher'}));}assert.ok(r.list().every(x=>!('apiKey'in x)&&!('url'in x)));});
++test('parámetros de cada modelo en Responses, sin cambio de modelo ni temperatura',()=>{const r=createPaseoProviders({env:{...env,...extra,OPENAI_GPT54_MAX_TOKENS:'9000',OPENAI_GPT54_MINI_MAX_TOKENS:'4096',OPENAI_GPT54_MINI_REASONING_EFFORT:'none',OPENAI_GPT54_MINI_TIMEOUT_MS:'60000'}});const p=r.select('openai-gpt54-mini');assert.equal(p.timeoutMs,60000);const messages=[{role:'user',content:'Pregunta'}];assert.deepEqual(JSON.parse(paseoProviderOptions(p,messages).body),{model:'gpt-5.4-mini',input:messages,stream:false,store:false,max_output_tokens:4096,reasoning:{effort:'none'}});assert.equal(r.select('openai-gpt54').maxTokens,9000);});
++test('configuración inválida de GPT-5.4 se rechaza sin degradar Luna',()=>{for(const overrides of [{OPENAI_PASEO_GPT54_ENABLED:'yes'},{OPENAI_GPT54_REASONING_EFFORT:'max'},{OPENAI_GPT54_MINI_MAX_TOKENS:'0'}])assert.throws(()=>createPaseoProviders({env:{...env,...extra,...overrides}}),/Configuración inválida/);assert.equal(createPaseoProviders({env:{...env,...extra,OPENAI_PASEO_SOL_ENABLED:'1'}}).select('openai-sol').model,'gpt-6.2-sol');});
++test('cliente y diagnóstico reconocen ambas identidades; canvas toma variables de tema',async()=>{const [client,diagnostic,css]=await Promise.all(['../js/lab/paseoPresentation.js','./diagnosticar-config-proveedores.mjs','../css/lab-paseos-grafo-n1u214.css'].map(x=>readFile(new URL(x,import.meta.url),'utf8')));for(const id of ['openai-gpt54','openai-gpt54-mini']){assert.ok(client.includes(`'${id}':'openai'`));assert.ok(diagnostic.includes(`'${id}'`));}assert.match(css,/\.paseo-canvas \{[^}]*background:var\(--bg-elevated/);});
+diff --git a/public/scripts/diagnosticar-config-proveedores.mjs b/public/scripts/diagnosticar-config-proveedores.mjs
+index cccf5f2..5c0ff38 100644
+--- a/public/scripts/diagnosticar-config-proveedores.mjs
++++ b/public/scripts/diagnosticar-config-proveedores.mjs
+@@ -11,11 +11,11 @@ try{
+  const model=(v)=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(v)?v:'no informado';
+  const generation=p=>`max_tokens=${number(p.maxTokens)} · timeout_ms=${number(p.timeoutMs)} · ${p.provider==='openai'?'temperature=no enviada (Responses)':`temperature=${number(p.temperature)}`}`;
+  console.log('Ágora · Configuración efectiva de Express · 21.3a');
+- console.log(`Perfil predeterminado: ${['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol'].includes(s.paseoDefaultProfile)?s.paseoDefaultProfile:'no habilitado'}`);
++ console.log(`Perfil predeterminado: ${['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol','openai-gpt54','openai-gpt54-mini'].includes(s.paseoDefaultProfile)?s.paseoDefaultProfile:'no habilitado'}`);
+  console.log(`OpenRouter general: ${s.configured?'configurado':'sin clave'} · ${model(s.model)}\n  ${generation(s.openrouterConfig)} · planning_max_tokens=${number(s.openrouterConfig.planningMaxTokens)}`);
+  console.log('Perfiles Paseos (solo habilitados; clave presente no implica acceso autorizado):');
+  for(const p of s.paseoProfiles){
+-  if(!['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol'].includes(p.id))continue;
++  if(!['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol','openai-gpt54','openai-gpt54-mini'].includes(p.id))continue;
+   console.log(`  ${p.id} · ${model(p.model)}\n    ${generation(p)}${['none','low','medium','high','xhigh','max'].includes(p.reasoningEffort)?` · reasoning_effort=${p.reasoningEffort}`:''}`);
+  }
+  console.log('OK: consulta de configuración; 0 generaciones solicitadas.');
+diff --git a/src/llm/openaiResponses.js b/src/llm/openaiResponses.js
+index 9fa2f5c..3fd4b4c 100644
+--- a/src/llm/openaiResponses.js
++++ b/src/llm/openaiResponses.js
+@@ -2,20 +2,22 @@
+ import {positiveInteger,milliseconds,modelId} from './providerConfig.js';
+ const fail=message=>Object.assign(new Error(message),{status:502});
+ const URL='https://api.openai.com/v1/responses';
+-function effort(env,name,fallback,sol=false){
++function effort(env,name,fallback,sol=false,gpt54=false){
+  const value=env[name]===undefined?fallback:String(env[name]).trim();
+- if(!['none','low','medium','high','xhigh','max'].includes(value)||(sol&&value==='none'))throw Error(`Configuración inválida: ${name}. Revisá .env y reiniciá Express.`);
++ if(!['none','low','medium','high','xhigh','max'].includes(value)||(sol&&value==='none')||(gpt54&&value==='max'))throw Error(`Configuración inválida: ${name}. Revisá .env y reiniciá Express.`);
+  return value;
+ }
+ export function openAIProfiles(env,common){
+  const apiKey=String(env.OPENAI_API_KEY??'').trim();if(!apiKey)return [];
+  const solEnabled=env.OPENAI_PASEO_SOL_ENABLED??'0';
+  if(!['0','1'].includes(solEnabled))throw Error('Configuración inválida: OPENAI_PASEO_SOL_ENABLED (0 o 1).');
++ const flag=name=>{const v=env[name]??'0';if(!['0','1'].includes(v))throw Error(`Configuración inválida: ${name} (0 o 1).`);return v==='1';};
++ const gpt54=flag('OPENAI_PASEO_GPT54_ENABLED'),gpt54mini=flag('OPENAI_PASEO_GPT54_MINI_ENABLED');
+  const maxTokens=positiveInteger(env,'OPENAI_MAX_TOKENS',common.maxTokens),timeoutMs=milliseconds(env,'OPENAI_TIMEOUT_MS',120000);
+  const commonEffort=effort(env,'OPENAI_REASONING_EFFORT','low');
+- return [['luna','GPT-6 Luna','gpt-6-luna'],['terra','GPT-6.1 Terra','gpt-6.1-terra'],...(solEnabled==='1'?[['sol','GPT-6.2 Sol','gpt-6.2-sol']]:[])].map(([id,label,model])=>{
+-  const prefix=`OPENAI_${id.toUpperCase()}`;
+-  return {id:`openai-${id}`,provider:'openai',label:`OpenAI · ${label}`,model:modelId(env,`${prefix}_MODEL`,model),apiKey,url:URL,maxTokens:positiveInteger(env,`${prefix}_MAX_TOKENS`,maxTokens),timeoutMs:milliseconds(env,`${prefix}_TIMEOUT_MS`,timeoutMs),reasoningEffort:effort(env,`${prefix}_REASONING_EFFORT`,commonEffort,id==='sol')};
++ return [['luna','GPT-6 Luna','gpt-6-luna'],['terra','GPT-6.1 Terra','gpt-6.1-terra'],...(gpt54?[['gpt54','GPT-5.4','gpt-5.4']]:[]),...(gpt54mini?[['gpt54-mini','GPT-5.4 Mini','gpt-5.4-mini']]:[]),...(solEnabled==='1'?[['sol','GPT-6.2 Sol','gpt-6.2-sol']]:[])].map(([id,label,model])=>{
++  const prefix=`OPENAI_${id.toUpperCase().replaceAll('-','_')}`;
++  return {id:`openai-${id}`,provider:'openai',label:`OpenAI · ${label}`,model:modelId(env,`${prefix}_MODEL`,model),apiKey,url:URL,maxTokens:positiveInteger(env,`${prefix}_MAX_TOKENS`,maxTokens),timeoutMs:milliseconds(env,`${prefix}_TIMEOUT_MS`,timeoutMs),reasoningEffort:effort(env,`${prefix}_REASONING_EFFORT`,commonEffort,id==='sol',id.startsWith('gpt54'))};
+  });
+ }
+ export function openAIOptions(profile,messages,signal){
+diff --git a/src/llm/paseoProviders.js b/src/llm/paseoProviders.js
+index e7e454e..acb47bc 100644
+--- a/src/llm/paseoProviders.js
++++ b/src/llm/paseoProviders.js
+@@ -7,7 +7,7 @@ import {openAIProfiles,openAIOptions} from './openaiResponses.js';
+ const DIT='https://api.dit.ai/v1/chat/completions';
+ const NVIDIA='https://integrate.api.nvidia.com/v1/chat/completions';
+ const OR='https://openrouter.ai/api/v1/chat/completions';
+-const ids=new Set(['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol']);
++const ids=new Set(['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol','openai-gpt54','openai-gpt54-mini']);
+ export function validatePaseoProfile(body){
+  if(body.paseoProfile===undefined)return {};
+  if(typeof body.paseoProfile!=='string'||!ids.has(body.paseoProfile)||body.mode!=='semantica'||body.semanticPresentation!=='paseo'||typeof body.semanticQuery!=='string'||body.semanticReuse!==undefined)throw fail(400,'Perfil inválido: solo generación manual de Paseos.');

@@ -11,11 +11,11 @@ try{
  const model=(v)=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$/.test(v)?v:'no informado';
  const generation=p=>`max_tokens=${number(p.maxTokens)} · timeout_ms=${number(p.timeoutMs)} · ${p.provider==='openai'?'temperature=no enviada (Responses)':`temperature=${number(p.temperature)}`}`;
  console.log('Ágora · Configuración efectiva de Express · 21.3a');
- console.log(`Perfil predeterminado: ${['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol'].includes(s.paseoDefaultProfile)?s.paseoDefaultProfile:'no habilitado'}`);
+ console.log(`Perfil predeterminado: ${['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol','openai-gpt54','openai-gpt54-mini'].includes(s.paseoDefaultProfile)?s.paseoDefaultProfile:'no habilitado'}`);
  console.log(`OpenRouter general: ${s.configured?'configurado':'sin clave'} · ${model(s.model)}\n  ${generation(s.openrouterConfig)} · planning_max_tokens=${number(s.openrouterConfig.planningMaxTokens)}`);
  console.log('Perfiles Paseos (solo habilitados; clave presente no implica acceso autorizado):');
  for(const p of s.paseoProfiles){
-  if(!['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol'].includes(p.id))continue;
+  if(!['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol','openai-gpt54','openai-gpt54-mini'].includes(p.id))continue;
   console.log(`  ${p.id} · ${model(p.model)}\n    ${generation(p)}${['none','low','medium','high','xhigh','max'].includes(p.reasoningEffort)?` · reasoning_effort=${p.reasoningEffort}`:''}`);
  }
  console.log('OK: consulta de configuración; 0 generaciones solicitadas.');

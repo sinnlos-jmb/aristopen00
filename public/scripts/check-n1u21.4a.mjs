@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildPaseoExploration,visiblePaseoExploration,sheetBranch,branchEdges,fundamentalPath} from '../js/lab/paseoExploration.js';
+const revision='rev';
+function fixture(){
+ const graph={revision,nodes:[{id:'paso-1',focus:'n04',concepts:[{uid:'estatico:eudaimonia'}]},{id:'paso-2',focus:'n05',concepts:[{uid:'estatico:eudaimonia'}]}],edges:[{id:'enlace-1',source:'paso-1',target:'paso-2'}]};
+ const ev={obra:'EN',libro:1,unidad:'ergon',subunidad:'1098a16-18'};
+ const nodes=['eudaimonia','phusis','theion','aislado'].map(id=>({uid:'estatico:'+id,label:id,tree:'estatico',tipo:'concepto_estatico',source:{}}));
+ const edges=[{uid:'a1',desde:'estatico:eudaimonia',hacia:'estatico:phusis',tipo:'jerarquia',rel:'especie',voz:'nuestra',fuente:'estatico.hijos'},{uid:'a2',desde:'estatico:theion',hacia:'estatico:phusis',tipo:'jerarquia',rel:'relacion',voz:'nuestra',fuente:'estatico.hijos'}];
+ const data={check:{graph:{revision,nodes,edges,issues:[],asociaciones:[],identidades:[],remisiones:[]},nodes:new Map([['n04',{evidencias:[ev]}],['n05',{evidencias:[ev]}]])}};
+ const lectura={revision,tags:{unidades:[{id:'ergon',subunidades:[{id:ev.subunidad},{id:'1098a8-12'}]}]}};
+ const f=(id,sub)=>({id,titulo:id,introduccion:['Introducción'],referencias:[],pasos:sub?[{sub_id:sub}]:[]});
+ const fuente={revision};const files=[{fuente,fichas:[f('proemio')]},{fuente,puentes:[]},{fuente,fichas:[f('faq.lab.felicidad',ev.subunidad),f('faq.lab.ergon','1098a8-12'),f('faq.lab.alma')],red:{estado:'relaciones_editoriales_propuestas',relaciones:[{id:'r1',desde:'faq.lab.felicidad',hacia:'faq.lab.ergon',nombre:'pide determinación',explicacion:'Justificación'},{id:'r2',desde:'faq.lab.ergon',hacia:'faq.lab.alma',nombre:'motiva',explicacion:'Justificación'}]}}];
+ return {graph,data,lectura,files};
+}
+const build=f=>buildPaseoExploration(f.graph,f.data,f.lectura,f.files);
+const open=(m,id,group)=> (group==='fichas'?sheetBranch(m,id):branchEdges(m,id,group)).map(e=>e.id);
+test('colapsado inicial: solo los dos pasos y su arista original',()=>{const m=build(fixture()),v=visiblePaseoExploration(m,new Map());assert.deepEqual([...v.nodes],['paso-1','paso-2']);assert.deepEqual([...v.edges],['enlace-1']);});
+test('fichas directas y segundo salto real, no tercero ni arista inventada',()=>{const m=build(fixture()),ids=open(m,'paso-1','fichas'),v=visiblePaseoExploration(m,new Map([['p1',ids]]));assert.ok(v.nodes.has('ficha:faq.lab.felicidad'));assert.ok(v.nodes.has('ficha:faq.lab.ergon'));assert.ok(!v.nodes.has('ficha:faq.lab.alma'));assert.equal(m.edges.get('ficha-arista:r1').source,'ficha:faq.lab.felicidad');assert.equal(m.edges.get('ficha-arista:r1').target,'ficha:faq.lab.ergon');assert.match(m.edges.get('apoyo:paso-1:faq.lab.felicidad').reference,/ergon\/1098a16-18/);});
+test('se puede seguir explorando la ficha y el colapso elimina ramas desconectadas',()=>{const m=build(fixture()),o=new Map([['p1',open(m,'paso-1','fichas')],['f',open(m,'ficha:faq.lab.ergon','fichas')]]);assert.ok(visiblePaseoExploration(m,o).nodes.has('ficha:faq.lab.alma'));o.delete('p1');assert.equal(visiblePaseoExploration(m,o).nodes.size,2);});
+test('ficha compartida no desaparece si queda otra rama abierta',()=>{const m=build(fixture()),o=new Map([['p1',open(m,'paso-1','fichas')],['p2',open(m,'paso-2','fichas')]]);o.delete('p1');assert.ok(visiblePaseoExploration(m,o).nodes.has('ficha:faq.lab.felicidad'));assert.ok(!visiblePaseoExploration(m,o).edges.has('apoyo:paso-1:faq.lab.felicidad'));});
+test('conceptos separados de fichas; manifestación y dirección conceptual registradas',()=>{const m=build(fixture()),v=visiblePaseoExploration(m,new Map([['c',open(m,'paso-1','conceptos')]]));assert.ok(v.nodes.has('concepto:estatico:eudaimonia'));assert.ok(!v.nodes.has('ficha:faq.lab.felicidad'));assert.equal(m.edges.get('concepto-arista:a2').source,'concepto:estatico:theion');});
+test('horizontes localizados por identidad exacta; se permite recorrer aristas inversas',()=>{const m=build(fixture()),r=fundamentalPath(m,'paso-1','theion');assert.equal(r.status,'encontrado');assert.equal(r.target,'concepto:estatico:theion');assert.deepEqual(r.edges,['manifestacion:paso-1:estatico:eudaimonia','concepto-arista:a1','concepto-arista:a2']);assert.equal(fundamentalPath(m,'concepto:estatico:aislado','phusis').status,'sin_camino');});
+test('ausencia real de fundamento no inventa conexiones',()=>{const f=fixture();f.data.check.graph.nodes=f.data.check.graph.nodes.filter(n=>n.uid!=='estatico:theion');f.data.check.graph.edges.pop();assert.equal(fundamentalPath(build(f),'paso-1','theion').status,'ausente');});
+test('fichas desfasadas no impiden explorar conceptos',()=>{const f=fixture();f.files[0].fuente={revision:'otra'};const m=build(f);assert.ok(m.sheetWarning);assert.equal(open(m,'paso-1','fichas').length,0);assert.ok(open(m,'paso-1','conceptos').length);});
+test('subunidad ambigua impide conectar fichas',()=>{const f=fixture();f.lectura.tags.unidades.push({id:'otra',subunidades:[{id:'1098a16-18'}]});assert.ok(build(f).sheetWarning);});
+test('no se conecta una evidencia de unidad diferente ni de otro libro',()=>{const f=fixture();f.data.check.nodes.get('n04').evidencias[0].unidad='otra';assert.equal(open(build(f),'paso-1','fichas').length,0);f.data.check.nodes.get('n04').evidencias[0].unidad='ergon';f.data.check.nodes.get('n04').evidencias[0].libro=2;assert.equal(open(build(f),'paso-1','fichas').length,0);});
+test('tagueo de otra revisión bloquea la exploración',()=>{const f=fixture();f.data.check.graph.revision='otra';assert.throws(()=>build(f),/Tagueo incompatible/);});

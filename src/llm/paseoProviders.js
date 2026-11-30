@@ -7,7 +7,7 @@ import {openAIProfiles,openAIOptions} from './openaiResponses.js';
 const DIT='https://api.dit.ai/v1/chat/completions';
 const NVIDIA='https://integrate.api.nvidia.com/v1/chat/completions';
 const OR='https://openrouter.ai/api/v1/chat/completions';
-const ids=new Set(['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol']);
+const ids=new Set(['openrouter','dit-luna','dit-sol','dit-terra','nvidia-mistral','openai-luna','openai-terra','openai-sol','openai-gpt54','openai-gpt54-mini']);
 export function validatePaseoProfile(body){
  if(body.paseoProfile===undefined)return {};
  if(typeof body.paseoProfile!=='string'||!ids.has(body.paseoProfile)||body.mode!=='semantica'||body.semanticPresentation!=='paseo'||typeof body.semanticQuery!=='string'||body.semanticReuse!==undefined)throw fail(400,'Perfil inválido: solo generación manual de Paseos.');

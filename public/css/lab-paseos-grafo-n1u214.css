@@ -1,5 +1,5 @@
 .paseo-graph {margin-top:1.2rem;min-width:0;}
-.paseo-canvas {box-sizing:border-box;width:100%;height:clamp(320px,60vh,600px);background:#17272b;border:1px solid var(--border);border-radius:10px;}
+.paseo-canvas {box-sizing:border-box;width:100%;height:clamp(320px,60vh,600px);background:var(--bg-elevated,#fff);color:var(--text,#222);border:1px solid var(--border);border-radius:10px;}
 .paseo-canvas[hidden] {display:none;}
 .paseo-graph-index {display:grid;gap:.4rem;margin:.6rem 0;}
 .paseo-graph-index [aria-pressed="true"] {border-color:var(--accent)!important;background:var(--bg-subtle)!important;}
@@ -7,3 +7,15 @@
 .paseo-graph [data-paseo-detail] {border-top:1px solid var(--border);margin-block:1rem;overflow-wrap:anywhere;}
 .paseo-graph [data-paseo-detail] li p {margin:.25rem 0 .75rem;}
 .paseo-finish {margin-top:.8rem;}
+/* 21.4a · Modal nativo, foco contenido y zona de exploración amplia. */
+.paseo-graph-modal {box-sizing:border-box;width:min(96vw,1600px);max-width:none;max-height:94dvh;margin:auto;padding:clamp(.65rem,2vw,1.3rem);overflow:auto;background:var(--bg-elevated,#fff);color:var(--text,#222);border:1px solid var(--border,#888);border-radius:12px;}
+.paseo-graph-modal::backdrop {background:rgba(0,0,0,.67);}
+.paseo-graph-header {display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;}
+.paseo-graph-workspace {display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:1rem;align-items:start;}
+.paseo-graph-modal .paseo-canvas {height:clamp(320px,65dvh,900px);}
+.paseo-graph-inspector {min-width:0;max-height:70dvh;overflow:auto;overflow-wrap:anywhere;}
+.paseo-graph-modal button {border:1px solid var(--border,#888);border-radius:6px;background:var(--bg-elevated,#fff);color:inherit;font:inherit;cursor:pointer;padding:.55rem .75rem;text-align:left;max-width:100%;overflow-wrap:anywhere;}
+.paseo-graph-modal button:focus-visible,.paseo-graph-modal a:focus-visible,.paseo-graph-modal summary:focus-visible {outline:2px solid var(--accent,#327f6f);outline-offset:2px;}
+.paseo-branch-controls {display:grid;gap:.4rem;margin:1rem 0;}
+.paseo-graph-modal pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;}
+@media(max-width:760px){.paseo-graph-workspace {grid-template-columns:minmax(0,1fr);}.paseo-graph-inspector {max-height:none;}.paseo-graph-modal .paseo-canvas {height:clamp(290px,48dvh,500px);}}
