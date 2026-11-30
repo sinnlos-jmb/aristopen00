@@ -19,6 +19,7 @@ import {createPaseoProviders,validatePaseoProfile,paseoProviderOptions} from './
 import {readProviderEnv,openRouterGeneration,milliseconds,modelId} from './providerConfig.js';
 import {normalizeOpenAIResponse} from './openaiResponses.js';
 import {createCurationHandler} from './paseoCuration.js';
+import {createConclusionHandler} from './paseoConclusion.js';
 
 export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
 const SEMANTIC_PROMPT_VERSION = 'agora.llm.semantic.v2';
@@ -540,5 +541,6 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
     }finally{done=true;if(started&&!res.writableEnded)res.end();}
   }
   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
-  return {session,chat,stream,curate};
+  const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory});
+  return {session,chat,stream,curate,conclude};
 }

@@ -34,7 +34,8 @@ test('pasarela: reutiliza aun sin clave ni cupo y nunca llama al proveedor en un
  const {createSessionStore}=await import('../../src/llm/session.js');
  const d=fixture(),b=start(d),{mem,rows}=memory();let providerCalls=0;
  const sessions=createSessionStore({limit:1});
- const dependencies={sessions,service:{obtener:async()=>({sourceHash:revision})},semanticLoader:async()=>d,paseoMemory:mem,audit:{enabled:false,record:async()=>false},model:'modelo-prueba',fetchImpl:async()=>{providerCalls++;return new Response(JSON.stringify({model:'modelo-prueba',choices:[{finish_reason:'stop',message:{content:'Explicación [E1]'}}],usage:{prompt_tokens:50,completion_tokens:100}}));}};
+ // Aislar la prueba del .env del operador: la respuesta simulada es Chat Completions.
+ const dependencies={providerEnv:{AGORA_PASEO_PROFILE:'openrouter'},sessions,service:{obtener:async()=>({sourceHash:revision})},semanticLoader:async()=>d,paseoMemory:mem,audit:{enabled:false,record:async()=>false},model:'modelo-prueba',fetchImpl:async()=>{providerCalls++;return new Response(JSON.stringify({model:'modelo-prueba',choices:[{finish_reason:'stop',message:{content:'Explicación [E1]'}}],usage:{prompt_tokens:50,completion_tokens:100}}));}};
  const gateway=createLLMGateway({...dependencies,apiKey:'test'}),withoutKey=createLLMGateway({...dependencies,apiKey:''});
  let cookie='';const call=async(g,body)=>{const r={headers:{cookie},ip:'fixture',get:()=>undefined,body},res={code:0,status(n){this.code=n;return this;},set(){return this;},setHeader(k,v){if(k==='Set-Cookie')cookie=v.split(';')[0];},json(payload){this.payload=payload;return this;}};await g.chat(r,res);return res;};
  const a=await call(gateway,b);assert.equal(a.code,200,JSON.stringify(a.payload));assert.equal(a.payload.remaining,0);assert.equal(a.payload.memoryStored,true);assert.equal(rows.length,1);
@@ -42,3 +43,6 @@ test('pasarela: reutiliza aun sin clave ni cupo y nunca llama al proveedor en un
  const missing=await call(withoutKey,{...guided(),requestId:'paseo-cache-02',semanticReuse:true});assert.equal(missing.code,404);assert.equal(providerCalls,1);
  const privateQuery=await call(withoutKey,{...b,question:'Mi pregunta privada',requestId:'paseo-cache-03',semanticReuse:true});assert.equal(privateQuery.code,400);assert.equal(providerCalls,1);
 });
+
+// La elección explícita de la configuración ficticia no lee .env.
+test('21.4e.1: el proveedor ficticio de la integración no hereda Luna',async()=>{const {createPaseoProviders,paseoProviderOptions}=await import('../../src/llm/paseoProviders.js');const env={AGORA_PASEO_PROFILE:'openrouter'};const p=createPaseoProviders({env,openrouterKey:'test',openrouterModel:'modelo-prueba'}).select();assert.equal(p.provider,'openrouter');assert.equal(p.model,'modelo-prueba');const request=JSON.parse(paseoProviderOptions(p,[{role:'user',content:'prueba'}],undefined,env).body);assert.ok(Array.isArray(request.messages));assert.equal(request.input,undefined);const off=createPaseoProviders({env,openrouterKey:''});assert.equal(off.defaultId,null);assert.throws(()=>off.select());});

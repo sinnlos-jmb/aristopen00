@@ -63,12 +63,13 @@ export function createPaseoMemory({enabled=process.env.AGORA_PASEO_MEMORY_ENABLE
     Number.isSafeInteger(llm.usage?.promptTokens)&&llm.usage.promptTokens>=0?llm.usage.promptTokens:null,Number.isSafeInteger(llm.usage?.completionTokens)&&llm.usage.completionTokens>=0?llm.usage.completionTokens:null]);
    return true; // Incluye la variante ya existente, sin alterar su estado editorial.
   },
-  async reuse(body,found){
+  async reuse(body,found,{memoryId=null}={}){
+   if(memoryId!==null&&(typeof memoryId!=='string'||! /^[1-9]\d{0,19}$/.test(memoryId)))throw fail(400,'Identidad de explicación inválida.');
    if(!enabled)throw fail(503,'La memoria de Paseos no está habilitada.');
    const ctx=paseoMemoryContext(body,found);if(!ctx)throw fail(400,'Solo se pueden reutilizar pasos editoriales sin antecedentes personales.');
    const rows=await (await getDB()).query(`SELECT id,clave_contexto,clave_variante,tipo_paso,nucleo_origen,nucleo_destino,pregunta,consulta,revision_corpus,revision_catalogo,sha256_texto,sha256_contexto,prompt_version,proveedor,modelo,respuesta,fuentes_json,estado_editorial
-    FROM paseo_explicaciones WHERE clave_contexto=? AND estado_editorial IN ('propuesto','aprobado')
-    ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 10`,[ctx.key]);
+    FROM paseo_explicaciones WHERE clave_contexto=? AND estado_editorial IN ('propuesto','aprobado')${memoryId===null?'':' AND id=?'}
+    ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 10`,memoryId===null?[ctx.key]:[ctx.key,memoryId]);
    for(const row of rows){
     try{
      // La huella no sustituye la comprobación del registro devuelto.
