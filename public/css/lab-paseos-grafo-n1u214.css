@@ -19,3 +19,13 @@
 .paseo-branch-controls {display:grid;gap:.4rem;margin:1rem 0;}
 .paseo-graph-modal pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:.82rem;}
 @media(max-width:760px){.paseo-graph-workspace {grid-template-columns:minmax(0,1fr);}.paseo-graph-inspector {max-height:none;}.paseo-graph-modal .paseo-canvas {height:clamp(290px,48dvh,500px);}}
+/* 21.4b · La consulta conserva el tema y el espacio de trabajo del modal. */
+.paseo-cypher {border:1px solid var(--border);border-radius:10px;padding:.8rem;min-width:0;}
+.paseo-cypher summary {cursor:pointer;font-weight:600;}
+.paseo-cypher [data-cypher-focus] {display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.5rem;}
+.paseo-cypher label {display:block;margin-block:.5rem;}
+.paseo-cypher textarea,.paseo-cypher select {display:block;width:100%;max-width:100%;box-sizing:border-box;margin-top:.35rem;padding:.55rem;border:1px solid var(--border);border-radius:6px;color:var(--text);background:var(--bg-elevated);font:inherit;}
+.paseo-cypher textarea {font-family:monospace;resize:vertical;}
+.paseo-graph-modal .paseo-cypher [data-cypher-canvas] {height:clamp(280px,45vh,520px);}
+.paseo-cypher [hidden] {display:none!important;}
+.paseo-cypher pre {max-height:16rem;overflow:auto;}
