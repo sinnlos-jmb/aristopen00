@@ -39,10 +39,34 @@ test('perfil Luna configurable sin exponer clave y sin sustituir por otro provee
 function handler(f,fetchImpl,{limit=1,verify=()=>{},packet=f.packet,allowed=true}={}){
  const s={used:0,pending:0,requests:new Map(),turns:new Map()};let rate=0;
  const sessions={open:()=>s,summary:()=>({remaining:limit-s.used-s.pending}),reserve:(_,id)=>{if(s.used+s.pending>=limit)return {status:'exhausted'};s.pending++;s.requests.set(id,{});return {status:'ok'};},finish:(_,id,result)=>{s.pending--;s.requests.delete(id);if(result){s.used++;s.turns.set(id,result);}}};
- const curate=createCurationHandler({sessions,providers:{select:()=>profile},providerEnv:{},fetchImpl,getService:async()=>({obtener:async()=>({lectura:f.lectura})}),semanticLoader:async()=>f.data,verifySemanticData:verify,publicDir:'.',allowedRequest:()=>allowed,requireRate:()=>rate++,json:(_,status,body)=>({status,body}),loadPacket:async()=>packet});
+ const curate=createCurationHandler({sessions,providers:{select:()=>profile},providerEnv:{},fetchImpl,getService:async()=>({obtener:async()=>({sourceHash:revision,lectura:f.lectura})}),semanticLoader:async()=>f.data,verifySemanticData:verify,publicDir:'.',allowedRequest:()=>allowed,requireRate:()=>rate++,json:(_,status,body)=>({status,body}),loadPacket:async()=>packet});
  return {call:(body=f.body)=>curate({body},{}),s,rate:()=>rate};
 }
 test('una generación válida consume un cupo; repetición recupera sin llamada aun sin cupo',async()=>{const f=fixture();let calls=0;const h=handler(f,async()=>{calls++;return response();});const a=await h.call(),b=await h.call();assert.equal(a.status,200);assert.equal(a.body.schema,CURATION_VERSION);assert.equal(a.body.remaining,0);assert.equal(b.body.reused,true);assert.equal(a.body.contextHash,b.body.contextHash);assert.equal(calls,1);assert.equal(h.s.turns.size,0);assert.equal(h.s.requests.size,0);});
 test('fallo del modelo libera cupo, no cachea; nuevo intento funciona',async()=>{const f=fixture();let calls=0;const h=handler(f,async()=>++calls===1?response({...ok,edgeIds:['falsa']}):response());assert.equal((await h.call()).status,422);assert.equal(h.s.used,0);assert.equal(h.s.pending,0);assert.equal((await h.call()).status,200);assert.equal(calls,2);});
 test('sin cupo, revisión incompatible, origen inválido o sin candidatos no llama a OpenAI',async()=>{const f=fixture();let calls=0;const fn=async()=>{calls++;return response();};assert.equal((await handler(f,fn,{limit:0}).call()).status,429);assert.equal((await handler(f,fn,{verify:()=>{throw Object.assign(Error('stale'),{status:409});}}).call()).status,409);assert.equal((await handler(f,fn,{allowed:false}).call()).status,403);const a=await handler(f,fn,{packet:{...f.packet,sheets:[],edges:[]}}).call();assert.equal(a.body.noCandidates,true);assert.equal(a.body.remaining,1);assert.equal(calls,0);});
 test('evita duplicados simultáneos de la misma selección',async()=>{const f=fixture();let release,entered;const pending=new Promise(r=>release=r),started=new Promise(r=>entered=r);let calls=0;const h=handler(f,async()=>{calls++;entered();await pending;return response();});const first=h.call();await started;const second=await h.call();assert.equal(second.status,409);release();assert.equal((await first).status,200);assert.equal(calls,1);});
+
+// Regresión 21.4c.1: el servicio real devuelve sourceHash fuera de lectura.
+// No inyectar loadPacket: leer los tres catálogos y reconstruir el expediente.
+import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+async function serviceShapeTest(run,{conflict=false,loaderError=false}={}){
+ const f=fixture(),dir=await mkdtemp(path.join(tmpdir(),'agora-curation-'));
+ try{
+  await mkdir(path.join(dir,'lab'));
+  await Promise.all(['n1u5-fichas-explicativas.json','n1u6-puentes-explicativos.json','n1u7-fichas-red-piloto.json'].map((name,i)=>writeFile(path.join(dir,'lab',name),JSON.stringify(f.files[i]))));
+  const {revision:removed,...lectura}=f.lectura;
+  if(conflict)lectura.revision='revision-distinta';
+  const raw={sourceHash:revision,lectura};let calls=0,loaded=0;
+  const s={used:0,pending:0,requests:new Map(),turns:new Map()};
+  const sessions={open:()=>s,summary:()=>({remaining:6-s.used-s.pending,used:s.used,pending:s.pending}),reserve:(_,id)=>{s.pending++;s.requests.set(id,{});return {status:'ok'};},finish:(_,id,result)=>{s.pending--;s.requests.delete(id);if(result){s.used++;s.turns.set(id,result);}}};
+  const curate=createCurationHandler({sessions,providers:{select:()=>profile},providerEnv:{},fetchImpl:async()=>{calls++;return response();},getService:async()=>({obtener:async()=>raw}),semanticLoader:async corpus=>{loaded++;if(loaderError)throw Error('dato sensible de prueba'); // buildTagTrees lee lectura.revision, no sourceHash.
+   return {...f.data,check:{...f.data.check,graph:{...f.data.check.graph,revision:String(corpus.lectura.revision??'')}}};},verifySemanticData:(data,body)=>{assert.equal(data.options.revision,body.revision);assert.equal(data.options.textHash,body.semanticHash);},publicDir:dir,allowedRequest:()=>true,requireRate:()=>{},json:(_,status,body)=>({status,body})});
+  await run({call:()=>curate({body:f.body},{}),raw,s,calls:()=>calls,loaded:()=>loaded});
+ }finally{await rm(dir,{recursive:true,force:true});}
+}
+test('21.4c.1: forma real del servicio sin lectura.revision, expediente y caché funcionan',async()=>serviceShapeTest(async h=>{const a=await h.call();assert.equal(a.status,200,JSON.stringify(a.body));assert.deepEqual(a.body.selection,ok);assert.equal(h.calls(),1);assert.equal(h.s.used,1);assert.equal(h.raw.lectura.revision,undefined);const b=await h.call();assert.equal(b.body.reused,true);assert.equal(h.calls(),1);}));
+test('21.4c.1: revisión contradictoria no se sobrescribe silenciosamente',async()=>serviceShapeTest(async h=>{const a=await h.call();assert.equal(a.status,409);assert.equal(h.loaded(),0);assert.equal(h.calls(),0);assert.equal(h.s.used,0);assert.equal(h.raw.lectura.revision,'revision-distinta');},{conflict:true}));
+test('21.4c.1: error inesperado identifica etapa sin exponer mensajes internos',async()=>serviceShapeTest(async h=>{const a=await h.call();assert.equal(a.status,502);assert.equal(a.body.etapa,'catalogo');assert.ok(!JSON.stringify(a.body).includes('dato sensible'));assert.equal(h.calls(),0);assert.equal(h.s.pending,0);},{loaderError:true}));

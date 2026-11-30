@@ -53,30 +53,48 @@ export async function generateCuration(packet,profile,fetchImpl){
   return {selection,provider:'openai',requestedModel:profile.model,reportedModel:llm.model??null,usage:llm.usage,latencyMs:Date.now()-started};
  }catch(e){if(e.name==='AbortError')throw fail(504,'Se agotó el tiempo de selección con Luna.');throw e;}finally{clearTimeout(timer);}
 }
+// El servicio de corpus entrega sourceHash en la raíz, no en lectura.
+// El visor y el constructor de árboles esperan lectura.revision. Adaptar una
+// copia local antes de construir ambos, sin cambiar la caché del servicio.
+function withCurationRevision(corpus){
+ const revision=corpus?.sourceHash,lectura=corpus?.lectura;
+ if(typeof revision!=='string'||!revision.trim()||!lectura||typeof lectura!=='object')throw fail(409,'El corpus activo no contiene una revisión de lectura verificable.');
+ if(lectura.revision!==undefined&&lectura.revision!==revision)throw fail(409,'La revisión de lectura contradice la revisión del corpus activo.');
+ return {...corpus,lectura:{...lectura,revision}};
+}
 // Caché efímera por sesión y huella completa; no guarda preguntas libres en MariaDB.
 export function createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir,allowedRequest,requireRate,json,loadPacket=loadCurationPacket}){
  const cache=new WeakMap();
  return async function curate(req,res){
   if(!allowedRequest(req))return json(res,403,{error:'Origen de solicitud no permitido.'});
   const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});
-  let id=null,key=null,state=null,owns=false;
+  let id=null,key=null,state=null,owns=false,stage='configuracion';
   try{
    const body=validateCurationRequest(req.body),profile=curationProfile(providerEnv,providers);requireRate(req);
-   const corpus=await (await getService()).obtener();const data=await semanticLoader(corpus,publicDir);verifySemanticData(data,body);
-   const packet=await loadPacket(body,corpus,data,publicDir);
+   stage='corpus';
+   const corpus=withCurationRevision(await (await getService()).obtener());
+   stage='catalogo';const data=await semanticLoader(corpus,publicDir);verifySemanticData(data,body);
+   stage='expediente';const packet=await loadPacket(body,corpus,data,publicDir);
    key=createHash('sha256').update(JSON.stringify([CURATION_VERSION,prompt,packet,profile.model,profile.maxTokens,profile.reasoningEffort])).digest('hex');
    if(!cache.has(s))cache.set(s,{done:new Map(),pending:new Set()});state=cache.get(s);
    if(state.done.has(key))return json(res,200,{...state.done.get(key),reused:true,...sessions.summary(s)});
    if(!packet.sheets.length)return json(res,200,{schema:CURATION_VERSION,selection:{sheets:[],edgeIds:[]},contextHash:key,noCandidates:true,...sessions.summary(s)});
    if(state.pending.has(key))throw fail(409,'La selección ya está en curso.');
-   id='curation-'+randomBytes(16).toString('hex');const reserved=sessions.reserve(s,id);if(reserved.status!=='ok'){id=null;throw fail(429,'No quedan generaciones disponibles en esta sesión.');}
+   stage='cupo';id='curation-'+randomBytes(16).toString('hex');const reserved=sessions.reserve(s,id);if(reserved.status!=='ok'){id=null;throw fail(429,'No quedan generaciones disponibles en esta sesión.');}
    state.pending.add(key);owns=true;
-   const result={schema:CURATION_VERSION,contextHash:key,...await generateCuration(packet,profile,fetchImpl)};
+   stage='proveedor';const result={schema:CURATION_VERSION,contextHash:key,...await generateCuration(packet,profile,fetchImpl)};
+   stage='registro';
    // Se descuenta una generación, pero la selección no es un turno de diálogo.
    sessions.finish(s,id,{revision:body.revision});s.turns.delete(id);s.requests.delete(id);id=null;
    state.done.set(key,result);if(state.done.size>12)state.done.delete(state.done.keys().next().value);
    return json(res,200,{...result,reused:false,...sessions.summary(s)});
-  }catch(e){if(id)sessions.finish(s,id,null);return json(res,e.status||502,{error:e.status?e.message:'No se pudo preparar la selección con IA.',...sessions.summary(s)});}
+  }catch(e){
+   if(id)sessions.finish(s,id,null);
+   // No exponer mensajes internos, cuerpos del proveedor, datos ni credenciales.
+   const status=Number.isInteger(e?.status)&&e.status>=400&&e.status<=599?e.status:502;
+   if(!e?.status)console.error('[Ágora curador] Error interno en etapa:',stage);
+   return json(res,status,{error:e?.status?e.message:`No se pudo preparar la selección con IA (etapa: ${stage}).`,etapa:stage,...sessions.summary(s)});
+  }
   finally{if(owns)state.pending.delete(key);}
  };
 }
