@@ -45,5 +45,5 @@ export function createInterpretiveRecall({getDB,prompt}){
 }
 // Solo procedencia visible; nunca el expediente histórico ni el texto de la memoria.
 export function interpretiveTrace(status,items=[]){
- return {schema:INTERPRETIVE_MEMORY_VERSION,status,items:items.map(({id,model,state,nuclei,readings})=>({id,model,state,nuclei,sourceIds:readings.map(r=>r.id)}))};
+ return {schema:INTERPRETIVE_MEMORY_VERSION,status,items:items.map(({id,model,state,nuclei,readings,scope,kind,affinity,terms})=>({id,model,state,nuclei,sourceIds:readings.map(r=>r.id),...(scope==='sesion'?{scope,kind,affinity:Math.round(affinity*100)/100,terms}:{})}))};
 }

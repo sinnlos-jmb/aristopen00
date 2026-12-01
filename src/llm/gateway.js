@@ -21,6 +21,7 @@ import {normalizeOpenAIResponse} from './openaiResponses.js';
 import {createCurationHandler} from './paseoCuration.js';
 import {createConclusionHandler,createConclusionMemory} from './paseoConclusion.js';
 import {interpretiveTrace} from './paseoInterpretiveMemory.js';
+import {createSessionResearchMemory} from './paseoSessionResearch.js';
 import {createPassportHandler,passportAllowsArchive,archiveCompletedFreeTurn} from './paseoPassport.js';
 
 export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
@@ -98,7 +99,7 @@ function followUp(question,history) {
 export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   providerEnv=readProviderEnv(), apiKey=providerEnv.OPENROUTER_API_KEY||'', model=modelId(providerEnv,'OPENROUTER_MODEL','openrouter/free'),
   sessions=createSessionStore(), loadEngine=null, editorialLoader=null, timeoutMs=milliseconds(providerEnv,'OPENROUTER_TIMEOUT_MS',60000), rateLimit=24,
-  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory(), paseoProviders=null, conclusionMemory=createConclusionMemory()}={}) {
+  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory(), paseoProviders=null, conclusionMemory=createConclusionMemory(), sessionResearch=createSessionResearchMemory()}={}) {
   const general=openRouterGeneration(providerEnv);
   const providers=paseoProviders||createPaseoProviders({env:providerEnv,openrouterKey:apiKey,openrouterModel:model,timeoutMs,maxTokens:general.maxTokens,openrouterTemperature:general.temperature});
   let loaded;
@@ -482,13 +483,10 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
       // Solo preguntas no canónicas: no se altera la clave de memoria de los pasos editoriales.
       let interpretiveMemory=[];
       if(providerEnv.AGORA_PASEO_INTERPRETIVE_MEMORY_ENABLED==='1'&&body.mode==='semantica'&&body.semanticPresentation==='paseo'&&!canonicalPaseo(body,found.semanticData.pilot)){
-        try{
-          interpretiveMemory=await conclusionMemory.recall(found);
-          found.graphTrace.interpretiveMemory=interpretiveTrace(interpretiveMemory.length?'found':'empty',interpretiveMemory);
-        }catch{
-          found.graphTrace.interpretiveMemory=interpretiveTrace('error');
-          console.error('[Ágora Paseos] Memoria interpretativa no disponible.');
-        }
+        let failed=false;
+        try{interpretiveMemory=sessionResearch.forTurn(s,found,body.question);}catch{failed=true;}
+        try{interpretiveMemory.push(...await conclusionMemory.recall(found));}catch{failed=true;console.error('[Ágora Paseos] Memoria interpretativa canónica no disponible.');}
+        found.graphTrace.interpretiveMemory=interpretiveTrace(interpretiveMemory.length?'found':failed?'error':'empty',interpretiveMemory);
       }
       requireRate(req);
       const llm=await completion(body.question,body.mode,found.sources,found.history,found.fichas,found.graphTrace,profile,interpretiveMemory);
@@ -560,7 +558,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
     }finally{done=true;if(started&&!res.writableEnded)res.end();}
   }
   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
-  const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,conclusionMemory,archivePermission:passportAllowsArchive});
+  const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,conclusionMemory,sessionResearch,archivePermission:passportAllowsArchive});
   const passport=createPassportHandler({sessions,providerEnv,allowedRequest,requireRate,json});
   return {session,chat,stream,curate,conclude,passport};
 }
