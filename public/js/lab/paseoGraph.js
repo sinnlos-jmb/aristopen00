@@ -15,7 +15,7 @@ export function buildPaseoGraph(data,themeId,history){
   let expected=first;
   if(i){
    if(s.kind==='guiado')expected=nextPaseoStep(data,prior,history.slice(0,i),s.focus);
-   else if(s.kind==='libre')expected=freePaseoStep(data,prior,history.slice(0,i),s.question);
+   else if(s.kind==='libre')expected=freePaseoStep(data,prior,history.slice(0,i),s.question,s.focus);
    else throw Error('Tipo de paso no admitido en este lugar del recorrido.');
   }
   require(sameStep(s,expected),'El paso no coincide con la continuación elegida.');
@@ -33,7 +33,7 @@ export function buildPaseoGraph(data,themeId,history){
   if(!i)continue;
   const base={id:`enlace-${i}`,source:nodes[i-1].id,target:id};
   if(s.kind==='libre'){
-   edges.push({...base,kind:'libre',label:'Pregunta propia',from:prior.step.focus,to:s.focus,antecedent:s.previousId?'turno de IA anterior':'sin antecedente de IA registrado'});
+   edges.push({...base,kind:'libre',label:prior.step.focus===s.focus?'Pregunta propia':'Retorno · pregunta propia',from:prior.step.focus,to:s.focus,antecedent:s.previousId?'turno de IA anterior':'sin antecedente de IA registrado'});
   }else{
    const row=result.rows[0],tr=row?.transicion;
    require(result.rows.length===1&&result.total===1&&tr?.de===prior.step.focus&&tr.a===s.focus&&tr.pregunta===s.question,'Transición editorial no inequívoca.');

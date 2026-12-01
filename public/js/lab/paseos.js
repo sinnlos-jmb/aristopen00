@@ -60,9 +60,46 @@ export function nextPaseoStep(data,turn,history,to){
  const next=prepareEditorialContinuation(data,turn.trace,data.options.revision,choice.from,choice.to);
  const step={focus:next.to,query:next.query,question:next.question,kind:'guiado'};checkPaseoStep(data,step);return step;
 }
-export function freePaseoStep(data,turn,history,question){
+// Retorno a un foco ya visitado. No se crean aristas editoriales ni consultas libres.
+// Si hay varias visitas al mismo foco, la más reciente conserva su consulta exacta.
+export function visitedPaseoContexts(data,history){
+ const byFocus=new Map();
+ for(const [index,t] of history.entries()){
+  const id=t.step.focus,n=data.check.nodes.get(id);
+  if(!n)throw Error('Núcleo visitado no disponible.');
+  const old=byFocus.get(id);
+  byFocus.set(id,{focus:id,question:old?.question??t.step.question,index,formulation:n.formulacion,turn:t});
+ }
+ return [...byFocus.values()];
+}
+// Heurística léxica local, no interpretación del modelo. Cada palabra de concepto
+// cuenta una vez. Empates conservan la visita más reciente. Sin coincidencias,
+// conservar el foco actual. Las manifestaciones son las del catálogo activo.
+const words=text=>String(text??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').match(/[\p{L}\p{N}]+/gu)||[];
+const terms=text=>words(text).filter(w=>w.length>=3);
+export function suggestPaseoContext(data,history,question){
+ const current=history.at(-1)?.step.focus;
+ if(!current)throw Error('Todavía no hay un contexto de paseo.');
+ const q=new Set(terms(question));
+ const ranked=visitedPaseoContexts(data,history).map(c=>{
+  const n=data.check.nodes.get(c.focus),matches=new Set();
+  for(const m of n.manifestaciones||[]){
+   const concept=data.check.concepts.get(m.concepto);
+   for(const label of [m.id,concept?.label,concept?.gr]){
+    const ws=terms(label);if(ws.length&&ws.every(w=>q.has(w)))matches.add(m.concepto);
+   }
+  }
+  return {focus:c.focus,index:c.index,score:matches.size,concepts:[...matches]};
+ }).sort((a,b)=>b.score-a.score||b.index-a.index);
+ const best=ranked[0];return best?.score?best:{focus:current,index:history.length-1,score:0,concepts:[]};
+}
+export function freePaseoStep(data,turn,history,question,target=turn.step.focus){
  if(!paseoChoices(data,turn,history).free)throw Error('La pregunta libre todavía no está disponible en este paso.');
- const step={focus:turn.step.focus,query:turn.step.query,question:String(question??'').trim(),kind:'libre',...(turn.requestId?{previousId:turn.requestId}:{})};
+ // Mantener el comportamiento anterior si se consulta el foco actual; al
+ // retornar, usar la consulta y el antecedente de esa visita, no los del último nodo.
+ const selected=target===turn.step.focus?turn:visitedPaseoContexts(data,history).find(c=>c.focus===target)?.turn;
+ if(!selected)throw Error('La pregunta propia solo puede retornar a un núcleo visitado.');
+ const step={focus:selected.step.focus,query:selected.step.query,question:String(question??'').trim(),kind:'libre',...(selected.requestId?{previousId:selected.requestId}:{})};
  checkPaseoStep(data,step);return step;
 }
 // Alternativa de lectura, no una respuesta generada ni una respuesta a texto libre.

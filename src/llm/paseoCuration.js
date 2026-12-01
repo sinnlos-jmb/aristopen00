@@ -26,7 +26,7 @@ export function validateCurationRequest(body){
 export function reconstructCurationGraph(data,body){
  const turns=[],nodes=[];
  try{for(const [i,s] of body.steps.entries()){
-  const prior=turns.at(-1),step=i===0?startPaseo(data,body.themeId):s.kind==='guiado'?nextPaseoStep(data,prior,turns,s.focus):s.kind==='libre'?freePaseoStep(data,prior,turns,s.question):null;
+  const prior=turns.at(-1),step=i===0?startPaseo(data,body.themeId):s.kind==='guiado'?nextPaseoStep(data,prior,turns,s.focus):s.kind==='libre'?freePaseoStep(data,prior,turns,s.question,s.focus):null;
   if(!step||['kind','focus','question'].some(k=>step[k]!==s[k]))throw Error('Paso incompatible.');
   turns.push({step,trace:localPaseoTrace(data,step)});
   const n=data.check.nodes.get(step.focus);nodes.push({id:`paso-${i+1}`,kind:step.kind,focus:step.focus,question:step.question,formulation:n.formulacion,limit:n.limite,concepts:n.manifestaciones.map(m=>({uid:m.concepto}))});

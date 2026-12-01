@@ -30,7 +30,7 @@ export function validateConclusionRequest(b){
 export async function conclusionPacket(data,b,s,memory){
  const history=[],steps=[],passages=new Map(),seen=new Set(),freeRecords=[];let shared=true;
  for(const [i,t] of b.steps.entries()){
-  const prior=history.at(-1);let step;try{step=i===0?startPaseo(data,b.themeId):t.kind==='guiado'?nextPaseoStep(data,prior,history,t.focus):t.kind==='libre'?freePaseoStep(data,prior,history,t.question):null;}catch{throw fail(422,'El paseo no coincide con las opciones del catálogo.');}
+  const prior=history.at(-1);let step;try{step=i===0?startPaseo(data,b.themeId):t.kind==='guiado'?nextPaseoStep(data,prior,history,t.focus):t.kind==='libre'?freePaseoStep(data,prior,history,t.question,t.focus):null;}catch{throw fail(422,'El paseo no coincide con las opciones del catálogo.');}
   if(!step||['kind','focus','question'].some(k=>step[k]!==t[k]))throw fail(422,'Paso ajeno al recorrido.');
   if(t.kind==='libre'){shared=false;if(t.origin!=='session')throw fail(422,'Una pregunta propia requiere un turno verificado.');}
   const {packet}=checkPaseoStep(data,step);let turn,answer;

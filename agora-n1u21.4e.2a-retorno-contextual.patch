@@ -1,0 +1,220 @@
+diff --git a/public/js/lab/paseoGraph.js b/public/js/lab/paseoGraph.js
+index 8fca925..087448b 100644
+--- a/public/js/lab/paseoGraph.js
++++ b/public/js/lab/paseoGraph.js
+@@ -15,7 +15,7 @@ export function buildPaseoGraph(data,themeId,history){
+   let expected=first;
+   if(i){
+    if(s.kind==='guiado')expected=nextPaseoStep(data,prior,history.slice(0,i),s.focus);
+-   else if(s.kind==='libre')expected=freePaseoStep(data,prior,history.slice(0,i),s.question);
++   else if(s.kind==='libre')expected=freePaseoStep(data,prior,history.slice(0,i),s.question,s.focus);
+    else throw Error('Tipo de paso no admitido en este lugar del recorrido.');
+   }
+   require(sameStep(s,expected),'El paso no coincide con la continuación elegida.');
+@@ -33,7 +33,7 @@ export function buildPaseoGraph(data,themeId,history){
+   if(!i)continue;
+   const base={id:`enlace-${i}`,source:nodes[i-1].id,target:id};
+   if(s.kind==='libre'){
+-   edges.push({...base,kind:'libre',label:'Pregunta propia',from:prior.step.focus,to:s.focus,antecedent:s.previousId?'turno de IA anterior':'sin antecedente de IA registrado'});
++   edges.push({...base,kind:'libre',label:prior.step.focus===s.focus?'Pregunta propia':'Retorno · pregunta propia',from:prior.step.focus,to:s.focus,antecedent:s.previousId?'turno de IA anterior':'sin antecedente de IA registrado'});
+   }else{
+    const row=result.rows[0],tr=row?.transicion;
+    require(result.rows.length===1&&result.total===1&&tr?.de===prior.step.focus&&tr.a===s.focus&&tr.pregunta===s.question,'Transición editorial no inequívoca.');
+diff --git a/public/js/lab/paseos.js b/public/js/lab/paseos.js
+index 65c3347..3c02302 100644
+--- a/public/js/lab/paseos.js
++++ b/public/js/lab/paseos.js
+@@ -60,9 +60,46 @@ export function nextPaseoStep(data,turn,history,to){
+  const next=prepareEditorialContinuation(data,turn.trace,data.options.revision,choice.from,choice.to);
+  const step={focus:next.to,query:next.query,question:next.question,kind:'guiado'};checkPaseoStep(data,step);return step;
+ }
+-export function freePaseoStep(data,turn,history,question){
++// Retorno a un foco ya visitado. No se crean aristas editoriales ni consultas libres.
++// Si hay varias visitas al mismo foco, la más reciente conserva su consulta exacta.
++export function visitedPaseoContexts(data,history){
++ const byFocus=new Map();
++ for(const [index,t] of history.entries()){
++  const id=t.step.focus,n=data.check.nodes.get(id);
++  if(!n)throw Error('Núcleo visitado no disponible.');
++  const old=byFocus.get(id);
++  byFocus.set(id,{focus:id,question:old?.question??t.step.question,index,formulation:n.formulacion,turn:t});
++ }
++ return [...byFocus.values()];
++}
++// Heurística léxica local, no interpretación del modelo. Cada palabra de concepto
++// cuenta una vez. Empates conservan la visita más reciente. Sin coincidencias,
++// conservar el foco actual. Las manifestaciones son las del catálogo activo.
++const words=text=>String(text??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').match(/[\p{L}\p{N}]+/gu)||[];
++const terms=text=>words(text).filter(w=>w.length>=3);
++export function suggestPaseoContext(data,history,question){
++ const current=history.at(-1)?.step.focus;
++ if(!current)throw Error('Todavía no hay un contexto de paseo.');
++ const q=new Set(terms(question));
++ const ranked=visitedPaseoContexts(data,history).map(c=>{
++  const n=data.check.nodes.get(c.focus),matches=new Set();
++  for(const m of n.manifestaciones||[]){
++   const concept=data.check.concepts.get(m.concepto);
++   for(const label of [m.id,concept?.label,concept?.gr]){
++    const ws=terms(label);if(ws.length&&ws.every(w=>q.has(w)))matches.add(m.concepto);
++   }
++  }
++  return {focus:c.focus,index:c.index,score:matches.size,concepts:[...matches]};
++ }).sort((a,b)=>b.score-a.score||b.index-a.index);
++ const best=ranked[0];return best?.score?best:{focus:current,index:history.length-1,score:0,concepts:[]};
++}
++export function freePaseoStep(data,turn,history,question,target=turn.step.focus){
+  if(!paseoChoices(data,turn,history).free)throw Error('La pregunta libre todavía no está disponible en este paso.');
+- const step={focus:turn.step.focus,query:turn.step.query,question:String(question??'').trim(),kind:'libre',...(turn.requestId?{previousId:turn.requestId}:{})};
++ // Mantener el comportamiento anterior si se consulta el foco actual; al
++ // retornar, usar la consulta y el antecedente de esa visita, no los del último nodo.
++ const selected=target===turn.step.focus?turn:visitedPaseoContexts(data,history).find(c=>c.focus===target)?.turn;
++ if(!selected)throw Error('La pregunta propia solo puede retornar a un núcleo visitado.');
++ const step={focus:selected.step.focus,query:selected.step.query,question:String(question??'').trim(),kind:'libre',...(selected.requestId?{previousId:selected.requestId}:{})};
+  checkPaseoStep(data,step);return step;
+ }
+ // Alternativa de lectura, no una respuesta generada ni una respuesta a texto libre.
+diff --git a/public/js/views/labPaseosView.js b/public/js/views/labPaseosView.js
+index 86b1ea7..6e86f35 100644
+--- a/public/js/views/labPaseosView.js
++++ b/public/js/views/labPaseosView.js
+@@ -10,7 +10,7 @@ import {semanticHashStatus} from '../lab/semanticDialogueReadiness.js';
+ import {renderLLMMarkdown} from '../lab/llmMarkdown.js';
+ import {renderSemanticSource,bindSemanticCitations} from '../lab/evidencePresentation.js';
+ import {controlesTamanoLector,actualizarLectura,cambiarTamanoLector} from '../reader/fontPreferences.js';
+-import {PASEO_THEMES,startPaseo,checkPaseoStep,paseoChoices,nextPaseoStep,freePaseoStep,editorialPaseo} from '../lab/paseos.js';
++import {PASEO_THEMES,startPaseo,checkPaseoStep,paseoChoices,nextPaseoStep,freePaseoStep,editorialPaseo,visitedPaseoContexts,suggestPaseoContext} from '../lab/paseos.js';
+ import {PASEO_MODES,paseoCapabilities,canGenerate,defaultPaseoMode,availablePaseoMode,paseoRequest,receivedPaseoTurn,activePaseoProfile,setPaseoProfile} from '../lab/paseoPresentation.js';
+ import {buildPaseoGraph} from '../lab/paseoGraph.js';
+ import {buildPaseoExploration} from '../lab/paseoExploration.js';
+@@ -19,7 +19,7 @@ import {mountPaseoConclusion} from '../lab/paseoConclusionView.js';
+ import {createPaseoPassport,freeArchiveDescriptor} from '../lab/paseoPassport.js';
+ export function createLabPaseosView(){
+  const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view paseo-view';
+- const abort=new AbortController();let disposed=false,data=null,history=[],theme=null,pending=null,busy=false,mode='editorial',cap=paseoCapabilities(null),attemptMode=null,error='',loading=true,stale=false,freeOpen=false,freeDraft='';
++ const abort=new AbortController();let disposed=false,data=null,history=[],theme=null,pending=null,busy=false,mode='editorial',cap=paseoCapabilities(null),attemptMode=null,error='',loading=true,stale=false,freeOpen=false,freeDraft='',freeContext='auto';
+  if(!document.querySelector('link[data-paseos-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-paseos-n1u21.css';css.dataset.paseosStyles='1';document.head.appendChild(css);}
+  let finishedGraph=null,graphHandle=null,exploration=null,passportStatus='pending';
+  const passport=createPaseoPassport({signal:abort.signal,onStatus:s=>{passportStatus=s.archiveEnabled?s.decision:'disabled';if(Number.isInteger(s.remaining)&&s.remaining>=0)cap.remaining=s.remaining;const b=el.querySelector('[data-passport]');if(b)b.textContent=passportLabel();}});
+@@ -27,7 +27,7 @@ export function createLabPaseosView(){
+  if(!document.querySelector('link[data-paseo-graph-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-paseos-grafo-n1u214.css';css.dataset.paseoGraphStyles='1';document.head.appendChild(css);}
+  const $=s=>el.querySelector(s);const last=()=>history.at(-1);
+  const focus=()=>{const h=$('[data-paseo-focus]');h?.focus({preventScroll:true});h?.scrollIntoView({block:'nearest'});};
+- function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.provider||'')} ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}${t.freeArchive?.status==='stored'?' Pregunta archivada en MariaDB para revisión.':t.freeArchive?.status==='error'?' No se confirmó el archivo; podés reintentar desde el cierre.':t.freeArchive?.status==='incomplete'?' Respuesta incompleta: no archivada.':t.freeArchive?.status==='denied'?' Sin archivo personal.':t.freeArchive?.status==='disabled'?' Archivo deshabilitado.':''}`}</p>${t.providerProfile?`<details><summary>Datos de generación</summary><p class="paseo-note">Modelo solicitado: ${esc(t.requestedModel||'—')} · Modelo informado: ${esc(t.reportedModel||'no informado')} · Latencia: ${t.providerLatencyMs==null?'—':esc(t.providerLatencyMs)+' ms'} · Tokens de entrada / salida: ${esc(t.usage?.promptTokens??'—')} / ${esc(t.usage?.completionTokens??'—')}</p></details>`:''}<details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map(renderSemanticSource).join('')}</details></article>`;}
++ function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.provider||'')} ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}${t.freeArchive?.status==='stored'?' Pregunta archivada en MariaDB para revisión.':t.freeArchive?.status==='error'?' No se confirmó el archivo; podés reintentar desde el cierre.':t.freeArchive?.status==='incomplete'?' Respuesta incompleta: no archivada.':t.freeArchive?.status==='denied'?' Sin archivo personal.':t.freeArchive?.status==='disabled'?' Archivo deshabilitado.':''}`}</p>${t.step.kind==='libre'?`<p class="paseo-note">Contexto consultado: ${esc(t.step.focus)} · ${esc(data.check.nodes.get(t.step.focus)?.formulacion||'')}</p>`:''}${t.providerProfile?`<details><summary>Datos de generación</summary><p class="paseo-note">Modelo solicitado: ${esc(t.requestedModel||'—')} · Modelo informado: ${esc(t.reportedModel||'no informado')} · Latencia: ${t.providerLatencyMs==null?'—':esc(t.providerLatencyMs)+' ms'} · Tokens de entrada / salida: ${esc(t.usage?.promptTokens??'—')} / ${esc(t.usage?.completionTokens??'—')}</p></details>`:''}<details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map(renderSemanticSource).join('')}</details></article>`;}
+  function profileHtml(){if(!cap.profiles)return '';return `<label class="paseo-profile">Proveedor y modelo para nuevas explicaciones<select data-profile ${busy||stale||!cap.profiles.length?'disabled':''}>${!activePaseoProfile(cap)?'<option value="" selected disabled>Elegí un modelo habilitado</option>':''}${['openai','openrouter','dit','nvidia'].map(provider=>{const group=cap.profiles.filter(p=>p.provider===provider);return group.length?`<optgroup label="${esc({openai:'OpenAI directo',openrouter:'OpenRouter',dit:'DIT',nvidia:'NVIDIA'}[provider])}">${group.map(p=>`<option value="${esc(p.id)}" ${cap.profile===p.id?'selected':''}>${esc(p.label)} · ${esc(p.model)}</option>`).join('')}</optgroup>`:'';}).join('')}</select></label><p class="paseo-note">Solo para generar; la memoria conserva el proveedor original. Configurado no significa que el proveedor esté disponible. Sin cambio automático ante un error.</p>`;}
+  function modeHtml(){return `<details class="paseo-modes"><summary>Modo: ${esc(PASEO_MODES[mode])}${mode==='generate'&&activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}${Number.isInteger(cap.remaining)?` · ${cap.remaining} generaciones disponibles`:''}</summary><p class="paseo-note">Elegí cómo avanzar. Solo se llama a la IA si elegís generar. La memoria no consume créditos.</p><div role="group" aria-label="Modo del paseo">${Object.entries(PASEO_MODES).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="${mode===key}" ${busy||stale||!availablePaseoMode(key,cap)?'disabled':''}>${esc(label)}</button>`).join('')}</div>${!cap.memory?'<p class="paseo-note">Memoria no habilitada o no confirmada por el servidor.</p>':''}${!canGenerate(cap)?'<p class="paseo-note">Generación no disponible: verificá la configuración o el cupo de IA.</p>':''}</details>${profileHtml()}`;}
+  function pendingHtml(){return `<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>${attemptMode==='reuse'?'Elegí cómo continuar este paso':'No se completó este paso'}</h2><p>${esc(pending.question)}</p>${canGenerate(cap)?`<button type="button" data-retry>${attemptMode==='generate'?'Reintentar con IA':'Generar este paso con IA'}${activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}</button>`:''}${pending.kind!=='libre'?`${cap.memory&&attemptMode!=='reuse'?'<button type="button" data-reuse>Buscar explicación guardada</button>':''}<button type="button" data-read>Leer este paso sin IA</button>`:''}<button type="button" data-cancel>Volver</button></section>`;}
+@@ -35,7 +35,7 @@ export function createLabPaseosView(){
+   if(disposed)return;
+   graphHandle?.destroy();graphHandle=null;
+   const t=last();let choices=null;if(t&&!pending&&!busy&&!stale&&!finishedGraph)try{choices=paseoChoices(data,t,history);}catch(e){error=e.message;}
+-  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4e.1b · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p><button type="button" data-passport ${busy?'disabled':''}>${passportLabel()}</button></div>${controlesTamanoLector()}</header>
++  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4e.2a · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p><button type="button" data-passport ${busy?'disabled':''}>${passportLabel()}</button></div>${controlesTamanoLector()}</header>
+   ${loading?'<p role="status">Preparando el texto de Aristóteles…</p>':!data?`<p role="alert">${esc(error)}</p>`:`${modeHtml()}<p class="paseo-note">${mode==='reuse'?'Se buscan explicaciones compatibles ya guardadas. Si faltan, vos decidís cómo seguir.':mode==='editorial'?'Lectura del catálogo · sin IA.':'Las explicaciones se generan con IA. Tu pregunta y las fuentes se envían al proveedor; pueden registrarse si está habilitada la auditoría.'}</p>
+   ${!theme?`<h2 tabindex="-1" data-paseo-focus>¿Por dónde te gustaría empezar?</h2><div class="paseo-themes">${PASEO_THEMES.map(x=>`<button type="button" data-theme-id="${esc(x.id)}" ${busy?'disabled':''}><strong>${esc(x.title)}</strong><span>${esc(x.question)}</span></button>`).join('')}</div>`:`<div class="paseo-path"><strong>${esc(theme.title)}</strong><span>${history.length} ${history.length===1?'paso':'pasos'}</span><button type="button" data-restart ${busy||stale?'disabled':''}>Elegir otro tema</button></div>
+   ${history.length>1?`<details class="paseo-history"><summary>Camino recorrido · ${history.length-1} pasos anteriores</summary>${history.slice(0,-1).map(turnHtml).join('')}</details>`:''}
+@@ -43,8 +43,8 @@ export function createLabPaseosView(){
+   ${busy?`<p role="status" data-paseo-focus tabindex="-1">${attemptMode==='reuse'?'Buscando una explicación guardada…':'Preparando la explicación…'}</p>`:''}
+   ${error?`<p role="alert">${esc(error)}</p>`:''}
+   ${pending&&!busy&&!stale?pendingHtml():''}
+-  ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre estos pasajes<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. ${activePaseoProfile(cap)?'Modelo: '+esc(activePaseoProfile(cap).label)+'. ':''}No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}${history.length&&!busy&&!pending&&!stale&&!finishedGraph?'<button type="button" class="paseo-finish" data-finish>Concluir paseo y ver el grafo</button>':''}`}`}</main>`;
+-  actualizarLectura(el);el.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
++  ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre el camino recorrido<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><label>Contexto de la pregunta<select name="context"><option value="auto" ${freeContext==='auto'?'selected':''}>Sugerir un núcleo visitado por sus conceptos</option>${visitedPaseoContexts(data,history).map(c=>`<option value="${esc(c.focus)}" ${freeContext===c.focus?'selected':''}>${esc(c.question)} (${esc(c.focus)})${c.focus===t.step.focus?' · actual':''}</option>`).join('')}</select></label><p class="paseo-note" data-free-context-preview></p><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. ${activePaseoProfile(cap)?'Modelo: '+esc(activePaseoProfile(cap).label)+'. ':''}No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}${history.length&&!busy&&!pending&&!stale&&!finishedGraph?'<button type="button" class="paseo-finish" data-finish>Concluir paseo y ver el grafo</button>':''}`}`}</main>`;
++  previewFreeContext();actualizarLectura(el);el.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
+   if(finishedGraph){el.insertAdjacentHTML('beforeend',paseoGraphHtml(finishedGraph,exploration));const dialog=$('[data-paseo-graph]');dialog.showModal();const graphView=mountPaseoGraph(dialog,finishedGraph,i=>turnHtml(history[i],i),{exploration,onResume:resume,queryData:data,onCurationQuota:remaining=>{cap.remaining=remaining;}});const conclusionView=mountPaseoConclusion(dialog,finishedGraph,history,{onQuota:remaining=>{cap.remaining=remaining;},ensurePassport:force=>passport.ensure(force)});graphHandle={destroy(){conclusionView?.destroy();graphView.destroy();}};}
+  }
+  function resume(){finishedGraph=null;exploration=null;render();$('[data-finish]')?.focus();
+@@ -65,7 +65,7 @@ export function createLabPaseosView(){
+     if(!response.ok){if(response.status===409){stale=true;pending=null;throw Error((answer.error||'El contexto ya no es válido.')+' Recargá Paseos antes de continuar.');}throw Error(answer.error||`No se pudo generar la explicación (HTTP ${response.status}).`);}
+     history.push({...receivedPaseoTurn(data,step,answer,selectedMode,requestId,cap),freeArchive:answer.freeArchive});
+    }
+-   pending=null;freeDraft='';
++   pending=null;freeDraft='';freeContext='auto';
+   }catch(e){if(!disposed)error=e.message;}finally{busy=false;if(mode==='generate'&&!canGenerate(cap))mode=defaultPaseoMode(cap);if(!disposed){render();focus();}}
+  }
+  function choose(event){
+@@ -77,7 +77,7 @@ export function createLabPaseosView(){
+    if(b.dataset.themeId){const step=startPaseo(data,b.dataset.themeId);theme=PASEO_THEMES.find(x=>x.id===b.dataset.themeId);walk(step);}
+    else if(b.hasAttribute('data-finish')&&history.length&&!pending&&!finishedGraph){const completed=buildPaseoGraph(data,theme.id,history);exploration=buildPaseoExploration(completed,data,data.lectura,data.sheetFiles);finishedGraph=completed;freeOpen=false;error='';render();$('[data-paseo-graph] h2')?.focus();}
+    else if(b.hasAttribute('data-resume')&&finishedGraph){resume();}
+-   else if(b.hasAttribute('data-restart')){finishedGraph=null;exploration=null;theme=null;history=[];pending=null;error='';freeOpen=false;freeDraft='';render();focus();}
++   else if(b.hasAttribute('data-restart')){finishedGraph=null;exploration=null;theme=null;history=[];pending=null;error='';freeOpen=false;freeDraft='';freeContext='auto';render();focus();}
+    else if(b.hasAttribute('data-mode')){if(!availablePaseoMode(b.dataset.mode,cap))return;mode=b.dataset.mode;freeOpen=false;if(!pending)error='';render();focus();}
+    else if(b.dataset.next)walk(nextPaseoStep(data,last(),history,b.dataset.next));
+    else if(b.hasAttribute('data-free')){freeOpen=true;render();$('[data-free-form] textarea')?.focus();}
+@@ -88,9 +88,10 @@ export function createLabPaseosView(){
+    else if(b.hasAttribute('data-cancel')){pending=null;error='';if(!history.length)theme=null;render();focus();}
+   }catch(e){error=e.message;render();focus();}
+  }
+- function submit(event){if(!event.target.matches('[data-free-form]'))return;event.preventDefault();if(busy||!canGenerate(cap))return;freeDraft=event.target.elements.question.value;try{walk(freePaseoStep(data,last(),history,freeDraft),'generate');}catch(e){error=e.message;render();}}
+- function change(event){if(!event.target.matches('[data-profile]')||busy||stale||!data)return;if(setPaseoProfile(cap,event.target.value)){if(!pending)error='';render();const m=$('.paseo-modes');if(m)m.open=true;$('[data-profile]')?.focus();}}
+- function input(event){if(event.target.matches('[data-free-form] textarea'))freeDraft=event.target.value;}
++ function submit(event){if(!event.target.matches('[data-free-form]'))return;event.preventDefault();if(busy||!canGenerate(cap))return;freeDraft=event.target.elements.question.value;try{freeContext=event.target.elements.context.value;const target=freeContext==='auto'?suggestPaseoContext(data,history,freeDraft).focus:freeContext;walk(freePaseoStep(data,last(),history,freeDraft,target),'generate');}catch(e){error=e.message;render();}}
++ function change(event){if(event.target.matches('[data-free-form] select[name=context]')){freeContext=event.target.value;previewFreeContext();return;}if(!event.target.matches('[data-profile]')||busy||stale||!data)return;if(setPaseoProfile(cap,event.target.value)){if(!pending)error='';render();const m=$('.paseo-modes');if(m)m.open=true;$('[data-profile]')?.focus();}}
++ function previewFreeContext(){const p=$('[data-free-context-preview]');if(!p||!history.length)return;try{const suggestion=suggestPaseoContext(data,history,freeDraft),target=freeContext==='auto'?suggestion.focus:freeContext,c=visitedPaseoContexts(data,history).find(x=>x.focus===target);p.textContent=c?`${freeContext==='auto'?'Contexto sugerido':'Contexto elegido'}: ${c.question} (${c.focus}). ${freeContext==='auto'?(suggestion.score?'Coincidencia de conceptos registrados.':'Sin coincidencia inequívoca: se mantiene el contexto actual.'):'Selección manual.'}`:'';}catch{p.textContent='No se pudo comprobar el contexto.';}}
++ function input(event){if(event.target.matches('[data-free-form] textarea')){freeDraft=event.target.value;previewFreeContext();}}
+  const font=e=>actualizarLectura(el,e.detail?.value);
+  el.addEventListener('click',choose);el.addEventListener('submit',submit);el.addEventListener('input',input);el.addEventListener('change',change);document.addEventListener('agora:reader-font-change',font);render();
+  Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal),Promise.all(['n1u5-fichas-explicativas.json','n1u6-puentes-explicativos.json','n1u7-fichas-red-piloto.json'].map(file=>fetchLabJSON('/lab/'+file,abort.signal))).catch(()=>null)]).then(async([pilot,{lectura,book},sheetFiles])=>{
+diff --git a/public/scripts/check-n1u21.4e.2a.mjs b/public/scripts/check-n1u21.4e.2a.mjs
+new file mode 100644
+index 0000000..dc9b047
+--- /dev/null
++++ b/public/scripts/check-n1u21.4e.2a.mjs
+@@ -0,0 +1,30 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {startPaseo,nextPaseoStep,freePaseoStep,editorialPaseo,visitedPaseoContexts,suggestPaseoContext,verifyPaseoAnswer,paseoChoices} from '../js/lab/paseos.js';
++import {buildPaseoGraph} from '../js/lab/paseoGraph.js';
++import {TRANSITION_NOTES} from '../js/lab/semanticReview.js';
++import {conclusionRequest} from '../js/lab/paseoConclusion.js';
++import {freeArchiveDescriptor} from '../js/lab/paseoPassport.js';
++import {reconstructCurationGraph,validateCurationRequest} from '../../src/llm/paseoCuration.js';
++import {conclusionPacket,validateConclusionRequest} from '../../src/llm/paseoConclusion.js';
++import {archiveCompletedFreeTurn} from '../../src/llm/paseoPassport.js';
++import {freeArchiveRows} from '../../src/llm/paseoFreeArchive.js';
++import {reconstructSemanticContext,publicSemanticTrace,resolveSemanticPrevious} from '../../src/llm/semanticDialogue.js';
++const revision='rev',hash='a'.repeat(64),question='No entiendo por qué la felicidad es una actividad del alma. ¿Puedes explicarme el sentido del término actividad?';
++const concept=(id,label,gr)=>({id,concepto:`estatico:${id}`,label,gr});
++const happiness=concept('eudaimonia','Felicidad','εὐδαιμονία'),activity=concept('energeia_actividad','Actividad','ἐνέργεια'),virtue=concept('arete','Virtud','ἀρετή'),principle=concept('arche','Principio','ἀρχή'),divine=concept('theion','Divino','θεῖον'),good=concept('agathon','Bien','ἀγαθόν');
++function fixture(){
++ const specs=[['n04',27,'El bien humano es actividad del alma según la virtud completa en una vida entera.',[[happiness,'felicidad'],[activity,'actividad'],[virtue,'virtud']]],['n14',45,'La felicidad es digna de honor y completa. Aristóteles la presenta como principio.',[[happiness,'felicidad'],[principle,'principio'],[divine,'divino']]],['n15',4,'Alcanzarlo y conservarlo para la ciudad es más grande y completo, más noble y divino.',[[good,'bien'],[divine,'divino']]],['n08',30,'Otro núcleo no visitado.',[[activity,'actividad']]]];
++ const ns=specs.map(([id,p,formulacion,ms])=>({id,unidad:'u',formulacion,limite:'Límite',funcion_argumentativa:'distincion',voz:'nuestra',estado:'propuesto',manifestaciones:ms.map(([c,id])=>({id,concepto:c.concepto,sentido:'fin',ancla:'λόγος',papel_local:'fin',determinacion:c.label,expreso:true,evidencia:0})),relaciones:[],evidencias:[{obra:'EN',libro:1,unidad:'u',subunidad:`sub${p}`,parrafo_local:p,gr_ancla:'λόγος'}]}));
++ const ts=[['n04','n14','¿En qué sentido es un principio?'],['n14','n15','¿Puede el bien común ser llamado divino?'],['n04','n08','¿Depende de la suerte?']].map(([de,a,pregunta])=>({de,a,pregunta,tipo:'abre',justificacion:'Propuesta',voz:'nuestra',estado:'propuesto',orientaciones:[]}));
++ const data={pilot:{nucleos:ns,transiciones:ts,revision_catalogo:revision,texto:{archivo:'EN.txt',sha256:hash},familias_relacion:{}},check:{issues:[],nodes:new Map(ns.map(n=>[n.id,n])),concepts:new Map([happiness,activity,virtue,principle,divine,good].map(c=>[c.concepto,c])),paragraphs:new Map(specs.map(([id,p])=>[p,{es:'Pasaje '+id,gr:'λόγος'}]))},options:{revision,textHash:hash,contractIssues:[],graphIssues:[],transitionNotes:TRANSITION_NOTES}};
++ const h=[editorialPaseo(data,startPaseo(data,'felicidad'))];h.push(editorialPaseo(data,nextPaseoStep(data,h.at(-1),h,'n14')));h.push(editorialPaseo(data,nextPaseoStep(data,h.at(-1),h,'n15')));return {data,h,s:{id:'session',paseoPassport:'accepted',requests:new Map(),turns:new Map()}};
++}
++function generate(f,step,id){let i=0;const body={mode:'semantica',semanticPresentation:'paseo',semanticQuery:step.query,semanticHash:hash,revision,question:step.question,requestId:id,...(step.previousId?{semanticPreviousId:step.previousId}:{})};const b=reconstructSemanticContext(f.data,body,step.query,()=>`E${++i}`);if(step.previousId)b.trace.antecedente=step.previousId;const result={answer:'Explicación [E1]',revision,sources:b.sources,graphTrace:publicSemanticTrace(b.trace),model:'gpt-6-luna',provider:'openai',incomplete:false,finishReason:'stop',usage:{promptTokens:100,completionTokens:50}};f.s.requests.set(id,{status:'done',result});f.s.turns.set(id,{question:step.question,answer:result.answer,revision});return {turn:{step,trace:result.graphTrace,text:result.answer,sources:result.sources,requestId:id},result,body};}
++const returning=f=>freePaseoStep(f.data,f.h.at(-1),f.h,question,'n04');
++test('actividad y felicidad remiten al n04; palabras griegas sin diacríticos también',()=>{const {data,h}=fixture();assert.equal(suggestPaseoContext(data,h,question).focus,'n04');assert.equal(suggestPaseoContext(data,h,'ΕΝΕΡΓΕΙΑ').focus,'n04');assert.equal(suggestPaseoContext(data,h,'¿Qué significa principio?').focus,'n14');assert.equal(suggestPaseoContext(data,h,'¿Qué significa divino?').focus,'n15');assert.equal(suggestPaseoContext(data,h,'¿Por qué?').focus,'n15');assert.deepEqual(visitedPaseoContexts(data,h).map(c=>c.focus),['n04','n14','n15']);});
++test('retorno usa la consulta exacta anterior, no añade focos ajenos ni permite saltar el requisito de pregunta libre',()=>{const f=fixture(),s=returning(f);assert.equal(s.focus,'n04');assert.equal(s.query,f.h[0].step.query);assert.equal(s.previousId,undefined);assert.throws(()=>freePaseoStep(f.data,f.h.at(-1),f.h,question,'n08'),/visitado/);assert.throws(()=>freePaseoStep(f.data,f.h[0],f.h.slice(0,1),question,'n04'));assert.equal(freePaseoStep(f.data,f.h.at(-1),f.h,question).query,f.h[2].step.query);});
++test('retorno recupera p27 y no p45/p4; el verificador rechaza las fuentes del foco previo',()=>{const f=fixture(),s=returning(f),g=generate(f,s,'request-free');assert.deepEqual(g.result.sources.map(p=>p.id),['EN:1:p27']);assert.equal(verifyPaseoAnswer(f.data,s,g.result),g.result.graphTrace);assert.throws(()=>verifyPaseoAnswer(f.data,s,{...g.result,sources:f.h[2].sources}));});
++test('el antecedente de IA pertenece al contexto recuperado y a la misma consulta',()=>{const f=fixture();f.h[0]=generate(f,f.h[0].step,'request-first').turn;f.h[2]=generate(f,f.h[2].step,'request-last').turn;const s=returning(f);assert.equal(s.previousId,'request-first');const g=generate(f,s,'request-free');const sessions={history:(session,ids,rev)=>ids.map(id=>session.turns.get(id)).filter(t=>t?.revision===rev)};assert.equal(resolveSemanticPrevious(g.body,f.s,sessions)[0].question,f.h[0].step.question);assert.throws(()=>resolveSemanticPrevious({...g.body,semanticPreviousId:'request-last'},f.s,sessions));});
++test('grafo conserva cronología, marca retorno como pregunta propia, no inventa transición; curador reconstruye el foco',()=>{const f=fixture();f.h.push(generate(f,returning(f),'request-free').turn);const g=buildPaseoGraph(f.data,'felicidad',f.h);assert.deepEqual(g.nodes.map(n=>n.focus),['n04','n14','n15','n04']);assert.equal(g.edges.at(-1).kind,'libre');assert.equal(g.edges.at(-1).label,'Retorno · pregunta propia');assert.equal(g.edges.at(-1).type,undefined);const body={revision,semanticHash:hash,themeId:'felicidad',steps:g.nodes.map(({focus,kind,question})=>({focus,kind,question}))};assert.equal(reconstructCurationGraph(f.data,validateCurationRequest(body)).nodes.at(-1).focus,'n04');assert.throws(()=>reconstructCurationGraph(f.data,{...body,steps:body.steps.map((s,i)=>i===3?{...s,focus:'n08'}:s)}));assert.ok(paseoChoices(f.data,f.h.at(-1),f.h).choices.some(c=>c.to==='n08'));});
++test('Sol y el archivo inmediato reconstruyen la misma pregunta y el mismo expediente sin guardar dos variantes',async()=>{const f=fixture(),step=returning(f),g=generate(f,step,'request-free');const descriptor=freeArchiveDescriptor(f.data,'felicidad',f.h,step,'request-free');f.h.push(g.turn);const request=conclusionRequest({nodes:f.h,revision,textHash:hash,themeId:'felicidad'},f.h,'reuse');assert.deepEqual(request,descriptor);const ctx=await conclusionPacket(f.data,validateConclusionRequest(request),f.s,null);assert.equal(ctx.packet.steps.at(-1).focus,'n04');assert.equal(ctx.shared,false);assert.deepEqual(ctx.freeRecords[0].sourceIds,['EN:1:p27']);let rows;const status=await archiveCompletedFreeTurn({descriptor,body:g.body,result:g.result,found:{semanticData:f.data},session:f.s,providerEnv:{AGORA_PASEO_FREE_ARCHIVE_ENABLED:'1'},paseoMemory:null,authorizedAtStart:true,archive:{store:async x=>{rows=freeArchiveRows(x);return rows.length;}}});assert.deepEqual(status,{status:'stored',count:1});assert.deepEqual(rows,freeArchiveRows(ctx));assert.equal(rows[0][4],'n04');assert.equal(rows[0][3],'n15');});
+diff --git a/src/llm/paseoConclusion.js b/src/llm/paseoConclusion.js
+index 6a4491b..2dd6e64 100644
+--- a/src/llm/paseoConclusion.js
++++ b/src/llm/paseoConclusion.js
+@@ -30,7 +30,7 @@ export function validateConclusionRequest(b){
+ export async function conclusionPacket(data,b,s,memory){
+  const history=[],steps=[],passages=new Map(),seen=new Set(),freeRecords=[];let shared=true;
+  for(const [i,t] of b.steps.entries()){
+-  const prior=history.at(-1);let step;try{step=i===0?startPaseo(data,b.themeId):t.kind==='guiado'?nextPaseoStep(data,prior,history,t.focus):t.kind==='libre'?freePaseoStep(data,prior,history,t.question):null;}catch{throw fail(422,'El paseo no coincide con las opciones del catálogo.');}
++  const prior=history.at(-1);let step;try{step=i===0?startPaseo(data,b.themeId):t.kind==='guiado'?nextPaseoStep(data,prior,history,t.focus):t.kind==='libre'?freePaseoStep(data,prior,history,t.question,t.focus):null;}catch{throw fail(422,'El paseo no coincide con las opciones del catálogo.');}
+   if(!step||['kind','focus','question'].some(k=>step[k]!==t[k]))throw fail(422,'Paso ajeno al recorrido.');
+   if(t.kind==='libre'){shared=false;if(t.origin!=='session')throw fail(422,'Una pregunta propia requiere un turno verificado.');}
+   const {packet}=checkPaseoStep(data,step);let turn,answer;
+diff --git a/src/llm/paseoCuration.js b/src/llm/paseoCuration.js
+index ff8b230..0839938 100644
+--- a/src/llm/paseoCuration.js
++++ b/src/llm/paseoCuration.js
+@@ -26,7 +26,7 @@ export function validateCurationRequest(body){
+ export function reconstructCurationGraph(data,body){
+  const turns=[],nodes=[];
+  try{for(const [i,s] of body.steps.entries()){
+-  const prior=turns.at(-1),step=i===0?startPaseo(data,body.themeId):s.kind==='guiado'?nextPaseoStep(data,prior,turns,s.focus):s.kind==='libre'?freePaseoStep(data,prior,turns,s.question):null;
++  const prior=turns.at(-1),step=i===0?startPaseo(data,body.themeId):s.kind==='guiado'?nextPaseoStep(data,prior,turns,s.focus):s.kind==='libre'?freePaseoStep(data,prior,turns,s.question,s.focus):null;
+   if(!step||['kind','focus','question'].some(k=>step[k]!==s[k]))throw Error('Paso incompatible.');
+   turns.push({step,trace:localPaseoTrace(data,step)});
+   const n=data.check.nodes.get(step.focus);nodes.push({id:`paso-${i+1}`,kind:step.kind,focus:step.focus,question:step.question,formulation:n.formulacion,limit:n.limite,concepts:n.manifestaciones.map(m=>({uid:m.concepto}))});
