@@ -1,0 +1,169 @@
+diff --git a/src/llm/paseoConclusion.js b/src/llm/paseoConclusion.js
+--- a/src/llm/paseoConclusion.js
++++ b/src/llm/paseoConclusion.js
+@@ -9,3 +9,4 @@
+ import {passportAllowsArchive} from './paseoPassportPolicy.js';
++import {createInterpretiveRecall} from './paseoInterpretiveMemory.js';
+ const fail=(status,message)=>Object.assign(new Error(message),{status});
+ const sha=x=>createHash('sha256').update(JSON.stringify(x),'utf8').digest('hex');
+@@ -65,4 +66,5 @@
+ export function createConclusionMemory({db=null}={}){
+  const getDB=async()=>db||(await import('../utils/db.js')).getPool();
+  return {
++ recall:createInterpretiveRecall({getDB,prompt:PROMPT}),
+  async reuse(ctx){if(!ctx.shared)return null;const rows=await (await getDB()).query("SELECT * FROM paseo_conclusiones WHERE clave_contexto=? AND alcance='canonico' AND estado_editorial IN ('aprobado','propuesto') ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 10",[ctx.key]);
+diff --git a/src/llm/gateway.js b/src/llm/gateway.js
+--- a/src/llm/gateway.js
++++ b/src/llm/gateway.js
+@@ -21,3 +21,4 @@
+ import {createCurationHandler} from './paseoCuration.js';
+-import {createConclusionHandler} from './paseoConclusion.js';
++import {createConclusionHandler,createConclusionMemory} from './paseoConclusion.js';
++import {interpretiveTrace} from './paseoInterpretiveMemory.js';
+ import {createPassportHandler,passportAllowsArchive,archiveCompletedFreeTurn} from './paseoPassport.js';
+@@ -100,3 +101,3 @@
+-  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory(), paseoProviders=null}={}) {
++  audit=createLLMAudit(), graphLoader=loadEditorialGraph, semanticLoader=loadSemanticData, paseoMemory=createPaseoMemory(), paseoProviders=null, conclusionMemory=createConclusionMemory()}={}) {
+   const general=openRouterGeneration(providerEnv);
+   const providers=paseoProviders||createPaseoProviders({env:providerEnv,openrouterKey:apiKey,openrouterModel:model,timeoutMs,maxTokens:general.maxTokens,openrouterTemperature:general.temperature});
+@@ -203,2 +204,2 @@
+-  function messagesFor(question,mode,sources,history=[],fichas=[],graphTrace=null) {
++  function messagesFor(question,mode,sources,history=[],fichas=[],graphTrace=null,interpretiveMemory=[]) {
+     if(mode==='semantica')return [
+@@ -206,3 +207,4 @@
+-      {role:'user',content:JSON.stringify({pregunta:question,antecedentes_no_documentales:history,expediente:JSON.parse(semanticPromptData(graphTrace,sources))})},
++      ...(interpretiveMemory.length?[{role:'system',content:'La memoria interpretativa es material secundario de investigación, no texto de Aristóteles. Aprovechá solo lo pertinente; no cites sus identificadores como fuentes ni traslades al lector los detalles de recuperación. No atribuyas aprobación editorial a una nueva explicación. Fundamentá las citas en los pasajes activos.'}]:[]),
++      {role:'user',content:JSON.stringify({pregunta:question,antecedentes_no_documentales:history,expediente:JSON.parse(semanticPromptData(graphTrace,sources)),...(interpretiveMemory.length?{memoria_interpretativa:interpretiveMemory}:{})})},
+     ];
+     if(mode==='cypher')return [
+@@ -361,6 +363,6 @@
+-  async function completion(question,mode,sources,history=[],fichas=[],graphTrace=null,profile=null) {
++  async function completion(question,mode,sources,history=[],fichas=[],graphTrace=null,profile=null,interpretiveMemory=[]) {
+     const name=profile?.label||'OpenRouter',started=Date.now();
+     const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),profile?.timeoutMs??timeoutMs);
+     try {
+-      const messages=messagesFor(question,mode,sources,history,fichas,graphTrace);
++      const messages=messagesFor(question,mode,sources,history,fichas,graphTrace,interpretiveMemory);
+       const response=await fetchImpl(profile?.url||OR_URL,profile?paseoProviderOptions(profile,messages,ctrl.signal,providerEnv):providerOptions(messages,ctrl.signal,false));
+@@ -478,5 +480,16 @@
+       found=await evidence(body,s);
+       await explore(body,s,found,req);
++      // Solo preguntas no canónicas: no se altera la clave de memoria de los pasos editoriales.
++      let interpretiveMemory=[];
++      if(providerEnv.AGORA_PASEO_INTERPRETIVE_MEMORY_ENABLED==='1'&&body.mode==='semantica'&&body.semanticPresentation==='paseo'&&!canonicalPaseo(body,found.semanticData.pilot)){
++        try{
++          interpretiveMemory=await conclusionMemory.recall(found);
++          found.graphTrace.interpretiveMemory=interpretiveTrace(interpretiveMemory.length?'found':'empty',interpretiveMemory);
++        }catch{
++          found.graphTrace.interpretiveMemory=interpretiveTrace('error');
++          console.error('[Ágora Paseos] Memoria interpretativa no disponible.');
++        }
++      }
+       requireRate(req);
+-      const llm=await completion(body.question,body.mode,found.sources,found.history,found.fichas,found.graphTrace,profile);
++      const llm=await completion(body.question,body.mode,found.sources,found.history,found.fichas,found.graphTrace,profile,interpretiveMemory);
+       if(body.mode==='semantica')validateSemanticCitations(llm.answer,found.sources);
+@@ -549,3 +562,3 @@
+   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
+-  const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,archivePermission:passportAllowsArchive});
++  const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,conclusionMemory,archivePermission:passportAllowsArchive});
+   const passport=createPassportHandler({sessions,providerEnv,allowedRequest,requireRate,json});
+diff --git a/public/js/views/labPaseosView.js b/public/js/views/labPaseosView.js
+--- a/public/js/views/labPaseosView.js
++++ b/public/js/views/labPaseosView.js
+@@ -37,3 +37,3 @@
+   const t=last();let choices=null;if(t&&!pending&&!busy&&!stale&&!finishedGraph)try{choices=paseoChoices(data,t,history);}catch(e){error=e.message;}
+-  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4e.2a · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p><button type="button" data-passport ${busy?'disabled':''}>${passportLabel()}</button></div>${controlesTamanoLector()}</header>
++  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4e.2b · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p><button type="button" data-passport ${busy?'disabled':''}>${passportLabel()}</button></div>${controlesTamanoLector()}</header>
+   ${loading?'<p role="status">Preparando el texto de Aristóteles…</p>':!data?`<p role="alert">${esc(error)}</p>`:`${modeHtml()}<p class="paseo-note">${mode==='reuse'?'Se buscan explicaciones compatibles ya guardadas. Si faltan, vos decidís cómo seguir.':mode==='editorial'?'Lectura del catálogo · sin IA.':'Las explicaciones se generan con IA. Tu pregunta y las fuentes se envían al proveedor; pueden registrarse si está habilitada la auditoría.'}</p>
+@@ -41,3 +41,4 @@
+   ${history.length>1?`<details class="paseo-history"><summary>Camino recorrido · ${history.length-1} pasos anteriores</summary>${history.slice(0,-1).map(turnHtml).join('')}</details>`:''}
+   ${t?turnHtml(t,history.length-1):''}
++  ${t?.trace?.interpretiveMemory?`<details class="paseo-note"><summary>Memoria interpretativa · ${t.trace.interpretiveMemory.status==='found'?'material recuperado':t.trace.interpretiveMemory.status==='error'?'no disponible':'sin coincidencias'}</summary>${(t.trace.interpretiveMemory.items||[]).map(m=>`<p>Conclusión ${esc(m.id)} · ${esc(m.model)} · ${esc(m.state)} · ${esc(m.sourceIds.join(', '))}</p>`).join('')}<p>Material secundario; no sustituye el texto de Aristóteles.</p></details>`:''}
+   ${busy?`<p role="status" data-paseo-focus tabindex="-1">${attemptMode==='reuse'?'Buscando una explicación guardada…':'Preparando la explicación…'}</p>`:''}
+diff --git a/src/llm/paseoInterpretiveMemory.js b/src/llm/paseoInterpretiveMemory.js
+new file mode 100644
+--- /dev/null
++++ b/src/llm/paseoInterpretiveMemory.js
+@@ -0,0 +1,49 @@
++// N1-U.21.4e.2b · Recuperación interpretativa canónica, no evidencia primaria.
++import {createHash} from 'node:crypto';
++import {validateConclusion,CONCLUSION_VERSION} from '../../public/js/lab/paseoConclusion.js';
++const sha=x=>createHash('sha256').update(JSON.stringify(x),'utf8').digest('hex');
++const parse=x=>typeof x==='string'?JSON.parse(x):x;
++const nodeId=x=>typeof x==='string'&&/^n\d{2,8}$/.test(x);
++const rowId=x=>/^[1-9]\d{0,19}$/.test(String(x));
++const states=new Set(['aprobado','propuesto']);
++const distinct=a=>[...new Set(a)];
++const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
++export const INTERPRETIVE_MEMORY_VERSION='agora.paseo-interpretive.v1';
++
++// No se admiten identidades del navegador: found procede de explore/evidence.
++function activeContext(found){
++ const trace=found?.graphTrace,p=trace?.semanticContext;
++ if(trace?.schema!=='agora.semantic-dialogue.v1'||trace.presentacion!=='paseo'||!p||p.truncado||trace.sha256!==p.sha256_activo||found.revision!==p.revision_activa||trace.revision_catalogo!==p.revision_catalogo||!Array.isArray(trace.nucleos)||!trace.nucleos.length||trace.nucleos.length>24||!trace.nucleos.every(nodeId)||!Array.isArray(found.sources)||!Array.isArray(p.parrafos))return null;
++ const sources=new Map(found.sources.filter(s=>p.parrafos.some(q=>q.id===s.id&&q.es===s.es&&q.gr===s.gr)).map(s=>[s.id,s]));
++ if(!sources.size)return null;
++ return {revision:found.revision,catalogRevision:p.revision_catalogo,textHash:p.sha256_activo,nuclei:distinct(trace.nucleos),sources};
++}
++function candidate(row,ctx,prompt){
++ try{
++  if(!rowId(row.id)||row.alcance!=='canonico'||!states.has(row.estado_editorial)||row.revision_corpus!==ctx.revision||row.revision_catalogo!==ctx.catalogRevision||row.sha256_texto!==ctx.textHash||row.prompt_version!==CONCLUSION_VERSION||typeof row.modelo!=='string'||!row.modelo.trim()||row.modelo.length>160)return null;
++  const packet=parse(row.expediente_json),nuclei=parse(row.nucleos_json);
++  if(!packet||packet.schema!==CONCLUSION_VERSION||packet.revision!==ctx.revision||packet.catalogRevision!==ctx.catalogRevision||packet.textHash!==ctx.textHash||packet.themeId!==row.tema||!Array.isArray(packet.steps)||!packet.steps.length||packet.steps.length>24||packet.steps.some(s=>!nodeId(s.focus)||!['inicio','guiado'].includes(s.kind))||!Array.isArray(nuclei)||!nuclei.every(nodeId)||!sameSet(distinct(nuclei),distinct(packet.steps.map(s=>s.focus)))||sha([CONCLUSION_VERSION,prompt,packet])!==row.clave_contexto)return null;
++  const sharedNuclei=distinct(nuclei).filter(n=>ctx.nuclei.includes(n));if(!sharedNuclei.length)return null;
++  const c=validateConclusion(packet,parse(row.conclusion_json));
++  if(sha([c,row.modelo,row.modelo_solicitado])!==row.clave_variante)return null;
++  const readings=c.readings.flatMap(r=>{const s=ctx.sources.get(r.id),p=packet.readings.find(q=>q.id===r.id);return s&&p&&s.es===p.es&&s.gr===p.gr?[{id:r.id,reason:r.reason.slice(0,700)}]:[];});
++  if(!readings.length)return null;
++  // Si solo coincide una parte de la selección de Sol, no trasladar el resumen global.
++  const complete=readings.length===c.readings.length;
++  return {id:String(row.id),model:row.modelo,state:row.estado_editorial,nuclei:sharedNuclei,readings,complete,...(complete?{summary:c.summary.slice(0,1800),distinctions:c.distinctions.slice(0,3).map(s=>s.slice(0,400))}:{})};
++ }catch{return null;}
++}
++export function createInterpretiveRecall({getDB,prompt}){
++ return async function recall(found){
++  const ctx=activeContext(found);if(!ctx)return [];
++  const where=ctx.nuclei.map(()=>"JSON_CONTAINS(nucleos_json, JSON_QUOTE(?))=1").join(' OR ');
++  const rows=await (await getDB()).query(`SELECT id,clave_contexto,clave_variante,revision_corpus,revision_catalogo,sha256_texto,prompt_version,tema,nucleos_json,expediente_json,conclusion_json,modelo,modelo_solicitado,alcance,estado_editorial
++   FROM paseo_conclusiones WHERE alcance='canonico' AND estado_editorial IN ('aprobado','propuesto') AND revision_corpus=? AND revision_catalogo=? AND sha256_texto=? AND prompt_version=? AND (${where}) ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 12`,[ctx.revision,ctx.catalogRevision,ctx.textHash,CONCLUSION_VERSION,...ctx.nuclei]);
++  const seen=new Set();
++  return rows.slice(0,12).map(r=>candidate(r,ctx,prompt)).filter(Boolean).sort((a,b)=>Number(b.state==='aprobado')-Number(a.state==='aprobado')||b.readings.length-a.readings.length||b.nuclei.length-a.nuclei.length).filter(r=>{if(seen.has(r.id))return false;seen.add(r.id);return true;}).slice(0,2);
++ };
++}
++// Solo procedencia visible; nunca el expediente histórico ni el texto de la memoria.
++export function interpretiveTrace(status,items=[]){
++ return {schema:INTERPRETIVE_MEMORY_VERSION,status,items:items.map(({id,model,state,nuclei,readings})=>({id,model,state,nuclei,sourceIds:readings.map(r=>r.id)}))};
++}
+diff --git a/public/scripts/check-n1u21.4e.2b.mjs b/public/scripts/check-n1u21.4e.2b.mjs
+new file mode 100644
+--- /dev/null
++++ b/public/scripts/check-n1u21.4e.2b.mjs
+@@ -0,0 +1,27 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {createInterpretiveRecall,interpretiveTrace} from '../../src/llm/paseoInterpretiveMemory.js';
++import {CONCLUSION_VERSION as v} from '../js/lab/paseoConclusion.js';
++const prompt='prompt de prueba', sha=x=>createHash('sha256').update(JSON.stringify(x),'utf8').digest('hex');
++const textHash='a'.repeat(64), revision='r1', catalogRevision='c1';
++const p1={id:'EN:1:p27',es:'actividad del alma',gr:'ψυχῆς ἐνέργεια'},p2={id:'EN:1:p28',es:'otra lectura',gr:'λόγος'};
++const found={revision,sources:[{...p1,label:'E3'}],graphTrace:{schema:'agora.semantic-dialogue.v1',presentacion:'paseo',sha256:textHash,revision_catalogo:catalogRevision,nucleos:['n04'],semanticContext:{sha256_activo:textHash,revision_activa:revision,revision_catalogo:catalogRevision,truncado:false,parrafos:[p1]}}};
++function row({id='1',state='propuesto',scope='canonico',focus='n04',kind='inicio',readings=[p1],selected=[p1],rev=revision}={}){
++ const packet={schema:v,themeId:'felicidad',revision:rev,catalogRevision,textHash,steps:[{focus,kind}],readings,bibliography:[]};
++ const c={summary:'Resumen interpretativo',distinctions:['Distinción'],readings:selected.map(p=>({id:p.id,reason:'Motivo'})),openQuestions:[],research:[]};
++ return {id,estado_editorial:state,alcance:scope,revision_corpus:rev,revision_catalogo:catalogRevision,sha256_texto:textHash,prompt_version:v,tema:packet.themeId,nucleos_json:JSON.stringify([focus]),expediente_json:JSON.stringify(packet),conclusion_json:JSON.stringify(c),modelo:'sol',modelo_solicitado:'sol',clave_contexto:sha([v,prompt,packet]),clave_variante:sha([c,'sol','sol'])};
++}
++const recall=(rows,check=()=>{})=>createInterpretiveRecall({prompt,getDB:async()=>({query:async(sql,params)=>{check(sql,params);return rows;}})});
++test('recupera conclusión canónica con lectura coincidente',async()=>{const a=await recall([row()])(found);assert.equal(a[0].summary,'Resumen interpretativo');assert.equal(a[0].readings[0].id,p1.id);});
++test('consulta parametrizada y ámbito canónico',async()=>{await recall([], (sql,p)=>{assert.match(sql,/alcance='canonico'/);assert.match(sql,/JSON_CONTAINS\(nucleos_json, JSON_QUOTE\(\?\)\)/);assert.deepEqual(p,[revision,catalogRevision,textHash,v,'n04']);})(found);});
++test('rechaza archivo privado incluso aprobado',async()=>assert.deepEqual(await recall([row({scope:'archivo_libre',state:'aprobado'})])(found),[]));
++test('rechaza pregunta libre aunque fila diga canónico',async()=>assert.deepEqual(await recall([row({kind:'libre'})])(found),[]));
++test('rechaza retirados y revisiones distintas',async()=>assert.deepEqual(await recall([row({state:'retirado'}),row({rev:'r0'})])(found),[]));
++test('rechaza núcleo distinto o texto distinto con mismo ID',async()=>assert.deepEqual(await recall([row({focus:'n15'}),row({readings:[{...p1,es:'alterado'}]})])(found),[]));
++test('rechaza huellas y JSON dañados',async()=>assert.deepEqual(await recall([{...row(),clave_variante:'x'},{...row(),clave_contexto:'x'},{...row(),expediente_json:'{'}])(found),[]));
++test('coincidencia parcial no transmite resumen ni distinciones',async()=>{const [a]=await recall([row({readings:[p1,p2],selected:[p1,p2]})])(found);assert.equal(a.complete,false);assert.equal(a.summary,undefined);assert.equal(a.distinctions,undefined);assert.equal(a.readings.length,1);});
++test('prioriza aprobado, limita a dos y deduplica',async()=>{const a=await recall([row({id:'1'}),row({id:'2',state:'aprobado'}),row({id:'2',state:'aprobado'}),row({id:'3'})])(found);assert.deepEqual(a.map(x=>x.id),['2','1']);});
++test('no consulta DB con expediente truncado o ajeno',async()=>{const bad=structuredClone(found);bad.graphTrace.semanticContext.truncado=true;assert.deepEqual(await recall([],()=>assert.fail('DB consultada'))(bad),[]);});
++test('traza pública solo contiene procedencia',async()=>{const a=await recall([row()])(found);const t=interpretiveTrace('found',a);assert.deepEqual(t.items,[{id:'1',model:'sol',state:'propuesto',nuclei:['n04'],sourceIds:[p1.id]}]);assert.ok(!JSON.stringify(t).includes('Resumen'));});
++test('propaga fallo DB para degradación controlada por pasarela',async()=>{const r=createInterpretiveRecall({prompt,getDB:async()=>{throw Error('DB no disponible')}});await assert.rejects(r(found),/DB no disponible/);});

@@ -7,6 +7,7 @@ import {positiveInteger,milliseconds} from './providerConfig.js';
 import {bibliographyWithDigitalSources} from './paseoBibliography.js';
 import {createFreeArchive} from './paseoFreeArchive.js';
 import {passportAllowsArchive} from './paseoPassportPolicy.js';
+import {createInterpretiveRecall} from './paseoInterpretiveMemory.js';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const sha=x=>createHash('sha256').update(JSON.stringify(x),'utf8').digest('hex');
 const parse=x=>typeof x==='string'?JSON.parse(x):x;
@@ -65,6 +66,7 @@ export async function conclusionPacket(data,b,s,memory){
 export function createConclusionMemory({db=null}={}){
  const getDB=async()=>db||(await import('../utils/db.js')).getPool();
  return {
+ recall:createInterpretiveRecall({getDB,prompt:PROMPT}),
  async reuse(ctx){if(!ctx.shared)return null;const rows=await (await getDB()).query("SELECT * FROM paseo_conclusiones WHERE clave_contexto=? AND alcance='canonico' AND estado_editorial IN ('aprobado','propuesto') ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 10",[ctx.key]);
  for(const r of rows)try{if(r.alcance!=='canonico'||r.clave_contexto!==ctx.key||r.revision_corpus!==ctx.packet.revision||r.revision_catalogo!==ctx.packet.catalogRevision||r.sha256_texto!==ctx.packet.textHash||r.prompt_version!==CONCLUSION_VERSION||!['aprobado','propuesto'].includes(r.estado_editorial)||sha([CONCLUSION_VERSION,PROMPT,parse(r.expediente_json)])!==ctx.key)continue;const conclusion=validateConclusion(ctx.packet,parse(r.conclusion_json));if(r.clave_variante!==sha([conclusion,r.modelo,r.modelo_solicitado]))continue;return {conclusion,model:r.modelo,requestedModel:r.modelo_solicitado,memoryId:String(r.id),memoryState:r.estado_editorial,stored:true,reused:true,usage:null};}catch{/* Registro incompatible. */}return null;},
  async store(ctx,result,{archivePrivate=false}={}){const p=ctx.packet;const hasFree=p.steps.some(t=>t.kind==='libre');if(ctx.shared!==!hasFree||(!ctx.shared&&archivePrivate!==true))throw Error('Expediente privado o incoherente.');const scope=ctx.shared?'canonico':'archivo_libre';validateConclusion(p,result.conclusion);const v=sha([result.conclusion,result.model,result.requestedModel]);await (await getDB()).query('INSERT INTO paseo_conclusiones (clave_contexto,clave_variante,revision_corpus,revision_catalogo,sha256_texto,prompt_version,tema,nucleos_json,expediente_json,conclusion_json,modelo,modelo_solicitado,tokens_entrada,tokens_salida,alcance) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id',[ctx.key,v,p.revision,p.catalogRevision,p.textHash,CONCLUSION_VERSION,p.themeId,JSON.stringify([...new Set(p.steps.map(s=>s.focus))]),JSON.stringify(p),JSON.stringify(result.conclusion),result.model,result.requestedModel,count(result.usage?.prompt_tokens),count(result.usage?.completion_tokens),scope]);return true;}
