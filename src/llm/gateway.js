@@ -20,6 +20,7 @@ import {readProviderEnv,openRouterGeneration,milliseconds,modelId} from './provi
 import {normalizeOpenAIResponse} from './openaiResponses.js';
 import {createCurationHandler} from './paseoCuration.js';
 import {createConclusionHandler} from './paseoConclusion.js';
+import {createPassportHandler,passportAllowsArchive,archiveCompletedFreeTurn} from './paseoPassport.js';
 
 export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
 const SEMANTIC_PROMPT_VERSION = 'agora.llm.semantic.v2';
@@ -417,6 +418,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   const readerResult = ({editorialAudit, auditMissing, ...visible}) => visible;
   const safeError = (e) => ({error:e.status ? e.message : 'No se pudo consultar OpenRouter. No se descontó crédito.'});
   async function record(s,body,found,llm,status,errorCode=''){
+    if(body.semanticPresentation==='paseo'&&(!body.paseoPassportAuthorized||!passportAllowsArchive(s)))return false;
     try{
       return await audit.record({requestId:body.requestId,sessionHash:sessions.auditId(s),
         mode:body.mode,question:body.question,answer:llm?.answer||'',
@@ -461,6 +463,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
     catch(e){return json(res,e.status||503,{error:e.message});}
     if(!profile&&!apiKey)return json(res,503,{error:'OPENROUTER_API_KEY no está configurada en el servidor.'});
     const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});
+    body.paseoPassportAuthorized=passportAllowsArchive(s);
     const reserved=sessions.reserve(s,body.requestId);
     if(reserved.status==='exhausted')return json(res,429,{error:'Se agotaron las seis generaciones de esta sesión.',...sessions.summary(s)});
     if(reserved.status==='duplicate'){
@@ -490,6 +493,9 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
         catch(e){console.error('[Ágora Paseos] Escritura de memoria no disponible:',e.code||'error_db');}
       }
       sessions.finish(s,body.requestId,result,body.question);
+      if(body.semanticPresentation==='paseo'&&req.body.paseoArchive!==undefined){
+        result.freeArchive=await archiveCompletedFreeTurn({descriptor:req.body.paseoArchive,body,result,found,session:s,providerEnv,paseoMemory,authorizedAtStart:body.paseoPassportAuthorized});
+      }
       const auditStored=await record(s,body,found,llm,'ok');
       return json(res,200,{...readerResult(result),...sessions.summary(s),auditStored});
     }catch(e){
@@ -541,6 +547,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
     }finally{done=true;if(started&&!res.writableEnded)res.end();}
   }
   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
-  const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory});
-  return {session,chat,stream,curate,conclude};
+  const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,archivePermission:passportAllowsArchive});
+  const passport=createPassportHandler({sessions,providerEnv,allowedRequest,requireRate,json});
+  return {session,chat,stream,curate,conclude,passport};
 }

@@ -13,7 +13,7 @@ export function validateConclusion(packet,value){
  for(const r of value.research)if(!keys(r,'id,reason')||!packet.bibliography.some(p=>p.id===r.id)||!text(r.reason,1200))fail();
  return value;
 }
-export function conclusionRequest(graph,history,action,{archiveQuestions=false}={}){
+export function conclusionRequest(graph,history,action,{archiveQuestions=false,archiveConclusion=false}={}){
  if(!['reuse','generate'].includes(action)||graph.nodes.length!==history.length||!history.length||history.length>24)throw Error('El cierre admite de 1 a 24 pasos.');
- return {action,...(archiveQuestions===true?{archiveQuestions:true}:{}),revision:graph.revision,semanticHash:graph.textHash,themeId:graph.themeId,steps:history.map(t=>({focus:t.step.focus,kind:t.step.kind,question:t.step.question,origin:t.editorial?'editorial':t.reused?'memory':'session',...(t.editorial?{}:t.reused?{ref:t.memoryId}:{ref:t.requestId})}))};
+ return {action,...(archiveConclusion===true?{archiveConclusion:true}:{}),...(archiveQuestions===true?{archiveQuestions:true}:{}),revision:graph.revision,semanticHash:graph.textHash,themeId:graph.themeId,steps:history.map(t=>({focus:t.step.focus,kind:t.step.kind,question:t.step.question,origin:t.editorial?'editorial':t.reused?'memory':'session',...(t.editorial?{}:t.reused?{ref:t.memoryId}:{ref:t.requestId})}))};
 }
