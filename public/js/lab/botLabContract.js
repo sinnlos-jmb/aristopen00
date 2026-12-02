@@ -13,7 +13,7 @@ const own=(o,k)=>Object.hasOwn(o,k);
 const str=(s,n)=>typeof s==='string'&&s.length<=n;
 export function validateBotRequest(body){
  const required=['requestId','profile','role','format','length','context','prompt'];
- const optional=['temperature','reasoningEffort','maxTokens','previousId','bibliography'];
+ const optional=['temperature','reasoningEffort','maxTokens','previousId','bibliography','access'];
  if(!object(body)||required.some(k=>!own(body,k))||Object.keys(body).some(k=>!required.includes(k)&&!optional.includes(k)))bad('Configuración de bot inválida.');
  if(!str(body.requestId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.requestId)||!str(body.profile,80)||! /^[a-z0-9_-]+$/.test(body.profile)||!own(BOT_CONTEXTS,body.role)||!BOT_FORMATS.includes(body.format)||!own(BOT_LENGTHS,body.length)||!str(body.context,12000)||!str(body.prompt,12000)||!body.prompt.trim())bad('Revisá el perfil, la función, el formato y la longitud del prompt/contexto.');
  if(own(body,'temperature')&&(!Number.isFinite(body.temperature)||body.temperature<0||body.temperature>2))bad('Temperatura fuera del rango 0–2.');
@@ -21,6 +21,7 @@ export function validateBotRequest(body){
  if(own(body,'maxTokens')&&(!Number.isSafeInteger(body.maxTokens)||body.maxTokens<1))bad('Límite de tokens inválido.');
  if(own(body,'previousId')&&(!str(body.previousId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.previousId)||body.previousId===body.requestId))bad('Antecedente de conversación inválido.');
  if(own(body,'bibliography')&&typeof body.bibliography!=='boolean')bad('Selección de bibliografía inválida.');
+ if(own(body,'access')&&!['libre','grafo'].includes(body.access))bad('Modalidad de acceso inválida.');
  return {...body,prompt:body.prompt.trim()};
 }
 // Etiquetas concisas; una abreviación de seguridad nunca sustituye el sentido original.
