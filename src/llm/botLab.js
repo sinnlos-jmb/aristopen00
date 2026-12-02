@@ -1,0 +1,63 @@
+// Banco aislado: una llamada, perfiles cerrados, sin herramientas ni archivo editorial.
+import {createHash} from 'node:crypto';
+import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
+const fail=(status,message)=>Object.assign(new Error(message),{status});
+const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const finite=n=>Number.isSafeInteger(n)&&n>=0?n:null;
+const formats={texto:'Respondé en texto natural; no es necesario devolver JSON.',json:'Devolvé exclusivamente un objeto o array JSON válido, sin Markdown.',cytoscape:'Devolvé exclusivamente JSON {"elements":[{"data":{"id":"n1","label":"Concepto"}},{"data":{"id":"n2","label":"Concepto"}},{"data":{"id":"e1","source":"n1","target":"n2","label":"Relación"}}]}. Máximo 50 nodos, 100 aristas. IDs únicos, ASCII alfanumérico, guion, punto o dos puntos. No incluyas estilos, posiciones, ni propiedades adicionales. El grafo es una propuesta, no una consulta ejecutada.'};
+export function botProfileCapabilities(p){
+ const supportsTemperature=p.provider!=='openai';
+ const efforts=p.provider==='openai'?['none','low','medium','high','xhigh','max'].filter(e=>!(p.id==='openai-sol'&&e==='none')&&!(p.id.startsWith('openai-gpt54')&&e==='max')):[];
+ return {id:p.id,provider:p.provider,label:p.label,model:p.model,maxTokens:p.maxTokens,timeoutMs:p.timeoutMs,temperature:supportsTemperature?p.temperature:null,temperatureSupported:supportsTemperature,reasoningEffort:p.reasoningEffort??null,efforts};
+}
+export function resolveBotProfile(base,body){
+ const c=botProfileCapabilities(base),p={...base};
+ if(body.temperature!==undefined){if(!c.temperatureSupported)throw fail(400,'Este adaptador no admite temperatura.');p.temperature=body.temperature;}
+ if(body.reasoningEffort!==undefined){if(!c.efforts.includes(body.reasoningEffort))throw fail(400,'Esfuerzo no admitido por este perfil.');p.reasoningEffort=body.reasoningEffort;}
+ if(body.maxTokens!==undefined){if(body.maxTokens>base.maxTokens)throw fail(400,'El límite supera el máximo configurado del perfil.');p.maxTokens=body.maxTokens;}
+ return p;
+}
+const settings=(body,profile)=>({profile:profile.id,model:profile.model,role:body.role,format:body.format,length:body.length,context:body.context,temperature:profile.provider==='openai'?null:profile.temperature,maxTokens:profile.maxTokens,reasoningEffort:profile.reasoningEffort??null});
+export function botMessages(body,history=[]){
+ const system=[body.context,BOT_LENGTHS[body.length],formats[body.format],'No tenés acceso autónomo al corpus, al grafo ni a herramientas en este experimento. No afirmes haber ejecutado consultas ni verificado fuentes que no recibiste.'].filter(Boolean).join('\n\n');
+ return [{role:'system',content:system},...history.flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.answer}]),{role:'user',content:body.prompt}];
+}
+export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options,normalize}){
+ const enabled=providerEnv.AGORA_BOT_LAB_ENABLED==='1';
+ // Separado de turns de Paseos. Solo memoria efímera de la sesión autenticada por cookie.
+ const cache=new WeakMap(),pending=new WeakMap();
+ function open(req,res){if(!allowedRequest(req))throw fail(403,'Origen de solicitud no permitido.');if(!enabled)throw fail(503,'Banco de bots deshabilitado.');const s=sessions.open(req,res);if(!s)throw fail(503,'Demasiadas sesiones activas.');return s;}
+ function botStatus(req,res){try{const s=open(req,res);return json(res,200,{schema:BOT_LAB_VERSION,profiles:providers.list().map(botProfileCapabilities),defaultProfile:providers.defaultId,contexts:BOT_CONTEXTS,...sessions.summary(s)});}catch(e){return json(res,e.status||503,{error:e.status?e.message:'Banco de bots no disponible.'});}}
+ async function botRun(req,res){let s,id,own=false,timer;
+  try{
+   s=open(req,res);const body=validateBotRequest(req.body);requireRate(req);
+   const base=providers.select(body.profile),profile=resolveBotProfile(base,body),config=settings(body,profile),fingerprint=hash([body,config]);
+   let records=cache.get(s);if(!records){records=new Map();cache.set(s,records);}
+   let locks=pending.get(s);if(!locks){locks=new Set();pending.set(s,locks);}
+   id='bot-'+body.requestId;
+   const old=records.get(id);if(old){if(old.fingerprint!==fingerprint)throw fail(409,'La solicitud anterior tiene otra configuración.');return json(res,200,{...old.result,replay:true,...sessions.summary(s)});}
+   if(locks.has(id))throw fail(409,'La solicitud está en curso.');
+   let history=[];
+   if(body.previousId){const previous=records.get('bot-'+body.previousId);if(!previous||previous.configHash!==hash(config)||previous.result.status!=='valid')throw fail(409,'El antecedente no está disponible o cambió la configuración. Iniciá una conversación nueva.');history=[...previous.history,{prompt:previous.prompt,answer:previous.result.raw}].slice(-3);if(history.reduce((n,x)=>n+x.prompt.length+x.answer.length,0)>36000)throw fail(400,'Historial demasiado largo; iniciá una nueva conversación.');}
+   // El ID se genera en el navegador y está acotado; el marcador no se convierte en turno de Paseos.
+   const reservation=sessions.reserve(s,id);if(reservation.status!=='ok')throw fail(reservation.status==='exhausted'?429:409,'No hay cupo disponible o la solicitud ya fue utilizada.');
+   own=true;locks.add(id);
+   const ctrl=new AbortController(),started=Date.now();timer=setTimeout(()=>ctrl.abort(),profile.timeoutMs);
+   let response;try{response=await fetchImpl(profile.url,options(profile,botMessages(body,history),ctrl.signal,providerEnv));}catch(e){throw fail(e.name==='AbortError'?504:502,e.name==='AbortError'?'Se agotó el tiempo del proveedor.':'No se pudo consultar al proveedor.');}
+   if(!response.ok)throw fail(502,`El proveedor no completó la solicitud (HTTP ${response.status}).`);
+   let payload=await response.json();if(profile.provider==='openai')payload=normalize(payload);
+   const choice=payload?.choices?.[0];if(payload?.error||!choice||!['stop','length'].includes(choice.finish_reason))throw fail(502,'El proveedor no devolvió una salida utilizable.');
+   const content=choice.message?.content;
+   const raw=typeof content==='string'?content:Array.isArray(content)?content.filter(x=>['text','output_text'].includes(x?.type)&&typeof x.text==='string').map(x=>x.text).join('\n'):'';
+   if(!raw.trim())throw fail(502,'El modelo no produjo texto visible.');
+   const incomplete=choice.finish_reason==='length'||raw.length>48000,visible=raw.slice(0,48000),output=parseBotOutput(body.format,visible,incomplete);
+   const result={schema:BOT_LAB_VERSION,requestId:body.requestId,format:body.format,role:body.role,raw:visible,...output,provider:profile.provider,requestedModel:profile.model,reportedModel:typeof payload.model==='string'?payload.model.slice(0,160):null,settings:{length:body.length,temperature:config.temperature,maxTokens:profile.maxTokens,reasoningEffort:config.reasoningEffort},historyTurns:history.length,latencyMs:Date.now()-started,usage:{input:finite(payload.usage?.prompt_tokens),output:finite(payload.usage?.completion_tokens),reasoning:finite(payload.usage?.completion_tokens_details?.reasoning_tokens)}};
+   // Incluso una respuesta con formato incorrecto ha consumido una generación real.
+   sessions.finish(s,id,{botLab:true});s.turns.delete(id);own=false;locks.delete(id);
+   records.set(id,{fingerprint,configHash:hash(config),result,prompt:body.prompt,history});while(records.size>12)records.delete(records.keys().next().value);
+   return json(res,200,{...result,...sessions.summary(s)});
+  }catch(e){if(own){sessions.finish(s,id,null);pending.get(s)?.delete(id);}return json(res,e.status||502,{error:e.status?e.message:'No se pudo completar la generación experimental.',...(s?sessions.summary(s):{})});}
+  finally{clearTimeout(timer);}
+ }
+ return {botStatus,botRun};
+}

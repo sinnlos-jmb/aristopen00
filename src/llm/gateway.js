@@ -22,6 +22,7 @@ import {createCurationHandler} from './paseoCuration.js';
 import {createConclusionHandler,createConclusionMemory} from './paseoConclusion.js';
 import {interpretiveTrace} from './paseoInterpretiveMemory.js';
 import {createSessionResearchMemory} from './paseoSessionResearch.js';
+import {createBotLabHandlers} from './botLab.js';
 import {createPassportHandler,passportAllowsArchive,archiveCompletedFreeTurn} from './paseoPassport.js';
 
 export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
@@ -560,5 +561,6 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
   const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,conclusionMemory,sessionResearch,archivePermission:passportAllowsArchive});
   const passport=createPassportHandler({sessions,providerEnv,allowedRequest,requireRate,json});
-  return {session,chat,stream,curate,conclude,passport};
+  const {botStatus,botRun}=createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options:paseoProviderOptions,normalize:normalizeOpenAIResponse});
+  return {session,chat,stream,curate,conclude,passport,botStatus,botRun};
 }

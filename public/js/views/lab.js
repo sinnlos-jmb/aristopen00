@@ -1,3 +1,4 @@
+import { createLabBotsView } from './labBotsView.js';
 import { createLabPaseosView } from './labPaseosView.js';
 import { createLabSemanticQueryView } from './labSemanticQueryView.js';
 import { createLabBibliographyView } from './labBibliographyView.js';
@@ -22,6 +23,11 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  bots: {
+    id: 'bots', tab: 1, title: 'Banco de bots',
+    desc: 'Compará modelos, funciones, contextos y formatos de salida.',
+    tag: 'N1-U.22.1a · Experimental', icon: '🧪', featured: false
+  },
   paseos: {
     id: 'paseos', tab: 1, title: 'Paseos · recorridos guiados',
     desc: 'Elegí un tema y explorá la Ética paso a paso, con explicaciones y alternativas acotadas.',
@@ -154,6 +160,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (opts.exp === 'bots') return createLabBotsView();
   if (opts.exp === 'paseos') return createLabPaseosView();
   if (opts.exp === 'consultas-semanticas') return createLabSemanticQueryView();
   if (opts.exp === 'bibliografia') return createLabBibliographyView();

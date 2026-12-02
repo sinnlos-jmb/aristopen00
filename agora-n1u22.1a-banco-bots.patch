@@ -1,0 +1,354 @@
+diff --git a/docs/AGORA_N1U22.1A_BANCO_BOTS.md b/docs/AGORA_N1U22.1A_BANCO_BOTS.md
+new file mode 100644
+index 0000000..2b4331e
+--- /dev/null
++++ b/docs/AGORA_N1U22.1A_BANCO_BOTS.md
+@@ -0,0 +1,48 @@
++# Ágora · N1-U.22.1a — Banco de bots
++
++Base remota revisada: rama `updating`, commit `169ec5f37d08a8359cd982a1d80be88030ae2cc2`.
++
++## Instalación
++
++Desde la raíz del repositorio, con los cambios anteriores aplicados:
++
++```powershell
++git apply --check agora-n1u22.1a-banco-bots.patch
++git apply agora-n1u22.1a-banco-bots.patch
++node --test public/scripts/check-n1u22.1a.mjs
++```
++
++En `.env` añadir `AGORA_BOT_LAB_ENABLED=1`. Reiniciar Express y recargar con Ctrl+F5. Abrir Laboratorio → Investigación y diálogo → Banco de bots, o `/#/lab/bots`.
++
++No requiere migraciones SQL, nuevos paquetes, ni nuevas claves. Emplea los perfiles existentes de Paseos habilitados en el servidor. Si el perfil explícitamente configurado no está disponible, elegir otro manualmente. Para renderizar Cytoscape se requiere la biblioteca local que usa el visor existente (`/vendor/cytoscape.min.js`); si no carga, el JSON sigue disponible.
++
++## Alcance
++
++- Dos funciones independientes del modelo: maestro e investigador. Contexto inicial visible, editable y restaurable; se puede pegar material textual de la edición. Cada función mantiene su borrador de contexto dentro de la vista.
++- Formatos texto natural, JSON y grafo Cytoscape. El formato y la extensión son instrucciones, no garantías del proveedor. El grafo solo se renderiza si respeta el contrato: IDs únicos, 1–50 nodos y hasta 100 aristas con extremos existentes, sin estilos ni atributos arbitrarios. No es un grafo validado del corpus.
++- Extensión libre, breve, media o larga; máximo de tokens editable hasta el límite del perfil. Temperatura 0–2 cuando el adaptador la transmite; OpenAI Responses actualmente no la transmite. Esfuerzo de razonamiento ajustable en perfiles OpenAI según las opciones admitidas por el adaptador; el proveedor puede rechazar un valor en un modelo concreto. NVIDIA conserva su esfuerzo configurado. Los tokens de salida pueden incluir razonamiento.
++- Una llamada explícita al proveedor por solicitud. No se cambia de modelo, no se reintenta automáticamente, no se invocan herramientas y no se ejecuta código del modelo. Se conserva la salida cruda si el formato falla o la respuesta queda truncada. Una salida visible inválida consume el cupo de generación, pues hubo una generación real.
++- El texto permite iniciar una conversación independiente o continuar la anterior con la misma configuración, hasta tres intercambios previos dentro de la misma sesión y un límite de caracteres. El backend valida el antecedente. No se cruza el historial con Paseos.
++- Últimas tres pruebas en la vista, con exportación JSON o copia voluntaria; modelo solicitado e informado en los datos exportados, latencia, parámetros efectivos y tokens disponibles. No se crea una tabla ni se archivan automáticamente los experimentos en MariaDB. El servidor conserva temporalmente hasta doce resultados por sesión para continuidad y reenvío idempotente. El proveedor recibe los materiales y puede aplicar sus propias políticas de conservación.
++- Rutas GET/POST `/api/llm/bots`, con flag de habilitación, perfiles cerrados, control de origen, límite temporal de llamadas y cupo compartido de la sesión. El cliente no puede indicar URLs, credenciales o modelos fuera de los perfiles. El modo experimental se destina al entorno privado actual; antes de exponerlo a terceros, incorporar autenticación y controles de acceso adecuados.
++
++## Protocolo manual
++
++1. Abrir la ruta con el flag desactivado: debe indicar que el banco está deshabilitado y no permitir generar. Activarlo, reiniciar y confirmar que aparecen los modelos configurados.
++2. Elegir Luna → Maestro → Texto → Libre. Abrir el contexto, restaurarlo y preguntar: «¿Qué diferencia hay entre érgon y enérgeia?». Para estudiar las citas, pegar el párrafo bilingüe de EN:1:p27 en el contexto. El banco todavía no recupera ese pasaje por sí solo.
++3. Mantener la configuración y seleccionar «Continuar última conversación de texto». Preguntar: «¿Qué añade la virtud a la actividad?». Verificar que el resultado informa un antecedente y que cambiar de configuración obliga a una prueba nueva.
++4. Volver a la pregunta original y elegir Investigador, con JSON. Pedir conceptos, distinciones y preguntas abiertas. Cambiar a Cytoscape y pedir relaciones conceptuales: debe dibujar la propuesta si cumple el formato, sin modificar el catálogo. Probar también una instrucción incompatible con JSON; debe presentar el texto crudo e informar del formato inválido, sin repetir la generación.
++5. Comparar dos modelos, observar latencia, tokens y parámetros. Exportar una prueba; el archivo contiene contexto, prompt, configuración, salida y datos de generación, no credenciales. Comprobar que OpenAI no muestra temperatura editable.
++6. Comprobar cupo restante, aislamiento entre sesiones, y volver a Paseos: no debe cambiar su prompt, memoria ni modo de archivo. Si faltan créditos, el banco no debe sustituir al modelo o generar automáticamente.
++
++## Validación y limitaciones
++
++13 pruebas unitarias nuevas pasan en Node 22 con proveedores, sesión y transporte simulados; se ha comprobado la sintaxis de los módulos nuevos. El parche se construyó a partir de los fragmentos exactos de los archivos de integración consultados en el commit remoto. No se pudo clonar el repositorio completo en el entorno local por falta de resolución DNS; la ejecución integral de Express, navegador, Cytoscape, MariaDB, proveedores reales y regresiones anteriores queda pendiente en la instalación. No se modifica GitHub directamente.
++
++Este incremento no incorpora acceso autónomo al corpus, evaluación de citas ni recorrido real de grafos; son tareas de 22.1b. El modo investigador es una función experimental de análisis, no un agente. Los resultados no constituyen material editorial validado. El modo maestro usa un contexto breve; la instrucción de formato se añade separadamente. Para comparar la fluidez conviene usar texto libre, mismo modelo, misma evidencia y variar solo el contexto.
++
++## Pendiente para revisión general
++
++Decisión del 1 de diciembre de 2026: revisar el cuaderno de Sol para que las referencias secundarias se incorporen solo si contribuyen efectivamente a esclarecer la inquietud del lector. No incluir Bodéüs, Blair, Gómez-Lobo u otros por el mero hecho de aparecer en el repertorio. Permitir cero referencias; distinguir una cita pertinente de una sugerencia opcional de investigación. No cambiar ahora el prompt ni el cierre de Paseos.
++
++Siguiente incremento: N1-U.22.1b, investigación mediante grafos y recuperación controlada de material para el interlocutor; después, FAQ desplegables y fichas compactas (22.2). Agentes y orquestador permanecen como etapa posterior.
+diff --git a/public/js/lab/botLabContract.js b/public/js/lab/botLabContract.js
+new file mode 100644
+index 0000000..807ba4c
+--- /dev/null
++++ b/public/js/lab/botLabContract.js
+@@ -0,0 +1,53 @@
++// N1-U.22.1a · Contrato experimental, no modifica el catálogo ni acredita citas.
++export const BOT_LAB_VERSION='agora.bot-lab.v1';
++export const BOT_CONTEXTS=Object.freeze({
++ maestro:'Sos un interlocutor filosófico que acompaña al lector en el estudio de Aristóteles. Dialogá con naturalidad, libertad explicativa y rigor filosófico. Atendé a sus preguntas y repreguntas. Fundamentá tus explicaciones con citas textuales de la Ética cuando dispongas de los textos; no inventes citas ni atribuciones.',
++ investigador:'Investigá la cuestión propuesta. Distinguí el texto de Aristóteles, la interpretación editorial y las hipótesis. Identificá conceptos, relaciones y fuentes pertinentes. No afirmes haber consultado grafos o documentos que no recibiste.'
++});
++export const BOT_FORMATS=Object.freeze(['texto','json','cytoscape']);
++export const BOT_LENGTHS=Object.freeze({libre:'Elegí libremente la extensión.',breve:'Preferí una respuesta breve.',media:'Desarrollá una respuesta de extensión media.',larga:'Desarrollá la cuestión con amplitud.'});
++const bad=message=>{throw Object.assign(new Error(message),{status:400});};
++const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
++const own=(o,k)=>Object.hasOwn(o,k);
++const str=(s,n)=>typeof s==='string'&&s.length<=n;
++export function validateBotRequest(body){
++ const required=['requestId','profile','role','format','length','context','prompt'];
++ const optional=['temperature','reasoningEffort','maxTokens','previousId'];
++ if(!object(body)||required.some(k=>!own(body,k))||Object.keys(body).some(k=>!required.includes(k)&&!optional.includes(k)))bad('Configuración de bot inválida.');
++ if(!str(body.requestId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.requestId)||!str(body.profile,80)||! /^[a-z0-9_-]+$/.test(body.profile)||!own(BOT_CONTEXTS,body.role)||!BOT_FORMATS.includes(body.format)||!own(BOT_LENGTHS,body.length)||!str(body.context,12000)||!str(body.prompt,12000)||!body.prompt.trim())bad('Revisá el perfil, la función, el formato y la longitud del prompt/contexto.');
++ if(own(body,'temperature')&&(!Number.isFinite(body.temperature)||body.temperature<0||body.temperature>2))bad('Temperatura fuera del rango 0–2.');
++ if(own(body,'reasoningEffort')&&!['none','low','medium','high','xhigh','max'].includes(body.reasoningEffort))bad('Esfuerzo de razonamiento inválido.');
++ if(own(body,'maxTokens')&&(!Number.isSafeInteger(body.maxTokens)||body.maxTokens<1))bad('Límite de tokens inválido.');
++ if(own(body,'previousId')&&(!str(body.previousId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.previousId)||body.previousId===body.requestId||body.format!=='texto'))bad('Antecedente de conversación inválido.');
++ return {...body,prompt:body.prompt.trim()};
++}
++// Solo datos Cytoscape, sin estilos, HTML, posiciones, selectores ni acciones del modelo.
++export function validateBotGraph(value){
++ if(!object(value)||Object.keys(value).join(',')!=='elements'||!Array.isArray(value.elements)||value.elements.length>150)bad('El grafo requiere {"elements":[...]} (máximo 150 elementos).');
++ const ids=new Set(),nodes=new Set(),edges=[];
++ const elements=value.elements.map(el=>{
++  if(!object(el)||Object.keys(el).join(',')!=='data'||!object(el.data))bad('Elemento de grafo inválido.');
++  const d=el.data,edge=own(d,'source')||own(d,'target');
++  const keys=Object.keys(d).sort().join(',');
++  if(keys!==(edge?'id,label,source,target':'id,label')||!str(d.id,80)||! /^[A-Za-z0-9_:.-]+$/.test(d.id)||['__proto__','constructor','prototype'].includes(d.id)||ids.has(d.id)||!str(d.label,240)||!d.label.trim())bad('Identidad, etiqueta o campos del grafo inválidos.');
++  ids.add(d.id);
++  if(edge){if(!str(d.source,80)||!str(d.target,80))bad('Extremos de arista inválidos.');edges.push(d);}
++  else nodes.add(d.id);
++  return {data:edge?{id:d.id,label:d.label,source:d.source,target:d.target}:{id:d.id,label:d.label}};
++ });
++ if(!nodes.size||nodes.size>50||edges.length>100||edges.some(d=>!nodes.has(d.source)||!nodes.has(d.target)))bad('El grafo debe tener 1–50 nodos y hasta 100 aristas con extremos existentes.');
++ return {elements};
++}
++export function parseBotOutput(format,raw,incomplete=false){
++ if(incomplete)return {status:'incomplete',value:null,warning:'Salida incompleta; no se presenta como resultado estructurado válido.'};
++ if(format==='texto')return {status:'valid',value:raw};
++ try{
++  // Admitir un único bloque Markdown de JSON, no texto mezclado.
++  const fenced=/^\s*```(?:json)?\s*\n([\s\S]*?)\n```\s*$/i.exec(raw);
++  const value=JSON.parse(fenced?fenced[1]:raw);
++  if(format==='cytoscape')return {status:'valid',value:validateBotGraph(value)};
++  if(!object(value)&&!Array.isArray(value))throw Error('Se requiere objeto o array JSON.');
++  const stack=[[value,0]];let count=0;while(stack.length){const [v,depth]=stack.pop();if(++count>12000||depth>40)throw Error('JSON demasiado complejo.');if(v&&typeof v==='object')for(const item of Object.values(v))stack.push([item,depth+1]);}
++  return {status:'valid',value};
++ }catch(e){return {status:'invalid',value:null,warning:'El modelo no respetó el formato solicitado. Se conserva la salida original; no se repite la llamada.'};}
++}
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+--- a/public/js/lab/labCatalogGroups.js
++++ b/public/js/lab/labCatalogGroups.js
+@@ -2,7 +2,7 @@
+ export const LAB_GROUPS = Object.freeze([
+   { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual']] },
+   { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación']] },
+-  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM']] },
++  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['bots', 'Banco de bots']] },
+   { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
+   { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
+   { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus']] },
+diff --git a/public/js/views/lab.js b/public/js/views/lab.js
+--- a/public/js/views/lab.js
++++ b/public/js/views/lab.js
+@@ -1,3 +1,4 @@
++import { createLabBotsView } from './labBotsView.js';
+ import { createLabPaseosView } from './labPaseosView.js';
+ import { createLabSemanticQueryView } from './labSemanticQueryView.js';
+ import { createLabBibliographyView } from './labBibliographyView.js';
+@@ -22,6 +23,11 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
+ 
+ // Catálogo de experimentos para la maqueta grid
+ export const EXPERIMENTS = Object.freeze({
++  bots: {
++    id: 'bots', tab: 1, title: 'Banco de bots',
++    desc: 'Compará modelos, funciones, contextos y formatos de salida.',
++    tag: 'N1-U.22.1a · Experimental', icon: '🧪', featured: false
++  },
+   paseos: {
+     id: 'paseos', tab: 1, title: 'Paseos · recorridos guiados',
+     desc: 'Elegí un tema y explorá la Ética paso a paso, con explicaciones y alternativas acotadas.',
+@@ -154,6 +160,7 @@ export const EXPERIMENTS = Object.freeze({
+ ];
+ 
+ export function createLabView(App, opts = {}) {
++  if (opts.exp === 'bots') return createLabBotsView();
+   if (opts.exp === 'paseos') return createLabPaseosView();
+   if (opts.exp === 'consultas-semanticas') return createLabSemanticQueryView();
+   if (opts.exp === 'bibliografia') return createLabBibliographyView();
+diff --git a/public/js/views/labBotsView.js b/public/js/views/labBotsView.js
+new file mode 100644
+index 0000000..ebd64fb
+--- /dev/null
++++ b/public/js/views/labBotsView.js
+@@ -0,0 +1,58 @@
++import {BOT_LAB_VERSION,BOT_CONTEXTS,validateBotGraph} from '../lab/botLabContract.js';
++import {cargarCytoscape} from '../lab/cytoscapeLoader.js';
++import {renderLLMMarkdown} from '../lab/llmMarkdown.js';
++import {copyJSON,downloadJSON} from '../lab/session.js';
++import {esc} from '../ui.js';
++
++export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytoscape}={}){
++ const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
++ el.innerHTML=`<style>
++ .bot-lab .bot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.bot-lab label{display:grid;gap:.35rem}.bot-lab textarea,.bot-lab select,.bot-lab input{width:100%;box-sizing:border-box;font:inherit}.bot-lab textarea{resize:vertical}.bot-lab [hidden]{display:none!important}.bot-lab .bot-output{overflow-wrap:anywhere}.bot-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto}.bot-lab .bot-graph{height:340px;border:1px solid #8886;border-radius:8px;background:#fff}.bot-lab .bot-results{display:grid;gap:1rem}.bot-lab .bot-previous{opacity:.85}.bot-lab .bot-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}.bot-lab details{margin:.6rem 0}
++ </style><main class="lab__inner bot-lab"><header class="lab-exp__header"><p class="hint">Laboratorio · N1-U.22.1a</p><h1>Banco de bots</h1><p>Ensayá distintas funciones y configuraciones. Una solicitud, una generación; sin agentes ni consultas automáticas al grafo.</p></header>
++ <form class="lab-card" data-form><div class="bot-fields">
++ <label>Modelo y proveedor<select name="profile" required disabled></select></label>
++ <label>Función<select name="role"><option value="maestro">Maestro · interlocución</option><option value="investigador">Investigador · análisis</option></select></label>
++ <label>Formato<select name="format"><option value="texto">Texto natural</option><option value="json">JSON</option><option value="cytoscape">Grafo Cytoscape</option></select></label>
++ <label>Extensión<select name="length"><option value="libre">Libre</option><option value="breve">Breve</option><option value="media">Media</option><option value="larga">Desarrollada</option></select></label>
++ <label data-temp>Temperatura <input name="temperature" type="number" step="0.1" min="0" max="2"></label>
++ <label data-effort>Esfuerzo de razonamiento<select name="reasoningEffort"></select></label>
++ <label>Máximo de tokens de salida<input name="maxTokens" type="number" min="1" step="1" required disabled></label>
++ </div><p class="hint" data-params></p>
++ <details><summary>Contexto predeterminado del bot · editable</summary><label>Instrucciones del bot y materiales opcionales<textarea name="context" rows="7" maxlength="12000"></textarea></label><button class="lab-btn lab-btn--ghost" type="button" data-reset>Restaurar contexto de esta función</button></details>
++ <label>Prompt libre<textarea name="prompt" rows="6" required maxlength="12000" placeholder="¿Qué diferencia hay entre érgon y enérgeia?"></textarea></label>
++ <label data-history hidden>Continuidad<select name="continuity"><option value="new">Nueva conversación / prueba independiente</option><option value="continue">Continuar última conversación de texto</option></select></label>
++ <p class="hint">El prompt, el contexto y los antecedentes seleccionados se envían al proveedor elegido. No se archivan en MariaDB desde este banco. Las citas y relaciones generadas no están verificadas contra Ágora. Puede generar cargos de API.</p>
++ <div class="bot-tools"><button type="submit" class="lab-btn" data-run disabled>Generar</button><button type="button" class="lab-btn lab-btn--ghost" data-clear>Limpiar resultados</button></div><p role="status" aria-live="polite" data-status>Consultando perfiles habilitados…</p></form>
++ <section class="lab-card"><h2>Resultados</h2><p class="hint">Últimas tres pruebas de esta vista. Exportá las que quieras conservar.</p><div class="bot-results" data-results></div></section></main>`;
++ const $=s=>el.querySelector(s),form=$('[data-form]'),f=Object.fromEntries([...form.elements].filter(x=>x.name).map(x=>[x.name,x])),status=$('[data-status]'),run=$('[data-run]'),results=$('[data-results]');
++ let alive=true,busy=false,remaining=null,profiles=[],defaults={...BOT_CONTEXTS},drafts={...BOT_CONTEXTS},role='maestro',records=[],latest=null,cy=null;
++ const controller=new AbortController();
++ const current=()=>profiles.find(p=>p.id===f.profile.value);
++ const say=s=>{status.textContent=s;};
++ function sync(){const p=current();run.disabled=busy||!p||remaining===0;for(const input of form.querySelectorAll('input,select,textarea,button[data-reset],button[data-clear]'))input.disabled=busy||(!p&&['maxTokens','temperature','reasoningEffort'].includes(input.name))||(!profiles.length&&input.name==='profile');const temp=!!p?.temperatureSupported,eff=!!p?.efforts?.length;$('[data-temp]').hidden=!temp;f.temperature.disabled=busy||!temp;$('[data-effort]').hidden=!eff;f.reasoningEffort.disabled=busy||!eff;const canContinue=!!latest&&f.format.value==='texto'&&latest.response.status==='valid'&&latest.response.format==='texto'&&latest.request.profile===f.profile.value&&latest.request.role===f.role.value&&latest.request.length===f.length.value&&latest.request.context===f.context.value&&latest.request.maxTokens===Number(f.maxTokens.value)&&(!temp||latest.request.temperature===(f.temperature.value===''?undefined:Number(f.temperature.value)))&&(!eff||latest.request.reasoningEffort===f.reasoningEffort.value);$('[data-history]').hidden=!canContinue;f.continuity.disabled=busy||!canContinue;if(!canContinue)f.continuity.value='new';}
++ function params(){const p=current();if(!p){sync();return;}f.maxTokens.max=p.maxTokens;f.maxTokens.value=p.maxTokens;f.temperature.value=p.temperature??'';f.reasoningEffort.replaceChildren(...p.efforts.map(e=>new Option(e,e)));if(p.efforts.includes(p.reasoningEffort))f.reasoningEffort.value=p.reasoningEffort;$('[data-params]').textContent=`Máximo configurado: ${p.maxTokens} tokens · ${p.temperatureSupported?'temperatura editable':'temperatura no admitida por el adaptador'}${p.efforts.length?' · esfuerzo editable':''}. En modelos de razonamiento, el límite puede incluir tokens internos. La extensión es orientativa.`;sync();}
++ function changed(){f.continuity.value='new';sync();}
++ f.profile.addEventListener('change',()=>{params();changed();});
++ f.role.addEventListener('change',()=>{drafts[role]=f.context.value;role=f.role.value;f.context.value=drafts[role];changed();});
++ for(const field of [f.format,f.length,f.temperature,f.maxTokens,f.reasoningEffort,f.context])field.addEventListener('input',changed);
++ $('[data-reset]').addEventListener('click',()=>{f.context.value=defaults[role];drafts[role]=defaults[role];changed();});
++ $('[data-clear]').addEventListener('click',()=>{records=[];latest=null;f.continuity.value='new';render();sync();});
++ const number=x=>Number.isFinite(x)?String(x):'—';
++ function render(){cy?.destroy();cy=null;results.replaceChildren();if(!records.length){results.textContent='Todavía no hay generaciones.';return;}
++  records.forEach((record,i)=>{const b=record.response,a=document.createElement('article');a.className='lab-panel bot-output'+(i?' bot-previous':'');
++   a.innerHTML=`<h3>${i?'Prueba anterior':'Última prueba'} · ${esc(b.requestedModel)}</h3><p class="hint">${esc(b.role)} · ${esc(b.format)} · ${esc(b.provider)} · ${esc(b.status)} · ${number(b.latencyMs)} ms</p><p class="hint">Modelo informado: ${esc(b.reportedModel||'no informado')}</p><p class="hint">Tokens entrada / salida / razonamiento: ${number(b.usage?.input)} / ${number(b.usage?.output)} / ${number(b.usage?.reasoning)} · Antecedentes: ${number(b.historyTurns)}</p><details><summary>Configuración y prompt enviados</summary><pre data-config></pre></details><div data-content></div><div class="bot-tools"><button type="button" class="lab-btn lab-btn--ghost" data-copy>Copiar prueba</button><button type="button" class="lab-btn lab-btn--ghost" data-export>Exportar JSON</button></div>`;
++   a.querySelector('[data-config]').textContent=JSON.stringify({...record.request,aplicado:b.settings},null,2);const content=a.querySelector('[data-content]');
++   if(b.warning){const p=document.createElement('p');p.textContent=b.warning;content.append(p);}
++   if(b.format==='texto'&&b.status==='valid'){const d=document.createElement('div');d.innerHTML=renderLLMMarkdown(b.raw);content.append(d);}else{
++    const pre=document.createElement('pre');pre.textContent=b.status==='valid'?JSON.stringify(b.value,null,2):b.raw;
++    if(b.format==='cytoscape'&&b.status==='valid'&&!i){const graph=document.createElement('div');graph.className='bot-graph';graph.setAttribute('aria-label','Grafo experimental no verificado');const note=document.createElement('p');note.className='hint';note.textContent='Grafo propuesto por el modelo, no verificado contra el catálogo.';content.append(note,graph);const details=document.createElement('details');details.innerHTML='<summary>Datos JSON del grafo</summary>';details.append(pre);content.append(details);
++     loadCy().then(factory=>{if(!alive||!graph.isConnected)return;const value=validateBotGraph(b.value);cy=factory({container:graph,elements:value.elements,layout:{name:'breadthfirst',directed:true,padding:20},style:[{selector:'node',style:{label:'data(label)','background-color':'#6486aa',color:'#172532','font-size':11,'text-wrap':'wrap','text-max-width':'100px','text-valign':'bottom'}},{selector:'edge',style:{label:'data(label)','font-size':9,'line-color':'#82909a','target-arrow-color':'#82909a','target-arrow-shape':'triangle','curve-style':'bezier','text-wrap':'wrap','text-max-width':'110px'}}]});}).catch(()=>{if(graph.isConnected){graph.textContent='No se pudo dibujar el grafo. Los datos JSON siguen disponibles.';details.open=true;}});
++    }else content.append(pre);
++   }
++   a.querySelector('[data-copy]').onclick=()=>copyJSON(record).then(()=>say('Prueba copiada.')).catch(e=>say(e.message));a.querySelector('[data-export]').onclick=()=>downloadJSON(record,'agora-bot-'+b.requestId+'.json');results.append(a);
++  });
++ }
++ async function init(){try{const r=await fetchImpl('/api/llm/bots',{credentials:'same-origin',signal:controller.signal});const b=await r.json();if(!r.ok)throw Error(b.error||`HTTP ${r.status}`);if(b.schema!==BOT_LAB_VERSION||!Array.isArray(b.profiles))throw Error('Versión del banco incompatible.');if(!alive)return;profiles=b.profiles;defaults={...BOT_CONTEXTS,...b.contexts};drafts={...defaults};f.context.value=defaults[role];f.profile.replaceChildren(new Option('Elegí un perfil',''),...profiles.map(p=>new Option(`${p.label} · ${p.model}`,p.id)));if(profiles.some(p=>p.id===b.defaultProfile))f.profile.value=b.defaultProfile;else f.profile.value='';remaining=b.remaining;params();say(profiles.length?`Generaciones disponibles: ${remaining??'—'}.`:'No hay perfiles de proveedor habilitados.');}catch(e){if(alive)say(e.message);}finally{if(alive)sync();}}
++ form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!current()||remaining===0)return;const p=current();const request={requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),profile:p.id,role:f.role.value,format:f.format.value,length:f.length.value,context:f.context.value,prompt:f.prompt.value,maxTokens:Number(f.maxTokens.value),...(p.temperatureSupported&&f.temperature.value!==''?{temperature:Number(f.temperature.value)}:{}),...(p.efforts.length?{reasoningEffort:f.reasoningEffort.value}:{}),...(f.continuity.value==='continue'&&latest?{previousId:latest.response.requestId}:{})};busy=true;sync();say('Generando con '+p.label+'…');try{const r=await fetchImpl('/api/llm/bots',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});const b=await r.json();if(!alive)return;if(Number.isInteger(b.remaining))remaining=b.remaining;if(!r.ok)throw Error(b.error||`HTTP ${r.status}`);if(b.schema!==BOT_LAB_VERSION||b.requestId!==request.requestId)throw Error('Respuesta experimental incompatible.');latest={request,response:b};records.unshift(latest);records=records.slice(0,3);f.continuity.value='new';render();say(`Generación finalizada. Cupo restante: ${remaining??'—'}.`);}catch(e){if(alive)say(e.message);}finally{busy=false;if(alive)sync();}});
++ f.context.value=defaults[role];render();sync();init();return {el,destroy(){alive=false;controller.abort();cy?.destroy();}};
++}
+diff --git a/public/scripts/check-n1u22.1a.mjs b/public/scripts/check-n1u22.1a.mjs
+new file mode 100644
+index 0000000..d8edd20
+--- /dev/null
++++ b/public/scripts/check-n1u22.1a.mjs
+@@ -0,0 +1,30 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {BOT_CONTEXTS,validateBotRequest,validateBotGraph,parseBotOutput} from '../js/lab/botLabContract.js';
++import {createBotLabHandlers,resolveBotProfile,botProfileCapabilities,botMessages} from '../../src/llm/botLab.js';
++const luna={id:'openai-luna',provider:'openai',label:'Luna',model:'gpt-6-luna',maxTokens:4000,timeoutMs:2000,reasoningEffort:'low',url:'https://api.example.test',apiKey:'secret-test'};
++const dit={...luna,id:'dit-luna',provider:'dit',temperature:.4};
++const sol={...luna,id:'openai-sol',reasoningEffort:'high'};
++const req=(over={})=>({requestId:'bot-test-01',profile:luna.id,role:'maestro',format:'texto',length:'libre',context:BOT_CONTEXTS.maestro,prompt:'¿Qué es érgon?',...over});
++const graph={elements:[{data:{id:'n1',label:'Actividad'}},{data:{id:'n2',label:'Función'}},{data:{id:'e1',source:'n1',target:'n2',label:'articulación'}}]};
++const makeSession=()=>({used:0,pending:0,requests:new Map(),turns:new Map()});
++function harness({enabled=true,limit=6,reply='Una explicación.',finish='stop',providerStatus=200}={}){
++ const session=makeSession(),other=makeSession(),calls=[];
++ const sessions={open:r=>r.session||session,summary:s=>({remaining:limit-s.used-s.pending}),reserve(s,id){if(s.requests.has(id))return {status:'duplicate'};if(s.used+s.pending>=limit)return {status:'exhausted'};s.pending++;s.requests.set(id,{status:'pending'});return {status:'ok'};},finish(s,id,result){s.pending--;if(result){s.used++;s.requests.set(id,{status:'done',result});s.turns.set(id,result);}else s.requests.delete(id);}};
++ const profiles=[luna,dit,sol];const providers={list:()=>profiles,defaultId:luna.id,select:id=>{const p=profiles.find(x=>x.id===id);if(!p)throw Object.assign(Error('Perfil no disponible'),{status:503});return p;}};
++ const h=createBotLabHandlers({sessions,providers,providerEnv:{AGORA_BOT_LAB_ENABLED:enabled?'1':'0'},allowedRequest:r=>!r.cross,requireRate:r=>{if(r.ratelimited)throw Object.assign(Error('rate'),{status:429});},json:(res,status,body)=>({status,body}),options:(profile,messages)=>({profile,messages}),normalize:x=>x,fetchImpl:async(url,options)=>{calls.push({url,...options});return {ok:providerStatus===200,status:providerStatus,json:async()=>({model:'reported',choices:[{finish_reason:finish,message:{content:reply}}],usage:{prompt_tokens:12,completion_tokens:23}})};}});
++ return {...h,calls,session,other,run:(body=req(),extras={})=>h.botRun({body,...extras},{})};
++}
++test('roles, formatos y contexto editable, sin parámetros arbitrarios',()=>{assert.equal(validateBotRequest(req({context:'mi contexto'})).context,'mi contexto');for(const x of [{url:'http://example.com'},{model:'otro'},{role:'constructor'},{format:'html'},{temperature:3},{maxTokens:0},{context:'x'.repeat(12001)},{previousId:'bot-test-01'},{format:'json',previousId:'bot-test-02'}])assert.throws(()=>validateBotRequest(req(x)));});
++test('capacidad real del adaptador: OpenAI sin temperatura y Sol sin none',()=>{assert.equal(botProfileCapabilities(luna).temperatureSupported,false);assert.equal(botProfileCapabilities(dit).temperatureSupported,true);assert.throws(()=>resolveBotProfile(luna,req({temperature:.4})));assert.throws(()=>resolveBotProfile(sol,req({reasoningEffort:'none'})));assert.throws(()=>resolveBotProfile(luna,req({maxTokens:4001})));assert.equal(resolveBotProfile(dit,req({temperature:.8,maxTokens:1200})).temperature,.8);assert.equal(resolveBotProfile(luna,req({reasoningEffort:'medium'})).reasoningEffort,'medium');});
++test('prompt libre separado del contexto; sin afirmación de acceso al grafo',()=>{const m=botMessages(req({context:'Contexto propio',format:'cytoscape'}));assert.match(m[0].content,/Contexto propio/);assert.match(m[0].content,/No tenés acceso autónomo/);assert.equal(m[1].content,'¿Qué es érgon?');});
++test('grafo válido; rechaza estilos, aristas huérfanas, duplicados y exceso',()=>{assert.deepEqual(validateBotGraph(graph),graph);for(const v of [{...graph,style:[]},{elements:[{data:{id:'n1',label:'A'},style:{}}]},{elements:[{data:{id:'e',label:'R',source:'x',target:'y'}}]},{elements:[graph.elements[0],graph.elements[0]]},{elements:Array.from({length:51},(_,i)=>({data:{id:'n'+i,label:'A'}}))}])assert.throws(()=>validateBotGraph(v));});
++test('formatos inválidos o truncados conservan estado y no son grafos',()=>{assert.equal(parseBotOutput('json','```json\n{"x":1}\n```').status,'valid');assert.equal(parseBotOutput('json','1').status,'invalid');assert.equal(parseBotOutput('json','['.repeat(50)+'0'+']'.repeat(50)).status,'invalid');assert.equal(parseBotOutput('cytoscape',JSON.stringify(graph),true).status,'incomplete');assert.equal(parseBotOutput('cytoscape','{"elements":[]}').status,'invalid');});
++test('status no expone claves ni URL',()=>{const h=harness(),r=h.botStatus({},{});assert.equal(r.status,200);assert.equal(r.body.profiles.length,3);assert.doesNotMatch(JSON.stringify(r.body),/secret-test|api.example.test/);});
++test('feature flag, origen y rate limit impiden llamadas',async()=>{const h=harness({enabled:false});assert.equal((await h.run()).status,503);const k=harness();assert.equal((await k.run(req(),{cross:true})).status,403);assert.equal((await k.run(req(),{ratelimited:true})).status,429);assert.equal(k.calls.length,0);});
++test('una generación consume un cupo y no crea turno de Paseos',async()=>{const h=harness();const r=await h.run();assert.equal(r.status,200);assert.equal(r.body.raw,'Una explicación.');assert.equal(r.body.remaining,5);assert.equal(h.session.turns.size,0);assert.equal(h.calls.length,1);assert.equal(r.body.usage.output,23);});
++test('replay idéntico no consume cupo y conflicto no llama al proveedor',async()=>{const h=harness();await h.run();const r=await h.run();assert.equal(r.body.replay,true);assert.equal((await h.run(req({prompt:'otra'}))).status,409);assert.equal(h.calls.length,1);});
++test('continuidad opcional: misma configuración y sesión; no mezcla pruebas',async()=>{const h=harness();await h.run();const r=await h.run(req({requestId:'bot-test-02',previousId:'bot-test-01',prompt:'¿Y la actividad?'}));assert.equal(r.status,200);assert.equal(r.body.historyTurns,1);assert.equal(h.calls[1].messages.length,4);assert.equal((await h.run(req({requestId:'bot-test-03',previousId:'bot-test-01',role:'investigador'}))).status,409);assert.equal((await h.run(req({requestId:'bot-test-04',previousId:'bot-test-01'}),{session:h.other})).status,409);assert.equal(h.calls.length,2);});
++test('JSON inválido cobra generación real sin repetir; salida original disponible',async()=>{const h=harness({reply:'No es JSON'});const r=await h.run(req({format:'json'}));assert.equal(r.body.status,'invalid');assert.equal(r.body.raw,'No es JSON');assert.equal(r.body.remaining,5);assert.equal(h.calls.length,1);});
++test('Cytoscape válido conserva datos y modelo; truncado no produce grafo',async()=>{const h=harness({reply:JSON.stringify(graph)});assert.deepEqual((await h.run(req({format:'cytoscape'}))).body.value,graph);const k=harness({reply:JSON.stringify(graph),finish:'length'});assert.equal((await k.run(req({format:'cytoscape'}))).body.status,'incomplete');});
++test('sin cupo, perfil no permitido o fallo proveedor: sin nueva generación automática',async()=>{const h=harness({limit:0});assert.equal((await h.run()).status,429);assert.equal(h.calls.length,0);const k=harness({providerStatus:500});assert.equal((await k.run()).status,502);assert.equal(k.calls.length,1);assert.equal(k.session.pending,0);assert.equal(k.session.used,0);assert.equal((await k.run(req({profile:'no-configurado'}))).status,503);assert.equal(k.calls.length,1);});
+diff --git a/src/llm/botLab.js b/src/llm/botLab.js
+new file mode 100644
+index 0000000..bec0b47
+--- /dev/null
++++ b/src/llm/botLab.js
+@@ -0,0 +1,63 @@
++// Banco aislado: una llamada, perfiles cerrados, sin herramientas ni archivo editorial.
++import {createHash} from 'node:crypto';
++import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
++const fail=(status,message)=>Object.assign(new Error(message),{status});
++const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
++const finite=n=>Number.isSafeInteger(n)&&n>=0?n:null;
++const formats={texto:'Respondé en texto natural; no es necesario devolver JSON.',json:'Devolvé exclusivamente un objeto o array JSON válido, sin Markdown.',cytoscape:'Devolvé exclusivamente JSON {"elements":[{"data":{"id":"n1","label":"Concepto"}},{"data":{"id":"n2","label":"Concepto"}},{"data":{"id":"e1","source":"n1","target":"n2","label":"Relación"}}]}. Máximo 50 nodos, 100 aristas. IDs únicos, ASCII alfanumérico, guion, punto o dos puntos. No incluyas estilos, posiciones, ni propiedades adicionales. El grafo es una propuesta, no una consulta ejecutada.'};
++export function botProfileCapabilities(p){
++ const supportsTemperature=p.provider!=='openai';
++ const efforts=p.provider==='openai'?['none','low','medium','high','xhigh','max'].filter(e=>!(p.id==='openai-sol'&&e==='none')&&!(p.id.startsWith('openai-gpt54')&&e==='max')):[];
++ return {id:p.id,provider:p.provider,label:p.label,model:p.model,maxTokens:p.maxTokens,timeoutMs:p.timeoutMs,temperature:supportsTemperature?p.temperature:null,temperatureSupported:supportsTemperature,reasoningEffort:p.reasoningEffort??null,efforts};
++}
++export function resolveBotProfile(base,body){
++ const c=botProfileCapabilities(base),p={...base};
++ if(body.temperature!==undefined){if(!c.temperatureSupported)throw fail(400,'Este adaptador no admite temperatura.');p.temperature=body.temperature;}
++ if(body.reasoningEffort!==undefined){if(!c.efforts.includes(body.reasoningEffort))throw fail(400,'Esfuerzo no admitido por este perfil.');p.reasoningEffort=body.reasoningEffort;}
++ if(body.maxTokens!==undefined){if(body.maxTokens>base.maxTokens)throw fail(400,'El límite supera el máximo configurado del perfil.');p.maxTokens=body.maxTokens;}
++ return p;
++}
++const settings=(body,profile)=>({profile:profile.id,model:profile.model,role:body.role,format:body.format,length:body.length,context:body.context,temperature:profile.provider==='openai'?null:profile.temperature,maxTokens:profile.maxTokens,reasoningEffort:profile.reasoningEffort??null});
++export function botMessages(body,history=[]){
++ const system=[body.context,BOT_LENGTHS[body.length],formats[body.format],'No tenés acceso autónomo al corpus, al grafo ni a herramientas en este experimento. No afirmes haber ejecutado consultas ni verificado fuentes que no recibiste.'].filter(Boolean).join('\n\n');
++ return [{role:'system',content:system},...history.flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.answer}]),{role:'user',content:body.prompt}];
++}
++export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options,normalize}){
++ const enabled=providerEnv.AGORA_BOT_LAB_ENABLED==='1';
++ // Separado de turns de Paseos. Solo memoria efímera de la sesión autenticada por cookie.
++ const cache=new WeakMap(),pending=new WeakMap();
++ function open(req,res){if(!allowedRequest(req))throw fail(403,'Origen de solicitud no permitido.');if(!enabled)throw fail(503,'Banco de bots deshabilitado.');const s=sessions.open(req,res);if(!s)throw fail(503,'Demasiadas sesiones activas.');return s;}
++ function botStatus(req,res){try{const s=open(req,res);return json(res,200,{schema:BOT_LAB_VERSION,profiles:providers.list().map(botProfileCapabilities),defaultProfile:providers.defaultId,contexts:BOT_CONTEXTS,...sessions.summary(s)});}catch(e){return json(res,e.status||503,{error:e.status?e.message:'Banco de bots no disponible.'});}}
++ async function botRun(req,res){let s,id,own=false,timer;
++  try{
++   s=open(req,res);const body=validateBotRequest(req.body);requireRate(req);
++   const base=providers.select(body.profile),profile=resolveBotProfile(base,body),config=settings(body,profile),fingerprint=hash([body,config]);
++   let records=cache.get(s);if(!records){records=new Map();cache.set(s,records);}
++   let locks=pending.get(s);if(!locks){locks=new Set();pending.set(s,locks);}
++   id='bot-'+body.requestId;
++   const old=records.get(id);if(old){if(old.fingerprint!==fingerprint)throw fail(409,'La solicitud anterior tiene otra configuración.');return json(res,200,{...old.result,replay:true,...sessions.summary(s)});}
++   if(locks.has(id))throw fail(409,'La solicitud está en curso.');
++   let history=[];
++   if(body.previousId){const previous=records.get('bot-'+body.previousId);if(!previous||previous.configHash!==hash(config)||previous.result.status!=='valid')throw fail(409,'El antecedente no está disponible o cambió la configuración. Iniciá una conversación nueva.');history=[...previous.history,{prompt:previous.prompt,answer:previous.result.raw}].slice(-3);if(history.reduce((n,x)=>n+x.prompt.length+x.answer.length,0)>36000)throw fail(400,'Historial demasiado largo; iniciá una nueva conversación.');}
++   // El ID se genera en el navegador y está acotado; el marcador no se convierte en turno de Paseos.
++   const reservation=sessions.reserve(s,id);if(reservation.status!=='ok')throw fail(reservation.status==='exhausted'?429:409,'No hay cupo disponible o la solicitud ya fue utilizada.');
++   own=true;locks.add(id);
++   const ctrl=new AbortController(),started=Date.now();timer=setTimeout(()=>ctrl.abort(),profile.timeoutMs);
++   let response;try{response=await fetchImpl(profile.url,options(profile,botMessages(body,history),ctrl.signal,providerEnv));}catch(e){throw fail(e.name==='AbortError'?504:502,e.name==='AbortError'?'Se agotó el tiempo del proveedor.':'No se pudo consultar al proveedor.');}
++   if(!response.ok)throw fail(502,`El proveedor no completó la solicitud (HTTP ${response.status}).`);
++   let payload=await response.json();if(profile.provider==='openai')payload=normalize(payload);
++   const choice=payload?.choices?.[0];if(payload?.error||!choice||!['stop','length'].includes(choice.finish_reason))throw fail(502,'El proveedor no devolvió una salida utilizable.');
++   const content=choice.message?.content;
++   const raw=typeof content==='string'?content:Array.isArray(content)?content.filter(x=>['text','output_text'].includes(x?.type)&&typeof x.text==='string').map(x=>x.text).join('\n'):'';
++   if(!raw.trim())throw fail(502,'El modelo no produjo texto visible.');
++   const incomplete=choice.finish_reason==='length'||raw.length>48000,visible=raw.slice(0,48000),output=parseBotOutput(body.format,visible,incomplete);
++   const result={schema:BOT_LAB_VERSION,requestId:body.requestId,format:body.format,role:body.role,raw:visible,...output,provider:profile.provider,requestedModel:profile.model,reportedModel:typeof payload.model==='string'?payload.model.slice(0,160):null,settings:{length:body.length,temperature:config.temperature,maxTokens:profile.maxTokens,reasoningEffort:config.reasoningEffort},historyTurns:history.length,latencyMs:Date.now()-started,usage:{input:finite(payload.usage?.prompt_tokens),output:finite(payload.usage?.completion_tokens),reasoning:finite(payload.usage?.completion_tokens_details?.reasoning_tokens)}};
++   // Incluso una respuesta con formato incorrecto ha consumido una generación real.
++   sessions.finish(s,id,{botLab:true});s.turns.delete(id);own=false;locks.delete(id);
++   records.set(id,{fingerprint,configHash:hash(config),result,prompt:body.prompt,history});while(records.size>12)records.delete(records.keys().next().value);
++   return json(res,200,{...result,...sessions.summary(s)});
++  }catch(e){if(own){sessions.finish(s,id,null);pending.get(s)?.delete(id);}return json(res,e.status||502,{error:e.status?e.message:'No se pudo completar la generación experimental.',...(s?sessions.summary(s):{})});}
++  finally{clearTimeout(timer);}
++ }
++ return {botStatus,botRun};
++}
+diff --git a/src/llm/gateway.js b/src/llm/gateway.js
+--- a/src/llm/gateway.js
++++ b/src/llm/gateway.js
+@@ -22,6 +22,7 @@
+ import {createConclusionHandler,createConclusionMemory} from './paseoConclusion.js';
+ import {interpretiveTrace} from './paseoInterpretiveMemory.js';
+ import {createSessionResearchMemory} from './paseoSessionResearch.js';
++import {createBotLabHandlers} from './botLab.js';
+ import {createPassportHandler,passportAllowsArchive,archiveCompletedFreeTurn} from './paseoPassport.js';
+ 
+ export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
+@@ -560,5 +561,6 @@ const SEMANTIC_PROMPT_VERSION = 'agora.llm.semantic.v2';
+   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
+   const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,conclusionMemory,sessionResearch,archivePermission:passportAllowsArchive});
+   const passport=createPassportHandler({sessions,providerEnv,allowedRequest,requireRate,json});
+-  return {session,chat,stream,curate,conclude,passport};
++  const {botStatus,botRun}=createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options:paseoProviderOptions,normalize:normalizeOpenAIResponse});
++  return {session,chat,stream,curate,conclude,passport,botStatus,botRun};
+ }
+diff --git a/src/llm/routes.js b/src/llm/routes.js
+index 0b768dd..9112dac 100644
+--- a/src/llm/routes.js
++++ b/src/llm/routes.js
+@@ -11,6 +11,8 @@ export function crearLLMRouter({ servicio, fetchImpl, apiKey, model, sessions }=
+   });
+   return Router()
+     .get('/session',(req,res)=>gateway.session(req,res))
++    .get('/bots',(req,res)=>gateway.botStatus(req,res))
++    .post('/bots',(req,res)=>gateway.botRun(req,res))
+     .post('/chat',(req,res)=>gateway.chat(req,res))
+     .post('/paseo/curation',(req,res)=>gateway.curate(req,res))
+     .post('/paseo/conclusion',(req,res)=>gateway.conclude(req,res))

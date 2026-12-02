@@ -11,6 +11,8 @@ export function crearLLMRouter({ servicio, fetchImpl, apiKey, model, sessions }=
   });
   return Router()
     .get('/session',(req,res)=>gateway.session(req,res))
+    .get('/bots',(req,res)=>gateway.botStatus(req,res))
+    .post('/bots',(req,res)=>gateway.botRun(req,res))
     .post('/chat',(req,res)=>gateway.chat(req,res))
     .post('/paseo/curation',(req,res)=>gateway.curate(req,res))
     .post('/paseo/conclusion',(req,res)=>gateway.conclude(req,res))
