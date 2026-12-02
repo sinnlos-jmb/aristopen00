@@ -1,0 +1,160 @@
+diff --git a/docs/AGORA_N1U22.1A1_SOL_TIPOGRAFIA.md b/docs/AGORA_N1U22.1A1_SOL_TIPOGRAFIA.md
+new file mode 100644
+index 0000000..f188fce
+--- /dev/null
++++ b/docs/AGORA_N1U22.1A1_SOL_TIPOGRAFIA.md
+@@ -0,0 +1,37 @@
++# Ágora · N1-U.22.1a.1 — Sol directo y tipografía del Banco de bots
++
++Incremento sobre 22.1a ya instalado. No requiere cambios en la base de datos ni nuevos paquetes. Se preserva el contrato de solicitudes y el identificador de esquema del Banco de bots.
++
++## Instalación
++
++```powershell
++git apply --check agora-n1u22.1a.1-sol-tipografia.patch
++git apply agora-n1u22.1a.1-sol-tipografia.patch
++node --test public/scripts/check-n1u22.1a.mjs public/scripts/check-n1u22.1a.1.mjs
++```
++
++Conservar `AGORA_BOT_LAB_ENABLED=1` y la clave OpenAI ya configurada en el servidor. Reiniciar Express y recargar con Ctrl+F5. Encabezado esperado: `N1-U.22.1a.1`. No es necesario habilitar Sol para Paseos (`OPENAI_PASEO_SOL_ENABLED=1`) para usarlo en el banco.
++
++## Sol vía OpenAI
++
++- Si Sol directo ya estaba entre los perfiles configurados, se reutiliza exactamente, sin duplicarlo.
++- Si no estaba disponible y el banco está habilitado y existe `OPENAI_API_KEY`, el banco agrega el perfil `openai-sol` mediante el adaptador existente de Responses API. Por defecto el identificador es `gpt-6.2-sol`, salvo configuración explícita del servidor.
++- No modifica los perfiles originales ni el modelo predeterminado de Paseos o del banco. No activa Sol para el cierre de Paseos ni hace una llamada automática.
++- Respeta `OPENAI_SOL_MODEL`, `OPENAI_SOL_MAX_TOKENS`, `OPENAI_SOL_TIMEOUT_MS`, `OPENAI_SOL_REASONING_EFFORT` y los límites generales de OpenAI. Si se construye un nuevo perfil exclusivo del banco, el esfuerzo por defecto es `high`; el límite de tokens general se toma del perfil Luna existente o, en su ausencia, 8192. El modelo puede consumir tokens de razonamiento y generar cargos; la elección sigue siendo voluntaria.
++- No se muestra ni transmite una clave al navegador. El banco no presenta temperatura editable para OpenAI Responses.
++
++## Tipografía
++
++Se aplica una familia monoespaciada local a la vista del banco, incluidos los campos de contexto, prompt, respuestas, JSON y etiquetas de los grafos. No se descargan fuentes externas. El control A− / deslizador / A+ cambia entre 12 y 24 px (16 px por defecto); Restaurar vuelve a 16. Las etiquetas de Cytoscape se escalan proporcionalmente; se conserva el grafo y no hay nueva generación. La preferencia se almacena en localStorage del navegador, no en MariaDB; no pertenece al prompt ni a la huella de la conversación.
++
++## Protocolo manual
++
++1. Con el banco habilitado y la clave OpenAI configurada, confirmar que aparece OpenAI · GPT-6.2 Sol. Comprobar que Luna, Terra y los perfiles ya existentes continúan disponibles.
++2. Elegir Sol; comprobar que ofrece esfuerzo de razonamiento y límite de tokens, no temperatura. Generar una respuesta de texto o un grafo con la misma pregunta utilizada para Luna y Terra.
++3. Cambiar tamaño de letra antes y después de generar, comprobar formulario, texto, JSON y etiquetas de grafo. No debe variar el cupo, el contenido de la respuesta ni los parámetros de la generación.
++4. Recargar y volver al Banco; comprobar que conserva la preferencia. Restaurar a 16 px.
++5. Volver a Paseos y comprobar que sus perfiles, estilo y funcionamiento no cambiaron.
++
++## Validación y alcance
++
++21 pruebas unitarias (13 anteriores y 8 nuevas) con transporte y sesiones simulados; se comprobó la sintaxis de los módulos modificados. El parche se construyó sobre los archivos originales nuevos del paquete 22.1a, no sobre un clon completo: la rama remota aún mostraba 169ec5f al consultar el repositorio. Se reconstruyeron las funciones necesarias del adaptador de OpenAI y de configuración a partir del código consultado para ejecutar las pruebas. No se comprobó el navegador, el renderizado real de Cytoscape, Express completo ni llamadas autenticadas al proveedor. No se ha modificado GitHub. Se conservan las limitaciones de 22.1a: las salidas son propuestas experimentales; no hay acceso autónomo al grafo ni validación automática de citas. Próximo incremento planificado: 22.1b.
+diff --git a/public/js/lab/botLabTypography.js b/public/js/lab/botLabTypography.js
+new file mode 100644
+index 0000000..4ff2332
+--- /dev/null
++++ b/public/js/lab/botLabTypography.js
+@@ -0,0 +1,11 @@
++// Preferencia local de presentación. No forma parte del prompt ni de la generación.
++export const BOT_FONT_FAMILY='ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace';
++export const BOT_FONT_MIN=12,BOT_FONT_MAX=24,BOT_FONT_DEFAULT=16;
++const KEY='agora.botLab.fontSize';
++export function normalizeBotFontSize(value){
++ if(value===null||value===undefined||String(value).trim()==='')return BOT_FONT_DEFAULT;
++ const n=Number(value);return Number.isFinite(n)?Math.min(BOT_FONT_MAX,Math.max(BOT_FONT_MIN,Math.round(n))):BOT_FONT_DEFAULT;
++}
++export function readBotFontSize(){try{return normalizeBotFontSize(globalThis.localStorage.getItem(KEY));}catch{return BOT_FONT_DEFAULT;}}
++export function writeBotFontSize(value){const n=normalizeBotFontSize(value);try{globalThis.localStorage.setItem(KEY,String(n));}catch{/* Sigue funcionando sin almacenamiento. */}return n;}
++export function botGraphTypography(value){const scale=normalizeBotFontSize(value)/BOT_FONT_DEFAULT;return {node:{'font-family':BOT_FONT_FAMILY,'font-size':Math.round(13*scale),'text-max-width':Math.round(130*scale)+'px'},edge:{'font-family':BOT_FONT_FAMILY,'font-size':Math.round(11*scale),'text-max-width':Math.round(140*scale)+'px'}};}
+diff --git a/public/js/views/labBotsView.js b/public/js/views/labBotsView.js
+index ebd64fb..0488edd 100644
+--- a/public/js/views/labBotsView.js
++++ b/public/js/views/labBotsView.js
+@@ -3,12 +3,13 @@ import {cargarCytoscape} from '../lab/cytoscapeLoader.js';
+ import {renderLLMMarkdown} from '../lab/llmMarkdown.js';
+ import {copyJSON,downloadJSON} from '../lab/session.js';
+ import {esc} from '../ui.js';
++import {BOT_FONT_FAMILY,BOT_FONT_MIN,BOT_FONT_MAX,BOT_FONT_DEFAULT,readBotFontSize,writeBotFontSize,botGraphTypography} from '../lab/botLabTypography.js';
+ 
+ export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytoscape}={}){
+  const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
+  el.innerHTML=`<style>
+- .bot-lab .bot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.bot-lab label{display:grid;gap:.35rem}.bot-lab textarea,.bot-lab select,.bot-lab input{width:100%;box-sizing:border-box;font:inherit}.bot-lab textarea{resize:vertical}.bot-lab [hidden]{display:none!important}.bot-lab .bot-output{overflow-wrap:anywhere}.bot-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto}.bot-lab .bot-graph{height:340px;border:1px solid #8886;border-radius:8px;background:#fff}.bot-lab .bot-results{display:grid;gap:1rem}.bot-lab .bot-previous{opacity:.85}.bot-lab .bot-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}.bot-lab details{margin:.6rem 0}
+- </style><main class="lab__inner bot-lab"><header class="lab-exp__header"><p class="hint">Laboratorio · N1-U.22.1a</p><h1>Banco de bots</h1><p>Ensayá distintas funciones y configuraciones. Una solicitud, una generación; sin agentes ni consultas automáticas al grafo.</p></header>
++ .bot-lab{font-family:var(--bot-font-family);font-size:var(--bot-font-size,16px);line-height:1.55}.bot-lab :is(h1,h2,h3,h4,p,label,summary,button,select,input,textarea,pre,code){font-family:inherit}.bot-lab :is(p,label,summary,button,select,input,textarea,pre,code){font-size:1em}.bot-lab h1{font-size:1.65em}.bot-lab h2{font-size:1.3em}.bot-lab h3{font-size:1.1em}.bot-lab .hint{font-size:.86em}.bot-lab .bot-type-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}.bot-lab .bot-type-tools input{width:clamp(100px,20vw,200px);accent-color:#6486aa}.bot-lab .bot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.bot-lab label{display:grid;gap:.35rem}.bot-lab textarea,.bot-lab select,.bot-lab input{width:100%;box-sizing:border-box;font:inherit}.bot-lab textarea{resize:vertical}.bot-lab [hidden]{display:none!important}.bot-lab .bot-output{overflow-wrap:anywhere}.bot-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto}.bot-lab .bot-graph{height:340px;border:1px solid #8886;border-radius:8px;background:#fff}.bot-lab .bot-results{display:grid;gap:1rem}.bot-lab .bot-previous{opacity:.85}.bot-lab .bot-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}.bot-lab details{margin:.6rem 0}
++ </style><main class="lab__inner bot-lab"><header class="lab-exp__header"><p class="hint">Laboratorio · N1-U.22.1a.1</p><h1>Banco de bots</h1><p>Ensayá distintas funciones y configuraciones. Una solicitud, una generación; sin agentes ni consultas automáticas al grafo.</p><div class="bot-type-tools" role="group" aria-label="Tamaño de letra"><label for="bot-font-size">Tamaño de letra</label><button type="button" class="lab-btn lab-btn--ghost" data-font-down aria-label="Reducir tamaño de letra">A−</button><input id="bot-font-size" data-font-size type="range" min="${BOT_FONT_MIN}" max="${BOT_FONT_MAX}" step="1"><button type="button" class="lab-btn lab-btn--ghost" data-font-up aria-label="Aumentar tamaño de letra">A+</button><output data-font-value for="bot-font-size"></output><button type="button" class="lab-btn lab-btn--ghost" data-font-reset>Restaurar</button></div></header>
+  <form class="lab-card" data-form><div class="bot-fields">
+  <label>Modelo y proveedor<select name="profile" required disabled></select></label>
+  <label>Función<select name="role"><option value="maestro">Maestro · interlocución</option><option value="investigador">Investigador · análisis</option></select></label>
+@@ -26,6 +27,12 @@ export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytos
+  <section class="lab-card"><h2>Resultados</h2><p class="hint">Últimas tres pruebas de esta vista. Exportá las que quieras conservar.</p><div class="bot-results" data-results></div></section></main>`;
+  const $=s=>el.querySelector(s),form=$('[data-form]'),f=Object.fromEntries([...form.elements].filter(x=>x.name).map(x=>[x.name,x])),status=$('[data-status]'),run=$('[data-run]'),results=$('[data-results]');
+  let alive=true,busy=false,remaining=null,profiles=[],defaults={...BOT_CONTEXTS},drafts={...BOT_CONTEXTS},role='maestro',records=[],latest=null,cy=null;
++ let fontSize=readBotFontSize();
++ const fontInput=$('[data-font-size]'),fontValue=$('[data-font-value]'),fontDown=$('[data-font-down]'),fontUp=$('[data-font-up]');
++ const main=$('.bot-lab');main.style.setProperty('--bot-font-family',BOT_FONT_FAMILY);
++ function applyFont(){main.style.setProperty('--bot-font-size',`${fontSize}px`);fontInput.value=String(fontSize);fontValue.textContent=`${fontSize} px`;fontDown.disabled=fontSize<=BOT_FONT_MIN;fontUp.disabled=fontSize>=BOT_FONT_MAX;if(cy){const t=botGraphTypography(fontSize);cy.nodes().style(t.node);cy.edges().style(t.edge);}}
++ function setFont(value){fontSize=writeBotFontSize(value);applyFont();}
++ fontInput.addEventListener('input',()=>setFont(fontInput.value));fontDown.addEventListener('click',()=>setFont(fontSize-1));fontUp.addEventListener('click',()=>setFont(fontSize+1));$('[data-font-reset]').addEventListener('click',()=>setFont(BOT_FONT_DEFAULT));applyFont();
+  const controller=new AbortController();
+  const current=()=>profiles.find(p=>p.id===f.profile.value);
+  const say=s=>{status.textContent=s;};
+@@ -46,7 +53,7 @@ export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytos
+    if(b.format==='texto'&&b.status==='valid'){const d=document.createElement('div');d.innerHTML=renderLLMMarkdown(b.raw);content.append(d);}else{
+     const pre=document.createElement('pre');pre.textContent=b.status==='valid'?JSON.stringify(b.value,null,2):b.raw;
+     if(b.format==='cytoscape'&&b.status==='valid'&&!i){const graph=document.createElement('div');graph.className='bot-graph';graph.setAttribute('aria-label','Grafo experimental no verificado');const note=document.createElement('p');note.className='hint';note.textContent='Grafo propuesto por el modelo, no verificado contra el catálogo.';content.append(note,graph);const details=document.createElement('details');details.innerHTML='<summary>Datos JSON del grafo</summary>';details.append(pre);content.append(details);
+-     loadCy().then(factory=>{if(!alive||!graph.isConnected)return;const value=validateBotGraph(b.value);cy=factory({container:graph,elements:value.elements,layout:{name:'breadthfirst',directed:true,padding:20},style:[{selector:'node',style:{label:'data(label)','background-color':'#6486aa',color:'#172532','font-size':11,'text-wrap':'wrap','text-max-width':'100px','text-valign':'bottom'}},{selector:'edge',style:{label:'data(label)','font-size':9,'line-color':'#82909a','target-arrow-color':'#82909a','target-arrow-shape':'triangle','curve-style':'bezier','text-wrap':'wrap','text-max-width':'110px'}}]});}).catch(()=>{if(graph.isConnected){graph.textContent='No se pudo dibujar el grafo. Los datos JSON siguen disponibles.';details.open=true;}});
++     loadCy().then(factory=>{if(!alive||!graph.isConnected)return;const value=validateBotGraph(b.value);cy=factory({container:graph,elements:value.elements,layout:{name:'breadthfirst',directed:true,padding:20},style:[{selector:'node',style:{label:'data(label)','background-color':'#6486aa',color:'#172532',...botGraphTypography(fontSize).node,'text-wrap':'wrap','text-valign':'bottom'}},{selector:'edge',style:{label:'data(label)',...botGraphTypography(fontSize).edge,'line-color':'#82909a','target-arrow-color':'#82909a','target-arrow-shape':'triangle','curve-style':'bezier','text-wrap':'wrap'}}]});}).catch(()=>{if(graph.isConnected){graph.textContent='No se pudo dibujar el grafo. Los datos JSON siguen disponibles.';details.open=true;}});
+     }else content.append(pre);
+    }
+    a.querySelector('[data-copy]').onclick=()=>copyJSON(record).then(()=>say('Prueba copiada.')).catch(e=>say(e.message));a.querySelector('[data-export]').onclick=()=>downloadJSON(record,'agora-bot-'+b.requestId+'.json');results.append(a);
+diff --git a/public/scripts/check-n1u22.1a.1.mjs b/public/scripts/check-n1u22.1a.1.mjs
+new file mode 100644
+index 0000000..a900184
+--- /dev/null
++++ b/public/scripts/check-n1u22.1a.1.mjs
+@@ -0,0 +1,23 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {createBotProviders,botProfileCapabilities,resolveBotProfile,createBotLabHandlers} from '../../src/llm/botLab.js';
++import {openAIOptions} from '../../src/llm/openaiResponses.js';
++import {BOT_FONT_FAMILY,normalizeBotFontSize,readBotFontSize,writeBotFontSize,botGraphTypography} from '../js/lab/botLabTypography.js';
++const luna={id:'openai-luna',provider:'openai',label:'Luna',model:'gpt-6-luna',maxTokens:4000,timeoutMs:2000,reasoningEffort:'low'};
++const existing=(profiles=[luna])=>({defaultId:luna.id,list:()=>profiles,select:id=>profiles.find(p=>p.id===id)});
++const env={AGORA_BOT_LAB_ENABLED:'1',OPENAI_PASEO_SOL_ENABLED:'0',OPENAI_API_KEY:'secret-test'};
++test('Sol directo aparece solo en el banco, sin cambiar modelo por defecto ni perfiles de Paseos',()=>{const base=existing(),p=createBotProviders(base,env);assert.equal(p.defaultId,luna.id);assert.deepEqual(base.list(),[luna]);assert.deepEqual(p.list().map(x=>x.id),['openai-luna','openai-sol']);assert.equal(p.select(luna.id),luna);const s=p.select('openai-sol');assert.equal(s.provider,'openai');assert.equal(s.model,'gpt-6.2-sol');assert.equal(s.url,'https://api.openai.com/v1/responses');assert.equal(s.reasoningEffort,'high');assert.equal(s.maxTokens,4000);assert.doesNotMatch(JSON.stringify(p.list()),/secret-test|api.openai.com/);});
++test('no habilita Sol sin clave o con el banco desactivado',()=>{const base=existing();assert.equal(createBotProviders(base,{...env,OPENAI_API_KEY:' '}),base);assert.equal(createBotProviders(base,{...env,AGORA_BOT_LAB_ENABLED:'0'}),base);});
++test('si ya existe Sol, se conserva el perfil exacto sin duplicar',()=>{const sol={...luna,id:'openai-sol',model:'sol-configurado',reasoningEffort:'medium'};const base=existing([luna,sol]);assert.equal(createBotProviders(base,env),base);assert.equal(base.select('openai-sol'),sol);});
++test('Sol respeta configuración servidor y adaptador Responses sin temperatura',()=>{const p=createBotProviders(existing(),{...env,OPENAI_SOL_MODEL:'gpt-6.2-sol',OPENAI_SOL_MAX_TOKENS:'9000',OPENAI_SOL_TIMEOUT_MS:'150000',OPENAI_SOL_REASONING_EFFORT:'medium'}).select('openai-sol');assert.equal(p.maxTokens,9000);assert.equal(p.timeoutMs,150000);assert.equal(p.reasoningEffort,'medium');assert.equal(botProfileCapabilities(p).temperatureSupported,false);assert.throws(()=>resolveBotProfile(p,{reasoningEffort:'none'}));const q=JSON.parse(openAIOptions(resolveBotProfile(p,{maxTokens:6000,reasoningEffort:'high'}),[],null).body);assert.equal(q.model,'gpt-6.2-sol');assert.equal(q.max_output_tokens,6000);assert.equal(q.reasoning.effort,'high');assert.equal(q.store,false);assert.ok(!Object.hasOwn(q,'temperature'));});
++test('tamaño de letra acotado, entero y con valor inicial robusto',()=>{for(const x of [null,undefined,'',NaN,Infinity,'abc'])assert.equal(normalizeBotFontSize(x),16);assert.equal(normalizeBotFontSize(11),12);assert.equal(normalizeBotFontSize('100'),24);assert.equal(normalizeBotFontSize('17.8'),18);});
++test('tamaño local persistente y tolerante a almacenamiento no disponible',()=>{const before=Object.getOwnPropertyDescriptor(globalThis,'localStorage');const map=new Map();try{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)}});assert.equal(readBotFontSize(),16);assert.equal(writeBotFontSize(21),21);assert.equal(readBotFontSize(),21);Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('blocked');}});assert.equal(readBotFontSize(),16);assert.equal(writeBotFontSize(19),19);}finally{if(before)Object.defineProperty(globalThis,'localStorage',before);else delete globalThis.localStorage;}});
++test('Cytoscape usa monospace y escala etiquetas de nodos y aristas',()=>{const a=botGraphTypography(12),b=botGraphTypography(24);assert.equal(a.node['font-family'],BOT_FONT_FAMILY);assert.equal(a.edge['font-family'],BOT_FONT_FAMILY);assert.ok(b.node['font-size']>a.node['font-size']);assert.ok(b.edge['font-size']>a.edge['font-size']);});
++test('el endpoint anuncia y ejecuta Sol directo sin habilitarlo en Paseos',async()=>{
++ const base=existing(),s={turns:new Map(),used:0};let sent;
++ const sessions={open:()=>s,summary:s=>({remaining:6-s.used}),reserve:()=>({status:'ok'}),finish:(s,id,result)=>{if(result){s.used++;s.turns.set(id,result);}}};
++ const h=createBotLabHandlers({sessions,providers:base,providerEnv:env,allowedRequest:()=>true,requireRate:()=>{},json:(_,status,body)=>({status,body}),options:openAIOptions,normalize:x=>x,fetchImpl:async(url,opts)=>{sent={url,opts};return {ok:true,json:async()=>({model:'gpt-6.2-sol',choices:[{finish_reason:'stop',message:{content:'Respuesta de prueba'}}]})};}});
++ const status=h.botStatus({},{});assert.equal(status.status,200);assert.equal(status.body.profiles.find(p=>p.id==='openai-sol').model,'gpt-6.2-sol');assert.doesNotMatch(JSON.stringify(status.body),/secret-test|api.openai.com/);
++ const result=await h.botRun({body:{requestId:'test-sol-directo',profile:'openai-sol',role:'maestro',format:'texto',length:'libre',context:'Contexto',prompt:'¿Qué es la felicidad?',maxTokens:2000,reasoningEffort:'high'}},{});
++ assert.equal(result.status,200);assert.equal(result.body.requestedModel,'gpt-6.2-sol');assert.equal(result.body.remaining,5);assert.equal(sent.url,'https://api.openai.com/v1/responses');assert.equal(JSON.parse(sent.opts.body).model,'gpt-6.2-sol');assert.equal(s.turns.size,0);assert.deepEqual(base.list(),[luna]);
++});
+diff --git a/src/llm/botLab.js b/src/llm/botLab.js
+index bec0b47..ef75188 100644
+--- a/src/llm/botLab.js
++++ b/src/llm/botLab.js
+@@ -1,5 +1,6 @@
+ // Banco aislado: una llamada, perfiles cerrados, sin herramientas ni archivo editorial.
+ import {createHash} from 'node:crypto';
++import {openAIProfiles} from './openaiResponses.js';
+ import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
+ const fail=(status,message)=>Object.assign(new Error(message),{status});
+ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+@@ -22,8 +23,17 @@ export function botMessages(body,history=[]){
+  const system=[body.context,BOT_LENGTHS[body.length],formats[body.format],'No tenés acceso autónomo al corpus, al grafo ni a herramientas en este experimento. No afirmes haber ejecutado consultas ni verificado fuentes que no recibiste.'].filter(Boolean).join('\n\n');
+  return [{role:'system',content:system},...history.flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.answer}]),{role:'user',content:body.prompt}];
+ }
++// Sol directo para el banco, sin cambiar el catálogo ni el perfil predeterminado de Paseos.
++export function createBotProviders(base,env){
++ if(env.AGORA_BOT_LAB_ENABLED!=='1'||base.list().some(p=>p.id==='openai-sol')||!String(env.OPENAI_API_KEY??'').trim())return base;
++ const sol=openAIProfiles({...env,OPENAI_PASEO_SOL_ENABLED:'1',OPENAI_SOL_REASONING_EFFORT:env.OPENAI_SOL_REASONING_EFFORT||'high'},{maxTokens:base.list().find(p=>p.id==='openai-luna')?.maxTokens??8192}).find(p=>p.id==='openai-sol');
++ if(!sol)return base;
++ const {apiKey,url,...publicSol}=sol;
++ return {defaultId:base.defaultId,list:()=>[...base.list(),publicSol],select:id=>id==='openai-sol'?sol:base.select(id)};
++}
+ export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options,normalize}){
+  const enabled=providerEnv.AGORA_BOT_LAB_ENABLED==='1';
++ providers=createBotProviders(providers,providerEnv);
+  // Separado de turns de Paseos. Solo memoria efímera de la sesión autenticada por cookie.
+  const cache=new WeakMap(),pending=new WeakMap();
+  function open(req,res){if(!allowedRequest(req))throw fail(403,'Origen de solicitud no permitido.');if(!enabled)throw fail(503,'Banco de bots deshabilitado.');const s=sessions.open(req,res);if(!s)throw fail(503,'Demasiadas sesiones activas.');return s;}

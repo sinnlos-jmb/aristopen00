@@ -1,5 +1,6 @@
 // Banco aislado: una llamada, perfiles cerrados, sin herramientas ni archivo editorial.
 import {createHash} from 'node:crypto';
+import {openAIProfiles} from './openaiResponses.js';
 import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -22,8 +23,17 @@ export function botMessages(body,history=[]){
  const system=[body.context,BOT_LENGTHS[body.length],formats[body.format],'No tenés acceso autónomo al corpus, al grafo ni a herramientas en este experimento. No afirmes haber ejecutado consultas ni verificado fuentes que no recibiste.'].filter(Boolean).join('\n\n');
  return [{role:'system',content:system},...history.flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.answer}]),{role:'user',content:body.prompt}];
 }
+// Sol directo para el banco, sin cambiar el catálogo ni el perfil predeterminado de Paseos.
+export function createBotProviders(base,env){
+ if(env.AGORA_BOT_LAB_ENABLED!=='1'||base.list().some(p=>p.id==='openai-sol')||!String(env.OPENAI_API_KEY??'').trim())return base;
+ const sol=openAIProfiles({...env,OPENAI_PASEO_SOL_ENABLED:'1',OPENAI_SOL_REASONING_EFFORT:env.OPENAI_SOL_REASONING_EFFORT||'high'},{maxTokens:base.list().find(p=>p.id==='openai-luna')?.maxTokens??8192}).find(p=>p.id==='openai-sol');
+ if(!sol)return base;
+ const {apiKey,url,...publicSol}=sol;
+ return {defaultId:base.defaultId,list:()=>[...base.list(),publicSol],select:id=>id==='openai-sol'?sol:base.select(id)};
+}
 export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options,normalize}){
  const enabled=providerEnv.AGORA_BOT_LAB_ENABLED==='1';
+ providers=createBotProviders(providers,providerEnv);
  // Separado de turns de Paseos. Solo memoria efímera de la sesión autenticada por cookie.
  const cache=new WeakMap(),pending=new WeakMap();
  function open(req,res){if(!allowedRequest(req))throw fail(403,'Origen de solicitud no permitido.');if(!enabled)throw fail(503,'Banco de bots deshabilitado.');const s=sessions.open(req,res);if(!s)throw fail(503,'Demasiadas sesiones activas.');return s;}
