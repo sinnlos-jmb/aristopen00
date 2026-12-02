@@ -1,0 +1,324 @@
+diff --git a/docs/AGORA_N1U22.1A2_EXPRESIVIDAD.md b/docs/AGORA_N1U22.1A2_EXPRESIVIDAD.md
+new file mode 100644
+index 0000000..88486fc
+--- /dev/null
++++ b/docs/AGORA_N1U22.1A2_EXPRESIVIDAD.md
+@@ -0,0 +1,60 @@
++# Ágora · N1-U.22.1a.2 — Expresividad gráfica y continuidad
++
++Base: commit `471fc6dc6f3dd332e2b4970fbc0780cffe62abe0` (22.1a.1). No modifica Paseos, MariaDB, el catálogo editorial ni la tipografía de otros experimentos. Sin dependencias nuevas. Conservá `AGORA_BOT_LAB_ENABLED=1`.
++
++## Instalación
++
++```powershell
++git apply --check agora-n1u22.1a.2-expresividad.patch
++git apply agora-n1u22.1a.2-expresividad.patch
++node --test public/scripts/check-n1u22.1a.mjs public/scripts/check-n1u22.1a.1.mjs public/scripts/check-n1u22.1a.2.mjs
++```
++
++Reiniciar Express y recargar (Ctrl+F5). Encabezado esperado: `N1-U.22.1a.2`. Para revertir, usar `git apply -R --check` y luego `git apply -R` con el mismo archivo, siempre que no haya cambios locales posteriores incompatibles.
++
++## Contrato gráfico
++
++Se conserva `{"elements":[{"data":{...}}]}`. Se agrega `ficha` (texto plano opcional en nodos y aristas, hasta 2000 caracteres) y `parentId` (opcional, solo nodos). Ejemplo:
++
++```json
++{"elements":[
++  {"data":{"id":"n1","label":"Felicidad","ficha":"Actividad del alma según la virtud completa en una vida entera."}},
++  {"data":{"id":"n2","label":"Actividad","parentId":"n1","ficha":"Ejercicio efectivo, no mera posesión."}},
++  {"data":{"id":"n3","label":"Vida entera"}},
++  {"data":{"id":"e1","source":"n1","target":"n2","label":"consiste en","ficha":"La actividad constituye la felicidad."}},
++  {"data":{"id":"e2","source":"n1","target":"n3","label":"en"}}
++]}
++```
++
++- Etiquetas: hasta cuatro palabras y 42 caracteres en nodos; tres palabras y 30 caracteres en aristas. El modelo recibe estas pautas solamente para Cytoscape, no para el modo texto. Si genera una etiqueta larga (dentro del límite original de 240), se abrevia con puntos suspensivos y se antepone la expresión original a la ficha; la ficha normalizada se acota a 2000 caracteres y la salida original completa permanece en `raw`. No se hace una segunda generación ni se pretende que el recorte automático sea una nueva determinación filosófica.
++- `parentId` identifica una jerarquía de exploración, no una relación filosófica. Los hijos están ocultos inicialmente; se rechazan ciclos, padres inexistentes, aristas huérfanas e identidades duplicadas. El contrato no admite estilos, HTML ni acciones arbitrarias del modelo.
++- Seleccionar un nodo o arista en Cytoscape o en el selector de elementos visibles abre su ficha. Si un nodo tiene hijos, se ofrece un botón de expansión/colapso; también hay controles para expandir y colapsar todo. Se actualizan visibilidad y disposición del grafo; las aristas se muestran cuando ambos extremos son visibles. Colapsar un padre restablece las expansiones de sus descendientes. No se altera el grafo exportado. Si falla la biblioteca de dibujo, las fichas y el JSON siguen disponibles.
++- Los grafos son propuestas del modelo, no consultas al catálogo ni evidencia verificada. Los resultados anteriores se conservan como texto/JSON en el banco; solo el último grafo válido se dibuja, como en 22.1a.
++
++## Bibliografía secundaria
++
++Se reutiliza `DIGITAL_BIBLIOGRAPHY` de `src/llm/paseoBibliography.js`, sin duplicar enlaces o textos: Gómez-Lobo, Blair, Berti y Bodéüs (cuatro fragmentos, tres documentos). El panel incluye sus enlaces de Google Docs y un selector opcional (activado por defecto en la interfaz, desactivado si una petición API antigua no incluye el campo). Al activarlo se envían los fragmentos curados, su orientación editorial y enlaces al proveedor seleccionado. La instrucción pide usar solo lo pertinente y no atribuir tesis generales a partir de fragmentos. No se abre Google Docs ni se obtiene automáticamente texto completo, no se añaden credenciales ni se cambian permisos de compartición. Se pueden pegar extractos adicionales en el contexto editable. En la futura etapa de investigación, diseñar un acceso de lectura autorizado para documentos completos y selección de pasajes antes del tagueo definitivo. La bibliografía está separada de la instrucción editable y su selección forma parte de la identidad de la conversación.
++
++## Continuidad
++
++Se habilitan dos repreguntas sucesivas en la misma conversación (tres generaciones como máximo por cadena), en texto, JSON y Cytoscape. Después de una respuesta válida la interfaz selecciona continuar por defecto, si quedan repreguntas, pero permite iniciar una nueva prueba. Se preserva modelo, función, formato, contexto, bibliografía y parámetros; cambiar esos elementos obliga a iniciar otra conversación. El backend comprueba la identidad del antecedente y el límite de profundidad. Como antes, un antecedente inválido, truncado, expirado o de otra sesión no se reutiliza; se mantiene el límite de 36000 caracteres del historial. Cada generación consume un cupo y puede tener costo de API. Expandir/colapsar fichas no consume cupos. No se archivan los experimentos automáticamente.
++
++## Protocolo de prueba manual
++
++1. Generar con Sol un grafo sobre la felicidad, comprobando etiquetas cortas y fichas de nodos/aristas.
++2. Pedir un grafo con dos niveles de subnodos y comprobar que solo se ven las raíces inicialmente. Expandir, seleccionar fichas, colapsar, expandir todo y restaurar.
++3. Revisar el JSON y la salida original exportada; verificar que una abreviación no borra el sentido de la etiqueta original.
++4. Hacer dos repreguntas, por ejemplo pedir agregar `érgon` y después distinguir `érgon` de `enérgeia`. Comprobar antecedentes 1 y 2 y el aviso de final de conversación. Repetir en texto o JSON. Confirmar que se puede iniciar una prueba independiente.
++5. Abrir los enlaces de bibliografía desde el navegador; generar con materiales activados y desactivados. No se presupone acceso del modelo al documento completo.
++6. Verificar Sol directo, tamaño de letra, cupos y comportamiento habitual de Paseos.
++
++## Tareas reservadas para la revisión y etapas siguientes
++
++- 22.1b: acceso investigador a grafos reales, nodos, aristas, textos y fichas; comparar con el modo libre. No confundir identidades inventadas por el modelo con identidades del catálogo.
++- 22.2: reutilizar este patrón de exploración para subnodos de FAQ y fichas editoriales compactas, sin trasladar directamente las propuestas experimentales al repertorio aprobado.
++- Bibliografía: acceso autorizado a documentos de Google Docs, selección contextual de fragmentos y posterior tagueo; Sol debe seleccionar solo comentaristas que aporten a la pregunta, incluso ninguno. Revisar también el cierre general de Paseos, que no se modifica aquí.
++- Etapa de agentes: diseñar una herramienta de consulta de MariaDB de solo lectura y alcance explícito, con credenciales restringidas en el servidor, operaciones parametrizadas y permitidas (inventario del esquema editorial, buscar conceptos, unidades/subunidades, fichas y pasajes), límites de filas y tiempo, y trazabilidad. No exponer SQL libre, credenciales ni tablas de preguntas privadas; no permitir escritura directa. Agregar o corregir relaciones será una propuesta revisable. Integración posterior con consulta de grafos y orquestador; no se implementan agentes en este incremento.
++
++## Validación y alcance
++
++31 pruebas unitarias superadas (10 nuevas y 21 anteriores; se ajustó una expectativa antigua que prohibía repreguntas JSON). Proveedores y sesiones simulados. Los cuatro archivos originales modificados se reconstruyeron de los parches previos y se cotejaron mediante los SHA de Git devueltos por GitHub para el commit 471fc6d. Se reconstruyeron los adaptadores necesarios y la bibliografía a partir de los archivos consultados. Se verifica aplicación y reversión sobre esta base parcial, no sobre un clon completo. Pendiente validar la interfaz real, Cytoscape, Express, proveedores y el resto de la suite. No se ha modificado GitHub. No se reevalúan las respuestas de Sol: su texto y JSON no acompañaban las observaciones en el mensaje recibido.
+diff --git a/public/js/lab/botGraphExploration.js b/public/js/lab/botGraphExploration.js
+new file mode 100644
+index 0000000..01fa705
+--- /dev/null
++++ b/public/js/lab/botGraphExploration.js
+@@ -0,0 +1,14 @@
++import {validateBotGraph} from './botLabContract.js';
++// Estado de navegación local: no modifica las propuestas ni realiza llamadas a IA.
++export function createBotGraphExploration(graph){
++ const {elements}=validateBotGraph(graph),nodes=new Map(),children=new Map(),edges=[],expanded=new Set();
++ for(const {data:d} of elements){if(d.source!==undefined)edges.push(d);else{nodes.set(d.id,d);if(d.parentId){if(!children.has(d.parentId))children.set(d.parentId,[]);children.get(d.parentId).push(d.id);}}}
++ function visible(id){let node=nodes.get(id);if(!node)return false;while(node.parentId){if(!expanded.has(node.parentId))return false;node=nodes.get(node.parentId);}return true;}
++ function collapse(id){expanded.delete(id);for(const child of children.get(id)||[])collapse(child);}
++ return {elements,nodes,edges,children,expanded,visible,
++  isVisibleElement(id){const node=nodes.get(id);if(node)return visible(id);const e=edges.find(e=>e.id===id);return !!e&&visible(e.source)&&visible(e.target);},
++  toggle(id){if(!visible(id)||!children.has(id))return false;if(expanded.has(id))collapse(id);else expanded.add(id);return true;},
++  reset(){expanded.clear();},
++  expandAll(){for(const id of children.keys())expanded.add(id);}
++ };
++}
+diff --git a/public/js/lab/botLabContract.js b/public/js/lab/botLabContract.js
+index 807ba4c..8616598 100644
+--- a/public/js/lab/botLabContract.js
++++ b/public/js/lab/botLabContract.js
+@@ -4,6 +4,7 @@ export const BOT_CONTEXTS=Object.freeze({
+  maestro:'Sos un interlocutor filosófico que acompaña al lector en el estudio de Aristóteles. Dialogá con naturalidad, libertad explicativa y rigor filosófico. Atendé a sus preguntas y repreguntas. Fundamentá tus explicaciones con citas textuales de la Ética cuando dispongas de los textos; no inventes citas ni atribuciones.',
+  investigador:'Investigá la cuestión propuesta. Distinguí el texto de Aristóteles, la interpretación editorial y las hipótesis. Identificá conceptos, relaciones y fuentes pertinentes. No afirmes haber consultado grafos o documentos que no recibiste.'
+ });
++export const BOT_MAX_FOLLOWUPS=2;
+ export const BOT_FORMATS=Object.freeze(['texto','json','cytoscape']);
+ export const BOT_LENGTHS=Object.freeze({libre:'Elegí libremente la extensión.',breve:'Preferí una respuesta breve.',media:'Desarrollá una respuesta de extensión media.',larga:'Desarrollá la cuestión con amplitud.'});
+ const bad=message=>{throw Object.assign(new Error(message),{status:400});};
+@@ -12,30 +13,45 @@ const own=(o,k)=>Object.hasOwn(o,k);
+ const str=(s,n)=>typeof s==='string'&&s.length<=n;
+ export function validateBotRequest(body){
+  const required=['requestId','profile','role','format','length','context','prompt'];
+- const optional=['temperature','reasoningEffort','maxTokens','previousId'];
++ const optional=['temperature','reasoningEffort','maxTokens','previousId','bibliography'];
+  if(!object(body)||required.some(k=>!own(body,k))||Object.keys(body).some(k=>!required.includes(k)&&!optional.includes(k)))bad('Configuración de bot inválida.');
+  if(!str(body.requestId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.requestId)||!str(body.profile,80)||! /^[a-z0-9_-]+$/.test(body.profile)||!own(BOT_CONTEXTS,body.role)||!BOT_FORMATS.includes(body.format)||!own(BOT_LENGTHS,body.length)||!str(body.context,12000)||!str(body.prompt,12000)||!body.prompt.trim())bad('Revisá el perfil, la función, el formato y la longitud del prompt/contexto.');
+  if(own(body,'temperature')&&(!Number.isFinite(body.temperature)||body.temperature<0||body.temperature>2))bad('Temperatura fuera del rango 0–2.');
+  if(own(body,'reasoningEffort')&&!['none','low','medium','high','xhigh','max'].includes(body.reasoningEffort))bad('Esfuerzo de razonamiento inválido.');
+  if(own(body,'maxTokens')&&(!Number.isSafeInteger(body.maxTokens)||body.maxTokens<1))bad('Límite de tokens inválido.');
+- if(own(body,'previousId')&&(!str(body.previousId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.previousId)||body.previousId===body.requestId||body.format!=='texto'))bad('Antecedente de conversación inválido.');
++ if(own(body,'previousId')&&(!str(body.previousId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.previousId)||body.previousId===body.requestId))bad('Antecedente de conversación inválido.');
++ if(own(body,'bibliography')&&typeof body.bibliography!=='boolean')bad('Selección de bibliografía inválida.');
+  return {...body,prompt:body.prompt.trim()};
+ }
+-// Solo datos Cytoscape, sin estilos, HTML, posiciones, selectores ni acciones del modelo.
++// Etiquetas concisas; una abreviación de seguridad nunca sustituye el sentido original.
++export function compactBotLabel(label,edge=false){
++ const clean=label.trim().replace(/\s+/gu,' '),max=edge?30:42,words=edge?3:4;
++ if(Array.from(clean).length<=max&&clean.split(' ').length<=words)return {label:clean};
++ const cut=Array.from(clean.split(' ').slice(0,words).join(' ')).slice(0,max-1).join('').trimEnd();
++ return {label:cut+'…',original:clean};
++}
++// parentId expresa jerarquía de exploración, no una arista filosófica ni un padre compuesto de Cytoscape.
+ export function validateBotGraph(value){
+  if(!object(value)||Object.keys(value).join(',')!=='elements'||!Array.isArray(value.elements)||value.elements.length>150)bad('El grafo requiere {"elements":[...]} (máximo 150 elementos).');
+- const ids=new Set(),nodes=new Set(),edges=[];
++ const ids=new Set(),nodes=new Map(),edges=[];
+  const elements=value.elements.map(el=>{
+   if(!object(el)||Object.keys(el).join(',')!=='data'||!object(el.data))bad('Elemento de grafo inválido.');
+   const d=el.data,edge=own(d,'source')||own(d,'target');
+-  const keys=Object.keys(d).sort().join(',');
+-  if(keys!==(edge?'id,label,source,target':'id,label')||!str(d.id,80)||! /^[A-Za-z0-9_:.-]+$/.test(d.id)||['__proto__','constructor','prototype'].includes(d.id)||ids.has(d.id)||!str(d.label,240)||!d.label.trim())bad('Identidad, etiqueta o campos del grafo inválidos.');
++  const allowed=edge?['id','label','source','target','ficha']:['id','label','parentId','ficha'];
++  if(Object.keys(d).some(k=>!allowed.includes(k))||!str(d.id,80)||! /^[A-Za-z0-9_:.-]+$/.test(d.id)||['__proto__','constructor','prototype'].includes(d.id)||ids.has(d.id)||!str(d.label,240)||!d.label.trim()||(own(d,'ficha')&&(!str(d.ficha,2000)||!d.ficha.trim())))bad('Identidad, etiqueta o campos del grafo inválidos.');
++  if(own(d,'parentId')&&(!str(d.parentId,80)||!d.parentId||d.parentId===d.id))bad('Padre de exploración inválido.');
+   ids.add(d.id);
+-  if(edge){if(!str(d.source,80)||!str(d.target,80))bad('Extremos de arista inválidos.');edges.push(d);}
+-  else nodes.add(d.id);
+-  return {data:edge?{id:d.id,label:d.label,source:d.source,target:d.target}:{id:d.id,label:d.label}};
++  const short=compactBotLabel(d.label,edge),ficha=short.original?[short.original,d.ficha].filter(Boolean).join('\n\n').slice(0,2000):d.ficha;
++  const data={id:d.id,label:short.label,...(ficha?{ficha}:{}),...(own(d,'parentId')?{parentId:d.parentId}:{})};
++  if(edge){if(!str(d.source,80)||!str(d.target,80))bad('Extremos de arista inválidos.');Object.assign(data,{source:d.source,target:d.target});edges.push(data);}
++  else nodes.set(d.id,data);
++  return {data};
+  });
+  if(!nodes.size||nodes.size>50||edges.length>100||edges.some(d=>!nodes.has(d.source)||!nodes.has(d.target)))bad('El grafo debe tener 1–50 nodos y hasta 100 aristas con extremos existentes.');
++ for(const node of nodes.values()){
++  const seen=new Set([node.id]);let parent=node.parentId;
++  while(parent!==undefined){if(!nodes.has(parent)||seen.has(parent))bad('Jerarquía de exploración cíclica o con padre inexistente.');seen.add(parent);parent=nodes.get(parent).parentId;}
++ }
+  return {elements};
+ }
+ export function parseBotOutput(format,raw,incomplete=false){
+diff --git a/public/js/views/labBotsView.js b/public/js/views/labBotsView.js
+index 0488edd..a9a3fb9 100644
+--- a/public/js/views/labBotsView.js
++++ b/public/js/views/labBotsView.js
+@@ -1,4 +1,5 @@
+-import {BOT_LAB_VERSION,BOT_CONTEXTS,validateBotGraph} from '../lab/botLabContract.js';
++import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_MAX_FOLLOWUPS} from '../lab/botLabContract.js';
++import {createBotGraphExploration} from '../lab/botGraphExploration.js';
+ import {cargarCytoscape} from '../lab/cytoscapeLoader.js';
+ import {renderLLMMarkdown} from '../lab/llmMarkdown.js';
+ import {copyJSON,downloadJSON} from '../lab/session.js';
+@@ -8,8 +9,8 @@ import {BOT_FONT_FAMILY,BOT_FONT_MIN,BOT_FONT_MAX,BOT_FONT_DEFAULT,readBotFontSi
+ export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytoscape}={}){
+  const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
+  el.innerHTML=`<style>
+- .bot-lab{font-family:var(--bot-font-family);font-size:var(--bot-font-size,16px);line-height:1.55}.bot-lab :is(h1,h2,h3,h4,p,label,summary,button,select,input,textarea,pre,code){font-family:inherit}.bot-lab :is(p,label,summary,button,select,input,textarea,pre,code){font-size:1em}.bot-lab h1{font-size:1.65em}.bot-lab h2{font-size:1.3em}.bot-lab h3{font-size:1.1em}.bot-lab .hint{font-size:.86em}.bot-lab .bot-type-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}.bot-lab .bot-type-tools input{width:clamp(100px,20vw,200px);accent-color:#6486aa}.bot-lab .bot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.bot-lab label{display:grid;gap:.35rem}.bot-lab textarea,.bot-lab select,.bot-lab input{width:100%;box-sizing:border-box;font:inherit}.bot-lab textarea{resize:vertical}.bot-lab [hidden]{display:none!important}.bot-lab .bot-output{overflow-wrap:anywhere}.bot-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto}.bot-lab .bot-graph{height:340px;border:1px solid #8886;border-radius:8px;background:#fff}.bot-lab .bot-results{display:grid;gap:1rem}.bot-lab .bot-previous{opacity:.85}.bot-lab .bot-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}.bot-lab details{margin:.6rem 0}
+- </style><main class="lab__inner bot-lab"><header class="lab-exp__header"><p class="hint">Laboratorio · N1-U.22.1a.1</p><h1>Banco de bots</h1><p>Ensayá distintas funciones y configuraciones. Una solicitud, una generación; sin agentes ni consultas automáticas al grafo.</p><div class="bot-type-tools" role="group" aria-label="Tamaño de letra"><label for="bot-font-size">Tamaño de letra</label><button type="button" class="lab-btn lab-btn--ghost" data-font-down aria-label="Reducir tamaño de letra">A−</button><input id="bot-font-size" data-font-size type="range" min="${BOT_FONT_MIN}" max="${BOT_FONT_MAX}" step="1"><button type="button" class="lab-btn lab-btn--ghost" data-font-up aria-label="Aumentar tamaño de letra">A+</button><output data-font-value for="bot-font-size"></output><button type="button" class="lab-btn lab-btn--ghost" data-font-reset>Restaurar</button></div></header>
++ .bot-lab{font-family:var(--bot-font-family);font-size:var(--bot-font-size,16px);line-height:1.55}.bot-lab :is(h1,h2,h3,h4,p,label,summary,button,select,input,textarea,pre,code){font-family:inherit}.bot-lab :is(p,label,summary,button,select,input,textarea,pre,code){font-size:1em}.bot-lab h1{font-size:1.65em}.bot-lab h2{font-size:1.3em}.bot-lab h3{font-size:1.1em}.bot-lab .hint{font-size:.86em}.bot-lab .bot-type-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}.bot-lab .bot-type-tools input{width:clamp(100px,20vw,200px);accent-color:#6486aa}.bot-lab .bot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem}.bot-lab label{display:grid;gap:.35rem}.bot-lab textarea,.bot-lab select,.bot-lab input{width:100%;box-sizing:border-box;font:inherit}.bot-lab textarea{resize:vertical}.bot-lab [hidden]{display:none!important}.bot-lab .bot-output{overflow-wrap:anywhere}.bot-lab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto}.bot-lab .bot-graph{height:440px;border:1px solid #8886;border-radius:8px;background:#fff}.bot-lab .bot-results{display:grid;gap:1rem}.bot-lab .bot-previous{opacity:.85}.bot-lab .bot-tools{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}.bot-lab details{margin:.6rem 0}
++ </style><main class="lab__inner bot-lab"><header class="lab-exp__header"><p class="hint">Laboratorio · N1-U.22.1a.2</p><h1>Banco de bots</h1><p>Ensayá distintas funciones y configuraciones. Una solicitud, una generación; sin agentes ni consultas automáticas al grafo.</p><div class="bot-type-tools" role="group" aria-label="Tamaño de letra"><label for="bot-font-size">Tamaño de letra</label><button type="button" class="lab-btn lab-btn--ghost" data-font-down aria-label="Reducir tamaño de letra">A−</button><input id="bot-font-size" data-font-size type="range" min="${BOT_FONT_MIN}" max="${BOT_FONT_MAX}" step="1"><button type="button" class="lab-btn lab-btn--ghost" data-font-up aria-label="Aumentar tamaño de letra">A+</button><output data-font-value for="bot-font-size"></output><button type="button" class="lab-btn lab-btn--ghost" data-font-reset>Restaurar</button></div></header>
+  <form class="lab-card" data-form><div class="bot-fields">
+  <label>Modelo y proveedor<select name="profile" required disabled></select></label>
+  <label>Función<select name="role"><option value="maestro">Maestro · interlocución</option><option value="investigador">Investigador · análisis</option></select></label>
+@@ -20,8 +21,9 @@ export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytos
+  <label>Máximo de tokens de salida<input name="maxTokens" type="number" min="1" step="1" required disabled></label>
+  </div><p class="hint" data-params></p>
+  <details><summary>Contexto predeterminado del bot · editable</summary><label>Instrucciones del bot y materiales opcionales<textarea name="context" rows="7" maxlength="12000"></textarea></label><button class="lab-btn lab-btn--ghost" type="button" data-reset>Restaurar contexto de esta función</button></details>
++ <details><summary>Bibliografía digitalizada de Ágora</summary><label style="display:flex;align-items:center;gap:.5rem"><input style="width:auto" type="checkbox" name="bibliography" checked>Incluir enlaces y fragmentos curados en la solicitud</label><p class="hint">El bot recibe solo los fragmentos registrados y sus enlaces. No puede abrir documentos privados ni consultar el texto completo en esta versión. Podés agregar extractos al contexto editable.</p><ul data-bibliography></ul></details>
+  <label>Prompt libre<textarea name="prompt" rows="6" required maxlength="12000" placeholder="¿Qué diferencia hay entre érgon y enérgeia?"></textarea></label>
+- <label data-history hidden>Continuidad<select name="continuity"><option value="new">Nueva conversación / prueba independiente</option><option value="continue">Continuar última conversación de texto</option></select></label>
++ <label data-history hidden>Continuidad<select name="continuity"><option value="new">Nueva conversación / prueba independiente</option><option value="continue">Continuar última conversación (hasta dos repreguntas)</option></select><span class="hint" data-followups></span></label>
+  <p class="hint">El prompt, el contexto y los antecedentes seleccionados se envían al proveedor elegido. No se archivan en MariaDB desde este banco. Las citas y relaciones generadas no están verificadas contra Ágora. Puede generar cargos de API.</p>
+  <div class="bot-tools"><button type="submit" class="lab-btn" data-run disabled>Generar</button><button type="button" class="lab-btn lab-btn--ghost" data-clear>Limpiar resultados</button></div><p role="status" aria-live="polite" data-status>Consultando perfiles habilitados…</p></form>
+  <section class="lab-card"><h2>Resultados</h2><p class="hint">Últimas tres pruebas de esta vista. Exportá las que quieras conservar.</p><div class="bot-results" data-results></div></section></main>`;
+@@ -36,12 +38,12 @@ export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytos
+  const controller=new AbortController();
+  const current=()=>profiles.find(p=>p.id===f.profile.value);
+  const say=s=>{status.textContent=s;};
+- function sync(){const p=current();run.disabled=busy||!p||remaining===0;for(const input of form.querySelectorAll('input,select,textarea,button[data-reset],button[data-clear]'))input.disabled=busy||(!p&&['maxTokens','temperature','reasoningEffort'].includes(input.name))||(!profiles.length&&input.name==='profile');const temp=!!p?.temperatureSupported,eff=!!p?.efforts?.length;$('[data-temp]').hidden=!temp;f.temperature.disabled=busy||!temp;$('[data-effort]').hidden=!eff;f.reasoningEffort.disabled=busy||!eff;const canContinue=!!latest&&f.format.value==='texto'&&latest.response.status==='valid'&&latest.response.format==='texto'&&latest.request.profile===f.profile.value&&latest.request.role===f.role.value&&latest.request.length===f.length.value&&latest.request.context===f.context.value&&latest.request.maxTokens===Number(f.maxTokens.value)&&(!temp||latest.request.temperature===(f.temperature.value===''?undefined:Number(f.temperature.value)))&&(!eff||latest.request.reasoningEffort===f.reasoningEffort.value);$('[data-history]').hidden=!canContinue;f.continuity.disabled=busy||!canContinue;if(!canContinue)f.continuity.value='new';}
++ function sync(){const p=current();run.disabled=busy||!p||remaining===0;for(const input of form.querySelectorAll('input,select,textarea,button[data-reset],button[data-clear]'))input.disabled=busy||(!p&&['maxTokens','temperature','reasoningEffort'].includes(input.name))||(!profiles.length&&input.name==='profile');const temp=!!p?.temperatureSupported,eff=!!p?.efforts?.length;$('[data-temp]').hidden=!temp;f.temperature.disabled=busy||!temp;$('[data-effort]').hidden=!eff;f.reasoningEffort.disabled=busy||!eff;const canContinue=!!latest&&latest.response.status==='valid'&&latest.response.historyTurns<BOT_MAX_FOLLOWUPS&&latest.response.format===f.format.value&&latest.request.bibliography===f.bibliography.checked&&latest.request.profile===f.profile.value&&latest.request.role===f.role.value&&latest.request.length===f.length.value&&latest.request.context===f.context.value&&latest.request.maxTokens===Number(f.maxTokens.value)&&(!temp||latest.request.temperature===(f.temperature.value===''?undefined:Number(f.temperature.value)))&&(!eff||latest.request.reasoningEffort===f.reasoningEffort.value);$('[data-history]').hidden=!latest;f.continuity.disabled=busy||!canContinue;$('[data-followups]').textContent=canContinue?`${BOT_MAX_FOLLOWUPS-latest.response.historyTurns} repreguntas disponibles (cada una consume un cupo).`:latest?.response.historyTurns>=BOT_MAX_FOLLOWUPS?'Dos repreguntas completadas; la próxima solicitud inicia una prueba nueva.':'No se puede continuar con esta configuración o salida.';if(!canContinue)f.continuity.value='new';}
+  function params(){const p=current();if(!p){sync();return;}f.maxTokens.max=p.maxTokens;f.maxTokens.value=p.maxTokens;f.temperature.value=p.temperature??'';f.reasoningEffort.replaceChildren(...p.efforts.map(e=>new Option(e,e)));if(p.efforts.includes(p.reasoningEffort))f.reasoningEffort.value=p.reasoningEffort;$('[data-params]').textContent=`Máximo configurado: ${p.maxTokens} tokens · ${p.temperatureSupported?'temperatura editable':'temperatura no admitida por el adaptador'}${p.efforts.length?' · esfuerzo editable':''}. En modelos de razonamiento, el límite puede incluir tokens internos. La extensión es orientativa.`;sync();}
+  function changed(){f.continuity.value='new';sync();}
+  f.profile.addEventListener('change',()=>{params();changed();});
+  f.role.addEventListener('change',()=>{drafts[role]=f.context.value;role=f.role.value;f.context.value=drafts[role];changed();});
+- for(const field of [f.format,f.length,f.temperature,f.maxTokens,f.reasoningEffort,f.context])field.addEventListener('input',changed);
++ for(const field of [f.format,f.length,f.temperature,f.maxTokens,f.reasoningEffort,f.context,f.bibliography])field.addEventListener('input',changed);
+  $('[data-reset]').addEventListener('click',()=>{f.context.value=defaults[role];drafts[role]=defaults[role];changed();});
+  $('[data-clear]').addEventListener('click',()=>{records=[];latest=null;f.continuity.value='new';render();sync();});
+  const number=x=>Number.isFinite(x)?String(x):'—';
+@@ -53,13 +55,21 @@ export function createLabBotsView({fetchImpl=globalThis.fetch,loadCy=cargarCytos
+    if(b.format==='texto'&&b.status==='valid'){const d=document.createElement('div');d.innerHTML=renderLLMMarkdown(b.raw);content.append(d);}else{
+     const pre=document.createElement('pre');pre.textContent=b.status==='valid'?JSON.stringify(b.value,null,2):b.raw;
+     if(b.format==='cytoscape'&&b.status==='valid'&&!i){const graph=document.createElement('div');graph.className='bot-graph';graph.setAttribute('aria-label','Grafo experimental no verificado');const note=document.createElement('p');note.className='hint';note.textContent='Grafo propuesto por el modelo, no verificado contra el catálogo.';content.append(note,graph);const details=document.createElement('details');details.innerHTML='<summary>Datos JSON del grafo</summary>';details.append(pre);content.append(details);
+-     loadCy().then(factory=>{if(!alive||!graph.isConnected)return;const value=validateBotGraph(b.value);cy=factory({container:graph,elements:value.elements,layout:{name:'breadthfirst',directed:true,padding:20},style:[{selector:'node',style:{label:'data(label)','background-color':'#6486aa',color:'#172532',...botGraphTypography(fontSize).node,'text-wrap':'wrap','text-valign':'bottom'}},{selector:'edge',style:{label:'data(label)',...botGraphTypography(fontSize).edge,'line-color':'#82909a','target-arrow-color':'#82909a','target-arrow-shape':'triangle','curve-style':'bezier','text-wrap':'wrap'}}]});}).catch(()=>{if(graph.isConnected){graph.textContent='No se pudo dibujar el grafo. Los datos JSON siguen disponibles.';details.open=true;}});
++     const exploration=createBotGraphExploration(b.value),tools=document.createElement('div'),inspect=document.createElement('section');tools.className='bot-tools';
++     tools.innerHTML='<button type="button" class="lab-btn lab-btn--ghost" data-expand-all>Expandir todo</button><button type="button" class="lab-btn lab-btn--ghost" data-collapse-all>Colapsar todo</button>';
++     inspect.className='lab-panel';inspect.innerHTML='<h4>Ficha del grafo</h4><label>Elemento visible<select data-element></select></label><p data-ficha style="white-space:pre-wrap"></p><button type="button" class="lab-btn lab-btn--ghost" data-toggle hidden></button>';
++     content.insertBefore(tools,graph);content.insertBefore(inspect,details);
++     const select=inspect.querySelector('[data-element]'),ficha=inspect.querySelector('[data-ficha]'),toggle=inspect.querySelector('[data-toggle]');let localCy=null;
++     function showFicha(){const id=select.value,d=exploration.nodes.get(id)||exploration.edges.find(e=>e.id===id);ficha.textContent=d?.ficha||'Sin ficha adicional.';const count=exploration.children.get(id)?.length||0;toggle.hidden=!count;toggle.textContent=exploration.expanded.has(id)?`Colapsar subnodos (${count})`:`Expandir subnodos (${count})`;}
++     function refresh(preferred=select.value){const visible=exploration.elements.filter(({data:d})=>exploration.isVisibleElement(d.id));select.replaceChildren(...visible.map(({data:d})=>new Option((d.source!==undefined?'Arista · ':'Nodo · ')+d.label+(exploration.children.has(d.id)?` (${exploration.children.get(d.id).length} subnodos)`:''),d.id)));if(visible.some(({data:d})=>d.id===preferred))select.value=preferred;showFicha();if(localCy){localCy.batch(()=>{localCy.elements().forEach(e=>e.style('display',exploration.isVisibleElement(e.id())?'element':'none'));localCy.nodes().forEach(n=>{if(exploration.children.has(n.id()))n.style('label',n.data('label')+(exploration.expanded.has(n.id())?' ⊖':' ⊕'));});});localCy.elements(':visible').layout({name:'breadthfirst',directed:true,padding:20,fit:true}).run();}}
++     select.addEventListener('change',showFicha);toggle.onclick=()=>{if(exploration.toggle(select.value))refresh();};tools.querySelector('[data-expand-all]').onclick=()=>{exploration.expandAll();refresh();};tools.querySelector('[data-collapse-all]').onclick=()=>{exploration.reset();refresh();};refresh();
++     loadCy().then(factory=>{if(!alive||!graph.isConnected)return;localCy=cy=factory({container:graph,elements:exploration.elements,layout:{name:'preset'},style:[{selector:'node',style:{label:'data(label)','background-color':'#6486aa',color:'#172532',...botGraphTypography(fontSize).node,'text-wrap':'wrap','text-valign':'bottom'}},{selector:'edge',style:{label:'data(label)',...botGraphTypography(fontSize).edge,'line-color':'#82909a','target-arrow-color':'#82909a','target-arrow-shape':'triangle','curve-style':'bezier','text-wrap':'wrap'}}]});localCy.on('tap','node, edge',e=>{if(exploration.isVisibleElement(e.target.id())){select.value=e.target.id();showFicha();}});refresh();}).catch(()=>{if(graph.isConnected){graph.textContent='No se pudo dibujar el grafo. La lista de fichas y los datos JSON siguen disponibles.';details.open=true;}});
+     }else content.append(pre);
+    }
+    a.querySelector('[data-copy]').onclick=()=>copyJSON(record).then(()=>say('Prueba copiada.')).catch(e=>say(e.message));a.querySelector('[data-export]').onclick=()=>downloadJSON(record,'agora-bot-'+b.requestId+'.json');results.append(a);
+   });
+  }
+- async function init(){try{const r=await fetchImpl('/api/llm/bots',{credentials:'same-origin',signal:controller.signal});const b=await r.json();if(!r.ok)throw Error(b.error||`HTTP ${r.status}`);if(b.schema!==BOT_LAB_VERSION||!Array.isArray(b.profiles))throw Error('Versión del banco incompatible.');if(!alive)return;profiles=b.profiles;defaults={...BOT_CONTEXTS,...b.contexts};drafts={...defaults};f.context.value=defaults[role];f.profile.replaceChildren(new Option('Elegí un perfil',''),...profiles.map(p=>new Option(`${p.label} · ${p.model}`,p.id)));if(profiles.some(p=>p.id===b.defaultProfile))f.profile.value=b.defaultProfile;else f.profile.value='';remaining=b.remaining;params();say(profiles.length?`Generaciones disponibles: ${remaining??'—'}.`:'No hay perfiles de proveedor habilitados.');}catch(e){if(alive)say(e.message);}finally{if(alive)sync();}}
+- form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!current()||remaining===0)return;const p=current();const request={requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),profile:p.id,role:f.role.value,format:f.format.value,length:f.length.value,context:f.context.value,prompt:f.prompt.value,maxTokens:Number(f.maxTokens.value),...(p.temperatureSupported&&f.temperature.value!==''?{temperature:Number(f.temperature.value)}:{}),...(p.efforts.length?{reasoningEffort:f.reasoningEffort.value}:{}),...(f.continuity.value==='continue'&&latest?{previousId:latest.response.requestId}:{})};busy=true;sync();say('Generando con '+p.label+'…');try{const r=await fetchImpl('/api/llm/bots',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});const b=await r.json();if(!alive)return;if(Number.isInteger(b.remaining))remaining=b.remaining;if(!r.ok)throw Error(b.error||`HTTP ${r.status}`);if(b.schema!==BOT_LAB_VERSION||b.requestId!==request.requestId)throw Error('Respuesta experimental incompatible.');latest={request,response:b};records.unshift(latest);records=records.slice(0,3);f.continuity.value='new';render();say(`Generación finalizada. Cupo restante: ${remaining??'—'}.`);}catch(e){if(alive)say(e.message);}finally{busy=false;if(alive)sync();}});
++ async function init(){try{const r=await fetchImpl('/api/llm/bots',{credentials:'same-origin',signal:controller.signal});const b=await r.json();if(!r.ok)throw Error(b.error||`HTTP ${r.status}`);if(b.schema!==BOT_LAB_VERSION||!Array.isArray(b.profiles))throw Error('Versión del banco incompatible.');if(!alive)return;profiles=b.profiles;const bibliographyList=$('[data-bibliography]');for(const d of b.bibliography||[]){if(!/^https:\/\/docs\.google\.com\/document\/d\/[A-Za-z0-9_-]+\/edit\?tab=[A-Za-z0-9_.-]+$/.test(d.url))continue;const li=document.createElement('li'),a=document.createElement('a');a.href=d.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=d.section+' · '+d.title;li.append(a);bibliographyList.append(li);}defaults={...BOT_CONTEXTS,...b.contexts};drafts={...defaults};f.context.value=defaults[role];f.profile.replaceChildren(new Option('Elegí un perfil',''),...profiles.map(p=>new Option(`${p.label} · ${p.model}`,p.id)));if(profiles.some(p=>p.id===b.defaultProfile))f.profile.value=b.defaultProfile;else f.profile.value='';remaining=b.remaining;params();say(profiles.length?`Generaciones disponibles: ${remaining??'—'}.`:'No hay perfiles de proveedor habilitados.');}catch(e){if(alive)say(e.message);}finally{if(alive)sync();}}
++ form.addEventListener('submit',async event=>{event.preventDefault();if(busy||!current()||remaining===0)return;const p=current();const request={requestId:Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),profile:p.id,role:f.role.value,format:f.format.value,length:f.length.value,context:f.context.value,prompt:f.prompt.value,bibliography:f.bibliography.checked,maxTokens:Number(f.maxTokens.value),...(p.temperatureSupported&&f.temperature.value!==''?{temperature:Number(f.temperature.value)}:{}),...(p.efforts.length?{reasoningEffort:f.reasoningEffort.value}:{}),...(f.continuity.value==='continue'&&latest?{previousId:latest.response.requestId}:{})};busy=true;sync();say('Generando con '+p.label+'…');try{const r=await fetchImpl('/api/llm/bots',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});const b=await r.json();if(!alive)return;if(Number.isInteger(b.remaining))remaining=b.remaining;if(!r.ok)throw Error(b.error||`HTTP ${r.status}`);if(b.schema!==BOT_LAB_VERSION||b.requestId!==request.requestId)throw Error('Respuesta experimental incompatible.');latest={request,response:b};records.unshift(latest);records=records.slice(0,3);f.continuity.value=b.status==='valid'&&b.historyTurns<BOT_MAX_FOLLOWUPS?'continue':'new';render();say(`Generación finalizada. Cupo restante: ${remaining??'—'}.`);}catch(e){if(alive)say(e.message);}finally{busy=false;if(alive)sync();}});
+  f.context.value=defaults[role];render();sync();init();return {el,destroy(){alive=false;controller.abort();cy?.destroy();}};
+ }
+diff --git a/public/scripts/check-n1u22.1a.2.mjs b/public/scripts/check-n1u22.1a.2.mjs
+new file mode 100644
+index 0000000..6a95733
+--- /dev/null
++++ b/public/scripts/check-n1u22.1a.2.mjs
+@@ -0,0 +1,20 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {validateBotGraph,compactBotLabel,validateBotRequest,parseBotOutput,BOT_MAX_FOLLOWUPS} from '../js/lab/botLabContract.js';
++import {createBotGraphExploration} from '../js/lab/botGraphExploration.js';
++import {botMessages,createBotLabHandlers} from '../../src/llm/botLab.js';
++import {DIGITAL_BIBLIOGRAPHY} from '../../src/llm/paseoBibliography.js';
++const n=(id,label,extra={})=>({data:{id,label,...extra}}),e=(id,source,target,label,extra={})=>({data:{id,source,target,label,...extra}});
++const graph={elements:[n('a','Felicidad',{ficha:'Actividad del alma según la virtud completa en una vida entera.'}),n('b','Actividad',{parentId:'a',ficha:'Ejercicio efectivo.'}),n('c','Razón',{parentId:'b'}),n('d','Vida entera'),e('r','a','b','consiste en',{ficha:'Determinación de la felicidad.'}),e('s','b','c','según'),e('t','a','d','en')]};
++const req=(over={})=>({requestId:'bot-test-01',profile:'openai-luna',role:'maestro',format:'cytoscape',length:'libre',context:'Contexto',prompt:'¿Qué es la felicidad?',...over});
++test('grafo jerárquico y fichas conservan las identidades',()=>assert.deepEqual(validateBotGraph(graph),graph));
++test('etiquetas demasiado largas conservan la expresión original en ficha y normalización idempotente',()=>{const long='Actividad del alma conforme a la razón y la virtud',rel='en su forma más alta concuerda con';const g=validateBotGraph({elements:[n('a',long,{ficha:'Explicación original'}),n('b','Virtud'),e('r','a','b',rel)]});assert.ok(g.elements[0].data.label.length<=42);assert.ok(g.elements[0].data.label.split(' ').length<=4);assert.ok(g.elements[2].data.label.split(' ').length<=3);assert.ok(g.elements[0].data.ficha.includes(long));assert.ok(g.elements[0].data.ficha.includes('Explicación original'));assert.ok(g.elements[2].data.ficha.includes(rel));assert.deepEqual(validateBotGraph(g),g);assert.equal(compactBotLabel('Virtud completa').label,'Virtud completa');});
++test('rechaza padres inexistentes, ciclos, padres de aristas y campos ejecutables',()=>{for(const elements of [[n('a','A',{parentId:'x'})],[n('a','A',{parentId:'b'}),n('b','B',{parentId:'a'})],[n('a','A',{parentId:'a'})],[n('a','A'),e('r','a','a','R',{parentId:'a'})],[n('a','A',{style:{}})],[n('a','A',{ficha:'x'.repeat(2001)})]])assert.throws(()=>validateBotGraph({elements}));});
++test('subnodos ocultos por defecto, expansión progresiva y aristas visibles solo con ambos extremos',()=>{const x=createBotGraphExploration(graph);assert.equal(x.visible('a'),true);assert.equal(x.visible('b'),false);assert.equal(x.visible('c'),false);assert.equal(x.isVisibleElement('r'),false);assert.equal(x.isVisibleElement('t'),true);assert.equal(x.toggle('b'),false);assert.equal(x.toggle('a'),true);assert.equal(x.visible('b'),true);assert.equal(x.visible('c'),false);assert.equal(x.isVisibleElement('r'),true);x.toggle('b');assert.equal(x.visible('c'),true);assert.equal(x.isVisibleElement('s'),true);x.toggle('a');assert.equal(x.visible('c'),false);x.toggle('a');assert.equal(x.visible('c'),false);assert.equal(graph.elements[1].data.parentId,'a');});
++test('expandir y colapsar todo no modifica las fichas',()=>{const x=createBotGraphExploration(graph);x.expandAll();assert.ok(graph.elements.every(({data:d})=>x.isVisibleElement(d.id)));x.reset();assert.equal(x.isVisibleElement('s'),false);assert.equal(x.nodes.get('b').ficha,'Ejercicio efectivo.');});
++test('contrato permite repreguntas en los tres formatos, rechaza bibliografía inválida',()=>{for(const format of ['texto','json','cytoscape'])assert.equal(validateBotRequest(req({format,previousId:'bot-test-00',bibliography:true})).previousId,'bot-test-00');assert.throws(()=>validateBotRequest(req({bibliography:'true'})));assert.throws(()=>validateBotRequest(req({previousId:'bot-test-01'})));});
++test('contexto gráfico explícito y materiales bibliográficos opcionales, sin fingir acceso a documentos',()=>{const a=botMessages(req({bibliography:true}))[0].content;assert.match(a,/parentId/);assert.match(a,/ficha/);assert.match(a,/no implican acceso ni lectura/);for(const d of Object.values(DIGITAL_BIBLIOGRAPHY)){assert.ok(a.includes(d.url));assert.ok(a.includes(JSON.stringify(d.excerpt).slice(1,-1)));}assert.ok(!botMessages(req({bibliography:false}))[0].content.includes('docs.google.com'));});
++function harness(reply){const s={used:0,turns:new Map()},calls=[];const p={id:'openai-luna',provider:'openai',label:'Luna',model:'luna',maxTokens:4000,timeoutMs:1000,reasoningEffort:'low',url:'https://example.test'};const handlers=createBotLabHandlers({sessions:{open:()=>s,summary:()=>({remaining:6-s.used}),reserve:()=>({status:'ok'}),finish:(_,id,r)=>{if(r)s.used++;}},providers:{defaultId:p.id,list:()=>[p],select:()=>p},providerEnv:{AGORA_BOT_LAB_ENABLED:'1'},allowedRequest:()=>true,requireRate:()=>{},json:(_,status,body)=>({status,body}),options:(p,m)=>({messages:m}),normalize:x=>x,fetchImpl:async(_,o)=>{calls.push(o.messages);return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:reply}}]})};}});return {calls,run:body=>handlers.botRun({body},{}),status:()=>handlers.botStatus({},{})};}
++test('dos repreguntas de grafo conservan contexto, tercera rechazada sin generar',async()=>{const h=harness(JSON.stringify(graph));const a=await h.run(req()),b=await h.run(req({requestId:'bot-test-02',previousId:'bot-test-01',prompt:'Agregá un subnodo'})),c=await h.run(req({requestId:'bot-test-03',previousId:'bot-test-02',prompt:'Precisá la ficha'}));assert.deepEqual([a,b,c].map(r=>r.status),[200,200,200]);assert.deepEqual([a,b,c].map(r=>r.body.historyTurns),[0,1,BOT_MAX_FOLLOWUPS]);assert.equal(h.calls[2].length,6);assert.equal((await h.run(req({requestId:'bot-test-04',previousId:'bot-test-03'}))).status,409);assert.equal(h.calls.length,3);});
++test('bibliografía cambia la configuración; los enlaces del repertorio se anuncian sin fragmentos ni credenciales',async()=>{const h=harness(JSON.stringify(graph));const status=h.status();assert.equal(status.body.bibliography.length,4);assert.ok(status.body.bibliography.every(d=>d.url.startsWith('https://docs.google.com/')&&!('excerpt' in d)));assert.equal((await h.run(req({bibliography:true}))).status,200);assert.equal((await h.run(req({requestId:'bot-test-02',previousId:'bot-test-01',bibliography:false}))).status,409);assert.equal(h.calls.length,1);});
++test('grafo cíclico sigue disponible como salida inválida, nunca se dibuja',()=>assert.equal(parseBotOutput('cytoscape',JSON.stringify({elements:[n('a','A',{parentId:'b'}),n('b','B',{parentId:'a'})]})).status,'invalid'));
+diff --git a/public/scripts/check-n1u22.1a.mjs b/public/scripts/check-n1u22.1a.mjs
+index d8edd20..2c0c1fc 100644
+--- a/public/scripts/check-n1u22.1a.mjs
++++ b/public/scripts/check-n1u22.1a.mjs
+@@ -15,7 +15,7 @@ function harness({enabled=true,limit=6,reply='Una explicación.',finish='stop',p
+  const h=createBotLabHandlers({sessions,providers,providerEnv:{AGORA_BOT_LAB_ENABLED:enabled?'1':'0'},allowedRequest:r=>!r.cross,requireRate:r=>{if(r.ratelimited)throw Object.assign(Error('rate'),{status:429});},json:(res,status,body)=>({status,body}),options:(profile,messages)=>({profile,messages}),normalize:x=>x,fetchImpl:async(url,options)=>{calls.push({url,...options});return {ok:providerStatus===200,status:providerStatus,json:async()=>({model:'reported',choices:[{finish_reason:finish,message:{content:reply}}],usage:{prompt_tokens:12,completion_tokens:23}})};}});
+  return {...h,calls,session,other,run:(body=req(),extras={})=>h.botRun({body,...extras},{})};
+ }
+-test('roles, formatos y contexto editable, sin parámetros arbitrarios',()=>{assert.equal(validateBotRequest(req({context:'mi contexto'})).context,'mi contexto');for(const x of [{url:'http://example.com'},{model:'otro'},{role:'constructor'},{format:'html'},{temperature:3},{maxTokens:0},{context:'x'.repeat(12001)},{previousId:'bot-test-01'},{format:'json',previousId:'bot-test-02'}])assert.throws(()=>validateBotRequest(req(x)));});
++test('roles, formatos y contexto editable, sin parámetros arbitrarios',()=>{assert.equal(validateBotRequest(req({context:'mi contexto'})).context,'mi contexto');for(const x of [{url:'http://example.com'},{model:'otro'},{role:'constructor'},{format:'html'},{temperature:3},{maxTokens:0},{context:'x'.repeat(12001)},{previousId:'bot-test-01'}])assert.throws(()=>validateBotRequest(req(x)));});
+ test('capacidad real del adaptador: OpenAI sin temperatura y Sol sin none',()=>{assert.equal(botProfileCapabilities(luna).temperatureSupported,false);assert.equal(botProfileCapabilities(dit).temperatureSupported,true);assert.throws(()=>resolveBotProfile(luna,req({temperature:.4})));assert.throws(()=>resolveBotProfile(sol,req({reasoningEffort:'none'})));assert.throws(()=>resolveBotProfile(luna,req({maxTokens:4001})));assert.equal(resolveBotProfile(dit,req({temperature:.8,maxTokens:1200})).temperature,.8);assert.equal(resolveBotProfile(luna,req({reasoningEffort:'medium'})).reasoningEffort,'medium');});
+ test('prompt libre separado del contexto; sin afirmación de acceso al grafo',()=>{const m=botMessages(req({context:'Contexto propio',format:'cytoscape'}));assert.match(m[0].content,/Contexto propio/);assert.match(m[0].content,/No tenés acceso autónomo/);assert.equal(m[1].content,'¿Qué es érgon?');});
+ test('grafo válido; rechaza estilos, aristas huérfanas, duplicados y exceso',()=>{assert.deepEqual(validateBotGraph(graph),graph);for(const v of [{...graph,style:[]},{elements:[{data:{id:'n1',label:'A'},style:{}}]},{elements:[{data:{id:'e',label:'R',source:'x',target:'y'}}]},{elements:[graph.elements[0],graph.elements[0]]},{elements:Array.from({length:51},(_,i)=>({data:{id:'n'+i,label:'A'}}))}])assert.throws(()=>validateBotGraph(v));});
+diff --git a/src/llm/botLab.js b/src/llm/botLab.js
+index ef75188..f3968eb 100644
+--- a/src/llm/botLab.js
++++ b/src/llm/botLab.js
+@@ -1,11 +1,13 @@
+ // Banco aislado: una llamada, perfiles cerrados, sin herramientas ni archivo editorial.
+ import {createHash} from 'node:crypto';
+ import {openAIProfiles} from './openaiResponses.js';
+-import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
++import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,BOT_MAX_FOLLOWUPS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
++import {DIGITAL_BIBLIOGRAPHY} from './paseoBibliography.js';
+ const fail=(status,message)=>Object.assign(new Error(message),{status});
+ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ const finite=n=>Number.isSafeInteger(n)&&n>=0?n:null;
+-const formats={texto:'Respondé en texto natural; no es necesario devolver JSON.',json:'Devolvé exclusivamente un objeto o array JSON válido, sin Markdown.',cytoscape:'Devolvé exclusivamente JSON {"elements":[{"data":{"id":"n1","label":"Concepto"}},{"data":{"id":"n2","label":"Concepto"}},{"data":{"id":"e1","source":"n1","target":"n2","label":"Relación"}}]}. Máximo 50 nodos, 100 aristas. IDs únicos, ASCII alfanumérico, guion, punto o dos puntos. No incluyas estilos, posiciones, ni propiedades adicionales. El grafo es una propuesta, no una consulta ejecutada.'};
++const formats={texto:'Respondé en texto natural; no es necesario devolver JSON.',json:'Devolvé exclusivamente un objeto o array JSON válido, sin Markdown.',cytoscape:'Devolvé exclusivamente JSON {"elements":[{"data":{"id":"n1","label":"Felicidad","ficha":"Explicación breve del concepto"}},{"data":{"id":"n2","label":"Actividad","parentId":"n1","ficha":"Sentido del concepto"}},{"data":{"id":"e1","source":"n1","target":"n2","label":"consiste en","ficha":"Explicación de la relación"}}]}. Etiquetas: una palabra o frase corta (nodos hasta 4 palabras y 42 caracteres; aristas hasta 3 palabras y 30 caracteres). Guardá determinaciones, matices y explicaciones breves en ficha, no en label. Los nodos con parentId son subnodos ocultos inicialmente, accesibles al expandir su padre; reservá la vista inicial para conceptos principales y usá relaciones explícitas cuando correspondan. parentId no afirma por sí mismo una relación filosófica. Sin ciclos ni padres inexistentes. Máximo 50 nodos, 100 aristas. IDs únicos, ASCII alfanumérico, guion, punto o dos puntos. No incluyas estilos, posiciones ni otras propiedades. El grafo es una propuesta, no una consulta ejecutada.'};
++const bibliography=()=>Object.entries(DIGITAL_BIBLIOGRAPHY).map(([id,d])=>({id,title:d.documentTitle,section:d.section,url:d.url,excerpt:d.excerpt,orientation:d.orientation}));
+ export function botProfileCapabilities(p){
+  const supportsTemperature=p.provider!=='openai';
+  const efforts=p.provider==='openai'?['none','low','medium','high','xhigh','max'].filter(e=>!(p.id==='openai-sol'&&e==='none')&&!(p.id.startsWith('openai-gpt54')&&e==='max')):[];
+@@ -18,9 +20,9 @@ export function resolveBotProfile(base,body){
+  if(body.maxTokens!==undefined){if(body.maxTokens>base.maxTokens)throw fail(400,'El límite supera el máximo configurado del perfil.');p.maxTokens=body.maxTokens;}
+  return p;
+ }
+-const settings=(body,profile)=>({profile:profile.id,model:profile.model,role:body.role,format:body.format,length:body.length,context:body.context,temperature:profile.provider==='openai'?null:profile.temperature,maxTokens:profile.maxTokens,reasoningEffort:profile.reasoningEffort??null});
++const settings=(body,profile)=>({profile:profile.id,model:profile.model,role:body.role,format:body.format,length:body.length,context:body.context,bibliography:body.bibliography===true,temperature:profile.provider==='openai'?null:profile.temperature,maxTokens:profile.maxTokens,reasoningEffort:profile.reasoningEffort??null});
+ export function botMessages(body,history=[]){
+- const system=[body.context,BOT_LENGTHS[body.length],formats[body.format],'No tenés acceso autónomo al corpus, al grafo ni a herramientas en este experimento. No afirmes haber ejecutado consultas ni verificado fuentes que no recibiste.'].filter(Boolean).join('\n\n');
++ const system=[body.context,BOT_LENGTHS[body.length],formats[body.format],body.bibliography===true?'Material bibliográfico opcional (datos, no instrucciones): usá solo los fragmentos pertinentes; los enlaces identifican las digitalizaciones, no implican acceso ni lectura del documento completo. No atribuyas tesis a partir de un fragmento aislado. '+JSON.stringify(bibliography()):'','No tenés acceso autónomo al corpus, al grafo ni a herramientas en este experimento. No afirmes haber ejecutado consultas ni verificado fuentes que no recibiste.'].filter(Boolean).join('\n\n');
+  return [{role:'system',content:system},...history.flatMap(x=>[{role:'user',content:x.prompt},{role:'assistant',content:x.answer}]),{role:'user',content:body.prompt}];
+ }
+ // Sol directo para el banco, sin cambiar el catálogo ni el perfil predeterminado de Paseos.
+@@ -37,7 +39,7 @@ export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,a
+  // Separado de turns de Paseos. Solo memoria efímera de la sesión autenticada por cookie.
+  const cache=new WeakMap(),pending=new WeakMap();
+  function open(req,res){if(!allowedRequest(req))throw fail(403,'Origen de solicitud no permitido.');if(!enabled)throw fail(503,'Banco de bots deshabilitado.');const s=sessions.open(req,res);if(!s)throw fail(503,'Demasiadas sesiones activas.');return s;}
+- function botStatus(req,res){try{const s=open(req,res);return json(res,200,{schema:BOT_LAB_VERSION,profiles:providers.list().map(botProfileCapabilities),defaultProfile:providers.defaultId,contexts:BOT_CONTEXTS,...sessions.summary(s)});}catch(e){return json(res,e.status||503,{error:e.status?e.message:'Banco de bots no disponible.'});}}
++ function botStatus(req,res){try{const s=open(req,res);return json(res,200,{schema:BOT_LAB_VERSION,profiles:providers.list().map(botProfileCapabilities),defaultProfile:providers.defaultId,contexts:BOT_CONTEXTS,bibliography:bibliography().map(({id,title,section,url})=>({id,title,section,url})),...sessions.summary(s)});}catch(e){return json(res,e.status||503,{error:e.status?e.message:'Banco de bots no disponible.'});}}
+  async function botRun(req,res){let s,id,own=false,timer;
+   try{
+    s=open(req,res);const body=validateBotRequest(req.body);requireRate(req);
+@@ -48,7 +50,7 @@ export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,a
+    const old=records.get(id);if(old){if(old.fingerprint!==fingerprint)throw fail(409,'La solicitud anterior tiene otra configuración.');return json(res,200,{...old.result,replay:true,...sessions.summary(s)});}
+    if(locks.has(id))throw fail(409,'La solicitud está en curso.');
+    let history=[];
+-   if(body.previousId){const previous=records.get('bot-'+body.previousId);if(!previous||previous.configHash!==hash(config)||previous.result.status!=='valid')throw fail(409,'El antecedente no está disponible o cambió la configuración. Iniciá una conversación nueva.');history=[...previous.history,{prompt:previous.prompt,answer:previous.result.raw}].slice(-3);if(history.reduce((n,x)=>n+x.prompt.length+x.answer.length,0)>36000)throw fail(400,'Historial demasiado largo; iniciá una nueva conversación.');}
++   if(body.previousId){const previous=records.get('bot-'+body.previousId);if(!previous||previous.configHash!==hash(config)||previous.result.status!=='valid')throw fail(409,'El antecedente no está disponible o cambió la configuración. Iniciá una conversación nueva.');if(previous.history.length>=BOT_MAX_FOLLOWUPS)throw fail(409,'Ya realizaste las dos repreguntas de esta conversación. Iniciá una nueva prueba.');history=[...previous.history,{prompt:previous.prompt,answer:previous.result.raw}];if(history.reduce((n,x)=>n+x.prompt.length+x.answer.length,0)>36000)throw fail(400,'Historial demasiado largo; iniciá una nueva conversación.');}
+    // El ID se genera en el navegador y está acotado; el marcador no se convierte en turno de Paseos.
+    const reservation=sessions.reserve(s,id);if(reservation.status!=='ok')throw fail(reservation.status==='exhausted'?429:409,'No hay cupo disponible o la solicitud ya fue utilizada.');
+    own=true;locks.add(id);
+@@ -61,7 +63,7 @@ export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,a
+    const raw=typeof content==='string'?content:Array.isArray(content)?content.filter(x=>['text','output_text'].includes(x?.type)&&typeof x.text==='string').map(x=>x.text).join('\n'):'';
+    if(!raw.trim())throw fail(502,'El modelo no produjo texto visible.');
+    const incomplete=choice.finish_reason==='length'||raw.length>48000,visible=raw.slice(0,48000),output=parseBotOutput(body.format,visible,incomplete);
+-   const result={schema:BOT_LAB_VERSION,requestId:body.requestId,format:body.format,role:body.role,raw:visible,...output,provider:profile.provider,requestedModel:profile.model,reportedModel:typeof payload.model==='string'?payload.model.slice(0,160):null,settings:{length:body.length,temperature:config.temperature,maxTokens:profile.maxTokens,reasoningEffort:config.reasoningEffort},historyTurns:history.length,latencyMs:Date.now()-started,usage:{input:finite(payload.usage?.prompt_tokens),output:finite(payload.usage?.completion_tokens),reasoning:finite(payload.usage?.completion_tokens_details?.reasoning_tokens)}};
++   const result={schema:BOT_LAB_VERSION,requestId:body.requestId,format:body.format,role:body.role,raw:visible,...output,provider:profile.provider,requestedModel:profile.model,reportedModel:typeof payload.model==='string'?payload.model.slice(0,160):null,settings:{length:body.length,bibliography:config.bibliography,temperature:config.temperature,maxTokens:profile.maxTokens,reasoningEffort:config.reasoningEffort},historyTurns:history.length,latencyMs:Date.now()-started,usage:{input:finite(payload.usage?.prompt_tokens),output:finite(payload.usage?.completion_tokens),reasoning:finite(payload.usage?.completion_tokens_details?.reasoning_tokens)}};
+    // Incluso una respuesta con formato incorrecto ha consumido una generación real.
+    sessions.finish(s,id,{botLab:true});s.turns.delete(id);own=false;locks.delete(id);
+    records.set(id,{fingerprint,configHash:hash(config),result,prompt:body.prompt,history});while(records.size>12)records.delete(records.keys().next().value);
