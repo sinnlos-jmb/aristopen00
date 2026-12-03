@@ -18,13 +18,14 @@ const graphStyles=palette=>[
    {selector:'node.libre',style:{'background-color':palette.free,'border-style':'dashed'}},
    {selector:'edge',style:{width:2,'line-color':palette.edge,'target-arrow-shape':'triangle','target-arrow-color':palette.edge,'curve-style':'bezier',label:'data(label)','font-size':11,'text-wrap':'wrap','text-max-width':200,color:palette.edgeText,'text-background-color':palette.edgeBackground,'text-background-opacity':1,'text-background-padding':3}},
    {selector:'edge.apoyo, edge.documental, edge.identidad, edge.faq-visual',style:{'line-style':'dotted','target-arrow-shape':'none'}},
+   {selector:'edge.faq-secuencia',style:{'line-style':'dashed','line-color':palette.sheetEdge,'target-arrow-color':palette.sheetEdge}},
    {selector:'edge.ficha-relacion',style:{'line-color':palette.sheetEdge,'target-arrow-color':palette.sheetEdge}},
    {selector:'edge.libre',style:{'line-style':'dashed','line-color':palette.freeEdge,'target-arrow-color':palette.freeEdge}},
    {selector:'node:selected',style:{'border-color':palette.selected,'border-width':4}},
    {selector:'edge:selected',style:{'line-color':palette.selected,'target-arrow-color':palette.selected,width:4}}
   ];
 
-export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,exploration=null,onResume=()=>{},queryData=null,onCurationQuota=()=>{}}={}){
+export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,exploration=null,onResume=()=>{},queryData=null,onCurationQuota=()=>{},profiles=[]}={}){
  let closed=false,cy=null,selected=null,themeObserver=null;
  const doubleTap=createGraphDoubleTap();
  const q=s=>root.querySelector(s),canvas=q('[data-paseo-canvas]'),detail=q('[data-paseo-detail]'),status=q('[data-paseo-graph-status]');
@@ -56,7 +57,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
   if(!next.nodes.has(selected)&&!next.edges.has(selected))selected=next.nodes.has(items.get(selected)?.parentId)?items.get(selected).parentId:graph.nodes.at(-1).id;
   select(selected);
  }
- function toggle(id,group,more=false){if(!exploration||!visible.nodes.has(id))return;const k=JSON.stringify([id,group]),es=group==='fichas'?sheetBranch(exploration,id):branchEdges(exploration,id,group);if(!more&&opened.has(k)){opened.delete(k);pages.delete(k);}else{const n=more?(pages.get(k)||18)+18:group==='fichas'&&exploration.base.has(id)?es.length:18;pages.set(k,n);opened.set(k,es.slice(0,n).map(e=>e.id));}sync();if(opened.has(k))cy?.fit(undefined,24);[...root.querySelectorAll('[data-graph-branch]')].find(b=>b.dataset.branchId===id&&b.dataset.graphBranch===group)?.focus();}
+ function toggle(id,group,more=false){if(!exploration||!visible.nodes.has(id))return;const k=JSON.stringify([id,group]),es=group==='fichas'?sheetBranch(exploration,id):branchEdges(exploration,id,group);if(!more&&opened.has(k)){opened.delete(k);pages.delete(k);}else{const n=more?(pages.get(k)||18)+18:group==='fichas'&&exploration.base.has(id)?es.length:18;pages.set(k,n);opened.set(k,es.slice(0,n).map(e=>e.id));}sync();[...root.querySelectorAll('[data-graph-branch]')].find(b=>b.dataset.branchId===id&&b.dataset.graphBranch===group)?.focus();}
 
  function select(id){
   if(closed||!items.has(id)||(!visible.nodes.has(id)&&!visible.edges.has(id)))return;
@@ -88,19 +89,19 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
  }
  function toggleFaq(id){
   if(!toggleCompactFaq(faqLayer,faqOpened(),id,visible))return false;
-  selected=id;sync();if(faqOpened().has(id))cy?.fit(undefined,24);
+  selected=id;sync();
   detail.querySelector('[data-faq-expand]')?.focus();
   status.textContent=faqOpened().has(id)?'Subnodos de la ficha desplegados.':'Subnodos de la ficha colapsados.';
   return true;
  }
- const click=event=>{if(!canvas.contains(event.target))doubleTap.reset();const button=event.target.closest('[data-graph-item]'),branch=event.target.closest('[data-graph-branch]'),more=event.target.closest('[data-graph-more]'),horizon=event.target.closest('[data-graph-horizon]');if(button&&root.contains(button))select(button.dataset.graphItem);else if(branch)toggle(branch.dataset.branchId,branch.dataset.graphBranch);else if(more)toggle(more.dataset.branchId,more.dataset.graphMore,true);else if(horizon&&exploration){const result=fundamentalPath(exploration,selected,horizon.dataset.graphHorizon);if(result.status==='encontrado'){const k='horizonte:'+horizon.dataset.graphHorizon;opened.set(k,[...new Set([...(opened.get(k)||[]),...result.edges])]);sync();select(result.target);status.textContent='Camino registrado localizado (se admite recorrer aristas en ambos sentidos). No es una demostración.';cy?.fit(undefined,24);}else status.textContent=result.status==='ausente'?'El concepto fundamental no se localizó por identidad exacta en el catálogo.':'No hay un camino registrado desde esta selección.';}else if(event.target.closest('[data-graph-collapse]')){opened.clear();pages.clear();sync();}else if(event.target.closest('[data-graph-fit]')&&cy)cy.fit(undefined,24);};
+ const click=event=>{if(!canvas.contains(event.target))doubleTap.reset();const button=event.target.closest('[data-graph-item]'),branch=event.target.closest('[data-graph-branch]'),more=event.target.closest('[data-graph-more]'),horizon=event.target.closest('[data-graph-horizon]');if(button&&root.contains(button))select(button.dataset.graphItem);else if(branch)toggle(branch.dataset.branchId,branch.dataset.graphBranch);else if(more)toggle(more.dataset.branchId,more.dataset.graphMore,true);else if(horizon&&exploration){const result=fundamentalPath(exploration,selected,horizon.dataset.graphHorizon);if(result.status==='encontrado'){const k='horizonte:'+horizon.dataset.graphHorizon;opened.set(k,[...new Set([...(opened.get(k)||[]),...result.edges])]);sync();select(result.target);status.textContent='Camino registrado localizado (se admite recorrer aristas en ambos sentidos). No es una demostración.';}else status.textContent=result.status==='ausente'?'El concepto fundamental no se localizó por identidad exacta en el catálogo.':'No hay un camino registrado desde esta selección.';}else if(event.target.closest('[data-graph-collapse]')){opened.clear();pages.clear();sync();}else if(event.target.closest('[data-graph-fit]')&&cy)cy.fit(undefined,24);};
  const faqClick=event=>{const target=event.target.closest('[data-faq-expand]');if(target&&root.contains(target)){doubleTap.reset();toggleFaq(target.dataset.faqExpand);}else if(event.target.closest('[data-graph-collapse]'))faqOpened().clear();};
  root.addEventListener('click',faqClick,true);
  root.addEventListener('click',click);select(graph.nodes.at(-1).id);
- const curation=mountPaseoCuration(root,graph,exploration,{onQuota:onCurationQuota,getEditorialVisibility:()=>exploration?visiblePaseoExploration(exploration,editorialOpened):null,onSwitch(selection){curatedSelection=selection;opened=selection?curatedOpened:editorialOpened;pages=selection?curatedPages:editorialPages;doubleTap.reset();sync();cy?.fit(undefined,24);}});
+ const curation=mountPaseoCuration(root,graph,exploration,{onQuota:onCurationQuota,profiles,getEditorialVisibility:()=>exploration?visiblePaseoExploration(exploration,editorialOpened):null,onSwitch(selection){curatedSelection=selection;opened=selection?curatedOpened:editorialOpened;pages=selection?curatedPages:editorialPages;doubleTap.reset();sync();}});
  const ready=Promise.resolve().then(load).then(cytoscape=>{
   if(closed||!root.isConnected)return;
-  cy=cytoscape({container:canvas,elements:paseoGraphElements(graph),layout:{name:'preset',fit:true,padding:24},minZoom:.15,maxZoom:2.5,boxSelectionEnabled:false,autoungrabify:false,style:graphStyles(graphThemePalette(getComputedStyle(canvas).backgroundColor))});
+  cy=cytoscape({container:canvas,elements:paseoGraphElements(graph),layout:{name:'preset',fit:true,padding:24},minZoom:.15,maxZoom:2.5,wheelSensitivity:1.6,boxSelectionEnabled:false,autoungrabify:false,style:graphStyles(graphThemePalette(getComputedStyle(canvas).backgroundColor))});
   // Un tap inspecciona; dos taps próximos sobre el mismo nodo alternan ramas locales.
   cy.on('tap',evt=>{
    const target=evt.target;
@@ -110,7 +111,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
     if(toggleFaq(id))return;
     if(curatedSelection)return;
     const result=toggleLocalGraphBranches(exploration,id,opened,pages);
-    if(result.changed){sync();if(result.expanded)cy.fit(undefined,24);status.textContent=result.expanded?'Ramas locales desplegadas.':'Ramas locales colapsadas. Los caminos a los fundamentos se conservan.';}
+    if(result.changed){sync();status.textContent=result.expanded?'Ramas locales desplegadas.':'Ramas locales colapsadas. Los caminos a los fundamentos se conservan.';}
    }
   });
   cy.on('drag','node',()=>doubleTap.reset());
@@ -120,7 +121,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
    themeObserver=new MutationObserver(refreshTheme);
    for(const target of [document.documentElement,document.body])if(target)themeObserver.observe(target,{attributes:true,attributeFilter:['class','style','data-theme','data-mode','data-color-scheme']});
   }
-  sync();cy.getElementById(selected).select();status.textContent='N1-U.22.2 · Un clic inspecciona; doble clic en una ficha despliega sus subnodos, en otros nodos alterna ramas locales.';
+  sync();cy.getElementById(selected).select();status.textContent='N1-U.22.2.1 · Un clic inspecciona; doble clic en una ficha despliega sus subnodos, en otros nodos alterna ramas locales.';
   q('[data-graph-fit]').disabled=false;
  }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);

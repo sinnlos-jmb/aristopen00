@@ -7,19 +7,21 @@ import {buildPaseoExploration} from '../../public/js/lab/paseoExploration.js';
 import {curationPacket,validateCuration,CURATION_VERSION} from '../../public/js/lab/paseoCuration.js';
 import {positiveInteger,milliseconds,modelId} from './providerConfig.js';
 import {openAIOptions,normalizeOpenAIResponse} from './openaiResponses.js';
+import {isTaskProfile} from '../../public/js/lab/paseoTaskProfiles.js';
 const fail=(status,message)=>Object.assign(new Error(message),{status});
-export function curationProfile(env,providers){
+export function curationProfile(env,providers,requested){
  const enabled=env.AGORA_PASEO_CURATION_ENABLED??'1';
  if(!['0','1'].includes(enabled))throw fail(503,'AGORA_PASEO_CURATION_ENABLED debe ser 0 o 1.');
  if(enabled==='0')throw fail(503,'La selección con IA está deshabilitada.');
- const base=providers.select('openai-luna');
- if(base.provider!=='openai')throw fail(503,'Luna directo no está configurado.');
- const effort=env.OPENAI_CURATION_REASONING_EFFORT??base.reasoningEffort;
+ if(requested!==undefined&&!isTaskProfile(requested))throw fail(400,'Perfil de selección inválido.');
+ const base=providers.select(requested??'openai-luna');
+ if(base.provider!=='openai')throw fail(503,'El perfil de OpenAI no está configurado.');
+ const effort=requested?base.reasoningEffort:env.OPENAI_CURATION_REASONING_EFFORT??base.reasoningEffort;
  if(!['none','low','medium','high','xhigh','max'].includes(effort))throw fail(503,'OPENAI_CURATION_REASONING_EFFORT inválido.');
- return {...base,model:modelId(env,'OPENAI_CURATION_MODEL',base.model),maxTokens:positiveInteger(env,'OPENAI_CURATION_MAX_TOKENS',base.maxTokens),timeoutMs:milliseconds(env,'OPENAI_CURATION_TIMEOUT_MS',base.timeoutMs),reasoningEffort:effort};
+ return {...base,model:requested?base.model:modelId(env,'OPENAI_CURATION_MODEL',base.model),maxTokens:positiveInteger(env,'OPENAI_CURATION_MAX_TOKENS',base.maxTokens),timeoutMs:milliseconds(env,'OPENAI_CURATION_TIMEOUT_MS',base.timeoutMs),reasoningEffort:effort};
 }
 export function validateCurationRequest(body){
- if(!body||Object.keys(body).sort().join(',')!=='revision,semanticHash,steps,themeId'||typeof body.revision!=='string'||!body.revision||body.revision.length>128||typeof body.semanticHash!=='string'||!/^[a-f0-9]{64}$/.test(body.semanticHash)||typeof body.themeId!=='string'||body.themeId.length>50||!Array.isArray(body.steps)||!body.steps.length||body.steps.length>24)throw fail(400,'Recorrido inválido o demasiado largo (máximo 24 pasos).');
+ if(!body||Object.keys(body).filter(k=>k!=='profile').sort().join(',')!=='revision,semanticHash,steps,themeId'||(body.profile!==undefined&&!isTaskProfile(body.profile))||typeof body.revision!=='string'||!body.revision||body.revision.length>128||typeof body.semanticHash!=='string'||!/^[a-f0-9]{64}$/.test(body.semanticHash)||typeof body.themeId!=='string'||body.themeId.length>50||!Array.isArray(body.steps)||!body.steps.length||body.steps.length>24)throw fail(400,'Recorrido inválido o demasiado largo (máximo 24 pasos).');
  for(const s of body.steps)if(!s||Object.keys(s).sort().join(',')!=='focus,kind,question'||!['inicio','guiado','libre'].includes(s.kind)||typeof s.focus!=='string'||!/^n\d{2,8}$/.test(s.focus)||typeof s.question!=='string'||!s.question.trim()||s.question.length>1000)throw fail(400,'Paso de paseo inválido.');
  return body;
 }
@@ -49,9 +51,9 @@ export async function generateCuration(packet,profile,fetchImpl){
   const response=await fetchImpl(profile.url,options);if(!response.ok)throw fail(502,`OpenAI no completó la selección (HTTP ${response.status}).`);
   const llm=normalizeOpenAIResponse(await response.json());const choice=llm.choices[0];
   if(choice.finish_reason!=='stop'||choice.message.content.length>12000)throw fail(422,'Selección incompleta.');
-  let selection;try{selection=validateCuration(packet,JSON.parse(choice.message.content));}catch{throw fail(422,'La selección de Luna no pasó la validación de identidades y conexiones.');}
+  let selection;try{selection=validateCuration(packet,JSON.parse(choice.message.content));}catch{throw fail(422,'La selección del modelo no pasó la validación de identidades y conexiones.');}
   return {selection,provider:'openai',requestedModel:profile.model,reportedModel:llm.model??null,usage:llm.usage,latencyMs:Date.now()-started};
- }catch(e){if(e.name==='AbortError')throw fail(504,'Se agotó el tiempo de selección con Luna.');throw e;}finally{clearTimeout(timer);}
+ }catch(e){if(e.name==='AbortError')throw fail(504,'Se agotó el tiempo de selección con IA.');throw e;}finally{clearTimeout(timer);}
 }
 // El servicio de corpus entrega sourceHash en la raíz, no en lectura.
 // El visor y el constructor de árboles esperan lectura.revision. Adaptar una
@@ -70,12 +72,12 @@ export function createCurationHandler({sessions,providers,providerEnv,fetchImpl,
   const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});
   let id=null,key=null,state=null,owns=false,stage='configuracion';
   try{
-   const body=validateCurationRequest(req.body),profile=curationProfile(providerEnv,providers);requireRate(req);
+   const body=validateCurationRequest(req.body),profile=curationProfile(providerEnv,providers,body.profile);requireRate(req);
    stage='corpus';
    const corpus=withCurationRevision(await (await getService()).obtener());
    stage='catalogo';const data=await semanticLoader(corpus,publicDir);verifySemanticData(data,body);
    stage='expediente';const packet=await loadPacket(body,corpus,data,publicDir);
-   key=createHash('sha256').update(JSON.stringify([CURATION_VERSION,prompt,packet,profile.model,profile.maxTokens,profile.reasoningEffort])).digest('hex');
+   key=createHash('sha256').update(JSON.stringify([CURATION_VERSION,prompt,packet,profile.id,profile.model,profile.maxTokens,profile.reasoningEffort])).digest('hex');
    if(!cache.has(s))cache.set(s,{done:new Map(),pending:new Set()});state=cache.get(s);
    if(state.done.has(key))return json(res,200,{...state.done.get(key),reused:true,...sessions.summary(s)});
    if(!packet.sheets.length)return json(res,200,{schema:CURATION_VERSION,selection:{sheets:[],edgeIds:[]},contextHash:key,noCandidates:true,...sessions.summary(s)});
