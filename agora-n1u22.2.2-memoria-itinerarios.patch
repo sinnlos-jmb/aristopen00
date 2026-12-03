@@ -1,0 +1,203 @@
+diff --git a/public/js/lab/paseoCompactFaq.js b/public/js/lab/paseoCompactFaq.js
+index 4bf3aa0..d24aed8 100644
+--- a/public/js/lab/paseoCompactFaq.js
++++ b/public/js/lab/paseoCompactFaq.js
+@@ -63,8 +63,14 @@ export function visibleCompactFaqs(base,layer,opened){
+  const nodes=new Set(base.nodes),edges=new Set(base.edges);
+  for(const parent of opened){
+   if(!base.nodes.has(parent))continue;
+-  for(const child of layer.branches.get(parent)||[]){nodes.add(child.id);edges.add(child.edgeId);}
+-  for(const id of layer.sequences?.get(parent)||[])edges.add(id);
++  const children=layer.branches.get(parent)||[],links=layer.sequences?.get(parent)||[];
++  // Una entrada por componente conectado. Si no hay secuencia, cada apoyo es independiente.
++  const neighbors=new Map(children.map(c=>[c.id,new Set()])),incoming=new Set();
++  for(const id of links){const e=layer.items.get(id);if(!neighbors.has(e?.source)||!neighbors.has(e?.target))continue;neighbors.get(e.source).add(e.target);neighbors.get(e.target).add(e.source);incoming.add(e.target);edges.add(id);}
++  const visited=new Set();
++  for(const child of children){nodes.add(child.id);if(visited.has(child.id))continue;const queue=[child.id];visited.add(child.id);for(let i=0;i<queue.length;i++)for(const id of neighbors.get(queue[i]))if(!visited.has(id)){visited.add(id);queue.push(id);}
++   const entry=children.find(c=>queue.includes(c.id)&&!incoming.has(c.id))||child;edges.add(entry.edgeId);
++  }
+  }
+  return {nodes,edges};
+ }
+diff --git a/public/scripts/check-n1u22.2.1.mjs b/public/scripts/check-n1u22.2.1.mjs
+index f8548ca..34f4fa8 100644
+--- a/public/scripts/check-n1u22.2.1.mjs
++++ b/public/scripts/check-n1u22.2.1.mjs
+@@ -9,5 +9,5 @@ const body={revision:'r',semanticHash:'a'.repeat(64),themeId:'t',steps:[{focus:'
+ test('perfiles cerrados y filtrados',()=>{assert.equal(isTaskProfile('openai-sol'),true);assert.equal(isTaskProfile('https://otra.api'),false);assert.equal(taskProfiles([{id:'openai-sol',provider:'openai',label:'Sol',model:'sol'},{id:'openai-luna',provider:'dit',label:'Luna',model:'luna'}]).length,1);});
+ test('curador admite Sol y rechaza perfiles arbitrarios',()=>{const providers={select:id=>({id,provider:'openai',model:id,reasoningEffort:'high',maxTokens:1000,timeoutMs:10000})};assert.equal(curationProfile({},providers,'openai-sol').model,'openai-sol');assert.equal(curationProfile({},providers).id,'openai-luna');assert.throws(()=>curationProfile({},providers,'otro'));assert.doesNotThrow(()=>validateCurationRequest({...body,profile:'openai-sol'}));assert.throws(()=>validateCurationRequest({...body,profile:'otro'}));});
+ test('cierre mantiene Sol por defecto y permite Luna',()=>{const env={AGORA_PASEO_CONCLUSION_ENABLED:'1',OPENAI_API_KEY:'test'};assert.equal(conclusionProfile(env).id,'openai-sol');assert.equal(conclusionProfile(env,'openai-luna').id,'openai-luna');const b={...body,action:'generate',steps:body.steps.map(x=>({...x,origin:'editorial'}))};assert.doesNotThrow(()=>validateConclusionRequest({...b,profile:'openai-luna'}));assert.throws(()=>validateConclusionRequest({...b,action:'reuse',profile:'openai-luna'}));});
+-test('transiciones reales de FAQ, apertura y cierre sin mutar base',()=>{const f={id:'faq.lab.felicidad',pasos:['1095a17-20','1095a20-26','1097a34-b6','1097b20-21','1098a16-18','1100a3-5'].map((sub_id,i)=>({id:'p'+(i+1),sub_id,comentario:'Comentario '+i})),transiciones:['a','b','c','d','e']};const supports=f.pasos.map(p=>({sub:p.sub_id,unit:'u'}));const compact=compactFaq(f,null,supports);assert.equal(compact.transitions.length,5);const parent={id:'ficha:f',kind:'ficha',compact};const layer=createCompactFaqLayer({nodes:new Map([[parent.id,parent]]),edges:new Map()});const base={nodes:new Set([parent.id]),edges:new Set()};const open=visibleCompactFaqs(base,layer,new Set([parent.id]));assert.equal(open.nodes.size,7);assert.equal(open.edges.size,11);assert.equal(base.edges.size,0);assert.equal(visibleCompactFaqs(base,layer,new Set()).edges.size,0);const sequence=layer.items.get(layer.sequences.get(parent.id)[0]);assert.match(compactFaqDetail(sequence,layer.items),/a<\/p>/);assert.equal(compactGraphLabel(layer.items.get(layer.branches.get(parent.id)[0].id)),'1. Acuerdo nominal');assert.equal(compactFaq(f,null,supports.slice(1)).transitions.length,4);});
++test('transiciones reales de FAQ, apertura y cierre sin mutar base',()=>{const f={id:'faq.lab.felicidad',pasos:['1095a17-20','1095a20-26','1097a34-b6','1097b20-21','1098a16-18','1100a3-5'].map((sub_id,i)=>({id:'p'+(i+1),sub_id,comentario:'Comentario '+i})),transiciones:['a','b','c','d','e']};const supports=f.pasos.map(p=>({sub:p.sub_id,unit:'u'}));const compact=compactFaq(f,null,supports);assert.equal(compact.transitions.length,5);const parent={id:'ficha:f',kind:'ficha',compact};const layer=createCompactFaqLayer({nodes:new Map([[parent.id,parent]]),edges:new Map()});const base={nodes:new Set([parent.id]),edges:new Set()};const open=visibleCompactFaqs(base,layer,new Set([parent.id]));assert.equal(open.nodes.size,7);assert.equal(open.edges.size,6);assert.equal(base.edges.size,0);assert.equal(visibleCompactFaqs(base,layer,new Set()).edges.size,0);const sequence=layer.items.get(layer.sequences.get(parent.id)[0]);assert.match(compactFaqDetail(sequence,layer.items),/a<\/p>/);assert.equal(compactGraphLabel(layer.items.get(layer.branches.get(parent.id)[0].id)),'1. Acuerdo nominal');assert.equal(compactFaq(f,null,supports.slice(1)).transitions.length,4);});
+ test('encuadre solo por botón después de montaje',()=>{const source=readFileSync(new URL('../js/lab/paseoGraphView.js',import.meta.url),'utf8');assert.equal([...source.matchAll(/cy\??\.fit\(/g)].length,1);assert.match(source,/wheelSensitivity:1\.6/);});
+diff --git a/src/llm/paseoItineraryMemory.js b/src/llm/paseoItineraryMemory.js
+new file mode 100644
+--- /dev/null
++++ b/src/llm/paseoItineraryMemory.js
+@@ -0,0 +1,30 @@
++import {createHash} from 'node:crypto';
++import {validateConclusion,CONCLUSION_VERSION} from '../../public/js/lab/paseoConclusion.js';
++const sha=x=>createHash('sha256').update(JSON.stringify(x),'utf8').digest('hex');
++const parse=x=>typeof x==='string'?JSON.parse(x):x;
++const validId=x=>/^[1-9]\d{0,19}$/.test(String(x));
++const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
++export function itineraryIdentity(packet){
++ if(packet?.schema!==CONCLUSION_VERSION||!Array.isArray(packet.steps)||!packet.steps.length||packet.steps.length>24||!packet.steps.every((s,i)=>s&&s.kind===(i?'guiado':'inicio')&&typeof s.focus==='string'&&typeof s.question==='string'&&typeof s.query==='string'))return null;
++ if(!Array.isArray(packet.readings)||!Array.isArray(packet.bibliography))return null;
++ return sha([packet.schema,packet.themeId,packet.revision,packet.textHash,packet.catalogRevision,packet.steps.map(({focus,kind,question,query,formulation,limit,context})=>({focus,kind,question,query,formulation,limit,context})),packet.readings,packet.bibliography]);
++}
++export function createItineraryRecall({getDB,prompt}){
++ return async function itinerary(ctx){
++  const identity=ctx.shared===true?itineraryIdentity(ctx.packet):null;
++  if(!identity)return {status:'private',matches:[],scanned:0,truncated:false};
++  const p=ctx.packet;
++  // Filtrado de revisión y ámbito antes de recuperar expedientes; nunca se leen archivos libres.
++  const rows=await (await getDB()).query("SELECT id,alcance,estado_editorial,tema,revision_corpus,revision_catalogo,sha256_texto,prompt_version,clave_contexto,clave_variante,expediente_json,conclusion_json,modelo,modelo_solicitado FROM paseo_conclusiones WHERE alcance='canonico' AND estado_editorial IN ('aprobado','propuesto') AND tema=? AND revision_corpus=? AND revision_catalogo=? AND sha256_texto=? AND prompt_version=? ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 101",[p.themeId,p.revision,p.catalogRevision,p.textHash,CONCLUSION_VERSION]);
++  const matches=[],seen=new Set();let incompatible=0,otherItinerary=0,compatible=0;
++  for(const r of rows.slice(0,100))try{
++   if(r.alcance!=='canonico'||!['aprobado','propuesto'].includes(r.estado_editorial)||r.tema!==p.themeId||r.revision_corpus!==p.revision||r.revision_catalogo!==p.catalogRevision||r.sha256_texto!==p.textHash||r.prompt_version!==CONCLUSION_VERSION||!validId(r.id)||typeof r.modelo!=='string'||typeof r.modelo_solicitado!=='string')throw Error('Metadatos incompatibles');
++   const old=parse(r.expediente_json);if(sha([CONCLUSION_VERSION,prompt,old])!==r.clave_contexto||!itineraryIdentity(old))throw Error('Expediente inválido');
++   const conclusion=validateConclusion(old,parse(r.conclusion_json));if(sha([conclusion,r.modelo,r.modelo_solicitado])!==r.clave_variante)throw Error('Variante inválida');
++   if(itineraryIdentity(old)!==identity||!same(old.readings,p.readings)||!same(old.bibliography,p.bibliography)){otherItinerary++;continue;}
++   validateConclusion(p,conclusion);if(seen.has(String(r.id)))continue;seen.add(String(r.id));compatible++;
++   if(matches.length<6)matches.push({memoryId:String(r.id),contextHash:r.clave_contexto,match:r.clave_contexto===ctx.key?'exact':'itinerary',memoryState:r.estado_editorial,model:r.modelo,requestedModel:r.modelo_solicitado,conclusion});
++  }catch{incompatible++;}
++  return {status:'ok',matches,scanned:Math.min(rows.length,100),incompatible,otherItinerary,compatible,truncated:rows.length>100||compatible>matches.length};
++ };
++}
+diff --git a/src/llm/paseoConclusion.js b/src/llm/paseoConclusion.js
+index 30e611b..ba61d62 100644
+--- a/src/llm/paseoConclusion.js
++++ b/src/llm/paseoConclusion.js
+@@ -5,6 +5,7 @@ import {reconstructSemanticContext} from './semanticDialogue.js';
+ import {openAIOptions,normalizeOpenAIResponse,openAIProfiles} from './openaiResponses.js';
+ import {positiveInteger,milliseconds} from './providerConfig.js';
+ import {isTaskProfile} from '../../public/js/lab/paseoTaskProfiles.js';
++import {createItineraryRecall} from './paseoItineraryMemory.js';
+ import {bibliographyWithDigitalSources} from './paseoBibliography.js';
+ import {createFreeArchive} from './paseoFreeArchive.js';
+ import {passportAllowsArchive} from './paseoPassportPolicy.js';
+@@ -69,6 +70,7 @@ export function createConclusionMemory({db=null}={}){
+  const getDB=async()=>db||(await import('../utils/db.js')).getPool();
+  return {
+  recall:createInterpretiveRecall({getDB,prompt:PROMPT}),
++ itinerary:createItineraryRecall({getDB,prompt:PROMPT}),
+  async reuse(ctx){if(!ctx.shared)return null;const rows=await (await getDB()).query("SELECT * FROM paseo_conclusiones WHERE clave_contexto=? AND alcance='canonico' AND estado_editorial IN ('aprobado','propuesto') ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 10",[ctx.key]);
+  for(const r of rows)try{if(r.alcance!=='canonico'||r.clave_contexto!==ctx.key||r.revision_corpus!==ctx.packet.revision||r.revision_catalogo!==ctx.packet.catalogRevision||r.sha256_texto!==ctx.packet.textHash||r.prompt_version!==CONCLUSION_VERSION||!['aprobado','propuesto'].includes(r.estado_editorial)||sha([CONCLUSION_VERSION,PROMPT,parse(r.expediente_json)])!==ctx.key)continue;const conclusion=validateConclusion(ctx.packet,parse(r.conclusion_json));if(r.clave_variante!==sha([conclusion,r.modelo,r.modelo_solicitado]))continue;return {conclusion,model:r.modelo,requestedModel:r.modelo_solicitado,memoryId:String(r.id),memoryState:r.estado_editorial,stored:true,reused:true,usage:null};}catch{/* Registro incompatible. */}return null;},
+  async store(ctx,result,{archivePrivate=false}={}){const p=ctx.packet;const hasFree=p.steps.some(t=>t.kind==='libre');if(ctx.shared!==!hasFree||(!ctx.shared&&archivePrivate!==true))throw Error('Expediente privado o incoherente.');const scope=ctx.shared?'canonico':'archivo_libre';validateConclusion(p,result.conclusion);const v=sha([result.conclusion,result.model,result.requestedModel]);await (await getDB()).query('INSERT INTO paseo_conclusiones (clave_contexto,clave_variante,revision_corpus,revision_catalogo,sha256_texto,prompt_version,tema,nucleos_json,expediente_json,conclusion_json,modelo,modelo_solicitado,tokens_entrada,tokens_salida,alcance) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id',[ctx.key,v,p.revision,p.catalogRevision,p.textHash,CONCLUSION_VERSION,p.themeId,JSON.stringify([...new Set(p.steps.map(s=>s.focus))]),JSON.stringify(p),JSON.stringify(result.conclusion),result.model,result.requestedModel,count(result.usage?.prompt_tokens),count(result.usage?.completion_tokens),scope]);return true;}
+@@ -89,6 +91,7 @@ export function createConclusionHandler({sessions,providerEnv,fetchImpl,getServi
+  return async function conclude(req,res){if(!allowedRequest(req))return json(res,403,{error:'Origen no permitido.'});const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});let stage='solicitud',id=null,lock=null,own=false;const permittedAtStart=archivePermission(s)===true;
+  try{const b=validateConclusionRequest(req.body);requireRate(req);stage='corpus';const raw=await (await getService()).obtener();if(raw.lectura.revision!==undefined&&raw.lectura.revision!==raw.sourceHash)throw fail(409,'Revisión incompatible.');const corpus={...raw,lectura:{...raw.lectura,revision:raw.sourceHash}};const data=await semanticLoader(corpus,publicDir);verifySemanticData(data,b);stage='expediente';const ctx=await loadPacket(data,b,s,paseoMemory);
+  // El pasaporte es la única autorización; los campos de clientes antiguos no conceden permiso.
++ let itineraryHistory;
+  const send=async result=>{let archive=null,conclusionArchive=null;
+  // No recupera del repertorio privado ni siquiera si un registro llega a aprobarse.
+  // Para un cierre libre se archivan cuaderno y preguntas bajo el mismo permiso.
+@@ -105,11 +108,14 @@ export function createConclusionHandler({sessions,providerEnv,fetchImpl,getServi
+  if(permittedAtStart&&archivePermission(s)&&!ctx.shared){
+   if(providerEnv.AGORA_PASEO_FREE_ARCHIVE_ENABLED!=='1')archive={status:'disabled'};
+   else try{archive={status:'stored',count:await freeArchive.store(ctx)};}catch{archive={status:'error'};console.error('[Ágora conclusión] No se pudo confirmar el archivo libre.');}
+- }return json(res,200,{...result,archive,conclusionArchive,schema:CONCLUSION_VERSION,contextHash:ctx.key,shared:ctx.shared,readings:ctx.packet.readings,bibliography:ctx.packet.bibliography,...sessions.summary(s)});};
+- stage='memoria';let stored;if(ctx.shared)stored=await conclusionMemory.reuse(ctx);else stored=privateCache.get(s)?.get(ctx.key);if(stored)return await send({...stored,reused:true,usage:null});
++ }return json(res,200,{...result,archive,conclusionArchive,...(itineraryHistory?{itineraryHistory}:{}),schema:CONCLUSION_VERSION,contextHash:ctx.key,shared:ctx.shared,readings:ctx.packet.readings,bibliography:ctx.packet.bibliography,...sessions.summary(s)});};
++ stage='memoria';let stored;if(ctx.shared)stored=await conclusionMemory.reuse(ctx);else stored=privateCache.get(s)?.get(ctx.key);if(b.action==='reuse'&&ctx.shared&&typeof conclusionMemory.itinerary==='function')try{
++  itineraryHistory=await conclusionMemory.itinerary(ctx);
++ }catch{itineraryHistory={status:'error',matches:[]};console.error('[Ágora conclusión] No se pudo buscar por itinerario.');}
++ if(stored)return await send({...stored,reused:true,usage:null});
+  let related=[];if(!ctx.shared&&providerEnv.AGORA_PASEO_INTERPRETIVE_MEMORY_ENABLED==='1')try{related=sessionResearch.forConclusion(s,ctx,new Set(b.steps.filter(t=>t.origin==='session').map(t=>t.ref)));}catch{console.error('[Ágora conclusión] Antecedentes de sesión no disponibles.');}
+  const relatedResearch=relatedResearchTrace(related);
+- if(b.action==='reuse')return json(res,404,{error:'No hay una conclusión compatible guardada.',contextHash:ctx.key,shared:ctx.shared,relatedResearch,...sessions.summary(s)});
++ if(b.action==='reuse')return json(res,404,{error:'No hay una conclusión compatible guardada.',contextHash:ctx.key,shared:ctx.shared,relatedResearch,...(itineraryHistory?{itineraryHistory,readings:ctx.packet.readings,bibliography:ctx.packet.bibliography}:{}),...sessions.summary(s)});
+  stage='configuracion';const profile=conclusionProfile(providerEnv,b.profile);lock=ctx.shared?ctx.key:`${s.id}:${ctx.key}`;if(pending.has(lock))throw fail(409,'Ya hay una generación en curso.');pending.add(lock);own=true;
+  id='conclusion-'+randomBytes(16).toString('hex');if(sessions.reserve(s,id).status!=='ok'){id=null;throw fail(429,'No quedan generaciones disponibles.');}stage='proveedor';const result=await generateConclusion(ctx,profile,fetchImpl,related);
+  // Una generación válida consume cupo aunque falle la escritura; mantener el resultado visible.
+diff --git a/public/js/lab/paseoConclusionView.js b/public/js/lab/paseoConclusionView.js
+index f10d96e..5c805c7 100644
+--- a/public/js/lab/paseoConclusionView.js
++++ b/public/js/lab/paseoConclusionView.js
+@@ -6,19 +6,40 @@ import {mountTaskProfileSelect} from './paseoTaskProfiles.js';
+ export function mountPaseoConclusion(root,graph,history,{onQuota=()=>{},fetchImpl=globalThis.fetch,ensurePassport=null,profiles=[]}={}){
+  const header=root.querySelector('.paseo-graph-header');if(!header)return null;
+  const panel=root.ownerDocument.createElement('section');panel.className='paseo-conclusion';header.after(panel);
+- panel.innerHTML='<details><summary>Reflexionar sobre el paseo</summary><p class="paseo-note">Primero se busca una conclusión compatible. Solo se consulta el modelo elegido si no existe un cierre compatible y elegís generar. La búsqueda no filtra por modelo. Puede generar cargos de API. Las conclusiones con preguntas propias permanecen en la sesión salvo que autorices su archivo editorial; no se recuperan entre interlocutores.</p><button type="button" data-conclusion-reuse>Buscar conclusión guardada</button> <button type="button" data-conclusion-generate hidden>Generar conclusión</button><p role="status" data-conclusion-status></p><section data-conclusion-result></section></details>';
++ panel.innerHTML='<details><summary>Reflexionar sobre el paseo</summary><p class="paseo-note">Primero se busca una conclusión compatible. Solo se consulta el modelo elegido si no existe un cierre compatible y elegís generar. La búsqueda no filtra por modelo. Puede generar cargos de API. Las conclusiones con preguntas propias permanecen en la sesión salvo que autorices su archivo editorial; no se recuperan entre interlocutores.</p><button type="button" data-conclusion-reuse>Buscar conclusión guardada</button> <button type="button" data-conclusion-generate hidden>Generar conclusión</button><p role="status" data-conclusion-status></p><section data-conclusion-result></section><section data-itinerary-history></section></details>';
+  if(history.some(t=>t.step.kind==='libre'))panel.querySelector('[data-conclusion-reuse]').insertAdjacentHTML('beforebegin','<p class="paseo-note">El archivo de las preguntas y del cuaderno depende del pasaporte de investigación de la sesión. <button type="button" data-conclusion-passport>Consultar o cambiar permiso</button></p>');
+  const q=s=>panel.querySelector(s),reuse=q('[data-conclusion-reuse]'),generate=q('[data-conclusion-generate]'),status=q('[data-conclusion-status]'),output=q('[data-conclusion-result]');
+  const modelSelect=mountTaskProfileSelect(reuse,profiles,'');
+  let busy=false,closed=false,controller=null,result=null;const known=new Map(history.flatMap(t=>t.sources.map(p=>[p.id,p])));const e=x=>esc(String(x??''));
+- function show(body){
+-  if(body.schema!==CONCLUSION_VERSION||! /^[a-f0-9]{64}$/.test(body.contextHash||'')||!Array.isArray(body.readings)||!Array.isArray(body.bibliography)||body.readings.length!==known.size||new Set(body.readings.map(p=>p.id)).size!==known.size||body.readings.some(p=>!known.has(p.id)||p.es!==known.get(p.id).es||p.gr!==known.get(p.id).gr||!Array.isArray(p.references)))throw Error('El cierre no coincide con el texto activo.');
++ function verifySources(body){
++  if(! /^[a-f0-9]{64}$/.test(body.contextHash||'')||!Array.isArray(body.readings)||!Array.isArray(body.bibliography)||body.readings.length!==known.size||new Set(body.readings.map(p=>p.id)).size!==known.size||body.readings.some(p=>!known.has(p.id)||p.es!==known.get(p.id).es||p.gr!==known.get(p.id).gr||!Array.isArray(p.references)))throw Error('El cierre no coincide con el texto activo.');
++ }
++ function notebookHtml(body){
+   const c=validateConclusion(body,body.conclusion),readings=new Map(body.readings.map(p=>[p.id,p])),bib=new Map(body.bibliography.map(p=>[p.id,p]));
+   const list=xs=>xs.length?`<ul>${xs.map(x=>`<li>${e(x)}</li>`).join('')}</ul>`:'<p>No se propusieron elementos adicionales.</p>';
+-  output.innerHTML=`<article><h3>Cuaderno de investigación</h3><p class="paseo-note">${e(body.model)} · ${body.reused?'Recuperado sin nueva generación':'Generado con IA'} · ${body.memoryState==='aprobado'?'Aprobado editorialmente':'Propuesta pendiente de revisión'} · ${body.shared?(body.stored?'Guardado en MariaDB':'No se pudo guardar en MariaDB'):(body.stored?'Archivado en MariaDB · excluido de memoria compartida':'Privado durante esta sesión')}</p><h4>Síntesis filosófica</h4><p>${e(c.summary)}</p><h4>Distinciones</h4>${list(c.distinctions)}<h4>Lecturas recomendadas</h4>${c.readings.map(r=>{const p=readings.get(r.id);return `<details><summary>EN I · ${e(p.references.join('; '))} · ${e(p.id)}</summary><p>${e(r.reason)}</p>${renderBilingualEvidence(p)}</details>`;}).join('')}<h4>Problemas abiertos</h4>${list(c.openQuestions)}<h4>Investigación especializada</h4>${c.research.length?c.research.map(r=>{const b=bib.get(r.id);return `<section><strong>${e(b.author)} · ${e(b.work)}</strong><p>${e(b.topic)}</p><p>${e(r.reason)}</p>${b.basis==='fragmento_digitalizado'&&b.digital?`<details><summary>Fragmento de la digitalización del proyecto</summary><p>${e(b.digital.section)}</p><p>${e(b.digital.excerpt)}</p><p class="paseo-note">Orientación editorial: ${e(b.digital.orientation)}</p><p>${e(b.digital.documentTitle)} · rango del párrafo ${e(b.digital.startIndex)}–${e(b.digital.endIndex)}</p>${/^https:\/\/docs\.google\.com\/document\/d\/[A-Za-z0-9_-]+\/edit\?tab=[A-Za-z0-9_.-]+$/.test(b.digital.url)?`<a href="${e(b.digital.url)}" target="_blank" rel="noopener noreferrer">Abrir digitalización ↗</a>`:''}</details>`:'<p class="paseo-note">Referencia bibliográfica; no se ha consultado un fragmento en este expediente.</p>'}</section>`;}).join(''):'<p>No se propuso una referencia del repertorio inicial.</p>'}</article>`;
++  return `<article><h3>Cuaderno de investigación</h3><p class="paseo-note">${e(body.model)} · ${body.reused?'Recuperado sin nueva generación':'Generado con IA'} · ${body.memoryState==='aprobado'?'Aprobado editorialmente':'Propuesta pendiente de revisión'} · ${body.shared?(body.stored?'Guardado en MariaDB':'No se pudo guardar en MariaDB'):(body.stored?'Archivado en MariaDB · excluido de memoria compartida':'Privado durante esta sesión')}</p><h4>Síntesis filosófica</h4><p>${e(c.summary)}</p><h4>Distinciones</h4>${list(c.distinctions)}<h4>Lecturas recomendadas</h4>${c.readings.map(r=>{const p=readings.get(r.id);return `<details><summary>EN I · ${e(p.references.join('; '))} · ${e(p.id)}</summary><p>${e(r.reason)}</p>${renderBilingualEvidence(p)}</details>`;}).join('')}<h4>Problemas abiertos</h4>${list(c.openQuestions)}<h4>Investigación especializada</h4>${c.research.length?c.research.map(r=>{const b=bib.get(r.id);return `<section><strong>${e(b.author)} · ${e(b.work)}</strong><p>${e(b.topic)}</p><p>${e(r.reason)}</p>${b.basis==='fragmento_digitalizado'&&b.digital?`<details><summary>Fragmento de la digitalización del proyecto</summary><p>${e(b.digital.section)}</p><p>${e(b.digital.excerpt)}</p><p class="paseo-note">Orientación editorial: ${e(b.digital.orientation)}</p><p>${e(b.digital.documentTitle)} · rango del párrafo ${e(b.digital.startIndex)}–${e(b.digital.endIndex)}</p>${/^https:\/\/docs\.google\.com\/document\/d\/[A-Za-z0-9_-]+\/edit\?tab=[A-Za-z0-9_.-]+$/.test(b.digital.url)?`<a href="${e(b.digital.url)}" target="_blank" rel="noopener noreferrer">Abrir digitalización ↗</a>`:''}</details>`:'<p class="paseo-note">Referencia bibliográfica; no se ha consultado un fragmento en este expediente.</p>'}</section>`;}).join(''):'<p>No se propuso una referencia del repertorio inicial.</p>'}</article>`;
++ }
++ function show(body){
++  if(body.schema!==CONCLUSION_VERSION)throw Error('Versión del cierre desconocida.');verifySources(body);
++  output.innerHTML=notebookHtml(body);
+   result=body;generate.hidden=true;reuse.hidden=body.shared||body.stored;reuse.textContent='Archivar conclusión sin nueva generación';status.textContent=(body.shared&&!body.stored?'Conclusión disponible, pero la escritura en MariaDB falló.':'Conclusión disponible.')+(body.archive?.status==='stored'?` · ${body.archive.count} preguntas propias archivadas (incluye registros existentes).`:body.archive?.status==='disabled'?' · Archivo de preguntas propias deshabilitado en el servidor.':body.archive?.status==='error'?' · No se pudo confirmar el archivo de preguntas propias.':'')+(body.conclusionArchive?.status==='stored'?' · Cuaderno archivado.':body.conclusionArchive?.status==='disabled'?' · Archivo del cuaderno deshabilitado en el servidor.':body.conclusionArchive?.status==='error'?' · Falló el archivo del cuaderno; podés reintentar sin generar.':'');
+  }
+- async function request(action){if(closed||busy||(result&&(action!=='reuse'||result.shared||result.stored)))return;busy=true;reuse.disabled=generate.disabled=modelSelect.disabled=true;controller=new AbortController();status.textContent=action==='reuse'?'Buscando conclusión compatible…':'El modelo está preparando el cuaderno de investigación…';try{const permission=ensurePassport&&(action==='generate'||history.some(t=>t.step.kind==='libre'))?await ensurePassport():null;if(closed)return;if(ensurePassport&&(action==='generate'||history.some(t=>t.step.kind==='libre'))&&!permission){status.textContent='Operación cancelada.';return;}const response=await fetchImpl('/api/llm/paseo/conclusion',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({...conclusionRequest(graph,history,action),...(action==='generate'&&modelSelect.value?{profile:modelSelect.value}:{})})});const body=await response.json();if(closed)return;if(Number.isInteger(body.remaining)&&body.remaining>=0)onQuota(body.remaining);if(response.status===404&&action==='reuse'){if(result){status.textContent='La sesión ya no conserva el cierre; no se puede archivar sin reconstruir el paseo.';return;}generate.hidden=false;status.textContent=Array.isArray(body.relatedResearch)&&body.relatedResearch.length?`No hay un cuaderno idéntico. Se encontraron ${body.relatedResearch.length} antecedentes afines de esta sesión; El modelo podrá revisarlos al generar una nueva conclusión.`:'No hay conclusión compatible. Podés solicitar una generación.';if(body.contextHash)status.textContent+=` · ${body.shared?'Canónico':'Privado'} · huella ${body.contextHash}`;return;}if(!response.ok)throw Error(body.error||`HTTP ${response.status}`);show(body);if(Array.isArray(body.relatedResearch)&&body.relatedResearch.length)status.textContent+=` · ${body.relatedResearch.length} antecedentes de sesión entregados al modelo como material secundario.`;}catch(err){if(!closed)status.textContent=err.message;}finally{busy=false;if(!closed){reuse.disabled=generate.disabled=modelSelect.disabled=false;}}}
++ function showHistory(body){
++  const host=q('[data-itinerary-history]');if(!body.itineraryHistory)return;
++  const h=body.itineraryHistory;host.replaceChildren();
++  if(h.status==='error'){host.textContent='No se pudo comprobar el historial de itinerarios en MariaDB.';return;}
++  if(h.status!=='ok'||body.shared!==true||!Array.isArray(h.matches)||h.matches.length>6)return;
++  verifySources(body);
++  const doc=host.ownerDocument,heading=doc.createElement('h3'),note=doc.createElement('p');heading.textContent='Cuadernos anteriores · mismo itinerario';note.className='paseo-note';
++  note.textContent=(h.compatible||0)+' coincidencias verificadas entre '+h.scanned+' registros canónicos de la revisión activa. '+(h.incompatible?h.incompatible+' registros incompatibles descartados. ':'')+(h.truncated?'Búsqueda acotada: puede haber más cuadernos. ':'')+'No son necesariamente la reflexión de esta visita. No se consultó al modelo.';host.append(heading,note);
++  for(const m of h.matches){try{
++   if(!/^[1-9]\d{0,19}$/.test(m.memoryId)||!/^[a-f0-9]{64}$/.test(m.contextHash)||!['exact','itinerary'].includes(m.match)||!['aprobado','propuesto'].includes(m.memoryState)||typeof m.model!=='string')continue;
++   if(m.memoryId===body.memoryId)continue;
++   const details=doc.createElement('details'),summary=doc.createElement('summary');summary.textContent=m.model+' · '+(m.match==='exact'?'Expediente idéntico':'Mismo itinerario, otras explicaciones')+' · #'+m.memoryId;
++   details.append(summary);const content=doc.createElement('div');content.innerHTML=notebookHtml({...m,readings:body.readings,bibliography:body.bibliography,reused:true,stored:true,shared:true});details.append(content);host.append(details);
++  }catch{/* Un antecedente inválido no altera el cierre actual. */}}
++ }
++ async function request(action){if(closed||busy||(result&&(action!=='reuse'||result.shared||result.stored)))return;busy=true;reuse.disabled=generate.disabled=modelSelect.disabled=true;controller=new AbortController();status.textContent=action==='reuse'?'Buscando conclusión compatible…':'El modelo está preparando el cuaderno de investigación…';try{const permission=ensurePassport&&(action==='generate'||history.some(t=>t.step.kind==='libre'))?await ensurePassport():null;if(closed)return;if(ensurePassport&&(action==='generate'||history.some(t=>t.step.kind==='libre'))&&!permission){status.textContent='Operación cancelada.';return;}const response=await fetchImpl('/api/llm/paseo/conclusion',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({...conclusionRequest(graph,history,action),...(action==='generate'&&modelSelect.value?{profile:modelSelect.value}:{})})});const body=await response.json();if(closed)return;if(Number.isInteger(body.remaining)&&body.remaining>=0)onQuota(body.remaining);if(response.status===404&&action==='reuse'){if(result){status.textContent='La sesión ya no conserva el cierre; no se puede archivar sin reconstruir el paseo.';return;}generate.hidden=false;showHistory(body);status.textContent=Array.isArray(body.relatedResearch)&&body.relatedResearch.length?`No hay un cuaderno idéntico. Se encontraron ${body.relatedResearch.length} antecedentes afines de esta sesión; El modelo podrá revisarlos al generar una nueva conclusión.`:(body.itineraryHistory?.matches?.length?'No hay un expediente idéntico. Podés leer los cuadernos del mismo itinerario o solicitar una reflexión nueva.':'No hay conclusión idéntica guardada. Podés solicitar una generación.');if(body.contextHash)status.textContent+=` · ${body.shared?'Canónico':'Privado'} · huella ${body.contextHash}`;return;}if(!response.ok)throw Error(body.error||`HTTP ${response.status}`);show(body);showHistory(body);if(Array.isArray(body.relatedResearch)&&body.relatedResearch.length)status.textContent+=` · ${body.relatedResearch.length} antecedentes de sesión entregados al modelo como material secundario.`;}catch(err){if(!closed)status.textContent=err.message;}finally{busy=false;if(!closed){reuse.disabled=generate.disabled=modelSelect.disabled=false;}}}
+  q('[data-conclusion-passport]')?.addEventListener('click',async()=>{if(closed||busy||!ensurePassport)return;try{const p=await ensurePassport(true);if(p&&!closed)status.textContent=p.decision==='accepted'?'Pasaporte autorizado. Si el cuaderno ya está disponible, podés archivarlo sin otra generación.':'Pasaporte sin archivo personal.';}catch(e){if(!closed)status.textContent=e.message;}});
+  reuse.addEventListener('click',()=>request('reuse'));generate.addEventListener('click',()=>request('generate'));
+  if(history.length>24){reuse.disabled=true;status.textContent='El piloto admite hasta 24 pasos.';}
+diff --git a/public/js/lab/paseoGraphView.js b/public/js/lab/paseoGraphView.js
+index f7b2822..de4196f 100644
+--- a/public/js/lab/paseoGraphView.js
++++ b/public/js/lab/paseoGraphView.js
+@@ -121,7 +121,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
+    themeObserver=new MutationObserver(refreshTheme);
+    for(const target of [document.documentElement,document.body])if(target)themeObserver.observe(target,{attributes:true,attributeFilter:['class','style','data-theme','data-mode','data-color-scheme']});
+   }
+-  sync();cy.getElementById(selected).select();status.textContent='N1-U.22.2.1 · Un clic inspecciona; doble clic en una ficha despliega sus subnodos, en otros nodos alterna ramas locales.';
++  sync();cy.getElementById(selected).select();status.textContent='N1-U.22.2.2 · Un clic inspecciona; doble clic en una ficha despliega sus subnodos, en otros nodos alterna ramas locales.';
+   q('[data-graph-fit]').disabled=false;
+  }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
+  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);
+diff --git a/public/scripts/check-n1u22.2.2.mjs b/public/scripts/check-n1u22.2.2.mjs
+new file mode 100644
+--- /dev/null
++++ b/public/scripts/check-n1u22.2.2.mjs
+@@ -0,0 +1,22 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {itineraryIdentity,createItineraryRecall} from '../../src/llm/paseoItineraryMemory.js';
++import {CONCLUSION_VERSION} from '../js/lab/paseoConclusion.js';
++import {createCompactFaqLayer,visibleCompactFaqs} from '../js/lab/paseoCompactFaq.js';
++const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
++const prompt='prueba';
++const packet={schema:CONCLUSION_VERSION,themeId:'felicidad',revision:'r',textHash:'a'.repeat(64),catalogRevision:'c',steps:['n04','n14','n15'].map((focus,i)=>({focus,kind:i?'guiado':'inicio',question:'Pregunta '+i,query:'Consulta '+i,origin:'ia',answer:'Respuesta '+i,formulation:'f',limit:'l',context:[]})),readings:[{id:'EN:1:p27',es:'texto',gr:'λόγος',references:['1098a16-18']}],bibliography:[]};
++const conclusion={summary:'Síntesis',distinctions:[],openQuestions:[],readings:[{id:'EN:1:p27',reason:'Lectura'}],research:[]};
++const ctx={packet,shared:true,key:hash([CONCLUSION_VERSION,prompt,packet])};
++function row(p,id=1){return {id,alcance:'canonico',estado_editorial:'propuesto',tema:p.themeId,revision_corpus:p.revision,revision_catalogo:p.catalogRevision,sha256_texto:p.textHash,prompt_version:CONCLUSION_VERSION,clave_contexto:hash([CONCLUSION_VERSION,prompt,p]),clave_variante:hash([conclusion,'Sol','Sol']),expediente_json:JSON.stringify(p),conclusion_json:JSON.stringify(conclusion),modelo:'Sol',modelo_solicitado:'Sol'};}
++const other=()=>{const p=structuredClone(packet);p.steps[0].answer='Otra respuesta';p.steps[0].origin='editorial';return p;};
++function backend(rows){let calls=0;const run=createItineraryRecall({prompt,getDB:async()=>({query:async(sql,params)=>{calls++;assert.match(sql,/alcance='canonico'/);assert.deepEqual(params,['felicidad','r','c','a'.repeat(64),CONCLUSION_VERSION]);return rows;}})});return {run,get calls(){return calls;}};}
++test('mismo recorrido con distintas respuestas y origen',async()=>{const p=other();assert.equal(itineraryIdentity(p),itineraryIdentity(packet));const h=await backend([row(p,2),row(packet)]).run(ctx);assert.equal(h.compatible,2);assert.deepEqual(h.matches.map(x=>x.match),['itinerary','exact']);});
++test('orden, texto, pregunta, contexto y biblioteca forman parte de la identidad',()=>{for(const mutate of [p=>p.steps.reverse(),p=>p.steps[0].question+='!',p=>p.readings[0].gr+='!',p=>p.steps[0].context.push('otro'),p=>p.bibliography.push({id:'b'})]){const p=structuredClone(packet);mutate(p);assert.notEqual(itineraryIdentity(p),itineraryIdentity(packet));}});
++test('privado no consulta base ni acepta registros archivados',async()=>{const b=backend([{...row(other()),alcance:'archivo_libre'}]);assert.equal((await b.run({...ctx,shared:false})).status,'private');assert.equal(b.calls,0);const h=await b.run(ctx);assert.equal(h.matches.length,0);assert.equal(h.incompatible,1);});
++test('rechaza huellas, referencias y estado alterados',async()=>{const h=await backend([{...row(other(),1),clave_contexto:'a'},{...row(other(),2),clave_variante:'b'},{...row(other(),3),estado_editorial:'retirado'},{...row(other(),4),conclusion_json:JSON.stringify({...conclusion,readings:[{id:'ajeno',reason:'x'}]})}]).run(ctx);assert.equal(h.incompatible,4);assert.equal(h.matches.length,0);});
++test('distingue recorridos distintos y acota resultados',async()=>{const p=other();p.steps[1].focus='n01';const h=await backend([row(p,99),...Array.from({length:8},(_,i)=>row(other(),i+1))]).run(ctx);assert.equal(h.otherItinerary,1);assert.equal(h.matches.length,6);assert.equal(h.compatible,8);assert.equal(h.truncated,true);});
++function graph(transitions){const id='ficha:f',parts=['a','b','c','d'].map((sub,i)=>({sub,label:sub,stepId:'p'+(i+1)})),parent={id,kind:'ficha',compact:{parts,transitions:transitions.map(([from,to])=>({from,to,label:'Paso',text:'Comentario'}))}};const layer=createCompactFaqLayer({nodes:new Map([[id,parent]]),edges:new Map()}),base={nodes:new Set([id]),edges:new Set()};return {layer,base,id};}
++test('una entrada por cadena, sin alterar sus transiciones',()=>{const {layer,base,id}=graph([['a','b'],['b','c'],['c','d']]);const v=visibleCompactFaqs(base,layer,new Set([id]));assert.equal(v.nodes.size,5);assert.equal(v.edges.size,4);assert.deepEqual([...v.edges].filter(x=>layer.items.get(x).kind==='faq-visual'),[layer.branches.get(id)[0].edgeId]);assert.equal(base.edges.size,0);assert.equal(visibleCompactFaqs(base,layer,new Set()).edges.size,0);});
++test('dos bloques o apoyos independientes conservan sus entradas',()=>{for(const [links,entries] of [[[['a','b'],['c','d']],2],[[],4]]){const {layer,base,id}=graph(links);const v=visibleCompactFaqs(base,layer,new Set([id]));assert.equal([...v.edges].filter(x=>layer.items.get(x).kind==='faq-visual').length,entries);assert.equal(v.nodes.size,5);}});

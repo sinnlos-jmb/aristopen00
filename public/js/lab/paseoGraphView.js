@@ -121,7 +121,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
    themeObserver=new MutationObserver(refreshTheme);
    for(const target of [document.documentElement,document.body])if(target)themeObserver.observe(target,{attributes:true,attributeFilter:['class','style','data-theme','data-mode','data-color-scheme']});
   }
-  sync();cy.getElementById(selected).select();status.textContent='N1-U.22.2.1 · Un clic inspecciona; doble clic en una ficha despliega sus subnodos, en otros nodos alterna ramas locales.';
+  sync();cy.getElementById(selected).select();status.textContent='N1-U.22.2.2 · Un clic inspecciona; doble clic en una ficha despliega sus subnodos, en otros nodos alterna ramas locales.';
   q('[data-graph-fit]').disabled=false;
  }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);

@@ -5,6 +5,7 @@ import {reconstructSemanticContext} from './semanticDialogue.js';
 import {openAIOptions,normalizeOpenAIResponse,openAIProfiles} from './openaiResponses.js';
 import {positiveInteger,milliseconds} from './providerConfig.js';
 import {isTaskProfile} from '../../public/js/lab/paseoTaskProfiles.js';
+import {createItineraryRecall} from './paseoItineraryMemory.js';
 import {bibliographyWithDigitalSources} from './paseoBibliography.js';
 import {createFreeArchive} from './paseoFreeArchive.js';
 import {passportAllowsArchive} from './paseoPassportPolicy.js';
@@ -69,6 +70,7 @@ export function createConclusionMemory({db=null}={}){
  const getDB=async()=>db||(await import('../utils/db.js')).getPool();
  return {
  recall:createInterpretiveRecall({getDB,prompt:PROMPT}),
+ itinerary:createItineraryRecall({getDB,prompt:PROMPT}),
  async reuse(ctx){if(!ctx.shared)return null;const rows=await (await getDB()).query("SELECT * FROM paseo_conclusiones WHERE clave_contexto=? AND alcance='canonico' AND estado_editorial IN ('aprobado','propuesto') ORDER BY (estado_editorial='aprobado') DESC,id DESC LIMIT 10",[ctx.key]);
  for(const r of rows)try{if(r.alcance!=='canonico'||r.clave_contexto!==ctx.key||r.revision_corpus!==ctx.packet.revision||r.revision_catalogo!==ctx.packet.catalogRevision||r.sha256_texto!==ctx.packet.textHash||r.prompt_version!==CONCLUSION_VERSION||!['aprobado','propuesto'].includes(r.estado_editorial)||sha([CONCLUSION_VERSION,PROMPT,parse(r.expediente_json)])!==ctx.key)continue;const conclusion=validateConclusion(ctx.packet,parse(r.conclusion_json));if(r.clave_variante!==sha([conclusion,r.modelo,r.modelo_solicitado]))continue;return {conclusion,model:r.modelo,requestedModel:r.modelo_solicitado,memoryId:String(r.id),memoryState:r.estado_editorial,stored:true,reused:true,usage:null};}catch{/* Registro incompatible. */}return null;},
  async store(ctx,result,{archivePrivate=false}={}){const p=ctx.packet;const hasFree=p.steps.some(t=>t.kind==='libre');if(ctx.shared!==!hasFree||(!ctx.shared&&archivePrivate!==true))throw Error('Expediente privado o incoherente.');const scope=ctx.shared?'canonico':'archivo_libre';validateConclusion(p,result.conclusion);const v=sha([result.conclusion,result.model,result.requestedModel]);await (await getDB()).query('INSERT INTO paseo_conclusiones (clave_contexto,clave_variante,revision_corpus,revision_catalogo,sha256_texto,prompt_version,tema,nucleos_json,expediente_json,conclusion_json,modelo,modelo_solicitado,tokens_entrada,tokens_salida,alcance) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id',[ctx.key,v,p.revision,p.catalogRevision,p.textHash,CONCLUSION_VERSION,p.themeId,JSON.stringify([...new Set(p.steps.map(s=>s.focus))]),JSON.stringify(p),JSON.stringify(result.conclusion),result.model,result.requestedModel,count(result.usage?.prompt_tokens),count(result.usage?.completion_tokens),scope]);return true;}
@@ -89,6 +91,7 @@ export function createConclusionHandler({sessions,providerEnv,fetchImpl,getServi
  return async function conclude(req,res){if(!allowedRequest(req))return json(res,403,{error:'Origen no permitido.'});const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Demasiadas sesiones activas.'});let stage='solicitud',id=null,lock=null,own=false;const permittedAtStart=archivePermission(s)===true;
  try{const b=validateConclusionRequest(req.body);requireRate(req);stage='corpus';const raw=await (await getService()).obtener();if(raw.lectura.revision!==undefined&&raw.lectura.revision!==raw.sourceHash)throw fail(409,'Revisión incompatible.');const corpus={...raw,lectura:{...raw.lectura,revision:raw.sourceHash}};const data=await semanticLoader(corpus,publicDir);verifySemanticData(data,b);stage='expediente';const ctx=await loadPacket(data,b,s,paseoMemory);
  // El pasaporte es la única autorización; los campos de clientes antiguos no conceden permiso.
+ let itineraryHistory;
  const send=async result=>{let archive=null,conclusionArchive=null;
  // No recupera del repertorio privado ni siquiera si un registro llega a aprobarse.
  // Para un cierre libre se archivan cuaderno y preguntas bajo el mismo permiso.
@@ -105,11 +108,14 @@ export function createConclusionHandler({sessions,providerEnv,fetchImpl,getServi
  if(permittedAtStart&&archivePermission(s)&&!ctx.shared){
   if(providerEnv.AGORA_PASEO_FREE_ARCHIVE_ENABLED!=='1')archive={status:'disabled'};
   else try{archive={status:'stored',count:await freeArchive.store(ctx)};}catch{archive={status:'error'};console.error('[Ágora conclusión] No se pudo confirmar el archivo libre.');}
- }return json(res,200,{...result,archive,conclusionArchive,schema:CONCLUSION_VERSION,contextHash:ctx.key,shared:ctx.shared,readings:ctx.packet.readings,bibliography:ctx.packet.bibliography,...sessions.summary(s)});};
- stage='memoria';let stored;if(ctx.shared)stored=await conclusionMemory.reuse(ctx);else stored=privateCache.get(s)?.get(ctx.key);if(stored)return await send({...stored,reused:true,usage:null});
+ }return json(res,200,{...result,archive,conclusionArchive,...(itineraryHistory?{itineraryHistory}:{}),schema:CONCLUSION_VERSION,contextHash:ctx.key,shared:ctx.shared,readings:ctx.packet.readings,bibliography:ctx.packet.bibliography,...sessions.summary(s)});};
+ stage='memoria';let stored;if(ctx.shared)stored=await conclusionMemory.reuse(ctx);else stored=privateCache.get(s)?.get(ctx.key);if(b.action==='reuse'&&ctx.shared&&typeof conclusionMemory.itinerary==='function')try{
+  itineraryHistory=await conclusionMemory.itinerary(ctx);
+ }catch{itineraryHistory={status:'error',matches:[]};console.error('[Ágora conclusión] No se pudo buscar por itinerario.');}
+ if(stored)return await send({...stored,reused:true,usage:null});
  let related=[];if(!ctx.shared&&providerEnv.AGORA_PASEO_INTERPRETIVE_MEMORY_ENABLED==='1')try{related=sessionResearch.forConclusion(s,ctx,new Set(b.steps.filter(t=>t.origin==='session').map(t=>t.ref)));}catch{console.error('[Ágora conclusión] Antecedentes de sesión no disponibles.');}
  const relatedResearch=relatedResearchTrace(related);
- if(b.action==='reuse')return json(res,404,{error:'No hay una conclusión compatible guardada.',contextHash:ctx.key,shared:ctx.shared,relatedResearch,...sessions.summary(s)});
+ if(b.action==='reuse')return json(res,404,{error:'No hay una conclusión compatible guardada.',contextHash:ctx.key,shared:ctx.shared,relatedResearch,...(itineraryHistory?{itineraryHistory,readings:ctx.packet.readings,bibliography:ctx.packet.bibliography}:{}),...sessions.summary(s)});
  stage='configuracion';const profile=conclusionProfile(providerEnv,b.profile);lock=ctx.shared?ctx.key:`${s.id}:${ctx.key}`;if(pending.has(lock))throw fail(409,'Ya hay una generación en curso.');pending.add(lock);own=true;
  id='conclusion-'+randomBytes(16).toString('hex');if(sessions.reserve(s,id).status!=='ok'){id=null;throw fail(429,'No quedan generaciones disponibles.');}stage='proveedor';const result=await generateConclusion(ctx,profile,fetchImpl,related);
  // Una generación válida consume cupo aunque falle la escritura; mantener el resultado visible.

@@ -63,8 +63,14 @@ export function visibleCompactFaqs(base,layer,opened){
  const nodes=new Set(base.nodes),edges=new Set(base.edges);
  for(const parent of opened){
   if(!base.nodes.has(parent))continue;
-  for(const child of layer.branches.get(parent)||[]){nodes.add(child.id);edges.add(child.edgeId);}
-  for(const id of layer.sequences?.get(parent)||[])edges.add(id);
+  const children=layer.branches.get(parent)||[],links=layer.sequences?.get(parent)||[];
+  // Una entrada por componente conectado. Si no hay secuencia, cada apoyo es independiente.
+  const neighbors=new Map(children.map(c=>[c.id,new Set()])),incoming=new Set();
+  for(const id of links){const e=layer.items.get(id);if(!neighbors.has(e?.source)||!neighbors.has(e?.target))continue;neighbors.get(e.source).add(e.target);neighbors.get(e.target).add(e.source);incoming.add(e.target);edges.add(id);}
+  const visited=new Set();
+  for(const child of children){nodes.add(child.id);if(visited.has(child.id))continue;const queue=[child.id];visited.add(child.id);for(let i=0;i<queue.length;i++)for(const id of neighbors.get(queue[i]))if(!visited.has(id)){visited.add(id);queue.push(id);}
+   const entry=children.find(c=>queue.includes(c.id)&&!incoming.has(c.id))||child;edges.add(entry.edgeId);
+  }
  }
  return {nodes,edges};
 }
