@@ -29,7 +29,7 @@ export function buildPaseoExploration(graph,data,lectura,files){
    const supports=unique([...arr(f.pasos),...arr(f.apoyos),...arr(f6.puentes.find(p=>p.ficha_id===f.id)?.apoyos)].map(s=>s.sub_id));
    require(supports.every(s=>units.get(s)),'Apoyo de ficha ausente o ambiguo.');
    const verifiedSupports=supports.map(sub=>({sub,unit:units.get(sub)}));
-   fs.set(f.id,{id:`ficha:${f.id}`,kind:'ficha',label:f.titulo,fichaId:f.id,url:`/#/fichas/${slugs.get(f.id)}`,intro:arr(f.introduccion),references:arr(f.referencias),state:f.fuente_editorial?.estado||'propuesta editorial',supports:verifiedSupports,compact:compactFaq(f,f6.puentes.find(p=>p.ficha_id===f.id),verifiedSupports)});
+   fs.set(f.id,{id:`ficha:${f.id}`,kind:'ficha',label:f.titulo,fichaId:f.id,url:`/#/fichas/${slugs.get(f.id)}`,intro:arr(f.introduccion),references:arr(f.referencias),state:f.fuente_editorial?.estado||'propuesta editorial',supports:verifiedSupports,compact:compactFaq(f,f6.puentes.find(p=>p.ficha_id===f.id),verifiedSupports,{proemioRelations:data.proemioRelations,revision:graph.revision})});
   }
   for(const n of graph.nodes){const nucleus=data.check.nodes.get(n.focus);for(const f of fs.values()){
    const refs=f.supports.filter(s=>nucleus.evidencias.some(e=>e.obra==='EN'&&e.libro===1&&e.unidad===s.unit&&e.subunidad===s.sub));
