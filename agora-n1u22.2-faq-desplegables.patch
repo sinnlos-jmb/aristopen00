@@ -1,0 +1,273 @@
+diff --git a/public/js/lab/paseoExploration.js b/public/js/lab/paseoExploration.js
+--- a/public/js/lab/paseoExploration.js
++++ b/public/js/lab/paseoExploration.js
+@@ -1,3 +1,4 @@
+ // 21.4a · Proyección de relaciones registradas; las conexiones de apoyo son documentales.
+ import {FICHAS_PUBLICAS} from './architecturePublicRoutes.js';
++import {compactFaq} from './paseoCompactFaq.js';
+ const arr=x=>Array.isArray(x)?x:[];
+@@ -29,3 +30,4 @@
+    require(supports.every(s=>units.get(s)),'Apoyo de ficha ausente o ambiguo.');
+-   fs.set(f.id,{id:`ficha:${f.id}`,kind:'ficha',label:f.titulo,fichaId:f.id,url:`/#/fichas/${slugs.get(f.id)}`,intro:arr(f.introduccion),references:arr(f.referencias),state:f.fuente_editorial?.estado||'propuesta editorial',supports:supports.map(sub=>({sub,unit:units.get(sub)}))});
++   const verifiedSupports=supports.map(sub=>({sub,unit:units.get(sub)}));
++   fs.set(f.id,{id:`ficha:${f.id}`,kind:'ficha',label:f.titulo,fichaId:f.id,url:`/#/fichas/${slugs.get(f.id)}`,intro:arr(f.introduccion),references:arr(f.referencias),state:f.fuente_editorial?.estado||'propuesta editorial',supports:verifiedSupports,compact:compactFaq(f,f6.puentes.find(p=>p.ficha_id===f.id),verifiedSupports)});
+   }
+diff --git a/public/js/lab/paseoGraphView.js b/public/js/lab/paseoGraphView.js
+--- a/public/js/lab/paseoGraphView.js
++++ b/public/js/lab/paseoGraphView.js
+@@ -8,5 +8,6 @@
+ import {paseoGraphElements} from './paseoGraph.js';
+ import {esc} from '../ui.js';
+ import {bindSemanticCitations} from './evidencePresentation.js';
++import {createCompactFaqLayer,visibleCompactFaqs,toggleCompactFaq,compactGraphLabel,compactFaqControls,compactFaqDetail} from './paseoCompactFaq.js';
+ 
+ const graphStyles=palette=>[
+@@ -14,2 +15,3 @@
+    {selector:'node.ficha',style:{'background-color':palette.sheet,'border-color':palette.sheetBorder}},
++   {selector:'node.faq-parte',style:{'background-color':palette.sheet,'border-color':palette.sheetBorder,'border-style':'dashed',width:166,height:64,'text-max-width':150,'font-size':12}},
+    {selector:'node.concepto',style:{shape:'ellipse','background-color':palette.concept,'border-color':palette.conceptBorder,width:166,height:80,'text-max-width':145}},
+@@ -17,3 +19,3 @@
+    {selector:'edge',style:{width:2,'line-color':palette.edge,'target-arrow-shape':'triangle','target-arrow-color':palette.edge,'curve-style':'bezier',label:'data(label)','font-size':11,'text-wrap':'wrap','text-max-width':200,color:palette.edgeText,'text-background-color':palette.edgeBackground,'text-background-opacity':1,'text-background-padding':3}},
+-   {selector:'edge.apoyo, edge.documental, edge.identidad',style:{'line-style':'dotted','target-arrow-shape':'none'}},
++   {selector:'edge.apoyo, edge.documental, edge.identidad, edge.faq-visual',style:{'line-style':'dotted','target-arrow-shape':'none'}},
+    {selector:'edge.ficha-relacion',style:{'line-color':palette.sheetEdge,'target-arrow-color':palette.sheetEdge}},
+@@ -30,4 +32,7 @@
+  const items=exploration?new Map([...exploration.nodes,...exploration.edges]):new Map([...graph.nodes,...graph.edges].map(x=>[x.id,x]));
++ const faqLayer=createCompactFaqLayer(exploration),editorialFaqOpened=new Set(),curatedFaqOpened=new Set();
++ for(const [id,item] of faqLayer.items)items.set(id,item);
+  const editorialOpened=new Map(),curatedOpened=new Map(),editorialPages=new Map(),curatedPages=new Map(),positions=new Map();
+  let opened=editorialOpened,pages=editorialPages,curatedSelection=null;
++ const faqOpened=()=>curatedSelection?curatedFaqOpened:editorialFaqOpened;
+  const baseElements=paseoGraphElements(graph),baseById=new Map(baseElements.map(e=>[e.data.id,e]));
+@@ -38,4 +43,5 @@
+  function sync(){
+   if(!exploration)return;
+-  const next=curatedSelection?curatedVisibility(exploration,opened,curatedSelection):visiblePaseoExploration(exploration,opened);visible=next;
++  const underlying=curatedSelection?curatedVisibility(exploration,opened,curatedSelection):visiblePaseoExploration(exploration,opened);
++  const next=visibleCompactFaqs(underlying,faqLayer,faqOpened());visible=next;
+   if(cy){
+@@ -44,4 +50,4 @@
+     cy.edges().filter(n=>!next.edges.has(n.id())).remove();cy.nodes().filter(n=>!next.nodes.has(n.id())).remove();
+-    let i=0;for(const id of next.nodes){if(cy.getElementById(id).length)continue;const n=items.get(id),anchor=[...(exploration.links.get(id)||[])].map(k=>items.get(k)).map(v=>v.source===id?v.target:v.source).find(k=>cy.getElementById(k).length);const p=anchor?cy.getElementById(anchor).position():{x:0,y:0};const position=positions.get(id)||{x:p.x+320+Math.floor(i/6)*260,y:p.y+(i%6)*120};i++;cy.add(baseById.get(id)||{group:'nodes',data:{id,label:n.label},classes:n.kind,position});}
++    let i=0;for(const id of next.nodes){if(cy.getElementById(id).length)continue;const n=items.get(id),anchor=n.parentId||[...(exploration.links.get(id)||[])].map(k=>items.get(k)).map(v=>v.source===id?v.target:v.source).find(k=>cy.getElementById(k).length);const p=anchor?cy.getElementById(anchor).position():{x:0,y:0};const position=positions.get(id)||{x:p.x+320+Math.floor(i/6)*260,y:p.y+(i%6)*120};i++;cy.add(baseById.get(id)||{group:'nodes',data:{id,label:compactGraphLabel(n)},classes:n.kind,position});}
+     for(const id of next.edges){if(cy.getElementById(id).length)continue;const v=items.get(id);cy.add(baseById.get(id)||{group:'edges',data:{id,source:v.source,target:v.target,label:v.label},classes:v.kind});}
+    });
+@@ -48,5 +54,5 @@
+   }
+-  const list=q('[data-graph-extras]');if(list)list.innerHTML=[...next.nodes,...next.edges].filter(id=>!baseById.has(id)).map(id=>`<button type="button" data-graph-item="${e(id)}" aria-pressed="false">${exploration.nodes.has(id)?'':'↳ '}${e(items.get(id).label)}</button>`).join('');
+-  if(!next.nodes.has(selected)&&!next.edges.has(selected))selected=graph.nodes.at(-1).id;
++  const list=q('[data-graph-extras]');if(list)list.innerHTML=[...next.nodes,...next.edges].filter(id=>!baseById.has(id)).map(id=>`<button type="button" data-graph-item="${e(id)}" aria-pressed="false">${next.nodes.has(id)?'':'↳ '}${e(compactGraphLabel(items.get(id)))}</button>`).join('');
++  if(!next.nodes.has(selected)&&!next.edges.has(selected))selected=next.nodes.has(items.get(selected)?.parentId)?items.get(selected).parentId:graph.nodes.at(-1).id;
+   select(selected);
+  }
+@@ -63,4 +69,6 @@
+    detail.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
++  }else if(faqLayer.items.has(id)){
++   detail.innerHTML=compactFaqDetail(item,items);
+   }else if(item.kind==='ficha'){
+-   detail.innerHTML=`<h3>${e(item.label)}</h3><p class="paseo-note">Ficha · ${e(item.state)}</p>${item.intro.map(p=>`<p>${e(p)}</p>`).join('')}<p>${e(item.references.join('; '))}</p><a href="${e(item.url)}" target="_blank" rel="noopener noreferrer">Abrir ficha y grafo ↗</a>`;
++   detail.innerHTML=`<h3>${e(item.label)}</h3><p class="paseo-note">Ficha · ${e(item.state)}</p>${item.intro.slice(0,1).map(p=>`<p>${e(p)}</p>`).join('')}${item.intro.length>1?`<details><summary>Introducción completa</summary>${item.intro.slice(1).map(p=>`<p>${e(p)}</p>`).join('')}</details>`:''}<p>${e(item.references.join('; '))}</p><a href="${e(item.url)}" target="_blank" rel="noopener noreferrer">Abrir ficha y grafo ↗</a>`;
+   }else if(item.kind==='concepto'){
+@@ -76,7 +84,17 @@
+   detail.insertAdjacentHTML('afterbegin',extraControls(item));
+-  queryPanel?.selectItem(item);
+-  if(queryPanel){const control=document.createElement('button');control.type='button';control.textContent='Preparar consulta Cypher';control.addEventListener('click',()=>queryPanel.prepareSelected());detail.prepend(control);}
++  detail.insertAdjacentHTML('afterbegin',compactFaqControls(item,faqLayer,faqOpened()));
++  queryPanel?.selectItem(faqLayer.items.has(id)?null:item);
++  if(queryPanel&&!faqLayer.items.has(id)){const control=document.createElement('button');control.type='button';control.textContent='Preparar consulta Cypher';control.addEventListener('click',()=>queryPanel.prepareSelected());detail.prepend(control);}
++ }
++ function toggleFaq(id){
++  if(!toggleCompactFaq(faqLayer,faqOpened(),id,visible))return false;
++  selected=id;sync();if(faqOpened().has(id))cy?.fit(undefined,24);
++  detail.querySelector('[data-faq-expand]')?.focus();
++  status.textContent=faqOpened().has(id)?'Subnodos de la ficha desplegados.':'Subnodos de la ficha colapsados.';
++  return true;
+  }
+  const click=event=>{if(!canvas.contains(event.target))doubleTap.reset();const button=event.target.closest('[data-graph-item]'),branch=event.target.closest('[data-graph-branch]'),more=event.target.closest('[data-graph-more]'),horizon=event.target.closest('[data-graph-horizon]');if(button&&root.contains(button))select(button.dataset.graphItem);else if(branch)toggle(branch.dataset.branchId,branch.dataset.graphBranch);else if(more)toggle(more.dataset.branchId,more.dataset.graphMore,true);else if(horizon&&exploration){const result=fundamentalPath(exploration,selected,horizon.dataset.graphHorizon);if(result.status==='encontrado'){const k='horizonte:'+horizon.dataset.graphHorizon;opened.set(k,[...new Set([...(opened.get(k)||[]),...result.edges])]);sync();select(result.target);status.textContent='Camino registrado localizado (se admite recorrer aristas en ambos sentidos). No es una demostración.';cy?.fit(undefined,24);}else status.textContent=result.status==='ausente'?'El concepto fundamental no se localizó por identidad exacta en el catálogo.':'No hay un camino registrado desde esta selección.';}else if(event.target.closest('[data-graph-collapse]')){opened.clear();pages.clear();sync();}else if(event.target.closest('[data-graph-fit]')&&cy)cy.fit(undefined,24);};
++ const faqClick=event=>{const target=event.target.closest('[data-faq-expand]');if(target&&root.contains(target)){doubleTap.reset();toggleFaq(target.dataset.faqExpand);}else if(event.target.closest('[data-graph-collapse]'))faqOpened().clear();};
++ root.addEventListener('click',faqClick,true);
+  root.addEventListener('click',click);select(graph.nodes.at(-1).id);
+  const curation=mountPaseoCuration(root,graph,exploration,{onQuota:onCurationQuota,getEditorialVisibility:()=>exploration?visiblePaseoExploration(exploration,editorialOpened):null,onSwitch(selection){curatedSelection=selection;opened=selection?curatedOpened:editorialOpened;pages=selection?curatedPages:editorialPages;doubleTap.reset();sync();cy?.fit(undefined,24);}});
+@@ -90,5 +108,7 @@
+    const id=target.id();select(id);
+-   if(doubleTap.tap(id,evt.renderedPosition,performance.now())&&exploration&&!curatedSelection&&visible.nodes.has(id)){
++   if(doubleTap.tap(id,evt.renderedPosition,performance.now())&&exploration&&visible.nodes.has(id)){
++    if(toggleFaq(id))return;
++    if(curatedSelection)return;
+     const result=toggleLocalGraphBranches(exploration,id,opened,pages);
+     if(result.changed){sync();if(result.expanded)cy.fit(undefined,24);status.textContent=result.expanded?'Ramas locales desplegadas.':'Ramas locales colapsadas. Los caminos a los fundamentos se conservan.';}
+    }
+@@ -102,3 +122,3 @@
+   }
+-  sync();cy.getElementById(selected).select();status.textContent='Un clic inspecciona; doble clic en un nodo despliega o colapsa sus ramas.';
++  sync();cy.getElementById(selected).select();status.textContent='N1-U.22.2 · Un clic inspecciona; doble clic en una ficha despliega sus subnodos, en otros nodos alterna ramas locales.';
+   q('[data-graph-fit]').disabled=false;
+@@ -106,3 +126,3 @@
+  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);
+- return {ready,destroy(){closed=true;curation?.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
++ return {ready,destroy(){closed=true;curation?.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();root.removeEventListener('click',faqClick,true);root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
+ }
+diff --git a/public/js/lab/paseoCompactFaq.js b/public/js/lab/paseoCompactFaq.js
+new file mode 100644
+--- /dev/null
++++ b/public/js/lab/paseoCompactFaq.js
+@@ -0,0 +1,68 @@
++// N1-U.22.2 · Rótulos editoriales de presentación; no son nuevas tesis ni aristas del corpus.
++const labels={
++ proemio:['Proemio',{'1094a1-3':'Orientación al bien','1094a18-22':'Fin por sí mismo','1094a26-b3':'Saber rector','1094b7-10':'Bien común'}],
++ 'faq.etica.intro':['Ética',{'1094a3-6':'Actividad y obra','1095a2-6':'Experiencia práctica','1098b31-1099a3':'Ejercicio efectivo','1095b4-8':'Punto de partida','1094b7-10':'Dimensión política','1099a29-31':'Mejores actividades'}],
++ 'faq.agathon.pros_hen':['Sentidos del bien',{'1096a11-13':'Crítica del universal','1096a23-29':'Categorías del bien','1096b26-31':'Alternativas abiertas','1099a29-31':'Mejores actividades'}],
++ 'faq.lab.felicidad':['Felicidad',{'1095a17-20':'Acuerdo nominal','1095a20-26':'Opiniones diversas','1097a34-b6':'Fin por sí mismo','1097b20-21':'Completitud y autosuficiencia','1098a16-18':'Actividad y virtud','1100a3-5':'Vida entera'}],
++ 'faq.lab.ergon':['Función propia',{'1097b22-25':'Precisar el bien','1097b25-28':'Oficios','1097b33-1098a3':'Nutrición y sensación','1098a3-5':'Vida según lógos','1098a8-12':'Buen citarista','1098a16-18':'Bien humano'}],
++ 'faq.lab.alma':['Partes del alma',{'1102a5-7':'Estudiar el alma','1102a26-28':'Racional e irracional','1102a32-1102b2':'Nutrición','1102b14-18':'Conflicto del deseo','1102b28-31':'Escuchar la razón','1103a1-3':'Participación en lógos'}],
++ 'faq.lab.virtudes':['Virtudes',{'1102a13-18':'Virtud del alma','1102b13-14':'Dimensión desiderativa','1102b33-1103a1':'Persuasión','1103a1-3':'Dos modos de lógos','1103a3-7':'Clases de virtudes','1103a7-10':'Carácter y elogio'}],
++};
++const arr=x=>Array.isArray(x)?x:[];
++const clean=x=>typeof x==='string'&&!!x.trim();
++// Solo se toman comentarios de pasos/apoyos existentes, sin cortar frases ni generar resúmenes.
++export function compactFaq(f,bridge,supports){
++ if(!Object.hasOwn(labels,f.id))return null;
++ const [label,bySub]=labels[f.id],parts=[];
++ for(const {sub,unit} of supports){
++  if(!Object.hasOwn(bySub,sub))continue;
++  const step=arr(f.pasos).find(p=>p.sub_id===sub);
++  const support=[...arr(f.apoyos),...arr(bridge?.apoyos)].find(p=>p.sub_id===sub);
++  const text=clean(step?.comentario)?step.comentario: support?.explicacion;
++  if(!clean(text))continue;
++  parts.push({label:bySub[sub],sub,unit,stepId:step?.id??null,text,role:support?.rol??'',origin:step?.id?'comentario del paso editorial':'explicación del apoyo editorial'});
++ }
++ return {label,parts};
++}
++// Capa separada del modelo de exploración: no participa de selección IA, evaluación ni Cypher.
++export function createCompactFaqLayer(exploration){
++ const items=new Map(),branches=new Map();
++ for(const parent of exploration?.nodes?.values()||[]){
++  if(parent.kind!=='ficha'||!parent.compact?.parts?.length)continue;
++  const list=[];
++  for(const part of parent.compact.parts){
++   const id=`visual-faq:${parent.id}:${part.sub}`,edgeId=`visual-faq-edge:${parent.id}:${part.sub}`;
++   if(items.has(id)||items.has(edgeId)||exploration.nodes.has(id)||exploration.edges.has(id)||exploration.nodes.has(edgeId)||exploration.edges.has(edgeId))continue;
++   const child={...part,id,parentId:parent.id,kind:'faq-parte',url:parent.url,state:parent.state};
++   const edge={id:edgeId,source:parent.id,target:id,kind:'faq-visual',label:'Apoyo',parentId:parent.id,sub:part.sub};
++   items.set(id,child);items.set(edgeId,edge);list.push({id,edgeId});
++  }
++  if(list.length)branches.set(parent.id,list);
++ }
++ return {items,branches};
++}
++export function visibleCompactFaqs(base,layer,opened){
++ const nodes=new Set(base.nodes),edges=new Set(base.edges);
++ for(const parent of opened){
++  if(!base.nodes.has(parent))continue;
++  for(const child of layer.branches.get(parent)||[]){nodes.add(child.id);edges.add(child.edgeId);}
++ }
++ return {nodes,edges};
++}
++export function toggleCompactFaq(layer,opened,id,visible){
++ if(!visible.nodes.has(id)||!layer.branches.has(id))return false;
++ if(opened.has(id))opened.delete(id);else opened.add(id);
++ return true;
++}
++export function compactGraphLabel(item){return item?.compact?.label||item?.label||'';}
++const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
++export function compactFaqControls(item,layer,opened){
++ const parts=layer.branches.get(item.id);if(!parts?.length)return '';
++ const active=opened.has(item.id);
++ return `<button type="button" data-faq-expand="${esc(item.id)}" aria-expanded="${active}">${active?'− Colapsar':'+ Desplegar'} subnodos (${parts.length})</button>`;
++}
++export function compactFaqDetail(item,items){
++ if(item.kind==='faq-visual')return `<h3>Apoyo editorial</h3><p>${esc(items.get(item.source)?.label)} · ${esc(item.sub)}</p><p>Enlace de presentación a un apoyo registrado; no es una nueva relación filosófica ni una inferencia.</p><button type="button" data-graph-item="${esc(item.target)}">Leer ficha breve</button>`;
++ if(item.kind!=='faq-parte')return '';
++ return `<h3>${esc(item.label)}</h3><p>${esc(item.text)}</p><p class="paseo-note">${esc(item.origin)} · ${esc(item.state)} · ${esc(item.role)}</p><p>EN I · ${esc(item.sub)}${item.stepId?' · Paso '+esc(item.stepId):''}</p><button type="button" data-graph-item="${esc(item.parentId)}">Volver a la FAQ</button> <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">Abrir ficha completa y leer griego y castellano ↗</a><p class="paseo-note">En la ficha completa, seleccioná el paso o apoyo indicado para consultar el texto original.</p>`;
++}
+diff --git a/public/scripts/check-n1u22.2.mjs b/public/scripts/check-n1u22.2.mjs
+new file mode 100644
+--- /dev/null
++++ b/public/scripts/check-n1u22.2.mjs
+@@ -0,0 +1,18 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {compactFaq,createCompactFaqLayer,visibleCompactFaqs,toggleCompactFaq,compactGraphLabel,compactFaqControls,compactFaqDetail} from '../js/lab/paseoCompactFaq.js';
++const a='ficha:faq.lab.felicidad',b='ficha:faq.lab.ergon';
++const supports=[{sub:'1098a16-18',unit:'ergon'}];
++const mk=(id,sub='1098a16-18')=>({id,titulo:'Pregunta extensa',pasos:[{id:'p5',sub_id:sub,comentario:'Actividad del alma según la virtud.'}]});
++const node=(id,compact)=>({id,kind:'ficha',label:'Pregunta extensa',state:'borrador',url:'/#/fichas/felicidad',compact});
++const model=()=>({nodes:new Map([[a,node(a,compactFaq(mk('faq.lab.felicidad'),null,supports))],[b,node(b,compactFaq(mk('faq.lab.ergon'),null,supports))]]),edges:new Map()});
++const base=(...ids)=>({nodes:new Set(ids),edges:new Set()});
++test('rótulos breves y comentario editorial intacto, sin mutar fuente',()=>{const f=mk('faq.lab.felicidad'),before=JSON.stringify(f);const c=compactFaq(f,null,supports);assert.equal(c.label,'Felicidad');assert.equal(c.parts[0].label,'Actividad y virtud');assert.equal(c.parts[0].text,f.pasos[0].comentario);assert.equal(JSON.stringify(f),before);});
++test('proemio usa explicación de apoyo sin inventar un paso',()=>{const c=compactFaq({id:'proemio'},{apoyos:[{sub_id:'1094a1-3',explicacion:'Orientación hacia un bien.'}]},[{sub:'1094a1-3',unit:'proemio'}]);assert.equal(c.parts[0].stepId,null);assert.equal(c.parts[0].text,'Orientación hacia un bien.');});
++test('sin apoyo ni rótulo editorial no fabrica una parte',()=>{assert.equal(compactFaq({id:'inventado'},null,supports),null);assert.equal(compactFaq(mk('faq.lab.felicidad'),null,[{sub:'1098a16-19',unit:'ergon'}]).parts.length,0);assert.equal(compactFaq({id:'faq.lab.felicidad'},null,supports).parts.length,0);});
++test('los dos nodos que comparten pasaje tienen identidades distintas',()=>{const m=model(),l=createCompactFaqLayer(m);assert.equal(l.items.size,4);assert.notEqual(l.branches.get(a)[0].id,l.branches.get(b)[0].id);assert.equal(m.nodes.size,2);assert.equal(m.edges.size,0);});
++test('colapsado inicial y expansión solo de la ficha visible',()=>{const l=createCompactFaqLayer(model()),open=new Set();let v=visibleCompactFaqs(base(a),l,open);assert.equal(v.nodes.size,1);assert.equal(toggleCompactFaq(l,open,b,v),false);assert.equal(toggleCompactFaq(l,open,a,v),true);v=visibleCompactFaqs(base(a),l,open);assert.equal(v.nodes.size,2);assert.equal(v.edges.size,1);assert.equal(toggleCompactFaq(l,open,a,v),true);assert.deepEqual(visibleCompactFaqs(base(a),l,open),base(a));});
++test('una selección IA no revela fichas descartadas aunque se recuerde su expansión',()=>{const l=createCompactFaqLayer(model()),open=new Set([a,b]);const v=visibleCompactFaqs(base(b),l,open);assert.equal(v.nodes.has(a),false);assert.equal(v.nodes.has(l.branches.get(a)[0].id),false);assert.equal(v.nodes.has(l.branches.get(b)[0].id),true);});
++test('perspectivas independientes, sin alterar visibilidad original',()=>{const l=createCompactFaqLayer(model()),v=base(a,b),editorial=new Set([a]),ia=new Set([b]);assert.notDeepEqual(visibleCompactFaqs(v,l,editorial),visibleCompactFaqs(v,l,ia));assert.equal(v.nodes.size,2);assert.equal(v.edges.size,0);});
++test('ficha muestra apoyo exacto y referencia a fuente completa; HTML escapado',()=>{const m=model(),l=createCompactFaqLayer(m),part=l.items.get(l.branches.get(a)[0].id);part.text='<script>mal</script>';const h=compactFaqDetail(part,l.items);assert.match(h,/&lt;script&gt;/);assert.doesNotMatch(h,/<script>/);assert.match(h,/1098a16-18/);assert.match(h,/#\/fichas\/felicidad/);assert.match(h,/griego y castellano/);});
++test('control accesible y vínculo explícitamente visual',()=>{const m=model(),l=createCompactFaqLayer(m);assert.equal(compactGraphLabel(m.nodes.get(a)),'Felicidad');assert.match(compactFaqControls(m.nodes.get(a),l,new Set()),/aria-expanded="false"/);assert.match(compactFaqControls(m.nodes.get(a),l,new Set([a])),/aria-expanded="true"/);assert.match(compactFaqDetail(l.items.get(l.branches.get(a)[0].edgeId),new Map([...m.nodes,...l.items])),/no es una nueva relación/);});
+diff --git a/docs/AGORA_N1U22.2_FAQ_DESPLEGABLES.md b/docs/AGORA_N1U22.2_FAQ_DESPLEGABLES.md
+new file mode 100644
+--- /dev/null
++++ b/docs/AGORA_N1U22.2_FAQ_DESPLEGABLES.md
+@@ -0,0 +1,63 @@
++# Ágora · N1-U.22.2 — FAQ y fichas editoriales desplegables
++
++## Base y objetivo
++
++Commit remoto comprobado: `2650d713b56458c8d352b588433c60be2c9f00c1` (22.1b). La prueba de usuario confirma 22.1b.1 instalado; su parche no modifica los dos archivos tocados por este incremento. El piloto se concentra en el visor de cierre de Paseos (perspectiva editorial y selección de Luna). No altera el Banco de bots, los proveedores, el protocolo de selección, Cypher, el corpus, los registros de MariaDB ni las rutas públicas de fichas.
++
++## Tres niveles de lectura
++
++1. Grafo: rótulos breves para las fichas existentes. Los subnodos están inicialmente ocultos. Un clic inspecciona; el botón «Desplegar subnodos» o doble clic en una ficha alterna su apertura. Otros nodos conservan la interacción anterior; los controles de ramas editoriales siguen disponibles en el inspector.
++2. Ficha breve: comentario editorial ya registrado para el paso o explicación del apoyo (Proemio), referencia Bekker, procedencia y estado. Las palabras largas no se introducen en la etiqueta del nodo. La ficha principal muestra su primer párrafo y permite desplegar la introducción restante.
++3. Ficha completa: enlace a la ruta de ficha ya existente, donde el lector selecciona el paso o apoyo indicado para abrir la lectura bilingüe. No se simula la extracción de una traducción literal ni se implementa un lector nuevo dentro del modal.
++
++## Inventario de presentación
++
++| Ficha | Partes |
++|---|---:|
++| Proemio | 4 |
++| Ética | 6 |
++| Sentidos del bien | 4 |
++| Felicidad | 6 |
++| Función propia | 6 |
++| Partes del alma | 6 |
++| Virtudes | 6 |
++| Total | 38 |
++
++Las etiquetas son propuestas de presentación manuales, vinculadas a las identidades reales de subunidad. Los comentarios se reutilizan literalmente de `n1u5-fichas-explicativas.json`, `n1u6-puentes-explicativos.json` y `n1u7-fichas-red-piloto.json`; no se genera otro texto con IA. Si falta el apoyo verificado o el comentario, no se crea un subnodo. Una subunidad compartida por dos fichas conserva su identidad textual pero tiene dos elementos visuales dependientes de su ficha.
++
++## Diseño técnico
++
++`paseoCompactFaq.js` construye una capa de presentación con IDs `visual-faq:*` y `visual-faq-edge:*`; estas identidades no entran en el grafo semántico ni en el expediente de selección. `paseoExploration.js` agrega metadatos de presentación únicamente después de verificar revisiones y apoyos. `paseoGraphView.js` añade la capa a la visibilidad subyacente; solo las fichas visibles pueden desplegar sus partes. Las líneas de apoyo son discontinuas sin flecha, y no establecen una relación argumentativa. Los estados de expansión son independientes en la vista editorial y la de Luna. Las posiciones se conservan durante la visita con el mecanismo anterior. La acción de colapsar exploración cierra también los subnodos de la perspectiva activa; las fichas seleccionadas por Luna permanecen seleccionadas. No hay llamadas adicionales a la IA por expansión, ni se permite consultar un ID de presentación con Cypher.
++
++## Instalación
++
++Desde la raíz del repositorio, con el incremento anterior instalado:
++
++```powershell
++git apply --check agora-n1u22.2-faq-desplegables.patch
++git apply agora-n1u22.2-faq-desplegables.patch
++node --test public/scripts/check-n1u22.2.mjs
++```
++
++Recargar con Ctrl+F5 (reiniciar Express si fuera necesario por el modo de despliegue). No hay variables de entorno ni dependencias nuevas. El estado del visor de cierre de Paseos muestra N1-U.22.2 tras cargar Cytoscape; el encabezado general de Paseos no cambia.
++
++## Protocolo de comprobación local
++
++- Realizar y cerrar un paseo que incluya el núcleo n04. Desplegar las fichas relacionadas con la pregunta. La ficha Felicidad debe presentarse por su rótulo corto.
++- Seleccionar esa ficha y desplegar sus seis subnodos (botón o doble clic); verificar comentario y referencia de «Actividad y virtud» (1098a16–18).
++- Abrir ficha completa y seleccionar el paso indicado para leer griego y castellano. Volver al paseo y colapsar; no deben desaparecer las otras fichas o caminos registrados.
++- Seleccionar fichas con IA (Luna) y probar la expansión en esa perspectiva; no deben aparecer fichas no seleccionadas. Alternar ambas perspectivas y comprobar los estados independientes.
++- Probar el teclado/índice de elementos, arrastre, encuadre, colapso general, tema claro y oscuro. Verificar que los IDs de presentación no ofrecen consultas Cypher y que la evaluación de la selección no los cuenta como nuevas fichas.
++- Comprobar un paseo sin catálogo editorial compatible: el comportamiento anterior se conserva.
++
++## Validación realizada y límites
++
++Nueve pruebas unitarias pasaron con datos de prueba. Los 38 comentarios/apoyos se localizaron en los tres JSON reales del commit remoto. Los 14 bloques originales del parche se cotejaron por huella con sus rangos correspondientes de GitHub. Aplicación y reversión comprobadas sobre archivos reconstruidos por bloques exactos. No se pudo clonar el repositorio en este entorno (DNS sin acceso a GitHub); no se ejecutaron las regresiones completas ni el visor real, y no se modificó GitHub. El piloto no cambia todos los grafos del Lab: la extensión a otros visores queda para consolidación. Los rótulos manuales deberán revisarse editorialmente; no se presentan como citas de Aristóteles.
++
++## Nota para la revisión general (22.1b.1)
++
++La interacción de Sol compartida por el editor demuestra que la ronda de intérpretes funciona: se recuperan fichas y párrafos reales. En la pregunta sobre deseo/decisión, el subgrafo de la sabiduría incluye `w_instrumento` y `w_principios`, pero solo se lee el §14 de Owens y dos párrafos de Berti; la respuesta no explicita esas contribuciones. En la última repregunta se recuperan `e_delta`, `e_estatico` y, como vecino, `e_teleute`; la respuesta sí usa §§12,19,20 de Owens y distingue naturaleza de nacimiento, pero apenas desarrolla la relación entre naturaleza propia y fin que propone la ficha vecina. Esto sugiere dos problemas que no se reducen necesariamente al tagueo: pertinencia en la selección de párrafos y articulación de las capas de lectura propia con las fuentes originales. Revisar la expansión semántica, las remisiones de vecinos y la selección por pertinencia; evitar obligar a incluir comentaristas o añadir un prompt rígido al maestro. Conservar la distinción entre tesis del intérprete, lectura propia e hipótesis. También revisar la latencia (las tres pruebas con Sol xhigh registran 103–187 s por turno), y las referencias cruzadas entre turnos; no reabrir este incremento ahora.
++
++## Próximo paso
++
++22.3 — Evaluación de la experiencia filosófica y conversacional. Después: trayectos temáticos (22.4), curaduría de navegación (22.5), revisión integral de todos los experimentos antes del Libro II. Herramientas para agentes (MariaDB/Google Docs) y línea Empédocles–phúsis–Colli siguen registradas.

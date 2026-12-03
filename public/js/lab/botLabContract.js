@@ -21,7 +21,7 @@ export function validateBotRequest(body){
  if(own(body,'maxTokens')&&(!Number.isSafeInteger(body.maxTokens)||body.maxTokens<1))bad('Límite de tokens inválido.');
  if(own(body,'previousId')&&(!str(body.previousId,64)||! /^[A-Za-z0-9_-]{8,64}$/.test(body.previousId)||body.previousId===body.requestId))bad('Antecedente de conversación inválido.');
  if(own(body,'bibliography')&&typeof body.bibliography!=='boolean')bad('Selección de bibliografía inválida.');
- if(own(body,'access')&&!['libre','grafo'].includes(body.access))bad('Modalidad de acceso inválida.');
+ if(own(body,'access')&&!['libre','grafo','interpretes'].includes(body.access))bad('Modalidad de acceso inválida.');
  return {...body,prompt:body.prompt.trim()};
 }
 // Etiquetas concisas; una abreviación de seguridad nunca sustituye el sentido original.
