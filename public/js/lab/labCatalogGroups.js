@@ -5,7 +5,7 @@ export const LAB_GROUPS = Object.freeze([
   { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['bots', 'Banco de bots']] },
   { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
   { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
-  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus']] },
+  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional']] },
 ]);
 // Ambas rutas ya abren la misma pestaña. No se elimina el alias histórico.
 export const LAB_CATALOG_ALIASES = Object.freeze({ editor: 'trayectorias' });

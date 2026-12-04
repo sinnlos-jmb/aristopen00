@@ -1,4 +1,5 @@
 import { createLabBotsView } from './labBotsView.js';
+import { createLabEvaluationView } from './labEvaluationView.js';
 import { createLabPaseosView } from './labPaseosView.js';
 import { createLabSemanticQueryView } from './labSemanticQueryView.js';
 import { createLabBibliographyView } from './labBibliographyView.js';
@@ -23,6 +24,7 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  evaluacion: {id:'evaluacion',tab:3,title:'Evaluación filosófica y conversacional',desc:'Compará pruebas de bots y paseos con criterios filosóficos, documentales y de lectura.',tag:'N1-U.22.3 · Piloto',icon:'✍️',featured:false},
   bots: {
     id: 'bots', tab: 1, title: 'Banco de bots',
     desc: 'Compará modelos, funciones, contextos y formatos de salida.',
@@ -160,6 +162,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (opts.exp === 'evaluacion') return createLabEvaluationView();
   if (opts.exp === 'bots') return createLabBotsView();
   if (opts.exp === 'paseos') return createLabPaseosView();
   if (opts.exp === 'consultas-semanticas') return createLabSemanticQueryView();

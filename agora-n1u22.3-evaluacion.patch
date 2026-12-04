@@ -1,0 +1,202 @@
+diff --git a/public/js/lab/paseoReviewExport.js b/public/js/lab/paseoReviewExport.js
+new file mode 100644
+--- /dev/null
++++ b/public/js/lab/paseoReviewExport.js
+@@ -0,0 +1,10 @@
++import {makeWalkReview} from './philosophyEvaluation.js';
++import {downloadJSON} from './session.js';
++export function mountPaseoReviewExport(root,graph,history,getConclusion=()=>null,getGraph=()=>null){
++ const doc=root.ownerDocument,section=doc.createElement('section');section.className='paseo-note';
++ const button=doc.createElement('button');button.type='button';button.textContent='Exportar paseo para evaluación';
++ const note=doc.createElement('p');note.textContent='Descarga local voluntaria: incluye preguntas, explicaciones, fuentes, grafo visible y el cuaderno actual si está disponible. Puede incluir preguntas propias. No se guarda en MariaDB ni se envía al proveedor.';
++ const status=doc.createElement('p');status.setAttribute('role','status');section.append(button,note,status);root.querySelector('.paseo-graph-header')?.after(section);
++ button.onclick=()=>{try{downloadJSON(makeWalkReview(graph,history,getConclusion(),getGraph()),'agora-paseo-evaluacion.json');status.textContent='Descarga solicitada. Abrí Evaluación filosófica desde el Laboratorio e importá el archivo.';}catch(e){status.textContent=e.message;}};
++ return {destroy(){button.onclick=null;section.remove();}};
++}
+diff --git a/public/js/lab/philosophyEvaluation.js b/public/js/lab/philosophyEvaluation.js
+new file mode 100644
+--- /dev/null
++++ b/public/js/lab/philosophyEvaluation.js
+@@ -0,0 +1,52 @@
++// N1-U.22.3 · Evaluación humana, local y sin puntuación global.
++export const EVALUATION_VERSION='agora.philosophy-evaluation.v1';
++export const WALK_VERSION='agora.paseo-review.v1';
++export const MAX_REVIEW_FILES=6,MAX_REVIEW_BYTES=2*1024*1024;
++export const CRITERIA=Object.freeze([
++ ['rigor','Rigor filosófico','Distingue conceptos y conserva los límites del argumento; no da por resueltas cuestiones abiertas.'],
++ ['fuentes','Fundamentación','Los pasajes y las voces son pertinentes; las citas y atribuciones requieren revisión humana.'],
++ ['articulacion','Articulación','Integra las fuentes en el razonamiento; explica por qué una cuestión conduce a otra.'],
++ ['dialogo','Interlocución','Atiende la inquietud concreta, responde con naturalidad y permite continuar el pensamiento.'],
++ ['exploracion','Exploración gráfica','Rótulos concisos, relaciones significativas y control de la navegación; no equivale a contar aristas.'],
++ ['lectura','Deseo de leer','Suscita una pregunta propia o el interés por volver al texto de Aristóteles.']
++]);
++export const RATINGS=Object.freeze([['','Sin evaluar / no aplicable'],['0','Insuficiente'],['1','Parcial'],['2','Satisfactorio'],['3','Muy logrado']]);
++const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
++const str=(x,max=200000)=>typeof x==='string'&&x.length<=max;
++const num=x=>Number.isSafeInteger(x)&&x>=0?x:null;
++const need=(ok,msg)=>{if(!ok)throw Error(msg);};
++const srcs=x=>Array.isArray(x)?x.slice(0,60).map(s=>({id:String(s?.id??''),label:String(s?.label??''),es:String(s?.es??''),gr:String(s?.gr??''),reference:String(s?.reference??''),text:String(s?.text??''),author:String(s?.author??''),work:String(s?.work??'')})):[];
++export function makeWalkReview(graph,history,conclusion=null,visibleGraph=null){
++ need(graph&&Array.isArray(graph.nodes)&&Array.isArray(history)&&history.length>0&&history.length<=24&&graph.nodes.length===history.length,'Paseo incompleto.');
++ return {schema:WALK_VERSION,themeId:graph.themeId,revision:graph.revision,textHash:graph.textHash, catalogRevision:graph.catalogRevision,turns:history.map(t=>({question:t.step.question,focus:t.step.focus,kind:t.step.kind,answer:t.text,origin:t.editorial?'editorial':t.reused?'memoria':'ia',model:t.model??null,incomplete:t.incomplete===true,sources:srcs(t.sources),usage:t.usage??null})),visibleGraph,conclusion:conclusion?{model:conclusion.model,conclusion:conclusion.conclusion,shared:conclusion.shared,stored:conclusion.stored,reused:conclusion.reused}:null};
++}
++// Los archivos son datos locales no autenticados; su formato no certifica contenido.
++export function normalizeReview(record){
++ need(obj(record),'Archivo JSON inválido.');
++ if(record.schema===WALK_VERSION){
++  need(Array.isArray(record.turns)&&record.turns.length>0&&record.turns.length<=24&&record.turns.every(t=>obj(t)&&str(t.question,12000)&&str(t.answer)&&str(t.focus,100)&&['inicio','guiado','libre'].includes(t.kind)&&['editorial','memoria','ia'].includes(t.origin)),'Recorrido no válido.');
++  return {kind:'paseo',title:record.turns.map(t=>t.question).join(' → '),model:[...new Set(record.turns.map(t=>t.model||t.origin))].join(' / '),format:'texto y exploración',complete:!record.turns.some(t=>t.incomplete),turns:record.turns.map(t=>({...t,sources:srcs(t.sources)})),revision:record.revision,raw:record};
++ }
++ const q=record.request,r=record.response;
++ need(obj(q)&&obj(r)&&r.schema==='agora.bot-lab.v1'&&str(q.requestId,64)&&q.requestId===r.requestId&&str(q.prompt,12000)&&q.prompt.trim()&&str(q.context,12000)&&str(r.raw)&&['texto','json','cytoscape'].includes(q.format)&&q.format===r.format&&['maestro','investigador'].includes(q.role),'No es una exportación compatible del Banco de bots.');
++ return {kind:'bot',title:q.prompt,model:String(r.reportedModel||r.requestedModel||q.profile||'no informado'),format:q.format,complete:r.status==='valid',turns:[{question:q.prompt,answer:r.raw,sources:[...srcs(r.research?.sources),...srcs(r.research?.interpreters?.sources)]}],revision:r.research?.revision??null,history:!!q.previousId||(num(r.historyTurns)??0)>0,raw:record};
++}
++// No declara equivalencia causal: advierte sobre variables que cambiaron.
++export function comparisonNotes(a,b){
++ if(a.kind!==b.kind)return ['Experimentos diferentes; comparación descriptiva, no controlada.'];
++ if(a.kind==='paseo'){
++  const k=x=>JSON.stringify([x.raw.themeId,x.raw.revision,x.raw.textHash,x.raw.catalogRevision,x.turns.map(t=>[t.kind,t.focus,t.question])]);
++  return k(a)===k(b)?['Mismo itinerario y revisiones declaradas; la experiencia y las explicaciones pueden diferir.']:['Itinerarios o revisiones diferentes; no atribuir diferencias a un modelo.'];
++ }
++ const q=a.raw.request,p=b.raw.request,x=a.raw.response,y=b.raw.response;
++ const diffs=[];
++ for(const [k,label] of [['prompt','pregunta'],['context','contexto'],['role','función'],['format','formato'],['length','extensión'],['access','acceso'],['bibliography','bibliografía']])if((q[k]??(k==='access'?'libre':null))!==(p[k]??(k==='access'?'libre':null)))diffs.push(label);
++ for(const k of ['maxTokens','temperature','reasoningEffort'])if((x.settings?.[k]??q[k]??null)!==(y.settings?.[k]??p[k]??null))diffs.push(k);
++ if(a.revision!==b.revision)diffs.push('revisión documental declarada');
++ if(a.history||b.history)diffs.push('antecedentes de diálogo (exportación de un turno, no de toda la cadena)');
++ return diffs.length?['Variables diferentes o no comparables: '+diffs.join(', ')+'.']:['Mismas variables de solicitud comprobables, salvo modelo/proveedor; no es una prueba causal ni controla la variabilidad de generación.'];
++}
++export function buildEvaluation(records,ratings,notes,observation=''){
++ need(records.length>0&&records.length<=MAX_REVIEW_FILES,'Cantidad de pruebas inválida.');
++ return {schema:EVALUATION_VERSION,criteria:CRITERIA.map(([id,label,description])=>({id,label,description})),observation:String(observation).slice(0,4000),cases:records.map((r,i)=>({record:r.raw,ratings:Object.fromEntries(CRITERIA.filter(([id])=>['0','1','2','3'].includes(ratings[i]?.[id])).map(([id])=>[id,Number(ratings[i][id])])),notes:String(notes[i]??'').slice(0,4000)})),comparisons:records.slice(1).map((r,i)=>({a:1,b:i+2,notes:comparisonNotes(records[0],r)})),state:'evaluacion_manual_no_aprobacion_editorial'};
++}
+diff --git a/public/js/views/labEvaluationView.js b/public/js/views/labEvaluationView.js
+new file mode 100644
+--- /dev/null
++++ b/public/js/views/labEvaluationView.js
+@@ -0,0 +1,34 @@
++import {CRITERIA,RATINGS,MAX_REVIEW_FILES,MAX_REVIEW_BYTES,normalizeReview,comparisonNotes,buildEvaluation} from '../lab/philosophyEvaluation.js';
++import {downloadJSON} from '../lab/session.js';
++export function createLabEvaluationView(){
++ const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
++ el.innerHTML=`<main class="lab__inner"><header class="lab-exp__header"><p class="hint">N1-U.22.3 · Piloto</p><h1>Evaluación filosófica y conversacional</h1><p>Evaluá la comprensión, la fundamentación, la conversación y el deseo de volver al texto. No hay ranking automático ni aprobación editorial.</p></header><section class="lab-card"><label>Importar pruebas JSON del Banco de bots o paseos exportados <input type="file" accept=".json,application/json" multiple data-import></label><p class="hint">Hasta seis archivos de 2 MB. Solo se procesan en esta vista; no se guardan ni se envían a un proveedor. Al salir se pierde la evaluación si no la descargaste.</p><label><input type="checkbox" data-blind checked> Ocultar etiquetas de modelo durante la lectura (no anonimiza el contenido)</label><p data-status role="status"></p><button type="button" class="lab-btn" data-clear>Vaciar evaluación</button></section><section data-compare class="lab-card" hidden></section><section data-cases></section><section class="lab-card"><label>Observación comparativa / próxima pregunta<textarea data-observation maxlength="4000" rows="4" style="width:100%"></textarea></label><button type="button" class="lab-btn" data-export disabled>Descargar evaluación JSON</button><p class="hint">La descarga incluye los textos y configuraciones originales, que pueden contener preguntas propias. Revisá antes de compartir.</p></section></main>`;
++ const q=s=>el.querySelector(s),host=q('[data-cases]'),compare=q('[data-compare]'),status=q('[data-status]'),input=q('[data-import]'),blind=q('[data-blind]');
++ let records=[],ratings=[],notes=[],alive=true,loading=false;
++ const make=(tag,text,parent)=>{const n=document.createElement(tag);if(text!==null)n.textContent=text;parent?.append(n);return n;};
++ const pre=(text,parent)=>{const n=make('pre',text,parent);n.style.whiteSpace='pre-wrap';n.style.overflowWrap='anywhere';return n;};
++ const detail=(label,parent)=>{const d=make('details',null,parent);make('summary',label,d);return d;};
++ function render(){
++  host.replaceChildren();compare.replaceChildren();compare.hidden=records.length<2;q('[data-export]').disabled=!records.length;
++  if(records.length>1){make('h2','Comparabilidad de las pruebas',compare);records.slice(1).forEach((r,i)=>make('p',`A / ${String.fromCharCode(66+i)}: ${comparisonNotes(records[0],r).join(' ')}`,compare));}
++  records.forEach((r,i)=>{
++   const a=make('article',null,host);a.className='lab-card';make('h2',`Prueba ${String.fromCharCode(65+i)} · ${r.kind==='bot'?'Banco de bots':'Paseo'}`,a);
++   if(!blind.checked)make('p',`Modelo: ${r.model} · ${r.format}`,a);else make('p',r.format,a);
++   if(!r.complete)make('p','Salida marcada incompleta o no válida; evaluar con cautela.',a);
++   if(r.history)make('p','Esta exportación contiene un turno con antecedentes, no la conversación completa.',a);
++   for(const [j,t] of r.turns.entries()){make('h3',`${j+1}. ${t.question}`,a);pre(t.answer,a);if(t.sources?.length){const d=detail('Material documental incluido en la exportación',a);for(const s of t.sources){if(!s||typeof s!=='object')continue;make('p',[s.label,s.id,s.author,s.work,s.reference].filter(Boolean).join(' · '),d);pre([s.es,s.gr,s.text].filter(Boolean).join('\n\n'),d);}}}
++   if(r.kind==='paseo'&&r.raw.visibleGraph){const g=r.raw.visibleGraph;make('p',`Grafo visible en la exportación: ${Array.isArray(g.nodes)?g.nodes.length:'—'} nodos · ${Array.isArray(g.edges)?g.edges.length:'—'} aristas. La cantidad no mide la calidad.`,a);const d=detail('Nodos y relaciones visibles (sin reconstruir la cámara)',a);pre(JSON.stringify(g,null,2),d);}
++   if(r.kind==='paseo'&&r.raw.conclusion){const d=detail('Cuaderno de investigación del paseo',a);pre(JSON.stringify(r.raw.conclusion.conclusion,null,2),d);}
++   if(!blind.checked){const d=detail('Registro original y traza técnica',a);pre(JSON.stringify(r.raw,null,2),d);}
++   make('h3','Evaluación manual',a);
++   for(const [id,label,desc] of CRITERIA){const field=make('div',null,a);field.style.marginBottom='.8rem';const lab=make('label',label+' ',field);const sel=make('select',null,lab);for(const [v,t] of RATINGS){const opt=make('option',t,sel);opt.value=v;}sel.value=ratings[i]?.[id]??'';sel.onchange=()=>{ratings[i][id]=sel.value;};make('p',desc,field).className='hint';}
++   const label=make('label','Observaciones concretas: pasaje, distinción, arista o pregunta que justifica tu evaluación',a);const ta=make('textarea',null,label);ta.rows=4;ta.maxLength=4000;ta.style.width='100%';ta.value=notes[i]||'';ta.oninput=()=>{notes[i]=ta.value;};
++   const remove=make('button','Quitar prueba',a);remove.type='button';remove.onclick=()=>{records.splice(i,1);ratings.splice(i,1);notes.splice(i,1);render();};
++  });
++ }
++ input.onchange=async()=>{if(loading)return;loading=true;input.disabled=true;const errors=[];try{for(const file of [...input.files]){if(!alive)return;if(records.length>=MAX_REVIEW_FILES){errors.push('Límite de seis pruebas alcanzado.');break;}try{if(file.size>MAX_REVIEW_BYTES)throw Error('Supera 2 MB.');const data=JSON.parse(await file.text());if(!alive)return;const r=normalizeReview(data);records.push(r);ratings.push({});notes.push('');}catch(e){errors.push(file.name+': '+e.message);}}if(alive){render();status.textContent=records.length+' pruebas cargadas. '+errors.join(' ');}}finally{loading=false;if(alive){input.disabled=false;input.value='';}}};
++ blind.onchange=render;
++ q('[data-clear]').onclick=()=>{if(loading)return;records=[];ratings=[];notes=[];q('[data-observation]').value='';status.textContent='Evaluación vaciada.';render();};
++ q('[data-export]').onclick=()=>{try{downloadJSON(buildEvaluation(records,ratings,notes,q('[data-observation]').value),'agora-evaluacion-filosofica.json');status.textContent='Descarga solicitada.';}catch(e){status.textContent=e.message;}};
++ render();return {el,destroy(){alive=false;records=[];ratings=[];notes=[];}};
++}
+diff --git a/public/scripts/check-n1u22.3.mjs b/public/scripts/check-n1u22.3.mjs
+new file mode 100644
+--- /dev/null
++++ b/public/scripts/check-n1u22.3.mjs
+@@ -0,0 +1,13 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {normalizeReview,makeWalkReview,comparisonNotes,buildEvaluation,CRITERIA} from '../js/lab/philosophyEvaluation.js';
++const bot=(model='Sol')=>({request:{requestId:'abcdefgh',prompt:'¿Qué es la felicidad?',context:'Contexto',format:'texto',role:'maestro',access:'grafo'},response:{schema:'agora.bot-lab.v1',requestId:'abcdefgh',format:'texto',status:'valid',raw:'Actividad',reportedModel:model,settings:{maxTokens:4000},research:{sources:[{id:'EN:1:p27',es:'texto',gr:'λόγος'}],interpreters:{sources:[{id:'i',text:'Original'}]}}}});
++test('importa la exportación real del banco y ambas clases de fuentes',()=>{const r=normalizeReview(bot());assert.equal(r.model,'Sol');assert.equal(r.turns[0].sources.length,2);assert.equal(r.complete,true);});
++test('rechaza contrato desconocido o identificadores incompatibles',()=>{assert.throws(()=>normalizeReview({}));const b=bot();b.response.requestId='otro';assert.throws(()=>normalizeReview(b));});
++test('marca salida inválida sin convertirla en validación filosófica',()=>{const b=bot();b.response.status='invalid';assert.equal(normalizeReview(b).complete,false);});
++test('compara variables y advierte antecedentes incompletos',()=>{const a=normalizeReview(bot()),b=bot('Luna');assert.match(comparisonNotes(a,normalizeReview(b))[0],/salvo modelo/);b.request.access='libre';b.request.previousId='anterior';assert.match(comparisonNotes(a,normalizeReview(b))[0],/acceso.*antecedentes/);});
++const graph={nodes:[{}],themeId:'felicidad',revision:'r',textHash:'hash',catalogRevision:'c'};
++const history=[{step:{question:'¿Qué es?',kind:'inicio',focus:'n04'},text:'Actividad',editorial:true,sources:[{id:'p27',es:'es',gr:'gr'}]}];
++test('exportación de paseo mantiene origen y fuentes, sin IDs de sesión',()=>{const r=makeWalkReview(graph,[{...history[0],requestId:'secreto'}]);assert.equal(r.turns[0].origin,'editorial');assert.equal(r.turns[0].sources[0].gr,'gr');assert.equal('requestId' in r.turns[0],false);assert.equal(normalizeReview(r).kind,'paseo');assert.throws(()=>makeWalkReview(graph,[]));});
++test('compara itinerarios sin depender de las respuestas',()=>{const a=normalizeReview(makeWalkReview(graph,history)),b=normalizeReview(makeWalkReview(graph,[{...history[0],text:'Otra'}]));assert.match(comparisonNotes(a,b)[0],/Mismo itinerario/);assert.match(comparisonNotes(a,normalizeReview(bot()))[0],/diferentes/);});
++test('no confunde ausencia de juicio con cero y no genera nota global',()=>{const r=normalizeReview(bot());const x=buildEvaluation([r],[{rigor:'0',fuentes:'',dialogo:'3',inventado:'3'}],['nota']);assert.deepEqual(x.cases[0].ratings,{rigor:0,dialogo:3});assert.equal(x.criteria.length,CRITERIA.length);assert.equal(x.state,'evaluacion_manual_no_aprobacion_editorial');assert.equal('score' in x,false);});
+diff --git a/public/js/views/lab.js b/public/js/views/lab.js
+index 30196c9..b0d0a63 100644
+--- a/public/js/views/lab.js
++++ b/public/js/views/lab.js
+@@ -1,4 +1,5 @@
+ import { createLabBotsView } from './labBotsView.js';
++import { createLabEvaluationView } from './labEvaluationView.js';
+ import { createLabPaseosView } from './labPaseosView.js';
+ import { createLabSemanticQueryView } from './labSemanticQueryView.js';
+ import { createLabBibliographyView } from './labBibliographyView.js';
+@@ -23,6 +24,7 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
+ 
+ // Catálogo de experimentos para la maqueta grid
+ export const EXPERIMENTS = Object.freeze({
++  evaluacion: {id:'evaluacion',tab:3,title:'Evaluación filosófica y conversacional',desc:'Compará pruebas de bots y paseos con criterios filosóficos, documentales y de lectura.',tag:'N1-U.22.3 · Piloto',icon:'✍️',featured:false},
+   bots: {
+     id: 'bots', tab: 1, title: 'Banco de bots',
+     desc: 'Compará modelos, funciones, contextos y formatos de salida.',
+@@ -160,6 +162,7 @@ const EXAMPLES = [
+ ];
+ 
+ export function createLabView(App, opts = {}) {
++  if (opts.exp === 'evaluacion') return createLabEvaluationView();
+   if (opts.exp === 'bots') return createLabBotsView();
+   if (opts.exp === 'paseos') return createLabPaseosView();
+   if (opts.exp === 'consultas-semanticas') return createLabSemanticQueryView();
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+index 63571f2..bac18f8 100644
+--- a/public/js/lab/labCatalogGroups.js
++++ b/public/js/lab/labCatalogGroups.js
+@@ -5,7 +5,7 @@ export const LAB_GROUPS = Object.freeze([
+   { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['bots', 'Banco de bots']] },
+   { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
+   { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
+-  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus']] },
++  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional']] },
+ ]);
+ // Ambas rutas ya abren la misma pestaña. No se elimina el alias histórico.
+ export const LAB_CATALOG_ALIASES = Object.freeze({ editor: 'trayectorias' });
+diff --git a/public/js/views/labPaseosView.js b/public/js/views/labPaseosView.js
+index 0ceb0c9..6d1890d 100644
+--- a/public/js/views/labPaseosView.js
++++ b/public/js/views/labPaseosView.js
+@@ -16,6 +16,7 @@ import {buildPaseoGraph} from '../lab/paseoGraph.js';
+ import {buildPaseoExploration} from '../lab/paseoExploration.js';
+ import {mountPaseoGraph,paseoGraphHtml} from '../lab/paseoGraphView.js';
+ import {mountPaseoConclusion} from '../lab/paseoConclusionView.js';
++import {mountPaseoReviewExport} from '../lab/paseoReviewExport.js';
+ import {createPaseoPassport,freeArchiveDescriptor} from '../lab/paseoPassport.js';
+ export function createLabPaseosView(){
+  const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view paseo-view';
+@@ -46,7 +47,7 @@ export function createLabPaseosView(){
+   ${pending&&!busy&&!stale?pendingHtml():''}
+   ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre el camino recorrido<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><label>Contexto de la pregunta<select name="context"><option value="auto" ${freeContext==='auto'?'selected':''}>Sugerir un núcleo visitado por sus conceptos</option>${visitedPaseoContexts(data,history).map(c=>`<option value="${esc(c.focus)}" ${freeContext===c.focus?'selected':''}>${esc(c.question)} (${esc(c.focus)})${c.focus===t.step.focus?' · actual':''}</option>`).join('')}</select></label><p class="paseo-note" data-free-context-preview></p><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. ${activePaseoProfile(cap)?'Modelo: '+esc(activePaseoProfile(cap).label)+'. ':''}No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}${history.length&&!busy&&!pending&&!stale&&!finishedGraph?'<button type="button" class="paseo-finish" data-finish>Concluir paseo y ver el grafo</button>':''}`}`}</main>`;
+   previewFreeContext();actualizarLectura(el);el.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
+-  if(finishedGraph){el.insertAdjacentHTML('beforeend',paseoGraphHtml(finishedGraph,exploration));const dialog=$('[data-paseo-graph]');dialog.showModal();const graphView=mountPaseoGraph(dialog,finishedGraph,i=>turnHtml(history[i],i),{exploration,onResume:resume,queryData:data,profiles:cap.profiles,onCurationQuota:remaining=>{cap.remaining=remaining;}});const conclusionView=mountPaseoConclusion(dialog,finishedGraph,history,{onQuota:remaining=>{cap.remaining=remaining;},profiles:cap.profiles,ensurePassport:force=>passport.ensure(force)});graphHandle={destroy(){conclusionView?.destroy();graphView.destroy();}};}
++  if(finishedGraph){el.insertAdjacentHTML('beforeend',paseoGraphHtml(finishedGraph,exploration));const dialog=$('[data-paseo-graph]');dialog.showModal();const graphView=mountPaseoGraph(dialog,finishedGraph,i=>turnHtml(history[i],i),{exploration,onResume:resume,queryData:data,profiles:cap.profiles,onCurationQuota:remaining=>{cap.remaining=remaining;}});const conclusionView=mountPaseoConclusion(dialog,finishedGraph,history,{onQuota:remaining=>{cap.remaining=remaining;},profiles:cap.profiles,ensurePassport:force=>passport.ensure(force)});const reviewExport=mountPaseoReviewExport(dialog,finishedGraph,history,()=>conclusionView?.result??null,()=>graphView.reviewSnapshot());graphHandle={destroy(){reviewExport.destroy();conclusionView?.destroy();graphView.destroy();}};}
+  }
+  function resume(){finishedGraph=null;exploration=null;render();$('[data-finish]')?.focus();
+  }
+diff --git a/public/js/lab/paseoGraphView.js b/public/js/lab/paseoGraphView.js
+index 4e66b94..d031603 100644
+--- a/public/js/lab/paseoGraphView.js
++++ b/public/js/lab/paseoGraphView.js
+@@ -138,7 +138,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
+   q('[data-graph-fit]').disabled=false;
+  }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
+  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);
+- return {ready,destroy(){closed=true;curation?.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();enrichmentControl?.removeEventListener('change',changeEnrichment);root.removeEventListener('click',faqClick,true);root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
++ return {ready,reviewSnapshot(){return {perspective:perspective(),enrichment:enrichment[perspective()],nodes:[...visible.nodes].map(id=>({id,label:compactGraphLabel(items.get(id)),kind:items.get(id)?.kind})),edges:[...visible.edges].map(id=>{const v=items.get(id);return {id,source:v?.source,target:v?.target,label:v?.label,kind:v?.kind,added:addedRelations.has(id)};})};},destroy(){closed=true;curation?.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();enrichmentControl?.removeEventListener('change',changeEnrichment);root.removeEventListener('click',faqClick,true);root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
+ }
+ export function paseoGraphHtml(graph,exploration=null){
+  return `<dialog class="paseo-graph paseo-graph-modal" data-paseo-graph aria-labelledby="paseo-graph-title"><header class="paseo-graph-header"><button type="button" data-resume>Cerrar y retomar paseo</button><button type="button" data-graph-collapse>Colapsar exploración</button></header><h2 id="paseo-graph-title" tabindex="-1" data-paseo-focus>El camino recorrido</h2><p>${graph.nodes.length} ${graph.nodes.length===1?'pregunta':'preguntas'} · ${graph.edges.filter(e=>e.kind==='guiado').length} continuaciones editoriales · ${graph.edges.filter(e=>e.kind==='libre').length} preguntas propias</p><p class="paseo-note">Arrastrá los nodos. Doble clic en un nodo: desplegar o colapsar fichas y conceptos relacionados. Un clic abre el inspector, que conserva los controles por separado y las búsquedas de fundamentos. Las líneas discontinuas de preguntas propias no son relaciones del catálogo. Las fichas y conceptos explorados no cuentan como pasos. La exploración editorial no genera contenido; la selección con IA es voluntaria.</p>${exploration?.sheetWarning?`<p role="alert">${esc(exploration.sheetWarning)} Podés explorar conceptos.</p>`:''}<p role="status" data-paseo-graph-status>Cargando el visor…</p><div class="paseo-graph-workspace"><div class="paseo-graph-visual"><div data-paseo-canvas class="paseo-canvas" aria-hidden="true"></div><button type="button" data-graph-fit disabled>Encuadrar grafo</button><div class="paseo-note"><label><input type="checkbox" data-graph-enrich checked> Relaciones registradas entre nodos visibles</label><p data-graph-enrich-status role="status"></p></div></div><aside class="paseo-graph-inspector"><details><summary>Preguntas y relaciones del recorrido</summary><div class="paseo-graph-index">${graph.nodes.map((n,i)=>`${i?`<button type="button" class="paseo-edge-choice" data-graph-item="${esc(graph.edges[i-1].id)}" aria-pressed="false">↓ ${esc(graph.edges[i-1].label)}</button>`:''}<button type="button" data-graph-item="${esc(n.id)}" aria-pressed="false">${esc(n.label)}</button>`).join('')}</div></details><details open><summary>Fichas y conceptos desplegados</summary><div data-graph-extras class="paseo-graph-index"></div></details><section data-paseo-detail aria-label="Detalle del paso o relación"></section></aside></div><p class="paseo-note">El grafo existe durante esta visita. Todavía no se guardan recorridos completos ni se exportan a PDF.</p><div class="paseo-actions"><button type="button" data-resume>Retomar este paseo</button><button type="button" data-restart>Elegir otro tema</button></div></dialog>`;
