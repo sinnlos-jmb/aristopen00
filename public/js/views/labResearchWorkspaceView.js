@@ -1,0 +1,103 @@
+import {esc} from '../ui.js';
+import {fetchLabJSON,loadLabCorpus} from '../lab/labCorpus.js';
+import {buildTagTrees} from '../lab/tagTreesGraph.js';
+import {inspectNuclei,anchorMarkup} from '../lab/semanticNuclei.js';
+import {inspectSemanticContract,inspectProposedSenses} from '../lab/semanticContract.js';
+import {inspectHorizons} from '../lab/semanticHorizon.js';
+import {semanticHashStatus} from '../lab/semanticDialogueReadiness.js';
+import {thematicReadings} from '../lab/thematicRoutes.js';
+import {buildResearchWorkspace} from '../lab/researchWorkspaceCatalog.js';
+import {workspaceSelection,changeWorkspace,workspaceVisible,workspaceNeighbors,searchWorkspace,workspaceSnapshot,MAX_WORKSPACE_NODES} from '../lab/researchWorkspace.js';
+import {createCompactFaqLayer,visibleCompactFaqs,compactGraphLabel,compactFaqControls,compactFaqDetail,toggleCompactFaq} from '../lab/paseoCompactFaq.js';
+import {cargarCytoscape} from '../lab/cytoscapeLoader.js';
+import {createGraphDoubleTap,graphThemePalette} from '../lab/paseoGraphInteraction.js';
+import {downloadJSON} from '../lab/session.js';
+const kindLabel={nucleo:'Núcleo',concepto:'Concepto',ficha:'FAQ','faq-parte':'Apoyo breve'};
+const button=(attr,id,label)=>`<button type="button" ${attr}="${esc(id)}">${esc(label)}</button>`;
+function styles(p){return [
+ {selector:'node',style:{shape:'round-rectangle',width:180,height:68,'background-color':p.node,'border-width':2,'border-color':p.nodeBorder,label:'data(label)','text-wrap':'wrap','text-max-width':166,'text-valign':'center','text-halign':'center','font-size':13,color:p.text}},
+ {selector:'node.concepto',style:{shape:'ellipse','background-color':p.concept,'border-color':p.conceptBorder,width:150,height:70,'text-max-width':136}},
+ {selector:'node.ficha, node.faq-parte',style:{'background-color':p.sheet,'border-color':p.sheetBorder}},
+ {selector:'node.faq-parte',style:{'border-style':'dashed',width:146,height:56,'text-max-width':134,'font-size':11}},
+ {selector:'edge',style:{width:1.6,'line-color':p.edge,'target-arrow-shape':'triangle','target-arrow-color':p.edge,'curve-style':'bezier',label:'data(label)','font-size':10,'text-wrap':'wrap','text-max-width':145,color:p.edgeText,'text-background-color':p.edgeBackground,'text-background-opacity':1,'text-background-padding':2}},
+ {selector:'edge.apoyo, edge.documental, edge.identidad, edge.faq-visual',style:{'line-style':'dotted','target-arrow-shape':'none'}},
+ {selector:'edge.faq-secuencia',style:{'line-style':'dashed','line-color':p.sheetEdge,'target-arrow-color':p.sheetEdge}},
+ {selector:'node:selected',style:{'border-color':p.selected,'border-width':4}},
+ {selector:'edge:selected',style:{'line-color':p.selected,'target-arrow-color':p.selected,width:4}}
+ ];}
+export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+ const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
+ const abort=new AbortController(),doubleTap=createGraphDoubleTap(),positions=new Map(),opened=new Set();
+ let disposed=false,model,check,layer,items,cy,selected=new Set(),focus=null,visible,themeObserver;
+ el.innerHTML=`<style>
+ .research-workspace{padding:1rem;max-width:1800px;margin:auto}.rw-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.6rem 0}.rw-grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,3fr) minmax(240px,1.3fr);gap:.75rem;align-items:start}.rw-panel{border:1px solid #8885;border-radius:8px;padding:.75rem;min-width:0;overflow-wrap:anywhere}.rw-panel h2{font-size:1rem;margin:.2rem 0 .6rem}.rw-list{max-height:21rem;overflow:auto;display:grid;gap:.3rem}.rw-list button{text-align:left;white-space:normal}.rw-canvas{height:clamp(350px,64vh,740px);width:100%;border:1px solid #8886;border-radius:8px;background:var(--bg-card,#fff)}.rw-panel p{white-space:pre-wrap}.rw-panel input,.rw-panel select{width:100%;box-sizing:border-box;margin-bottom:.45rem}.rw-panel details{margin:.5rem 0}.rw-panel mark{color:#222;background:#f5d77e}.rw-panel [lang=grc]{font-size:1.08em}.rw-panel button[aria-current=true]{outline:2px solid currentColor}.rw-inspector{max-height:75vh;overflow:auto}@media(max-width:1100px){.rw-grid{grid-template-columns:minmax(200px,1fr) minmax(0,2.5fr)}.rw-inspector{grid-column:1/-1;max-height:none}}@media(max-width:680px){.rw-grid{grid-template-columns:minmax(0,1fr)}.rw-inspector{grid-column:auto}.rw-list{max-height:12rem}}
+ </style><main class="research-workspace"><header><p class="hint">Laboratorio · N1-U.22.5a</p><h1>Trayectos de investigación filosófica</h1><p>Construí tu propio grafo. Las conexiones proceden del catálogo activo; una coincidencia documental no equivale a una inferencia.</p><p class="hint">Modalidad neutra · sin llamadas a IA. <a href="#/lab/trayectos-tematicos">Trayecto temático anterior</a> · <a href="#/lab/paseos">Paseos</a></p></header><p role="status" data-status>Verificando el corpus activo…</p><section data-work hidden><div class="rw-tools"><button type="button" data-action="seed">Hilo de enérgeia</button><button type="button" data-action="clear">Vaciar grafo</button><button type="button" data-action="fit">Encuadrar grafo</button><button type="button" data-action="export">Exportar selección JSON</button><span data-count></span></div><div class="rw-grid"><aside class="rw-panel"><h2>Agregar nodos</h2><label>Buscar por nombre, griego o ID<input data-search type="search" autocomplete="off" placeholder="alma, bien, n04…"></label><label>Tipo<select data-kind><option value="all">Todos</option><option value="nucleo">Núcleos</option><option value="concepto">Conceptos</option><option value="ficha">FAQ</option></select></label><p class="hint" data-search-count></p><div class="rw-list" data-results></div><h2>Nodos seleccionados</h2><div class="rw-list" data-selected></div></aside><section><div class="rw-canvas" data-canvas aria-label="Grafo de investigación"></div><p class="hint">Arrastrá los nodos, acercá con la rueda. Un clic inspecciona; doble clic en una FAQ despliega sus apoyos. Las líneas punteadas son apoyos documentales o de presentación.</p></section><aside class="rw-panel rw-inspector" data-detail aria-label="Inspector"></aside></div><p class="hint" data-identity></p></section></main>`;
+ const $=s=>el.querySelector(s),canvas=$('[data-canvas]'),status=$('[data-status]');
+ const say=s=>{status.textContent=s;};
+ const label=id=>compactGraphLabel(items.get(id));
+ function remember(){cy?.nodes().forEach(n=>positions.set(n.id(),{...n.position()}));}
+ function nextPosition(id){
+  if(positions.has(id))return positions.get(id);
+  const other=items.get(id)?.parentId||[...visible.edges].map(e=>items.get(e)).find(e=>(e.source===id&&cy.getElementById(e.target).length)||(e.target===id&&cy.getElementById(e.source).length));
+  const anchor=typeof other==='string'?other:other?(other.source===id?other.target:other.source):null;
+  const p=anchor&&cy.getElementById(anchor).length?cy.getElementById(anchor).position():{x:0,y:0};
+  const used=cy.nodes().map(n=>n.position());
+  if(!used.length)return {x:0,y:0};
+  for(let i=0;i<300;i++){const q={x:p.x+240+Math.floor(i/5)*220,y:p.y+((i%5)-2)*110};if(used.every(v=>Math.abs(v.x-q.x)>185||Math.abs(v.y-q.y)>76))return q;}
+  return {x:p.x+240,y:p.y+used.length*110};
+ }
+ function search(){const matches=searchWorkspace(model,selected,$('[data-search]').value,$('[data-kind]').value);$('[data-search-count]').textContent=matches.length+' disponibles'+(matches.length>60?' · primeros 60; afiná la búsqueda':'');$('[data-results]').innerHTML=matches.slice(0,60).map(n=>button('data-add',n.id,`${kindLabel[n.kind]||n.kind} · ${n.label} (${n.uid||n.focus||n.fichaId})`)).join('')||'<p>Sin resultados.</p>';}
+ function sync(){
+  remember();for(const id of opened)if(!selected.has(id))opened.delete(id);
+  visible=visibleCompactFaqs(workspaceVisible(model,selected),layer,opened);
+  cy.batch(()=>{cy.edges().filter(e=>!visible.edges.has(e.id())).remove();cy.nodes().filter(n=>!visible.nodes.has(n.id())).remove();
+   for(const id of visible.nodes){if(cy.getElementById(id).length)continue;const n=items.get(id);cy.add({group:'nodes',data:{id,label:label(id)},classes:n.kind,position:nextPosition(id)});}
+   for(const id of visible.edges){if(cy.getElementById(id).length)continue;const e=items.get(id);cy.add({group:'edges',data:{id,source:e.source,target:e.target,label:e.label},classes:e.kind});}
+  });
+  if(!visible.nodes.has(focus)&&!visible.edges.has(focus))focus=[...selected][0]||null;
+  $('[data-count]').textContent=`${selected.size}/${MAX_WORKSPACE_NODES} nodos principales · ${visible.nodes.size} visibles · ${visible.edges.size} conexiones`;
+  search();inspect();
+ }
+ function inspect(){
+  $('[data-selected]').innerHTML=[...selected].map(id=>`<div class="rw-tools">${button('data-graph-item',id,label(id))}${button('data-remove',id,'Quitar')}</div>`).join('')||'<p>Grafo vacío.</p>';
+  for(const b of el.querySelectorAll('[data-selected] [data-graph-item]'))b.setAttribute('aria-current',String(b.dataset.graphItem===focus));
+  cy.elements().unselect();if(focus)cy.getElementById(focus).select();
+  const n=items.get(focus),detail=$('[data-detail]');if(!n){detail.innerHTML='<h2>Inspector</h2><p>Seleccioná o agregá un nodo.</p>';return;}
+  if(n.kind.startsWith('faq-')){detail.innerHTML=compactFaqDetail(n,items);return;}
+  if(visible.edges.has(focus)){detail.innerHTML=`<h2>${esc(n.label)}</h2><p>${esc(label(n.source))} → ${esc(label(n.target))}</p><p>${esc(n.justification||n.reference||'')}</p><p class="hint">${esc(n.kind)} · ${esc(n.state||'')} · ${esc(n.voice||'')} · ${esc(typeof n.provenance==='string'?n.provenance:'')}</p>${button('data-graph-item',n.source,'Origen')} ${button('data-graph-item',n.target,'Destino')}<p>Relación registrada; no supone aprobación filosófica.</p>`;return;}
+  let content='';
+  if(n.kind==='nucleo'){
+   content=`<p>${esc(n.formulation)}</p><p class="hint">${esc(n.state)} · ${esc(n.voice)}</p><details><summary>Límite de interpretación</summary><p>${esc(n.limit)}</p></details><details><summary>Apoyos bilingües</summary>${thematicReadings(check,n.focus).map(r=>`<details><summary>${esc(r.id)} · ${esc([...new Set(r.evidences.map(e=>e.subunidad))].join('; '))}</summary><p>${esc(r.es)}</p><p lang="grc">${anchorMarkup(r.gr,r.evidences[0].gr_ancla,esc)}</p><p class="hint">Párrafo completo de la edición activa.</p></details>`).join('')}</details>`;
+  }else if(n.kind==='ficha')content=`<p>${esc(n.intro.join('\n\n'))}</p>${compactFaqControls(n,layer,opened)} <a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Leer ficha completa ↗</a><p class="hint">${esc(n.state)}</p>`;
+  else if(n.kind==='concepto'){const senses=Array.isArray(n.source?.sentidos)?n.source.sentidos:[];content=`<p lang="grc">${esc(n.gr)}</p><p class="hint">${esc(n.uid)} · ${esc(n.tree||'')}</p>${senses.length?`<details><summary>Sentidos registrados (${senses.length})</summary>${senses.map(s=>`<p><b>${esc(s.label||s.id)}</b> · ${esc(s.def||s.descripcion||'')}</p>`).join('')}</details>`:''}`;}
+  const neighbors=workspaceNeighbors(model,selected,n.id);
+  const adjacent=[...visible.edges].map(id=>items.get(id)).filter(e=>e.source===n.id||e.target===n.id);
+  detail.innerHTML=`<h2>${esc(label(n.id))}</h2><p class="hint">${esc(kindLabel[n.kind]||n.kind)} · ${esc(n.id)}</p>${content}<p>${button('data-remove',n.id,'Quitar del grafo')}</p><details><summary>Conexiones visibles (${adjacent.length})</summary>${adjacent.map(e=>button('data-graph-item',e.id,`${label(e.source)} → ${e.label||'Apoyo'} → ${label(e.target)}`)).join(' ')||'<p>Ninguna.</p>'}</details><h3>Ampliar desde este nodo</h3><p class="hint">Vecinos por relaciones registradas; se admite explorar ambos sentidos sin invertir la arista.</p><div class="rw-list">${neighbors.map(v=>button('data-add',v.id,`${label(v.id)} · ${v.edges.map(e=>e.label).join('; ')}`)).join('')||'<p>No hay vecinos adicionales registrados.</p>'}</div>`;
+ }
+ function click(event){const b=event.target.closest('button');if(!b||!model||!cy)return;try{
+  if(b.hasAttribute('data-add')){selected=changeWorkspace(model,selected,'add',[b.dataset.add]);focus=b.dataset.add;sync();say('Nodo incorporado; conexiones registradas actualizadas.');}
+  else if(b.hasAttribute('data-remove')){selected=changeWorkspace(model,selected,'remove',[b.dataset.remove]);sync();say('Nodo quitado de esta selección, no del catálogo.');}
+  else if(b.hasAttribute('data-graph-item')){const id=b.dataset.graphItem;if(visible.nodes.has(id)||visible.edges.has(id)){focus=id;inspect();}}
+  else if(b.hasAttribute('data-faq-expand')){if(toggleCompactFaq(layer,opened,b.dataset.faqExpand,visible))sync();}
+  else if(b.dataset.action==='fit'){if(cy.nodes().length)cy.fit(undefined,32);}
+  else if(b.dataset.action==='seed'){selected=changeWorkspace(model,selected,'add',model.seed);focus=model.seed[0];sync();say('Hilo de enérgeia añadido, sin eliminar otros nodos.');}
+  else if(b.dataset.action==='clear'){selected=workspaceSelection(model);focus=null;sync();say('Grafo vacío; catálogo intacto.');}
+  else if(b.dataset.action==='export'){remember();downloadJSON(workspaceSnapshot(model,selected,model.identity,{opened,positions,focus,viewport:{zoom:cy.zoom(),pan:cy.pan()}}),'agora-trayecto-investigacion.json');say('Descarga solicitada. No se guarda en MariaDB.');}
+ }catch(e){say(e.message);}}
+ function filter(e){if(model&&cy&&e.target.matches('[data-search], [data-kind]'))search();}
+ el.addEventListener('click',click);el.addEventListener('input',filter);el.addEventListener('change',filter);
+ const optional=url=>fetchLabJSON(url,abort.signal).catch(()=>null);
+ Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal),Promise.all(['n1u5-fichas-explicativas.json','n1u6-puentes-explicativos.json','n1u7-fichas-red-piloto.json'].map(f=>optional('/lab/'+f))),optional('/lab/n1u3-relaciones-proemio.json'),load()]).then(([pilot,{lectura,book},sheetFiles,proemioRelations,cytoscape])=>{
+  if(disposed)return;const graph=buildTagTrees(lectura),subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));check=inspectNuclei(pilot,graph,book,subs);
+  const issues=[...check.issues,...graph.issues,...inspectSemanticContract(pilot),...inspectHorizons(pilot),...inspectProposedSenses(pilot,graph).filter(s=>s.estado!=='propuesto')];if(issues.length)throw Error('Incidencias de integridad del catálogo activo.');const hashError=semanticHashStatus({pilot,options:{textHash:lectura.sha256_texto}});if(hashError)throw Error(hashError);
+  model=buildResearchWorkspace({pilot,check,lectura,sheetFiles,proemioRelations});layer=createCompactFaqLayer(model);items=new Map([...model.nodes,...model.edges,...layer.items]);selected=workspaceSelection(model,model.seed);focus=model.seed[0];
+  $('[data-work]').hidden=false;$('[data-identity]').textContent='Revisión '+model.identity.revision+' · Selección local temporal; exportá antes de salir. '+(model.sheetWarning?'FAQ no disponibles: '+model.sheetWarning:'');
+  cy=cytoscape({container:canvas,elements:[],layout:{name:'preset',fit:false},minZoom:.12,maxZoom:2.8,wheelSensitivity:1.6,style:styles(graphThemePalette(getComputedStyle(canvas).backgroundColor))});
+  cy.on('tap','node, edge',evt=>{const id=evt.target.id();focus=id;inspect();if(evt.target.isNode()&&doubleTap.tap(id,evt.renderedPosition,Date.now())&&toggleCompactFaq(layer,opened,id,visible))sync();});
+  cy.on('drag','node',()=>doubleTap.reset());cy.on('pan zoom',()=>doubleTap.reset());
+  const refresh=()=>{if(!disposed&&cy)cy.style(styles(graphThemePalette(getComputedStyle(canvas).backgroundColor))).update();};themeObserver=new MutationObserver(refresh);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme','style']});
+  // Colocación del hilo inicial; no modificar zoom en operaciones posteriores.
+  model.seed.forEach((id,i)=>positions.set(id,{x:(i%3)*260,y:Math.floor(i/3)*180}));sync();cy.fit(undefined,32);say('Grafo listo. '+(model.sheetWarning?'FAQ no disponibles; ver detalle al pie.':'Elegí un nodo para investigar.'));
+ }).catch(e=>{if(!disposed){cy?.destroy();cy=null;themeObserver?.disconnect();$('[data-work]').hidden=true;say('No se pudo abrir el espacio: '+e.message);}});
+ return {el,destroy(){disposed=true;abort.abort();themeObserver?.disconnect();cy?.destroy();cy=null;el.removeEventListener('click',click);el.removeEventListener('input',filter);el.removeEventListener('change',filter);}};
+}

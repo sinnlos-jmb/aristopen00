@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {workspaceSelection,changeWorkspace,workspaceVisible,workspaceNeighbors,searchWorkspace,workspaceSnapshot,MAX_WORKSPACE_NODES} from '../js/lab/researchWorkspace.js';
+const a='nucleo:n01',b='nucleo:n04',c='concepto:estatico:alma',d='ficha:faq.lab.felicidad';
+function fixture(){return {nodes:new Map([[a,{id:a,kind:'nucleo',label:'Actividad y obra'}],[b,{id:b,kind:'nucleo',label:'Bien humano'}],[c,{id:c,kind:'concepto',label:'Alma',gr:'ψυχή'}],[d,{id:d,kind:'ficha',label:'Felicidad'}]]),edges:new Map([['e1',{id:'e1',source:a,target:b,kind:'transicion',label:'precisa'}],['e2',{id:'e2',source:b,target:c,kind:'documental',label:'Concepto del núcleo'}],['e3',{id:'e3',source:b,target:d,kind:'apoyo',label:'Apoyo compartido'}],['e4',{id:'e4',source:d,target:c,kind:'documental',label:'Tag de apoyo'}]])};}
+test('agregar un nodo preserva la selección previa y el catálogo',()=>{const m=fixture(),s=workspaceSelection(m,[a]),t=changeWorkspace(m,s,'add',[b,b]);assert.deepEqual([...s],[a]);assert.deepEqual([...t],[a,b]);assert.equal(m.nodes.size,4);});
+test('quitar un nodo oculta sus aristas sin eliminar otros nodos',()=>{const m=fixture(),s=changeWorkspace(m,workspaceSelection(m,[a,b,c]),'remove',[b]);assert.deepEqual([...s],[a,c]);assert.equal(workspaceVisible(m,s).edges.size,0);assert.equal(m.edges.size,4);});
+test('reincorporar recupera únicamente las aristas registradas entre extremos visibles',()=>{const m=fixture(),s=changeWorkspace(m,workspaceSelection(m,[a,c]),'add',[b]);assert.deepEqual([...workspaceVisible(m,s).edges],['e1','e2']);});
+test('nodos aislados y grafo vacío son selecciones válidas',()=>{const m=fixture();assert.equal(workspaceVisible(m,new Set([d])).edges.size,0);assert.equal(workspaceVisible(m,new Set()).nodes.size,0);});
+test('vecinos entrantes y salientes sin invertir relación ni duplicar nodo',()=>{const m=fixture();assert.deepEqual(workspaceNeighbors(m,new Set([b]),b).map(x=>x.id),[a,c,d]);assert.equal(workspaceNeighbors(m,new Set([b]),b)[0].edges[0].source,a);});
+test('búsqueda por griego normalizado, nombre, ID y tipo',()=>{const m=fixture();assert.deepEqual(searchWorkspace(m,new Set(),'ψυχη').map(n=>n.id),[c]);assert.deepEqual(searchWorkspace(m,new Set(),'n04','nucleo').map(n=>n.id),[b]);assert.equal(searchWorkspace(m,new Set([c]),'alma').length,0);});
+test('identidades desconocidas y límite se rechazan sin mutar la selección',()=>{const m=fixture(),s=new Set([a]);assert.throws(()=>changeWorkspace(m,s,'add',['fantasma']));for(let i=0;i<MAX_WORKSPACE_NODES;i++)m.nodes.set('x'+i,{id:'x'+i});assert.throws(()=>changeWorkspace(m,s,'add',Array.from({length:MAX_WORKSPACE_NODES},(_,i)=>'x'+i)),/60/);assert.deepEqual([...s],[a]);});
+test('exporta identidades y contexto del grafo sin convertir apoyos en inferencias',()=>{const m=fixture(),s=workspaceSnapshot(m,new Set([b,d]),{revision:'r',textHash:'h',catalogRevision:'c'},{opened:[a,d],positions:new Map([[b,{x:1,y:2}],[a,{x:0,y:0}]]),focus:d,viewport:{zoom:1,pan:{x:4,y:5}}});assert.deepEqual(s.nodeIds,[b,d]);assert.deepEqual(s.edgeIds,['e3']);assert.deepEqual(s.expandedFaqs,[d]);assert.deepEqual(s.positions,[{id:b,x:1,y:2}]);assert.equal(s.mode,'neutral');assert.equal(s.revision,'r');assert.equal(s.state,'seleccion_usuario_no_validada_filosoficamente');});
+// Esta prueba utiliza la implementación de Paseos instalada, con un corpus mínimo sintético.
+test('adaptador del catálogo reutiliza transiciones y manifestaciones sin crear pasos de diálogo',async()=>{
+ const {buildResearchWorkspace}=await import('../js/lab/researchWorkspaceCatalog.js');
+ const ids=['n01','n06','n02','n03','n04','n08'];const uid='estatico:alma';
+ const nodes=new Map(ids.map(id=>[id,{id,formulacion:'formulación',limite:'límite',estado:'propuesto',voz:'nuestra',manifestaciones:[{concepto:uid}],evidencias:[]} ]));
+ const transitions=new Map(ids.slice(1).map((to,i)=>[ids[i]+'/'+to,{de:ids[i],a:to,tipo:'precisa',justificacion:'justificación',estado:'propuesto'}]));
+ const check={nodes,transitions,issues:[],graph:{revision:'r',issues:[],nodes:[{uid,label:'Alma',gr:'ψυχή'}],edges:[],identidades:[],remisiones:[],asociaciones:[]}};
+ const m=buildResearchWorkspace({check,lectura:{revision:'r',sha256_texto:'h'},pilot:{revision_catalogo:'c'},sheetFiles:null});
+ assert.equal(m.seed.length,6);assert.equal(m.nodes.size,7);assert.equal(m.edges.size,11);assert.ok(m.sheetWarning);assert.ok(m.nodes.has('concepto:'+uid));assert.equal(workspaceVisible(m,new Set(m.seed)).edges.size,5);assert.equal([...m.nodes.keys()].some(k=>k.startsWith('paso-')),false);
+});
