@@ -1,0 +1,47 @@
+diff --git a/public/js/views/labResearchWorkspaceView.js b/public/js/views/labResearchWorkspaceView.js
+index 73a771f..1d0c901 100644
+--- a/public/js/views/labResearchWorkspaceView.js
++++ b/public/js/views/labResearchWorkspaceView.js
+@@ -131,10 +131,10 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+  }
+  el.addEventListener('click',click);el.addEventListener('input',filter);el.addEventListener('change',filter);
+  const optional=url=>fetchLabJSON(url,abort.signal).catch(()=>null);
+- Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal),Promise.all(['n1u5-fichas-explicativas.json','n1u6-puentes-explicativos.json','n1u7-fichas-red-piloto.json'].map(f=>optional('/lab/'+f))),optional('/lab/n1u3-relaciones-proemio.json'),load()]).then(([pilot,{lectura,book},sheetFiles,proemioRelations,cytoscape])=>{
+-  if(disposed)return;const graph=buildTagTrees(lectura),subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));check=inspectNuclei(pilot,graph,book,subs);
+-  const issues=[...check.issues,...graph.issues,...inspectSemanticContract(pilot),...inspectHorizons(pilot),...inspectProposedSenses(pilot,graph).filter(s=>s.estado!=='propuesto')];if(issues.length)throw Error('Incidencias de integridad del catálogo activo.');const hashError=semanticHashStatus({pilot,options:{textHash:lectura.sha256_texto}});if(hashError)throw Error(hashError);
+-  model=buildResearchWorkspace({pilot,check,lectura,sheetFiles,proemioRelations});landmarks=landmarkInventory(model);landmarkRoles=new Map(landmarks.flatMap(l=>l.candidates.map(n=>[n.id,l.role])));layer=createCompactFaqLayer(model);items=new Map([...model.nodes,...model.edges,...layer.items]);pilot=articulationPilot(model);if(pilot)items.set(pilot.id,pilot);selected=workspaceSelection(model,model.seed);focus=model.seed[0];
++ Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal),Promise.all(['n1u5-fichas-explicativas.json','n1u6-puentes-explicativos.json','n1u7-fichas-red-piloto.json'].map(f=>optional('/lab/'+f))),optional('/lab/n1u3-relaciones-proemio.json'),load()]).then(([catalog,{lectura,book},sheetFiles,proemioRelations,cytoscape])=>{
++  if(disposed)return;const graph=buildTagTrees(lectura),subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));check=inspectNuclei(catalog,graph,book,subs);
++  const issues=[...check.issues,...graph.issues,...inspectSemanticContract(catalog),...inspectHorizons(catalog),...inspectProposedSenses(catalog,graph).filter(s=>s.estado!=='propuesto')];if(issues.length)throw Error('Incidencias de integridad del catálogo activo.');const hashError=semanticHashStatus({pilot:catalog,options:{textHash:lectura.sha256_texto}});if(hashError)throw Error(hashError);
++  model=buildResearchWorkspace({pilot:catalog,check,lectura,sheetFiles,proemioRelations});landmarks=landmarkInventory(model);landmarkRoles=new Map(landmarks.flatMap(l=>l.candidates.map(n=>[n.id,l.role])));layer=createCompactFaqLayer(model);items=new Map([...model.nodes,...model.edges,...layer.items]);pilot=articulationPilot(model);if(pilot)items.set(pilot.id,pilot);selected=workspaceSelection(model,model.seed);focus=model.seed[0];
+   $('[data-work]').hidden=false;$('[data-identity]').textContent='Revisión '+model.identity.revision+' · Selección local temporal; exportá antes de salir. '+(model.sheetWarning?'FAQ no disponibles: '+model.sheetWarning:'');
+   cy=cytoscape({container:canvas,elements:[],layout:{name:'preset',fit:false},minZoom:.12,maxZoom:2.8,wheelSensitivity:1.6,style:styles(graphThemePalette(getComputedStyle(canvas).backgroundColor))});
+   explanation=mountResearchExplanation($('[data-explanation]'),()=>({visible,items,identity:model.identity,mode,check,pilot}),()=>graphSignature(visible,mode),{signal:abort.signal});
+diff --git a/public/scripts/check-r2.1.mjs b/public/scripts/check-r2.1.mjs
+index 6e8bfae..9d3da10 100644
+--- a/public/scripts/check-r2.1.mjs
++++ b/public/scripts/check-r2.1.mjs
+@@ -1,5 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
+ import {articulationPilot,projectArticulation,modalEmphasis,pilotLegends,explanationPrompt,graphSignature,PILOT_EDGE} from '../js/lab/researchArticulation.js';
+ import {workspaceSelection,workspaceVisible} from '../js/lab/researchWorkspace.js';
+ const ids=['nucleo:n02','nucleo:n03','nucleo:n04'];
+@@ -20,3 +21,16 @@ test('expediente incluye exactamente selección, direcciones y mediación conden
+ test('selección modificada no envía nodos eliminados ni aristas ausentes',()=>{const {packet}=explanationPrompt(args(view([ids[0]])));assert.deepEqual(packet.nodes.map(n=>n.id),[ids[0]]);assert.equal(packet.edges.length,0);assert.equal(packet.mediations.length,0);});
+ test('contexto largo retira solo párrafos y lo declara, no topología',()=>{const big={paragraphs:new Map(ids.map((id,i)=>[i,{es:'x'.repeat(13000),gr:'λόγος'}]))};const {packet}=explanationPrompt({...args(view(ids)),check:big});assert.equal(packet.paragraphs.length,0);assert.equal(packet.nodes.length,3);assert.equal(packet.edges.length,2);assert.match(packet.textCoverage,/Solo referencias/);});
+ test('no envía selección vacía o estructura demasiado larga',()=>{assert.throws(()=>explanationPrompt(args(view([]))),/al menos un nodo/);const large=new Map(items);large.set(ids[0],{...items.get(ids[0]),formulation:'x'.repeat(15000)});assert.throws(()=>explanationPrompt({...args(view([ids[0]])),items:large}),/supera el límite/);});
++
++// Regresión de integración: el callback de carga no debe ocultar el piloto de la vista.
++test('la inicialización conserva el recorte en el estado exterior de la vista',()=>{
++ const source=readFileSync(new URL('../js/views/labResearchWorkspaceView.js',import.meta.url),'utf8');
++ const signature=/\.then\(\(\[([A-Za-z_$][\w$]*),\{lectura,book\},sheetFiles,proemioRelations,cytoscape\]\)=>\{/u.exec(source);
++ assert.ok(signature,'No se localizó el callback de carga');
++ assert.notEqual(signature[1],'pilot','El catálogo no puede ocultar el piloto del visor');
++ const assignment='pilot=articulationPilot(model);if(pilot)items.set(pilot.id,pilot);';
++ assert.ok(source.includes(assignment));
++ // Ejecutar la asignación real bajo la misma estructura de ámbitos léxicos.
++ const initialize=Function('articulationPilot','model','items','catalogValue',`let pilot=null; const load=([${signature[1]}])=>{${assignment}}; load([catalogValue]); return pilot;`);
++ const output=new Map();assert.equal(initialize(articulationPilot,model,output,{}).id,PILOT_EDGE);assert.equal(output.get(PILOT_EDGE).id,PILOT_EDGE);
++});
