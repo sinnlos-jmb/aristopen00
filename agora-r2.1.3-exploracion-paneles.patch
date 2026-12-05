@@ -1,0 +1,148 @@
+diff --git a/public/js/lab/researchWorkspaceLayout.js b/public/js/lab/researchWorkspaceLayout.js
+new file mode 100644
+index 0000000..89e0bf4
+--- /dev/null
++++ b/public/js/lab/researchWorkspaceLayout.js
+@@ -0,0 +1,14 @@
++// R.2.1.3 · Presentación local. No altera la selección, las aristas ni el expediente.
++export function centeredPan(pan,before,after){
++ if(![pan?.x,pan?.y,before?.width,before?.height,after?.width,after?.height].every(Number.isFinite)||[before.width,before.height,after.width,after.height].some(n=>n<=0))return null;
++ return {x:pan.x+(after.width-before.width)/2,y:pan.y+(after.height-before.height)/2};
++}
++// Una incorporación puede revelar vínculos con cualquier nodo ya visible, no solo con el origen.
++// La comparación utiliza la proyección efectiva, incluida la opción de ocultar apoyos.
++export function additionDelta(before,after,id,items){
++ if(before.nodes.has(id)||!after.nodes.has(id))return null;
++ const added=[...after.edges].filter(k=>!before.edges.has(k));
++ const incident=added.filter(k=>{const e=items.get(k);return e&&(e.source===id||e.target===id);});
++ const removed=[...before.edges].filter(k=>!after.edges.has(k));
++ return {id,incident,other:added.filter(k=>!incident.includes(k)),removed};
++}
+diff --git a/public/js/views/labResearchWorkspaceView.js b/public/js/views/labResearchWorkspaceView.js
+index c4554df..718209e 100644
+--- a/public/js/views/labResearchWorkspaceView.js
++++ b/public/js/views/labResearchWorkspaceView.js
+@@ -15,6 +15,7 @@ import {downloadJSON} from '../lab/session.js';
+ import {landmarkInventory,landmarkSenses,findWorkspacePath,acceptWorkspacePath,retainedWorkspacePaths} from '../lab/researchWorkspacePaths.js';
+ import {PILOT_NODES,MODES,articulationPilot,projectArticulation,modalEmphasis,modeDescription,pilotLegends,graphSignature,researchLabel} from '../lab/researchArticulation.js';
+ import {restoreWorkspace,readCollection,writeCollection,appendVariant,IMPORT_LIMIT} from '../lab/researchWorkspaceCollection.js';
++import {centeredPan,additionDelta} from '../lab/researchWorkspaceLayout.js';
+ import {mountResearchExplanation} from '../lab/researchGraphExplanationView.js';
+ const kindLabel={nucleo:'Núcleo',concepto:'Concepto',ficha:'FAQ','faq-parte':'Apoyo breve'};
+ const button=(attr,id,label)=>`<button type="button" ${attr}="${esc(id)}">${esc(label)}</button>`;
+@@ -43,14 +44,41 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+  let disposed=false,model,check,layer,items,cy,selected=new Set(),focus=null,visible,themeObserver;
+  let pilot=null,pilotEnabled=false,mode='neutral',documentary=true,explanation=null;
+  let records=[],parentVariant=null,collectionAvailable=true,importEpoch=0;
++ const panels={left:true,right:true};
+  let landmarks=[],landmarkRoles=new Map(),candidate=null,acceptedPaths=[];
+  const pathDraft={target:'',sense:'',end:'',structural:false};
+  el.innerHTML=`<style>
+  .research-workspace{padding:1rem;max-width:1800px;margin:auto}.rw-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.6rem 0}.rw-grid{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,3fr) minmax(240px,1.3fr);gap:.75rem;align-items:start}.rw-panel{border:1px solid #8885;border-radius:8px;padding:.75rem;min-width:0;overflow-wrap:anywhere}.rw-panel h2{font-size:1rem;margin:.2rem 0 .6rem}.rw-list{max-height:21rem;overflow:auto;display:grid;gap:.3rem}.rw-list button{text-align:left;white-space:normal}.rw-canvas{height:clamp(350px,64vh,740px);width:100%;border:1px solid #8886;border-radius:8px;background:var(--bg-card,#fff)}.rw-graph-wrap{border:1px solid #8885;border-radius:8px;padding:.4rem}.rw-legends{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.4rem;margin:.4rem 0}.rw-legends[hidden]{display:none}.rw-legend{border:1px solid #8886;border-radius:6px;padding:.45rem;font-size:.88rem}.rw-legend p{margin:.25rem 0}.rw-panel p{white-space:pre-wrap}.rw-panel input,.rw-panel select{width:100%;box-sizing:border-box;margin-bottom:.45rem}.rw-panel details{margin:.5rem 0}.rw-panel input[type=checkbox]{width:auto;margin:0 .25rem 0 0}.rw-path-preview{max-height:19rem;overflow:auto;padding-right:.5rem}.rw-panel mark{color:#222;background:#f5d77e}.rw-panel [lang=grc]{font-size:1.08em}.rw-panel button[aria-current=true]{outline:2px solid currentColor}.rw-inspector{max-height:75vh;overflow:auto}@media(max-width:1100px){.rw-grid{grid-template-columns:minmax(200px,1fr) minmax(0,2.5fr)}.rw-inspector{grid-column:1/-1;max-height:none}}@media(max-width:680px){.rw-grid{grid-template-columns:minmax(0,1fr)}.rw-inspector{grid-column:auto}.rw-list{max-height:12rem}}
+- </style><main class="research-workspace"><header><p class="hint">Laboratorio · R.2.1.2 · Variantes y enigmas</p><h1>Trayectos de investigación filosófica</h1><p>Construí tu propio grafo. Las conexiones proceden del catálogo activo; una coincidencia documental no equivale a una inferencia.</p><p class="hint">Modalidades experimentales · IA solo a pedido. <a href="#/lab/trayectos-tematicos">Trayecto temático anterior</a> · <a href="#/lab/paseos">Paseos</a></p></header><p role="status" data-status>Verificando el corpus activo…</p><section data-work hidden><div class="rw-tools"><button type="button" data-action="pilot">Cargar recorte R.2.1 (sustituye selección)</button><button type="button" data-action="seed">Hilo de enérgeia</button><button type="button" data-action="clear">Vaciar grafo</button><button type="button" data-action="fit">Encuadrar grafo</button><button type="button" data-action="export">Exportar selección JSON</button><span data-count></span></div><details class="rw-panel"><summary>Mis grafos · colección de la sesión</summary><p class="hint">Guardado voluntario en esta pestaña del navegador. Cada guardado crea una variante nueva, sin sobrescribir el original. Exportá JSON para conservarlo fuera de la sesión.</p><div class="rw-tools"><label>Importar selección JSON <input data-import type="file" accept=".json,application/json"></label><label>Nombre de variante <input data-variant-title maxlength="120" placeholder="Función y lógos"></label><button type="button" data-action="save-variant">Guardar variante</button></div><p class="hint" data-variant-origin></p><div class="rw-list" data-collection></div><p role="status" data-collection-status></p></details><details class="rw-panel" open><summary>Conectar con nodos esenciales y nexos</summary><div data-path-panel></div></details><div class="rw-grid"><aside class="rw-panel"><h2>Agregar nodos</h2><label>Buscar por nombre, griego o ID<input data-search type="search" autocomplete="off" placeholder="alma, bien, n04…"></label><label>Tipo<select data-kind><option value="all">Todos</option><option value="nucleo">Núcleos</option><option value="concepto">Conceptos</option><option value="ficha">FAQ</option></select></label><p class="hint" data-search-count></p><div class="rw-list" data-results></div><h2>Nodos seleccionados</h2><div class="rw-list" data-selected></div></aside><section><div class="rw-graph-wrap"><div class="rw-tools"><label>Modalidad <select data-mode><option value="neutral">Neutra</option><option value="active">Activa</option><option value="potential">Potencial</option></select></label><label><input type="checkbox" data-legends checked> Leyendas del recorte</label><label><input type="checkbox" data-documentary checked> Apoyos documentales y jerarquías</label></div><p class="hint" data-mode-note></p><div class="rw-legends" data-legends-box hidden></div><div class="rw-canvas" data-canvas aria-label="Grafo de investigación"></div></div><p class="hint">Arrastrá los nodos, acercá con la rueda. Un clic inspecciona; doble clic en una FAQ despliega sus apoyos. Las líneas punteadas son apoyos documentales o de presentación. La arista discontinua con flecha del recorte R.2.1 es una proyección editorial desplegable, no una nueva relación del catálogo.</p></section><aside class="rw-panel rw-inspector" data-detail aria-label="Inspector"></aside></div><div data-explanation></div><p class="hint" data-identity></p></section></main>`;
++
++ /* Las áreas conservan el orden de lectura. Los controles quedan fuera de los paneles. */
++ .rw-grid{grid-template-areas:"left graph right"}.rw-grid>[data-rw-left]{grid-area:left}.rw-grid>[data-rw-graph]{grid-area:graph;min-width:0}.rw-grid>[data-rw-right]{grid-area:right}.rw-grid>[hidden],.rw-addition[hidden]{display:none!important}
++ .rw-grid[data-panels="right"]{grid-template-columns:minmax(0,3fr) minmax(240px,1.3fr);grid-template-areas:"graph right"}
++ .rw-grid[data-panels="left"]{grid-template-columns:minmax(210px,1fr) minmax(0,3fr);grid-template-areas:"left graph"}
++ .rw-grid[data-panels="none"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"graph"}
++ .rw-panel-tools button[aria-expanded="false"]{opacity:.85}.rw-addition{border:1px solid #8885;border-radius:6px;padding:.4rem;margin:.4rem 0}.rw-addition summary{cursor:pointer}.rw-addition ul{max-height:12rem;overflow:auto;padding-left:1.2rem}.rw-addition button{white-space:normal;text-align:left}
++ @media(max-width:1100px){.rw-grid[data-panels="both"]{grid-template-columns:minmax(200px,1fr) minmax(0,2.5fr);grid-template-areas:"left graph" "right right"}.rw-grid[data-panels="right"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"graph" "right"}.rw-grid[data-panels="left"]{grid-template-columns:minmax(200px,1fr) minmax(0,2.5fr);grid-template-areas:"left graph"}}
++ @media(max-width:680px){.rw-grid[data-panels="both"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"left" "graph" "right"}.rw-grid[data-panels="left"]{grid-template-columns:minmax(0,1fr);grid-template-areas:"left" "graph"}}
++ </style><main class="research-workspace"><header><p class="hint">Laboratorio · R.2.1.3 · Exploración y espacio gráfico</p><h1>Trayectos de investigación filosófica</h1><p>Construí tu propio grafo. Las conexiones proceden del catálogo activo; una coincidencia documental no equivale a una inferencia.</p><p class="hint">Modalidades experimentales · IA solo a pedido. <a href="#/lab/trayectos-tematicos">Trayecto temático anterior</a> · <a href="#/lab/paseos">Paseos</a></p></header><p role="status" data-status>Verificando el corpus activo…</p><section data-work hidden><div class="rw-tools"><button type="button" data-action="pilot">Cargar recorte R.2.1 (sustituye selección)</button><button type="button" data-action="seed">Hilo de enérgeia</button><button type="button" data-action="clear">Vaciar grafo</button><button type="button" data-action="fit">Encuadrar grafo</button><button type="button" data-action="export">Exportar selección JSON</button><span data-count></span></div><details class="rw-panel"><summary>Mis grafos · colección de la sesión</summary><p class="hint">Guardado voluntario en esta pestaña del navegador. Cada guardado crea una variante nueva, sin sobrescribir el original. Exportá JSON para conservarlo fuera de la sesión.</p><div class="rw-tools"><label>Importar selección JSON <input data-import type="file" accept=".json,application/json"></label><label>Nombre de variante <input data-variant-title maxlength="120" placeholder="Función y lógos"></label><button type="button" data-action="save-variant">Guardar variante</button></div><p class="hint" data-variant-origin></p><div class="rw-list" data-collection></div><p role="status" data-collection-status></p></details><details class="rw-panel" open><summary>Conectar con nodos esenciales y nexos</summary><div data-path-panel></div></details><div class="rw-tools rw-panel-tools" aria-label="Distribución del espacio gráfico"><button type="button" data-action="toggle-left" aria-expanded="true" aria-controls="rw-left-panel">Ocultar buscador</button><button type="button" data-action="toggle-right" aria-expanded="true" aria-controls="rw-right-panel">Ocultar inspector</button><button type="button" data-action="toggle-panels">Solo grafo</button></div><div class="rw-grid" data-panels="both"><aside class="rw-panel" id="rw-left-panel" data-rw-left><h2>Agregar nodos</h2><label>Buscar por nombre, griego o ID<input data-search type="search" autocomplete="off" placeholder="alma, bien, n04…"></label><label>Tipo<select data-kind><option value="all">Todos</option><option value="nucleo">Núcleos</option><option value="concepto">Conceptos</option><option value="ficha">FAQ</option></select></label><p class="hint" data-search-count></p><div class="rw-list" data-results></div><h2>Nodos seleccionados</h2><div class="rw-list" data-selected></div></aside><section data-rw-graph><div class="rw-graph-wrap"><div class="rw-tools"><label>Modalidad <select data-mode><option value="neutral">Neutra</option><option value="active">Activa</option><option value="potential">Potencial</option></select></label><label><input type="checkbox" data-legends checked> Leyendas del recorte</label><label><input type="checkbox" data-documentary checked> Apoyos documentales y jerarquías</label></div><p class="hint" data-mode-note></p><div class="rw-legends" data-legends-box hidden></div><div class="rw-canvas" data-canvas aria-label="Grafo de investigación"></div><details class="rw-addition" data-addition hidden></details></div><p class="hint">Arrastrá los nodos, acercá con la rueda. Un clic inspecciona; doble clic en una FAQ despliega sus apoyos. Las líneas punteadas son apoyos documentales o de presentación. La arista discontinua con flecha del recorte R.2.1 es una proyección editorial desplegable, no una nueva relación del catálogo.</p></section><aside class="rw-panel rw-inspector" id="rw-right-panel" data-rw-right data-detail aria-label="Inspector"></aside></div><div data-explanation></div><p class="hint" data-identity></p></section></main>`;
+  const $=s=>el.querySelector(s),canvas=$('[data-canvas]'),status=$('[data-status]');
+  const say=s=>{status.textContent=s;};
+  const label=id=>researchLabel(items.get(id))||compactGraphLabel(items.get(id));
++ function setPanels(left,right){
++  const before={width:cy.width(),height:cy.height()},pan={...cy.pan()};
++  panels.left=left;panels.right=right;
++  $('[data-rw-left]').hidden=!left;$('[data-rw-right]').hidden=!right;
++  $('.rw-grid').dataset.panels=left?(right?'both':'left'):(right?'right':'none');
++  for(const [side,shown,name] of [['left',left,'buscador'],['right',right,'inspector']]){const b=$('[data-action="toggle-'+side+'"]');b.setAttribute('aria-expanded',String(shown));b.textContent=(shown?'Ocultar ':'Mostrar ')+name;}
++  $('[data-action="toggle-panels"]').textContent=left||right?'Solo grafo':'Mostrar ambos paneles';
++  cy.resize();const next=centeredPan(pan,before,{width:cy.width(),height:cy.height()});if(next)cy.pan(next);
++ }
++ function clearAddition(){const box=$('[data-addition]');box.hidden=true;box.open=false;box.replaceChildren();}
++ function showAddition(before,id){
++  const delta=additionDelta(before,visible,id,items);if(!delta)return;
++  const box=$('[data-addition]'),count=delta.incident.length+delta.other.length;
++  const list=ids=>ids.map(k=>{const e=items.get(k);return `<li>${button('data-graph-item',k,`${label(e.source)} → ${e.label||'Apoyo'} → ${label(e.target)}`)}</li>`;}).join('');
++  box.innerHTML=`<summary>Última incorporación: ${esc(label(id))} · ${count} conexiones nuevas visibles</summary><p class="hint">Comparación con la selección anterior. No es una evaluación del valor filosófico de las relaciones.</p>${delta.incident.length?`<ul>${list(delta.incident)}</ul>`:'<p>No aparecieron conexiones incidentes visibles con esta presentación.</p>'}${delta.other.length?`<p>Otras conexiones que ahora se muestran:</p><ul>${list(delta.other)}</ul>`:''}${delta.removed.length?`<p class="hint">${delta.removed.length} conexiones dejaron de mostrarse al cambiar la proyección (por ejemplo, al desplegar una mediación).</p>`:''}${button('data-remove',id,'Quitar esta incorporación')}`;
++  box.hidden=false;box.open=false;
++ }
+  function remember(){cy?.nodes().forEach(n=>positions.set(n.id(),{...n.position()}));}
+  function nextPosition(id){
+   if(positions.has(id))return positions.get(id);
+@@ -70,7 +98,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+   cy.elements().forEach(e=>{e.removeClass('rw-active rw-potential');if(modalEmphasis(e.id(),mode))e.addClass(mode==='active'?'rw-active':'rw-potential');});explanation?.refresh();
+  }
+  function sync(){
+-  candidate=null;acceptedPaths=retainedWorkspacePaths(model,selected,acceptedPaths);
++  clearAddition();candidate=null;acceptedPaths=retainedWorkspacePaths(model,selected,acceptedPaths);
+   remember();for(const id of opened)if(!selected.has(id))opened.delete(id);
+   visible=projectArticulation(visibleCompactFaqs(workspaceVisible(model,selected),layer,opened),items,pilot,{enabled:pilotEnabled,documentary});
+   cy.batch(()=>{cy.edges().filter(e=>!visible.edges.has(e.id())).remove();cy.nodes().filter(n=>!visible.nodes.has(n.id())).remove();
+@@ -138,11 +166,14 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+   if(!file)return;const ticket=++importEpoch;try{if(file.size>IMPORT_LIMIT)throw Error('Archivo mayor de 512 KiB.');const raw=JSON.parse(await file.text());if(disposed||ticket!==importEpoch)return;loadSnapshot(raw);$('[data-variant-title]').value='';collectionStatus('Importación validada. Guardá una variante si querés conservarla en la sesión.');}catch(e){if(!disposed&&ticket===importEpoch)collectionStatus(e.message);}
+  }
+  function click(event){const b=event.target.closest('button');if(!b||!model||!cy)return;try{
+-  if(b.dataset.action==='save-variant'){const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),snapshot=capture();restoreWorkspace(snapshot,{model,items,layer,pilot,expand:visibleCompactFaqs});const next=appendVariant(records,{id,title:$('[data-variant-title]').value,parent:parentVariant,snapshot,created:new Date().toISOString()});writeCollection(sessionStorage,next);records=next;parentVariant=id;renderCollection();collectionStatus('Variante guardada en esta pestaña.');}
++  if(b.dataset.action==='toggle-left'){setPanels(!panels.left,panels.right);}
++  else if(b.dataset.action==='toggle-right'){setPanels(panels.left,!panels.right);}
++  else if(b.dataset.action==='toggle-panels'){const show=!panels.left&&!panels.right;setPanels(show,show);}
++  else if(b.dataset.action==='save-variant'){const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),snapshot=capture();restoreWorkspace(snapshot,{model,items,layer,pilot,expand:visibleCompactFaqs});const next=appendVariant(records,{id,title:$('[data-variant-title]').value,parent:parentVariant,snapshot,created:new Date().toISOString()});writeCollection(sessionStorage,next);records=next;parentVariant=id;renderCollection();collectionStatus('Variante guardada en esta pestaña.');}
+   else if(b.hasAttribute('data-open-variant')){const r=records.find(r=>r.id===b.dataset.openVariant);if(!r)return;loadSnapshot(r.snapshot,r.id);$('[data-variant-title]').value=r.title;collectionStatus('Variante abierta; los cambios no se guardan automáticamente.');}
+   else if(b.hasAttribute('data-export-variant')){const r=records.find(r=>r.id===b.dataset.exportVariant);if(r)downloadJSON(r.snapshot,'agora-variante-'+r.id+'.json');}
+   else if(b.hasAttribute('data-delete-variant')){const id=b.dataset.deleteVariant;const next=records.filter(r=>r.id!==id);writeCollection(sessionStorage,next);records=next;if(parentVariant===id)parentVariant=null;renderCollection();collectionStatus('Copia local quitada; grafo actual intacto.');}
+-  else if(b.hasAttribute('data-add')){selected=changeWorkspace(model,selected,'add',[b.dataset.add]);focus=b.dataset.add;sync();say('Nodo incorporado; conexiones registradas actualizadas.');}
++  else if(b.hasAttribute('data-add')){const before=visible,id=b.dataset.add;selected=changeWorkspace(model,selected,'add',[id]);focus=id;sync();showAddition(before,id);say('Nodo incorporado; conexiones registradas actualizadas.');}
+   else if(b.hasAttribute('data-remove')){selected=changeWorkspace(model,selected,'remove',[b.dataset.remove]);sync();say('Nodo quitado de esta selección, no del catálogo.');}
+   else if(b.hasAttribute('data-graph-item')){const id=b.dataset.graphItem;if(visible.nodes.has(id)||visible.edges.has(id)){focus=id;inspect();}}
+   else if(b.hasAttribute('data-faq-expand')){if(toggleCompactFaq(layer,opened,b.dataset.faqExpand,visible))sync();}
+diff --git a/public/scripts/check-r2.1.3.mjs b/public/scripts/check-r2.1.3.mjs
+new file mode 100644
+index 0000000..a5f8ce6
+--- /dev/null
++++ b/public/scripts/check-r2.1.3.mjs
+@@ -0,0 +1,41 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {centeredPan,additionDelta} from '../js/lab/researchWorkspaceLayout.js';
++const view=(nodes,edges)=>({nodes:new Set(nodes),edges:new Set(edges)});
++test('ampliar el canvas mantiene el mismo punto del mundo en el centro',()=>{
++ const before={width:420,height:480},after={width:900,height:480},pan={x:-65,y:126},zoom=.64;
++ const result=centeredPan(pan,before,after);
++ assert.equal((before.width/2-pan.x)/zoom,(after.width/2-result.x)/zoom);
++ assert.equal((before.height/2-pan.y)/zoom,(after.height/2-result.y)/zoom);
++ assert.deepEqual(centeredPan(result,after,before),pan);
++});
++test('geometría vacía o inválida no cambia el pan',()=>{
++ assert.equal(centeredPan({x:0,y:0},{width:0,height:10},{width:100,height:10}),null);
++ assert.equal(centeredPan({x:NaN,y:0},{width:20,height:10},{width:100,height:10}),null);
++ assert.deepEqual(centeredPan({x:1,y:2},{width:100,height:10},{width:100,height:10}),{x:1,y:2});
++});
++test('incorporación muestra todos los enlaces nuevos, en ambas direcciones registradas',()=>{
++ const before=view(['a','b'],['ab']),after=view(['a','b','c'],['ab','ca','bc']);
++ const items=new Map([['ca',{source:'c',target:'a'}],['bc',{source:'b',target:'c'}]]);
++ assert.deepEqual(additionDelta(before,after,'c',items),{id:'c',incident:['ca','bc'],other:[],removed:[]});
++ assert.deepEqual([...before.edges],['ab']);assert.deepEqual([...after.edges],['ab','ca','bc']);
++});
++test('desplegar mediación señala la arista condensada que desapareció',()=>{
++ const before=view(['a','b'],['condensed']),after=view(['a','b','c'],['ac','cb']);
++ const items=new Map([['ac',{source:'a',target:'c'}],['cb',{source:'c',target:'b'}]]);
++ assert.deepEqual(additionDelta(before,after,'c',items).removed,['condensed']);
++});
++test('sin conexiones visibles o sin incorporación efectiva',()=>{
++ const before=view(['a'],[]),after=view(['a','b'],[]);
++ assert.deepEqual(additionDelta(before,after,'b',new Map()),{id:'b',incident:[],other:[],removed:[]});
++ assert.equal(additionDelta(before,after,'a',new Map()),null);
++ assert.equal(additionDelta(before,after,'c',new Map()),null);
++});
++test('controles fuera de los paneles; no se llama a sync o fit al redimensionar',()=>{
++ const src=readFileSync(new URL('../js/views/labResearchWorkspaceView.js',import.meta.url),'utf8');
++ assert.ok(src.indexOf('class="rw-tools rw-panel-tools"')<src.indexOf('class="rw-grid" data-panels'));
++ assert.match(src,/aria-controls="rw-left-panel"/);assert.match(src,/aria-controls="rw-right-panel"/);
++ const f=src.slice(src.indexOf(' function setPanels('),src.indexOf(' function clearAddition('));
++ assert.match(f,/cy\.resize\(\)/);assert.match(f,/centeredPan/);assert.doesNotMatch(f,/\b(?:sync|fit|layout|zoom)\(/);
++});
