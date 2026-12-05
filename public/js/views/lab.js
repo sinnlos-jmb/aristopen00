@@ -1,6 +1,7 @@
 import { createLabBotsView } from './labBotsView.js';
 import { createLabEvaluationView } from './labEvaluationView.js';
 import { createLabPaseosView } from './labPaseosView.js';
+import { createLabThematicRoutesView } from './labThematicRoutesView.js';
 import { createLabSemanticQueryView } from './labSemanticQueryView.js';
 import { createLabBibliographyView } from './labBibliographyView.js';
 import { createLabNucleiView } from './labNucleiView.js';
@@ -30,6 +31,7 @@ export const EXPERIMENTS = Object.freeze({
     desc: 'Compará modelos, funciones, contextos y formatos de salida.',
     tag: 'N1-U.22.1a · Experimental', icon: '🧪', featured: false
   },
+  'trayectos-tematicos': {id:'trayectos-tematicos',tab:1,title:'Trayectos filosóficos temáticos',desc:'Recorré un problema filosófico a través del Libro I con estaciones, pasajes y desviaciones.',tag:'N1-U.22.4 · Piloto',icon:'🧭',featured:false},
   paseos: {
     id: 'paseos', tab: 1, title: 'Paseos · recorridos guiados',
     desc: 'Elegí un tema y explorá la Ética paso a paso, con explicaciones y alternativas acotadas.',
@@ -164,6 +166,7 @@ const EXAMPLES = [
 export function createLabView(App, opts = {}) {
   if (opts.exp === 'evaluacion') return createLabEvaluationView();
   if (opts.exp === 'bots') return createLabBotsView();
+  if (opts.exp === 'trayectos-tematicos') return createLabThematicRoutesView();
   if (opts.exp === 'paseos') return createLabPaseosView();
   if (opts.exp === 'consultas-semanticas') return createLabSemanticQueryView();
   if (opts.exp === 'bibliografia') return createLabBibliographyView();

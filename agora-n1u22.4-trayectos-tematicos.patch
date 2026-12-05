@@ -1,0 +1,143 @@
+diff --git a/public/js/lab/thematicRoutes.js b/public/js/lab/thematicRoutes.js
+new file mode 100644
+--- /dev/null
++++ b/public/js/lab/thematicRoutes.js
+@@ -0,0 +1,39 @@
++// N1-U.22.4. Itinerario editorial: los enlaces de navegación no son nuevas tesis.
++export const ROUTE_VERSION='agora.thematic-route.v1';
++export const LABELS=Object.freeze({n01:'Actividad y obra',n02:'Función propia',n03:'Excelencia',n04:'Bien humano',n05:'Posesión y ejercicio',n06:'Fin por sí mismo',n07:'Virtudes',n08:'Virtud y fortuna',n09:'Vida mortal',n10:'Aprendizaje y cultivo',n11:'Naturaleza del asunto',n12:'Razón en ejercicio',n13:'Principios',n14:'Felicidad como principio',n15:'Bien común',n16:'Palabra y deseo'});
++export const ENERGEIA=Object.freeze({id:'energeia',title:'Enérgeia · Actividad',question:'¿Cómo llega Aristóteles a comprender el bien humano como actividad?',main:Object.freeze(['n01','n06','n02','n03','n04','n08']),comparison:Object.freeze({from:'n04',to:'n05',label:'Poseer y ejercer',reason:'Lectura comparada: confrontar la definición con el examen posterior de la posesión y el ejercicio. No hay una transición directa n04 → n05 registrada en el catálogo.'}),closing:'¿Por qué la felicidad se comprende desde el ejercicio excelente y no desde la mera posesión, ni desde las vicisitudes de la fortuna?'});
++const need=(ok,msg)=>{if(!ok)throw Error(msg);};
++export function buildThematicRoute(pilot,check,route=ENERGEIA){
++ need(check?.nodes instanceof Map&&check.transitions instanceof Map&&check.paragraphs instanceof Map&&!check.issues?.length,'El catálogo activo contiene incidencias.');
++ const checkpoints=[...route.main,route.comparison.to];
++ need(new Set(checkpoints).size===checkpoints.length&&route.main.includes(route.comparison.from),'Puntos de paso inválidos.');
++ for(const id of checkpoints){const n=check.nodes.get(id);need(n?.evidencias?.length&&n.evidencias.every(e=>{const p=check.paragraphs.get(e.parrafo_local);return typeof p?.es==='string'&&p.es.trim()&&typeof p?.gr==='string'&&p.gr.trim();}),'Falta evidencia bilingüe de '+id);}
++ const spine=route.main.slice(1).map((to,i)=>{const from=route.main[i],t=check.transitions.get(`${from}/${to}`);need(t?.de===from&&t.a===to&&t.justificacion,'Falta transición registrada '+from+' → '+to);return t;});
++ return {route,checkpoints,spine,nodes:check.nodes,paragraphs:check.paragraphs,transitions:check.transitions,horizons:pilot.horizontes_abiertos||[]};
++}
++export function startThematic(model){const id=model.route.main[0];return {current:id,anchor:id,history:[{id,kind:'inicio',from:null,anchor:id}]};}
++export function thematicChoices(model,state){return [...model.transitions.values()].filter(t=>t.de===state.current&&model.nodes.has(t.a));}
++export function moveThematic(model,state,action,id){
++ need(state?.history?.length&&model.nodes.has(state.current),'Recorrido inválido.');
++ const from=state.current;let kind,anchor=state.anchor;
++ if(action==='station'){
++  need(model.route.main.includes(id),'Estación desconocida.');
++  if(id===from)return state;
++  kind='salto_mapa';anchor=id;
++ }else if(action==='transition'){
++  need(thematicChoices(model,state).some(t=>t.a===id),'Transición no registrada.');
++  kind='transicion_registrada';if(model.route.main.includes(id))anchor=id;
++ }else if(action==='comparison'){
++  need(from===model.route.comparison.from&&id===model.route.comparison.to,'Lectura comparada no disponible.');kind='lectura_comparada';
++ }else if(action==='return'){
++  need(model.route.main.includes(anchor)&&from!==anchor,'No hay desviación que retomar.');id=anchor;kind='retorno';
++ }else throw Error('Acción desconocida.');
++ return {current:id,anchor,history:[...state.history,{id,kind,from,anchor}]};
++}
++export function thematicProgress(model,state){const visited=new Set(state.history.map(h=>h.id));return {visited,covered:model.checkpoints.filter(id=>visited.has(id)),pending:model.checkpoints.filter(id=>!visited.has(id))};}
++export function thematicReadings(model,id){
++ const n=model.nodes.get(id);need(n,'Núcleo desconocido.');const grouped=new Map();
++ for(const e of n.evidencias||[]){const p=model.paragraphs.get(e.parrafo_local);need(p?.es?.trim()&&p?.gr?.trim(),'Falta párrafo bilingüe de '+id);if(!grouped.has(e.parrafo_local))grouped.set(e.parrafo_local,{id:`EN:1:p${e.parrafo_local}`,number:e.parrafo_local,es:p.es,gr:p.gr,evidences:[]});grouped.get(e.parrafo_local).evidences.push(e);}
++ return [...grouped.values()];
++}
++export function exportThematic(model,state,identity){return {schema:ROUTE_VERSION,route:model.route.id,revision:identity.revision,textHash:identity.textHash,catalogRevision:identity.catalogRevision,history:state.history.map(h=>({...h})),visited:thematicProgress(model,state).covered,state:'exploracion_editorial_no_evaluada'};}
+diff --git a/public/js/views/labThematicRoutesView.js b/public/js/views/labThematicRoutesView.js
+new file mode 100644
+--- /dev/null
++++ b/public/js/views/labThematicRoutesView.js
+@@ -0,0 +1,30 @@
++import {esc} from '../ui.js';
++import {fetchLabJSON,loadLabCorpus} from '../lab/labCorpus.js';
++import {buildTagTrees} from '../lab/tagTreesGraph.js';
++import {inspectNuclei,anchorMarkup} from '../lab/semanticNuclei.js';
++import {inspectSemanticContract,inspectProposedSenses} from '../lab/semanticContract.js';
++import {inspectHorizons} from '../lab/semanticHorizon.js';
++import {semanticHashStatus} from '../lab/semanticDialogueReadiness.js';
++import {controlesTamanoLector,actualizarLectura,cambiarTamanoLector} from '../reader/fontPreferences.js';
++import {downloadJSON} from '../lab/session.js';
++import {ENERGEIA,LABELS,buildThematicRoute,startThematic,moveThematic,thematicChoices,thematicProgress,thematicReadings,exportThematic} from '../lab/thematicRoutes.js';
++const title=id=>LABELS[id]||id;
++const kinds={inicio:'Inicio',salto_mapa:'Salto en el mapa',transicion_registrada:'Transición registrada',lectura_comparada:'Lectura comparada',retorno:'Retorno al trayecto'};
++export function createLabThematicRoutesView(){
++ const el=document.createElement('div');el.className='scrollable has-scroll nuc-view thematic-view';const abort=new AbortController();let disposed=false,model,state,identity;
++ if(!document.querySelector('link[data-nuclei-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-nuclei-n1u1935c.css';css.dataset.nucleiStyles='1';document.head.appendChild(css);}
++ const shell=body=>`<main class="nuc-inner"><nav><a href="#/lab">← Laboratorio</a> · N1-U.22.4</nav>${controlesTamanoLector()}<h1>Trayectos filosóficos temáticos</h1><p>Un hilo de lectura abierto a desviaciones. Lectura editorial, sin IA.</p>${body}</main>`;
++ el.innerHTML=shell('<p role="status">Verificando el catálogo y el texto activo…</p>');
++ const button=(action,id,label,current=false)=>`<button type="button" data-route-action="${esc(action)}" data-route-id="${esc(id)}" ${current?'aria-current="step"':''}>${esc(label)}</button>`;
++ function render(){if(disposed)return;const {route,spine}=model;const progress=thematicProgress(model,state),n=model.nodes.get(state.current),at=route.main.indexOf(state.current),next=at>=0?spine[at]:null,last=state.history.at(-1),compare=route.comparison;
++ const map=route.main.map((id,i)=>`<li style="margin-bottom:.6rem">${button('station',id,`${i+1}. ${title(id)}${progress.visited.has(id)?' · visitada':''}`,id===state.current)}${id===compare.from?`<div style="margin:.5rem 0 .5rem 1rem;border-left:2px dashed currentColor;padding-left:.7rem"><small>Lectura comparada · ${progress.visited.has(compare.to)?'visitada':'pendiente'}</small><br>${state.current===id?button('comparison',compare.to,title(compare.to)):button('station',id,'Ir al punto de comparación')}<p class="nuc-note">${esc(compare.reason)}</p></div>`:''}${spine[i]?`<p class="nuc-note" style="margin:.3rem 0 .3rem 1rem">↓ ${esc(spine[i].tipo.replaceAll('_',' '))} · ${esc(spine[i].justificacion)}</p>`:''}</li>`).join('');
++ const readings=thematicReadings(model,n.id).map(r=>`<details><summary>${esc(r.id)} · ${esc([...new Set(r.evidences.map(e=>e.subunidad))].join('; '))}</summary><p class="nuc-note">Párrafo completo de la edición activa; las anclas identifican los apoyos, no límites exactos de la subunidad.</p><ul>${r.evidences.map(e=>`<li lang="grc">${esc(e.gr_ancla)}</li>`).join('')}</ul><div class="nuc-bilingual"><p>${esc(r.es)}</p><p lang="grc">${anchorMarkup(r.gr,r.evidences[0].gr_ancla,esc)}</p></div></details>`).join('');
++ const choices=thematicChoices(model,state).filter(t=>t.a!==next?.a).map(t=>`<div class="nuc-choice">${button('transition',t.a,t.pregunta||title(t.a))}<p>${esc(t.tipo.replaceAll('_',' '))} · ${esc(t.justificacion)}</p><small>${esc(t.estado||'')} · ${esc(t.voz||'')}</small></div>`).join('');
++ const horizons=model.horizons.filter(h=>h.desde===n.id&&h.estado==='pendiente').map(h=>`<p>${esc(h.pregunta)} <small>· ${esc(h.referencias.join('; '))} · pendiente</small></p>`).join('');
++ el.innerHTML=shell(`<section class="nuc-card"><h2>${esc(route.title)}</h2><p>${esc(route.question)}</p><p role="status">${progress.covered.length}/${model.checkpoints.length} puntos significativos visitados. Visitar no equivale a leer ni a aprobar. Podés saltar o volver sin bloqueo.</p><progress value="${progress.covered.length}" max="${model.checkpoints.length}" aria-label="Puntos visitados"></progress><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem"><section><h3>Mapa del trayecto</h3><ol style="list-style:none;padding:0">${map}</ol><p class="nuc-note">Las flechas del hilo corresponden a transiciones editoriales registradas. La lectura comparada es una conexión de navegación propuesta, no una arista del catálogo.</p></section><section><h3>Estación actual</h3><h2 tabindex="-1" data-current>${esc(title(n.id))}</h2><p class="nuc-note">${esc(n.id)} · ${esc(kinds[last.kind])} · ${esc(n.estado)} · ${esc(n.voz)}</p>${last.kind==='transicion_registrada'?`<p>${esc(model.transitions.get(`${last.from}/${n.id}`).justificacion)}</p>`:''}${last.kind==='salto_mapa'?'<p class="nuc-note">Entrada directa: no implica relación filosófica con la estación anterior.</p>':''}${last.kind==='lectura_comparada'?`<p class="nuc-note">${esc(compare.reason)}</p>`:''}<p class="nuc-answer">${esc(n.formulacion)}</p><details><summary>Leer los apoyos bilingües</summary>${readings}</details><details><summary>Límites de interpretación</summary><p>${esc(n.limite)}</p></details>${next?`<p><b>Continuar el hilo:</b> ${button('transition',next.a,next.pregunta||title(next.a))}</p>`:''}${state.current===compare.from?`<p>${button('comparison',compare.to,'Explorar posesión y ejercicio')}</p>`:''}${state.current!==state.anchor?`<p>${button('return',state.anchor,'Retomar en '+title(state.anchor))}</p>`:''}<h3>Desviaciones registradas</h3>${choices||'<p>No hay otras continuaciones registradas en este punto.</p>'}${horizons?`<details><summary>Horizontes abiertos</summary>${horizons}</details>`:''}</section></div></section><section class="nuc-card"><h2>Recorrido efectivo</h2><details><summary>${state.history.length} visitas · ${progress.pending.length} puntos pendientes</summary><ol>${state.history.map(h=>`<li>${esc(title(h.id))} · ${esc(kinds[h.kind])}</li>`).join('')}</ol></details><p>${esc(route.closing)}</p><p class="nuc-note">La pregunta queda abierta; no se genera una conclusión ni se guarda automáticamente el recorrido.</p><button type="button" data-route-export>Exportar recorrido JSON</button> <button type="button" data-route-reset>Reiniciar trayecto</button><p role="status" data-route-status></p><p class="nuc-note">Revisión activa: ${esc(identity.revision)} · Catálogo: ${esc(identity.catalogRevision)}. Validación de referencias, no aprobación filosófica. Al salir de esta vista se pierde el recorrido si no se exporta.</p></section>`);actualizarLectura(el);
++ }
++ function click(e){const b=e.target.closest('button');if(!b||!el.contains(b))return;if(b.hasAttribute('data-reader-font-step')){cambiarTamanoLector(el,Number(b.dataset.readerFontStep));return;}if(!model)return;try{if(b.hasAttribute('data-route-export')){downloadJSON(exportThematic(model,state,identity),'agora-trayecto-energeia.json');el.querySelector('[data-route-status]').textContent='Descarga solicitada.';return;}if(b.hasAttribute('data-route-reset'))state=startThematic(model);else if(b.dataset.routeAction)state=moveThematic(model,state,b.dataset.routeAction,b.dataset.routeId);else return;render();el.querySelector('[data-current]')?.focus({preventScroll:true});}catch(err){el.querySelector('[data-route-status]').textContent=err.message;}}
++ const font=e=>actualizarLectura(el,e.detail?.value);el.addEventListener('click',click);document.addEventListener('agora:reader-font-change',font);
++ Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal)]).then(([pilot,{lectura,book}])=>{if(disposed)return;const graph=buildTagTrees(lectura),subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`))),check=inspectNuclei(pilot,graph,book,subs);const issues=[...check.issues,...(graph.issues||[]),...inspectSemanticContract(pilot),...inspectHorizons(pilot),...inspectProposedSenses(pilot,graph).filter(s=>s.estado!=='propuesto')];if(issues.length)throw Error('Hay incidencias en el catálogo activo; no se puede iniciar el trayecto.');const hashError=semanticHashStatus({pilot,options:{textHash:lectura.sha256_texto}});if(hashError)throw Error(hashError);identity={revision:lectura.revision,textHash:lectura.sha256_texto,catalogRevision:pilot.revision_catalogo};model=buildThematicRoute(pilot,check,ENERGEIA);state=startThematic(model);render();}).catch(e=>{if(!disposed){model=null;el.innerHTML=shell(`<p role="alert">${esc(e.message)}</p>`);}});
++ return {el,destroy(){disposed=true;abort.abort();el.removeEventListener('click',click);document.removeEventListener('agora:reader-font-change',font);}};
++}
+diff --git a/public/scripts/check-n1u22.4.mjs b/public/scripts/check-n1u22.4.mjs
+new file mode 100644
+--- /dev/null
++++ b/public/scripts/check-n1u22.4.mjs
+@@ -0,0 +1,18 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {ENERGEIA,buildThematicRoute,startThematic,moveThematic,thematicChoices,thematicProgress,thematicReadings,exportThematic} from '../js/lab/thematicRoutes.js';
++const ids=['n01','n06','n02','n03','n04','n08','n05','n10','n09','n12','n07','n14','n15'];
++const pairs=[['n01','n06'],['n06','n02'],['n02','n03'],['n03','n04'],['n04','n08'],['n05','n03'],['n05','n10'],['n02','n12'],['n12','n07'],['n04','n14'],['n14','n15'],['n08','n09']];
++function fixture(){const nodes=new Map(ids.map((id,i)=>[id,{id,evidencias:[{parrafo_local:i+1,subunidad:'ref',gr_ancla:'λόγος'}]}])),paragraphs=new Map(ids.map((_,i)=>[i+1,{es:'texto',gr:'λόγος'}])),transitions=new Map(pairs.map(([de,a])=>[`${de}/${a}`,{de,a,justificacion:'justificación',tipo:'abre'}]));return {nodes,paragraphs,transitions,issues:[]};}
++const model=()=>buildThematicRoute({},fixture());
++test('seis estaciones, cinco transiciones registradas y una comparación diferenciada',()=>{const m=model();assert.equal(m.spine.length,5);assert.equal(m.checkpoints.length,7);assert.equal(m.transitions.has('n04/n05'),false);});
++test('rechaza una transición principal ausente',()=>{const c=fixture();c.transitions.delete('n04/n08');assert.throws(()=>buildThematicRoute({},c),/Falta transición/);});
++test('rechaza catálogo con incidencias o evidencia bilingüe ausente',()=>{const c=fixture();c.issues.push('error');assert.throws(()=>buildThematicRoute({},c));const d=fixture();d.paragraphs.get(1).gr='';assert.throws(()=>buildThematicRoute({},d),/evidencia/);});
++test('un salto directo no se etiqueta como transición',()=>{const m=model(),s=moveThematic(m,startThematic(m),'station','n04');assert.equal(s.history.at(-1).kind,'salto_mapa');assert.equal(s.anchor,'n04');assert.equal(thematicProgress(m,s).covered.length,2);});
++test('lectura comparada y retorno conservan la estación principal',()=>{const m=model(),a=moveThematic(m,startThematic(m),'station','n04'),b=moveThematic(m,a,'comparison','n05'),c=moveThematic(m,b,'transition','n10'),d=moveThematic(m,c,'return');assert.equal(d.current,'n04');assert.equal(d.history.at(-1).kind,'retorno');assert.ok(thematicProgress(m,d).covered.includes('n05'));assert.equal(thematicProgress(m,d).covered.includes('n10'),false);});
++test('no permite inventar aristas ni comparar desde una estación incorrecta',()=>{const m=model(),s=startThematic(m);assert.throws(()=>moveThematic(m,s,'transition','n05'));assert.throws(()=>moveThematic(m,s,'comparison','n05'));assert.throws(()=>moveThematic(m,s,'station','n10'));assert.throws(()=>moveThematic(m,s,'return'));});
++test('rama registrada conserva el sentido de la transición',()=>{const m=model(),a=moveThematic(m,startThematic(m),'station','n02'),b=moveThematic(m,a,'transition','n12');assert.equal(b.anchor,'n02');assert.equal(b.history.at(-1).kind,'transicion_registrada');assert.ok(thematicChoices(m,b).some(t=>t.a==='n07'));assert.equal(thematicChoices(m,b).some(t=>t.a==='n02'),false);});
++test('agrupar anclas conserva el párrafo bilingüe completo',()=>{const c=fixture();c.nodes.get('n01').evidencias.push({parrafo_local:1,subunidad:'otra',gr_ancla:'λόγος'});const r=thematicReadings(buildThematicRoute({},c),'n01');assert.equal(r.length,1);assert.equal(r[0].evidences.length,2);assert.equal(r[0].es,'texto');assert.equal(r[0].gr,'λόγος');});
++test('exportación conserva revisiones y recorrido sin certificar comprensión',()=>{const m=model(),s=startThematic(m),r=exportThematic(m,s,{revision:'r',textHash:'h',catalogRevision:'c'});assert.equal(r.revision,'r');assert.equal(r.state,'exploracion_editorial_no_evaluada');assert.deepEqual(r.visited,['n01']);assert.equal(r.history[0].kind,'inicio');});
++test('el catálogo instalado contiene los puntos y transiciones del trayecto',()=>{const p=JSON.parse(readFileSync(new URL('../lab/n1u1935e-nucleos-semanticos.json',import.meta.url),'utf8'));const ns=new Map(p.nucleos.map(n=>[n.id,n]));for(const id of [...ENERGEIA.main,ENERGEIA.comparison.to])assert.ok(ns.get(id)?.evidencias.length,id);for(let i=1;i<ENERGEIA.main.length;i++)assert.ok(p.transiciones.some(t=>t.de===ENERGEIA.main[i-1]&&t.a===ENERGEIA.main[i]));});
+diff --git a/public/js/views/lab.js b/public/js/views/lab.js
+index b0d0a63..5158770 100644
+--- a/public/js/views/lab.js
++++ b/public/js/views/lab.js
+@@ -1,6 +1,7 @@
+ import { createLabBotsView } from './labBotsView.js';
+ import { createLabEvaluationView } from './labEvaluationView.js';
+ import { createLabPaseosView } from './labPaseosView.js';
++import { createLabThematicRoutesView } from './labThematicRoutesView.js';
+ import { createLabSemanticQueryView } from './labSemanticQueryView.js';
+ import { createLabBibliographyView } from './labBibliographyView.js';
+ import { createLabNucleiView } from './labNucleiView.js';
+@@ -30,6 +31,7 @@ export const EXPERIMENTS = Object.freeze({
+     desc: 'Compará modelos, funciones, contextos y formatos de salida.',
+     tag: 'N1-U.22.1a · Experimental', icon: '🧪', featured: false
+   },
++  'trayectos-tematicos': {id:'trayectos-tematicos',tab:1,title:'Trayectos filosóficos temáticos',desc:'Recorré un problema filosófico a través del Libro I con estaciones, pasajes y desviaciones.',tag:'N1-U.22.4 · Piloto',icon:'🧭',featured:false},
+   paseos: {
+     id: 'paseos', tab: 1, title: 'Paseos · recorridos guiados',
+     desc: 'Elegí un tema y explorá la Ética paso a paso, con explicaciones y alternativas acotadas.',
+@@ -164,6 +166,7 @@ const EXAMPLES = [
+ export function createLabView(App, opts = {}) {
+   if (opts.exp === 'evaluacion') return createLabEvaluationView();
+   if (opts.exp === 'bots') return createLabBotsView();
++  if (opts.exp === 'trayectos-tematicos') return createLabThematicRoutesView();
+   if (opts.exp === 'paseos') return createLabPaseosView();
+   if (opts.exp === 'consultas-semanticas') return createLabSemanticQueryView();
+   if (opts.exp === 'bibliografia') return createLabBibliographyView();
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+index bac18f8..03c0d04 100644
+--- a/public/js/lab/labCatalogGroups.js
++++ b/public/js/lab/labCatalogGroups.js
+@@ -3,7 +3,7 @@ export const LAB_GROUPS = Object.freeze([
+   { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual']] },
+   { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación']] },
+   { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['bots', 'Banco de bots']] },
+-  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
++  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['trayectos-tematicos', 'Trayectos filosóficos temáticos'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
+   { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
+   { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional']] },
+ ]);
