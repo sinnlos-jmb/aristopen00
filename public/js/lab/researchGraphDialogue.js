@@ -22,7 +22,7 @@ export function dialogueHistory(turns,currentSignature){
  }
  return {context,truncated};
 }
-export function prepareDialogue({args,snapshot,turns,question,profile,requestId}){
+export function prepareDialogue({args,snapshot,turns,antecedents=[],question,profile,requestId}){
  need(Array.isArray(turns)&&turns.length<DIALOGUE_LIMIT,'Ya completaste las seis preguntas.');
  question=String(question??'').trim();need(question.length>0&&question.length<=QUESTION_LIMIT,'Escribí una pregunta de hasta 1.000 caracteres.');
  need(typeof profile==='string'&&/^[a-z0-9_-]{1,80}$/.test(profile)&&/^[A-Za-z0-9_-]{8,64}$/.test(requestId),'Perfil o solicitud inválidos.');
@@ -35,7 +35,11 @@ export function prepareDialogue({args,snapshot,turns,question,profile,requestId}
  let packet=explanationPacket(args),prompt=prefix+JSON.stringify(packet);
  if(prompt.length>LIMIT){packet=explanationPacket({...args,includeText:false});prompt=prefix+JSON.stringify(packet);}
  need(prompt.length<=LIMIT,'El grafo y la pregunta superan 12.000 caracteres. Reducí la selección o cerrá alguna FAQ; no se omitieron nodos ni aristas.');
- const history=dialogueHistory(turns,signature);
+ // Seis preguntas nuevas; los antecedentes importados no consumen turnos.
+ need(Array.isArray(antecedents)&&antecedents.length<=DIALOGUE_LIMIT,'Antecedentes incompatibles.');
+ let prior=antecedents.slice(),history;
+ while(true){try{history=dialogueHistory([...prior,...turns],signature);break;}catch(e){if(!prior.length)throw e;prior.shift();}}
+ history.truncated ||= prior.length!==antecedents.length;
  const request={requestId,profile,role:'maestro',format:'texto',length:'libre',context:history.context,prompt,access:'libre',bibliography:false};
  return {question,signature,packet:copy(packet),snapshot:copy(snapshot),request,historyTruncated:history.truncated};
 }
@@ -46,4 +50,4 @@ export function finishDialogue(turns,built,response){
  const turn={...copy(built),answer:response.raw,status:response.status,model:response.reportedModel||response.requestedModel||built.request.profile,usage:response.usage??null,latencyMs:response.latencyMs??null};
  return [...turns,turn];
 }
-export function dialogueExport(turns){return {schema:DIALOGUE_VERSION,limit:DIALOGUE_LIMIT,turns:copy(turns),state:'dialogo_no_validado_editorialmente'};}
+export function dialogueExport(turns,antecedents=[]){return {schema:DIALOGUE_VERSION,limit:DIALOGUE_LIMIT,turns:copy(turns),antecedents:copy(antecedents),state:'dialogo_no_validado_editorialmente'};}
