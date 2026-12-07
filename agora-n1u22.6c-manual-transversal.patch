@@ -1,0 +1,258 @@
+diff --git a/public/js/lab/paseoGraphView.js b/public/js/lab/paseoGraphView.js
+index d031603..64b17f8 100644
+--- a/public/js/lab/paseoGraphView.js
++++ b/public/js/lab/paseoGraphView.js
+@@ -138,8 +138,8 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
+   q('[data-graph-fit]').disabled=false;
+  }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
+  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);
+- return {ready,reviewSnapshot(){return {perspective:perspective(),enrichment:enrichment[perspective()],nodes:[...visible.nodes].map(id=>({id,label:compactGraphLabel(items.get(id)),kind:items.get(id)?.kind})),edges:[...visible.edges].map(id=>{const v=items.get(id);return {id,source:v?.source,target:v?.target,label:v?.label,kind:v?.kind,added:addedRelations.has(id)};})};},destroy(){closed=true;curation?.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();enrichmentControl?.removeEventListener('change',changeEnrichment);root.removeEventListener('click',faqClick,true);root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
++ return {ready,manualSnapshot(){return {perspective:perspective(),nodes:[...visible.nodes].map(id=>{const n=items.get(id),v=cy?.getElementById(id),p=v?.length?v.position():null;return {id,label:compactGraphLabel(n),kind:n.kind,...(Number.isFinite(p?.x)&&Number.isFinite(p?.y)?{x:p.x,y:p.y}:{})};}),edges:[...visible.edges].map(id=>{const e=items.get(id);return {id,source:e.source,target:e.target,kind:e.kind,label:e.label??'',justification:e.justification,reference:e.reference};})};},reviewSnapshot(){return {perspective:perspective(),enrichment:enrichment[perspective()],nodes:[...visible.nodes].map(id=>({id,label:compactGraphLabel(items.get(id)),kind:items.get(id)?.kind})),edges:[...visible.edges].map(id=>{const v=items.get(id);return {id,source:v?.source,target:v?.target,label:v?.label,kind:v?.kind,added:addedRelations.has(id)};})};},destroy(){closed=true;curation?.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();enrichmentControl?.removeEventListener('change',changeEnrichment);root.removeEventListener('click',faqClick,true);root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
+ }
+ export function paseoGraphHtml(graph,exploration=null){
+- return `<dialog class="paseo-graph paseo-graph-modal" data-paseo-graph aria-labelledby="paseo-graph-title"><header class="paseo-graph-header"><button type="button" data-resume>Cerrar y retomar paseo</button><button type="button" data-graph-collapse>Colapsar exploración</button></header><h2 id="paseo-graph-title" tabindex="-1" data-paseo-focus>El camino recorrido</h2><p>${graph.nodes.length} ${graph.nodes.length===1?'pregunta':'preguntas'} · ${graph.edges.filter(e=>e.kind==='guiado').length} continuaciones editoriales · ${graph.edges.filter(e=>e.kind==='libre').length} preguntas propias</p><p class="paseo-note">Arrastrá los nodos. Doble clic en un nodo: desplegar o colapsar fichas y conceptos relacionados. Un clic abre el inspector, que conserva los controles por separado y las búsquedas de fundamentos. Las líneas discontinuas de preguntas propias no son relaciones del catálogo. Las fichas y conceptos explorados no cuentan como pasos. La exploración editorial no genera contenido; la selección con IA es voluntaria.</p>${exploration?.sheetWarning?`<p role="alert">${esc(exploration.sheetWarning)} Podés explorar conceptos.</p>`:''}<p role="status" data-paseo-graph-status>Cargando el visor…</p><div class="paseo-graph-workspace"><div class="paseo-graph-visual"><div data-paseo-canvas class="paseo-canvas" aria-hidden="true"></div><button type="button" data-graph-fit disabled>Encuadrar grafo</button><div class="paseo-note"><label><input type="checkbox" data-graph-enrich checked> Relaciones registradas entre nodos visibles</label><p data-graph-enrich-status role="status"></p></div></div><aside class="paseo-graph-inspector"><details><summary>Preguntas y relaciones del recorrido</summary><div class="paseo-graph-index">${graph.nodes.map((n,i)=>`${i?`<button type="button" class="paseo-edge-choice" data-graph-item="${esc(graph.edges[i-1].id)}" aria-pressed="false">↓ ${esc(graph.edges[i-1].label)}</button>`:''}<button type="button" data-graph-item="${esc(n.id)}" aria-pressed="false">${esc(n.label)}</button>`).join('')}</div></details><details open><summary>Fichas y conceptos desplegados</summary><div data-graph-extras class="paseo-graph-index"></div></details><section data-paseo-detail aria-label="Detalle del paso o relación"></section></aside></div><p class="paseo-note">El grafo existe durante esta visita. Todavía no se guardan recorridos completos ni se exportan a PDF.</p><div class="paseo-actions"><button type="button" data-resume>Retomar este paseo</button><button type="button" data-restart>Elegir otro tema</button></div></dialog>`;
++ return `<dialog class="paseo-graph paseo-graph-modal" data-paseo-graph aria-labelledby="paseo-graph-title"><header class="paseo-graph-header"><button type="button" data-resume>Cerrar y retomar paseo</button><button type="button" data-graph-collapse>Colapsar exploración</button></header><h2 id="paseo-graph-title" tabindex="-1" data-paseo-focus>El camino recorrido</h2><p>${graph.nodes.length} ${graph.nodes.length===1?'pregunta':'preguntas'} · ${graph.edges.filter(e=>e.kind==='guiado').length} continuaciones editoriales · ${graph.edges.filter(e=>e.kind==='libre').length} preguntas propias</p><p class="paseo-note">Arrastrá los nodos. Doble clic en un nodo: desplegar o colapsar fichas y conceptos relacionados. Un clic abre el inspector, que conserva los controles por separado y las búsquedas de fundamentos. Las líneas discontinuas de preguntas propias no son relaciones del catálogo. Las fichas y conceptos explorados no cuentan como pasos. La exploración editorial no genera contenido; la selección con IA es voluntaria.</p>${exploration?.sheetWarning?`<p role="alert">${esc(exploration.sheetWarning)} Podés explorar conceptos.</p>`:''}<p role="status" data-paseo-graph-status>Cargando el visor…</p><div class="paseo-graph-workspace"><div class="paseo-graph-visual"><div data-paseo-canvas class="paseo-canvas" aria-hidden="true"></div><button type="button" data-graph-fit disabled>Encuadrar grafo</button><div class="paseo-note"><label><input type="checkbox" data-graph-enrich checked> Relaciones registradas entre nodos visibles</label><p data-graph-enrich-status role="status"></p></div></div><aside class="paseo-graph-inspector"><details><summary>Preguntas y relaciones del recorrido</summary><div class="paseo-graph-index">${graph.nodes.map((n,i)=>`${i?`<button type="button" class="paseo-edge-choice" data-graph-item="${esc(graph.edges[i-1].id)}" aria-pressed="false">↓ ${esc(graph.edges[i-1].label)}</button>`:''}<button type="button" data-graph-item="${esc(n.id)}" aria-pressed="false">${esc(n.label)}</button>`).join('')}</div></details><details open><summary>Fichas y conceptos desplegados</summary><div data-graph-extras class="paseo-graph-index"></div></details><section data-paseo-detail aria-label="Detalle del paso o relación"></section></aside></div><p class="paseo-note">El grafo existe durante esta visita. Podés incorporar su copia visible al manual personal y generar una edición PDF; eso no guarda automáticamente el recorrido completo.</p><div class="paseo-actions"><button type="button" data-resume>Retomar este paseo</button><button type="button" data-restart>Elegir otro tema</button></div></dialog>`;
+ }
+diff --git a/public/js/lab/personalManualAccess.js b/public/js/lab/personalManualAccess.js
+new file mode 100644
+index 0000000..2d0863e
+--- /dev/null
++++ b/public/js/lab/personalManualAccess.js
+@@ -0,0 +1,16 @@
++// Una ventana independiente, una sola clave de manual. Cada apertura relee el estado guardado.
++import {mountPersonalManual} from './personalManualView.js';
++const style=`dialog.agora-manual-access{box-sizing:border-box;width:min(1000px,96vw);max-width:96vw;max-height:92vh;padding:1rem;overflow:auto;border:1px solid currentColor;border-radius:10px;color:var(--text,#28372e);background:var(--bg-card,#fff);font:inherit}dialog.agora-manual-access::backdrop{background:#0007}.agora-manual-access header{display:flex;justify-content:space-between;align-items:center;gap:1rem;position:sticky;top:-1rem;background:inherit;z-index:1;padding:.6rem 0}.agora-manual-access .rw-panel{border:1px solid #8885;border-radius:7px;padding:.7rem;margin:.5rem 0;min-width:0;overflow-wrap:anywhere}.agora-manual-access .rw-tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}.agora-manual-access label{display:block;max-width:100%;overflow-wrap:anywhere}.agora-manual-access input,.agora-manual-access select,.agora-manual-access textarea{max-width:100%;box-sizing:border-box;font:inherit}.agora-manual-access textarea{display:block;width:100%}.agora-manual-access p{white-space:pre-wrap;overflow-wrap:anywhere}.agora-manual-access button{font:inherit;cursor:pointer}.agora-manual-access h2{font-size:1.1rem;margin:.3rem 0}.agora-manual-access summary{cursor:pointer}`;
++export function createManualAccess({getMaterials=()=>({materials:[],warnings:[]}),doc=document,mount=mountPersonalManual}={}){
++ let current=null,disposed=false;
++ function release(instance){if(current!==instance)return;current=null;instance.manual?.destroy();if(instance.dialog.open)instance.dialog.close();instance.dialog.remove();}
++ function ensure(){
++  if(disposed)throw Error('Acceso al manual cerrado.');if(current)return current.manual;
++  const dialog=doc.createElement('dialog');dialog.className='agora-manual-access';dialog.setAttribute('aria-label','Mi manual personal');
++  const css=doc.createElement('style');css.textContent=style;const header=doc.createElement('header'),heading=doc.createElement('strong'),close=doc.createElement('button'),host=doc.createElement('div');heading.textContent='Mi manual personal';close.type='button';close.textContent='Cerrar y volver';header.append(heading,close);dialog.append(css,header,host);doc.body.append(dialog);
++  const instance={dialog,manual:null};current=instance;
++  close.addEventListener('click',()=>release(instance));dialog.addEventListener('cancel',event=>{event.preventDefault();release(instance);});dialog.addEventListener('close',()=>release(instance));
++  try{instance.manual=mount(host,{getMaterials});dialog.showModal();return instance.manual;}catch(e){release(instance);throw e;}
++ }
++ return {open(){ensure().open();},offer(material){ensure().offer(material);},destroy(){disposed=true;if(current)release(current);}};
++}
+diff --git a/public/js/lab/personalManualExternalSources.js b/public/js/lab/personalManualExternalSources.js
+new file mode 100644
+index 0000000..ec46a92
+--- /dev/null
++++ b/public/js/lab/personalManualExternalSources.js
+@@ -0,0 +1,52 @@
++// N1-U.22.6c · Adaptadores de lectura y Paseos. Capturas explícitas, sin IA ni archivo.
++import {validateMaterial} from './personalManual.js';
++import {validateConclusion} from './paseoConclusion.js';
++const need=(ok,message)=>{if(!ok)throw Error(message);};
++const identities=x=>Object.fromEntries(['revision','textHash','catalogRevision'].filter(k=>typeof x?.[k]==='string'&&x[k]).map(k=>[k,x[k]]));
++const str=x=>typeof x==='string'?x:'';
++const title=x=>str(x).trim().slice(0,160);
++const ref=s=>Array.isArray(s?.reference)?s.reference.join('; '):str(s?.reference)||str(s?.id);
++const refs=sources=>[...new Set(sources.map(s=>[s.label?'['+s.label+']':'',ref(s),s.id].filter(Boolean).join(' · ')))].join('; ');
++export function readerManualMaterial(book,chapter,paragraph){
++ need(book?.id!=null&&chapter?.number!=null&&paragraph?.number!=null&&book.chapters?.includes(chapter)&&chapter.paragraphs?.includes(paragraph),'Párrafo del lector no localizado.');
++ const reference=`EN · Libro ${book.id} · Capítulo ${chapter.number} · § ${paragraph.number}`;
++ return validateMaterial({kind:'reading',title:title('Ética nicomáquea · '+reference),body:paragraph.es,greek:paragraph.gr,source:{id:`EN:${book.id}:c${chapter.number}:p${paragraph.number}`,origin:'Aristóteles · lector bilingüe de Ágora',state:'Párrafo íntegro de la edición mostrada; el lector no expone huella de revisión',reference,coverage:'Párrafo bilingüe completo'}});
++}
++export function paseoReadingMaterial(s,identity){
++ need(s?.id&&s.truncated!==true,'No se incorpora un pasaje recortado como párrafo íntegro.');
++ return validateMaterial({kind:'reading',title:title('Ética nicomáquea · '+s.id),body:s.es,greek:s.gr,source:{id:s.id,origin:'Aristóteles · texto suministrado en Paseos',state:'Párrafo bilingüe conservado en el expediente',...identities(identity),reference:ref(s),coverage:'Párrafo bilingüe completo'}});
++}
++export function paseoStepMaterial(t,i,identity,themeId='paseo'){
++ need(t?.step&&typeof t.step.question==='string'&&typeof t.text==='string'&&t.text.trim()&&Array.isArray(t.sources),'Paso del paseo inválido.');
++ const sources=t.sources,reference=`${t.step.focus} · ${refs(sources)}`;
++ const common={id:t.editorial?`paseo:editorial:${themeId}:${i+1}:${t.step.focus}`:t.reused?`paseo:memoria:${t.memoryId}`:t.requestId, ...identities(identity),reference,coverage:sources.some(s=>s.truncated===true)?'Incluye fuentes recortadas':'Fuentes del paso; no implica validación de las citas'};
++ if(t.editorial)return validateMaterial({kind:'editorial',title:title(t.step.question),body:['Pregunta: '+t.step.question,t.text,t.limit?'Límite: '+t.limit:''].filter(Boolean).join('\n\n'),source:{...common,origin:'Ágora · lectura editorial de Paseos',state:'Elaboración editorial; no es respuesta de IA'}});
++ const model=t.model||'Modelo no informado';
++ return validateMaterial({kind:'dialogue',title:title(t.step.question),question:t.step.question,body:t.text,source:{...common,origin:'LLM · '+model,model,state:(t.reused?'Explicación recuperada':'Explicación generada')+' · '+(t.incomplete?'Respuesta incompleta':t.reused&&t.memoryState==='aprobado'?'Aprobada editorialmente':'No validada editorialmente')}});
++}
++export function paseoGraphMaterial(snapshot,identity,themeId='paseo',themeTitle=''){
++ need(snapshot&&Array.isArray(snapshot.nodes)&&Array.isArray(snapshot.edges),'Grafo del paseo no disponible.');
++ const graph={nodes:snapshot.nodes.map(n=>({id:n.id,label:n.label,kind:n.kind,...(Number.isFinite(n.x)&&Number.isFinite(n.y)?{x:n.x,y:n.y}:{})})),edges:snapshot.edges.map(e=>({id:e.id,source:e.source,target:e.target,kind:e.kind,label:e.label??'',...(typeof e.justification==='string'?{justification:e.justification}:{}),...(typeof e.reference==='string'?{reference:e.reference}:{})}))};
++ return validateMaterial({kind:'graph',title:title('Grafo del paseo'+(themeTitle?' · '+themeTitle:'')),body:'Proyección visible del paseo. Las continuaciones, las preguntas propias y las relaciones documentales cumplen funciones distintas; no constituyen por sí mismas una demostración. Perspectiva: '+(snapshot.perspective||'no informada')+'.',source:{id:'paseo:grafo:'+themeId,origin:'Usuario · selección de Paseos de Ágora',state:'Selección no validada filosóficamente',...identities(identity)},graph});
++}
++export function paseoConclusionMaterial(result,identity,themeTitle=''){
++ need(result&&typeof result.contextHash==='string'&&/^[a-f0-9]{64}$/.test(result.contextHash)&&Array.isArray(result.readings)&&Array.isArray(result.bibliography),'Conclusión del paseo no disponible.');
++ const c=validateConclusion(result,result.conclusion),rs=new Map(result.readings.map(p=>[p.id,p])),bs=new Map(result.bibliography.map(b=>[b.id,b]));
++ const list=a=>a.map(s=>'• '+s).join('\n');
++ const blocks=['Síntesis filosófica\n'+c.summary,'Distinciones\n'+list(c.distinctions),'Lecturas recomendadas\n'+list(c.readings.map(r=>{const p=rs.get(r.id);return [p.id,(p.references||[]).join('; '),r.reason].filter(Boolean).join(' · ');})), 'Problemas abiertos\n'+list(c.openQuestions),'Investigación especializada\n'+list(c.research.map(r=>{const b=bs.get(r.id);return [b.author,b.work,r.reason].filter(Boolean).join(' · ');}))];
++ const model=result.model||'Modelo no informado';
++ return validateMaterial({kind:'explanation',title:title('Conclusión del paseo'+(themeTitle?' · '+themeTitle:'')),body:blocks.join('\n\n'),source:{id:'paseo:conclusion:'+result.contextHash,origin:'LLM · '+model,model,state:(result.reused?'Recuperada':'Generada')+' · '+(result.memoryState==='aprobado'?'Aprobada editorialmente':'Propuesta pendiente de revisión'),...identities(identity),reference:result.contextHash,coverage:'Cuaderno: síntesis, distinciones, lecturas, problemas abiertos y referencias recomendadas. No reproduce las digitalizaciones bibliográficas.'}});
++}
++export function collectPaseoMaterials({history=[],identity={},themeId='paseo',themeTitle='',snapshot=null,conclusion=null}={}){
++ const materials=[],warnings=[],seen=new Set();
++ const add=(name,build)=>{try{const m=build(),key=JSON.stringify(m);if(!seen.has(key)){seen.add(key);materials.push(m);}}catch(e){warnings.push(name+': '+e.message);}};
++ history.forEach((t,i)=>{add('Paso '+(i+1),()=>paseoStepMaterial(t,i,identity,themeId));for(const s of t.sources||[])add('Lectura '+s.id,()=>paseoReadingMaterial(s,identity));});
++ if(snapshot)add('Grafo del paseo',()=>paseoGraphMaterial(snapshot,identity,themeId,themeTitle));
++ if(conclusion)add('Conclusión del paseo',()=>paseoConclusionMaterial(conclusion,identity,themeTitle));
++ return {materials,warnings};
++}
++export function collectReaderMaterials(book,chapter){
++ const materials=[],warnings=[];
++ for(const p of chapter?.paragraphs||[])try{materials.push(readerManualMaterial(book,chapter,p));}catch(e){warnings.push('§ '+p.number+': '+e.message);}
++ return {materials,warnings};
++}
+diff --git a/public/js/views/labPaseosView.js b/public/js/views/labPaseosView.js
+index 6d1890d..ac325d6 100644
+--- a/public/js/views/labPaseosView.js
++++ b/public/js/views/labPaseosView.js
+@@ -18,17 +18,21 @@ import {mountPaseoGraph,paseoGraphHtml} from '../lab/paseoGraphView.js';
+ import {mountPaseoConclusion} from '../lab/paseoConclusionView.js';
+ import {mountPaseoReviewExport} from '../lab/paseoReviewExport.js';
+ import {createPaseoPassport,freeArchiveDescriptor} from '../lab/paseoPassport.js';
++import {createManualAccess} from '../lab/personalManualAccess.js';
++import {collectPaseoMaterials,paseoStepMaterial,paseoReadingMaterial,paseoGraphMaterial} from '../lab/personalManualExternalSources.js';
+ export function createLabPaseosView(){
+  const el=document.createElement('div');el.className='scrollable has-scroll nuc-view semantic-query-view paseo-view';
+  const abort=new AbortController();let disposed=false,data=null,history=[],theme=null,pending=null,busy=false,mode='editorial',cap=paseoCapabilities(null),attemptMode=null,error='',loading=true,stale=false,freeOpen=false,freeDraft='',freeContext='auto';
+  if(!document.querySelector('link[data-paseos-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-paseos-n1u21.css';css.dataset.paseosStyles='1';document.head.appendChild(css);}
+  let finishedGraph=null,graphHandle=null,exploration=null,passportStatus='pending';
++ const manualIdentity=()=>data?{revision:data.options.revision,textHash:data.options.textHash,catalogRevision:data.pilot.revision_catalogo}:{};
++ const manualAccess=createManualAccess({getMaterials:()=>collectPaseoMaterials({history,identity:manualIdentity(),themeId:theme?.id,themeTitle:theme?.title,snapshot:graphHandle?.manualSnapshot(),conclusion:graphHandle?.getConclusion()})});
+  const passport=createPaseoPassport({signal:abort.signal,onStatus:s=>{passportStatus=s.archiveEnabled?s.decision:'disabled';if(Number.isInteger(s.remaining)&&s.remaining>=0)cap.remaining=s.remaining;const b=el.querySelector('[data-passport]');if(b)b.textContent=passportLabel();}});
+  const passportLabel=()=>({pending:'Pasaporte de investigación',accepted:'Pasaporte autorizado',denied:'Pasaporte: sin archivo personal',disabled:'Pasaporte: archivo deshabilitado'}[passportStatus]);
+  if(!document.querySelector('link[data-paseo-graph-styles]')){const css=document.createElement('link');css.rel='stylesheet';css.href='/css/lab-paseos-grafo-n1u214.css';css.dataset.paseoGraphStyles='1';document.head.appendChild(css);}
+  const $=s=>el.querySelector(s);const last=()=>history.at(-1);
+  const focus=()=>{const h=$('[data-paseo-focus]');h?.focus({preventScroll:true});h?.scrollIntoView({block:'nearest'});};
+- function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.provider||'')} ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}${t.freeArchive?.status==='stored'?' Pregunta archivada en MariaDB para revisión.':t.freeArchive?.status==='error'?' No se confirmó el archivo; podés reintentar desde el cierre.':t.freeArchive?.status==='incomplete'?' Respuesta incompleta: no archivada.':t.freeArchive?.status==='denied'?' Sin archivo personal.':t.freeArchive?.status==='disabled'?' Archivo deshabilitado.':''}`}</p>${t.step.kind==='libre'?`<p class="paseo-note">Contexto consultado: ${esc(t.step.focus)} · ${esc(data.check.nodes.get(t.step.focus)?.formulacion||'')}</p>`:''}${t.providerProfile?`<details><summary>Datos de generación</summary><p class="paseo-note">Modelo solicitado: ${esc(t.requestedModel||'—')} · Modelo informado: ${esc(t.reportedModel||'no informado')} · Latencia: ${t.providerLatencyMs==null?'—':esc(t.providerLatencyMs)+' ms'} · Tokens de entrada / salida: ${esc(t.usage?.promptTokens??'—')} / ${esc(t.usage?.completionTokens??'—')}</p></details>`:''}<details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map(renderSemanticSource).join('')}</details></article>`;}
++ function turnHtml(t,i){return `<article class="paseo-turn" aria-label="Paso ${i+1}"><div class="agora-semantic-turn"><div class="agora-semantic-question">${esc(t.step.question)}</div><div class="agora-semantic-answer" data-semantic-answer-text>${t.editorial?`<p>${esc(t.text)}</p><p class="paseo-note">${esc(t.limit)}</p>`:renderLLMMarkdown(t.text)}</div></div><p class="paseo-note">${t.editorial?'Lectura editorial · no es una respuesta de IA.':t.reused?`Explicación recuperada · sin generación nueva · ${t.memoryState==='aprobado'?'aprobada editorialmente':'propuesta, pendiente de revisión'} · ${esc(t.provider||'')} ${esc(t.model||'')}`:`Explicación generada · ${esc(t.provider||'')} ${esc(t.model||'OpenRouter')} · no validada editorialmente.${t.incomplete?' Respuesta incompleta.':''}${t.memoryStored?' Guardada para reutilizar.':''}${t.freeArchive?.status==='stored'?' Pregunta archivada en MariaDB para revisión.':t.freeArchive?.status==='error'?' No se confirmó el archivo; podés reintentar desde el cierre.':t.freeArchive?.status==='incomplete'?' Respuesta incompleta: no archivada.':t.freeArchive?.status==='denied'?' Sin archivo personal.':t.freeArchive?.status==='disabled'?' Archivo deshabilitado.':''}`}</p>${t.step.kind==='libre'?`<p class="paseo-note">Contexto consultado: ${esc(t.step.focus)} · ${esc(data.check.nodes.get(t.step.focus)?.formulacion||'')}</p>`:''}${t.providerProfile?`<details><summary>Datos de generación</summary><p class="paseo-note">Modelo solicitado: ${esc(t.requestedModel||'—')} · Modelo informado: ${esc(t.reportedModel||'no informado')} · Latencia: ${t.providerLatencyMs==null?'—':esc(t.providerLatencyMs)+' ms'} · Tokens de entrada / salida: ${esc(t.usage?.promptTokens??'—')} / ${esc(t.usage?.completionTokens??'—')}</p></details>`:''}<details><summary>Leer los pasajes (${t.sources.length})</summary>${t.sources.map((s,j)=>renderSemanticSource(s).replace(/<\/details>$/,`<button type="button" data-paseo-manual-source="${i}:${j}">Agregar lectura al manual</button></details>`)).join('')}</details><button type="button" data-paseo-manual-turn="${i}">Agregar paso al manual</button></article>`;}
+  function profileHtml(){if(!cap.profiles)return '';return `<label class="paseo-profile">Proveedor y modelo para nuevas explicaciones<select data-profile ${busy||stale||!cap.profiles.length?'disabled':''}>${!activePaseoProfile(cap)?'<option value="" selected disabled>Elegí un modelo habilitado</option>':''}${['openai','openrouter','dit','nvidia'].map(provider=>{const group=cap.profiles.filter(p=>p.provider===provider);return group.length?`<optgroup label="${esc({openai:'OpenAI directo',openrouter:'OpenRouter',dit:'DIT',nvidia:'NVIDIA'}[provider])}">${group.map(p=>`<option value="${esc(p.id)}" ${cap.profile===p.id?'selected':''}>${esc(p.label)} · ${esc(p.model)}</option>`).join('')}</optgroup>`:'';}).join('')}</select></label><p class="paseo-note">Solo para generar; la memoria conserva el proveedor original. Configurado no significa que el proveedor esté disponible. Sin cambio automático ante un error.</p>`;}
+  function modeHtml(){return `<details class="paseo-modes"><summary>Modo: ${esc(PASEO_MODES[mode])}${mode==='generate'&&activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}${Number.isInteger(cap.remaining)?` · ${cap.remaining} generaciones disponibles`:''}</summary><p class="paseo-note">Elegí cómo avanzar. Solo se llama a la IA si elegís generar. La memoria no consume créditos.</p><div role="group" aria-label="Modo del paseo">${Object.entries(PASEO_MODES).map(([key,label])=>`<button type="button" data-mode="${key}" aria-pressed="${mode===key}" ${busy||stale||!availablePaseoMode(key,cap)?'disabled':''}>${esc(label)}</button>`).join('')}</div>${!cap.memory?'<p class="paseo-note">Memoria no habilitada o no confirmada por el servidor.</p>':''}${!canGenerate(cap)?'<p class="paseo-note">Generación no disponible: verificá la configuración o el cupo de IA.</p>':''}</details>${profileHtml()}`;}
+  function pendingHtml(){return `<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>${attemptMode==='reuse'?'Elegí cómo continuar este paso':'No se completó este paso'}</h2><p>${esc(pending.question)}</p>${canGenerate(cap)?`<button type="button" data-retry>${attemptMode==='generate'?'Reintentar con IA':'Generar este paso con IA'}${activePaseoProfile(cap)?' · '+esc(activePaseoProfile(cap).label):''}</button>`:''}${pending.kind!=='libre'?`${cap.memory&&attemptMode!=='reuse'?'<button type="button" data-reuse>Buscar explicación guardada</button>':''}<button type="button" data-read>Leer este paso sin IA</button>`:''}<button type="button" data-cancel>Volver</button></section>`;}
+@@ -36,7 +40,7 @@ export function createLabPaseosView(){
+   if(disposed)return;
+   graphHandle?.destroy();graphHandle=null;
+   const t=last();let choices=null;if(t&&!pending&&!busy&&!stale&&!finishedGraph)try{choices=paseoChoices(data,t,history);}catch(e){error=e.message;}
+-  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4e.2c · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p><button type="button" data-passport ${busy?'disabled':''}>${passportLabel()}</button></div>${controlesTamanoLector()}</header>
++  el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4e.2c · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p><button type="button" data-passport ${busy?'disabled':''}>${passportLabel()}</button> <button type="button" data-paseo-manual-open>Mi manual personal</button></div>${controlesTamanoLector()}</header>
+   ${loading?'<p role="status">Preparando el texto de Aristóteles…</p>':!data?`<p role="alert">${esc(error)}</p>`:`${modeHtml()}<p class="paseo-note">${mode==='reuse'?'Se buscan explicaciones compatibles ya guardadas. Si faltan, vos decidís cómo seguir.':mode==='editorial'?'Lectura del catálogo · sin IA.':'Las explicaciones se generan con IA. Tu pregunta, las fuentes y los antecedentes afines de esta sesión, si los hay, se envían al proveedor; pueden registrarse si está habilitada la auditoría.'}</p>
+   ${!theme?`<h2 tabindex="-1" data-paseo-focus>¿Por dónde te gustaría empezar?</h2><div class="paseo-themes">${PASEO_THEMES.map(x=>`<button type="button" data-theme-id="${esc(x.id)}" ${busy?'disabled':''}><strong>${esc(x.title)}</strong><span>${esc(x.question)}</span></button>`).join('')}</div>`:`<div class="paseo-path"><strong>${esc(theme.title)}</strong><span>${history.length} ${history.length===1?'paso':'pasos'}</span><button type="button" data-restart ${busy||stale?'disabled':''}>Elegir otro tema</button></div>
+   ${history.length>1?`<details class="paseo-history"><summary>Camino recorrido · ${history.length-1} pasos anteriores</summary>${history.slice(0,-1).map(turnHtml).join('')}</details>`:''}
+@@ -47,7 +51,7 @@ export function createLabPaseosView(){
+   ${pending&&!busy&&!stale?pendingHtml():''}
+   ${choices?`<section class="paseo-actions"><h2 tabindex="-1" data-paseo-focus>¿Por dónde seguimos?</h2>${choices.choices.map(c=>`<button type="button" data-next="${esc(c.to)}">${esc(c.question)}</button>`).join('')}${choices.free?`<button type="button" data-free ${!canGenerate(cap)?'disabled':''}>Hacer mi propia pregunta</button>${!canGenerate(cap)?'<p class="paseo-note">La pregunta libre requiere una generación disponible.</p>':''}`:''}${freeOpen?`<form data-free-form><label>Tu pregunta sobre el camino recorrido<textarea name="question" maxlength="1000" rows="3" required>${esc(freeDraft)}</textarea></label><label>Contexto de la pregunta<select name="context"><option value="auto" ${freeContext==='auto'?'selected':''}>Sugerir un núcleo visitado por sus conceptos</option>${visitedPaseoContexts(data,history).map(c=>`<option value="${esc(c.focus)}" ${freeContext===c.focus?'selected':''}>${esc(c.question)} (${esc(c.focus)})${c.focus===t.step.focus?' · actual':''}</option>`).join('')}</select></label><p class="paseo-note" data-free-context-preview></p><p class="paseo-note">Esta pregunta usa IA y puede consumir un crédito. ${activePaseoProfile(cap)?'Modelo: '+esc(activePaseoProfile(cap).label)+'. ':''}No se busca en la memoria compartida.</p><button type="submit" ${canGenerate(cap)?'':'disabled'}>Preguntar con IA</button><button type="button" data-close-free>Volver a las alternativas</button></form>`:''}${choices.horizons.length?`<details><summary>Más allá de este paseo</summary><p>Preguntas para otros textos, todavía pendientes de verificación.</p>${choices.horizons.map(h=>`<p>${esc(h.pregunta)} · ${esc(h.referencias.join('; '))}</p>`).join('')}</details>`:''}</section>`:''}${history.length&&!busy&&!pending&&!stale&&!finishedGraph?'<button type="button" class="paseo-finish" data-finish>Concluir paseo y ver el grafo</button>':''}`}`}</main>`;
+   previewFreeContext();actualizarLectura(el);el.querySelectorAll('.paseo-turn').forEach(bindSemanticCitations);
+-  if(finishedGraph){el.insertAdjacentHTML('beforeend',paseoGraphHtml(finishedGraph,exploration));const dialog=$('[data-paseo-graph]');dialog.showModal();const graphView=mountPaseoGraph(dialog,finishedGraph,i=>turnHtml(history[i],i),{exploration,onResume:resume,queryData:data,profiles:cap.profiles,onCurationQuota:remaining=>{cap.remaining=remaining;}});const conclusionView=mountPaseoConclusion(dialog,finishedGraph,history,{onQuota:remaining=>{cap.remaining=remaining;},profiles:cap.profiles,ensurePassport:force=>passport.ensure(force)});const reviewExport=mountPaseoReviewExport(dialog,finishedGraph,history,()=>conclusionView?.result??null,()=>graphView.reviewSnapshot());graphHandle={destroy(){reviewExport.destroy();conclusionView?.destroy();graphView.destroy();}};}
++  if(finishedGraph){el.insertAdjacentHTML('beforeend',paseoGraphHtml(finishedGraph,exploration));const dialog=$('[data-paseo-graph]');dialog.showModal();const graphView=mountPaseoGraph(dialog,finishedGraph,i=>turnHtml(history[i],i),{exploration,onResume:resume,queryData:data,profiles:cap.profiles,onCurationQuota:remaining=>{cap.remaining=remaining;}});const conclusionView=mountPaseoConclusion(dialog,finishedGraph,history,{onQuota:remaining=>{cap.remaining=remaining;},profiles:cap.profiles,ensurePassport:force=>passport.ensure(force)});const reviewExport=mountPaseoReviewExport(dialog,finishedGraph,history,()=>conclusionView?.result??null,()=>graphView.reviewSnapshot());graphHandle={manualSnapshot:()=>graphView.manualSnapshot(),getConclusion:()=>conclusionView?.result??null,destroy(){reviewExport.destroy();conclusionView?.destroy();graphView.destroy();}};dialog.querySelector('.paseo-graph-header')?.insertAdjacentHTML('beforeend','<button type="button" data-paseo-manual-graph>Agregar grafo visible al manual</button> <button type="button" data-paseo-manual-open>Mi manual · materiales y cierre</button>');}
+  }
+  function resume(){finishedGraph=null;exploration=null;render();$('[data-finish]')?.focus();
+  }
+@@ -72,6 +76,7 @@ export function createLabPaseosView(){
+  }
+  function choose(event){
+   const b=event.target.closest('button');if(!b||!el.contains(b))return;
++  if(b.matches('[data-paseo-manual-open],[data-paseo-manual-turn],[data-paseo-manual-source],[data-paseo-manual-graph]')){try{el.querySelector('[data-paseo-manual-error]')?.remove();if(b.hasAttribute('data-paseo-manual-open'))manualAccess.open();else if(b.hasAttribute('data-paseo-manual-graph'))manualAccess.offer(paseoGraphMaterial(graphHandle?.manualSnapshot(),manualIdentity(),theme?.id,theme?.title));else if(b.hasAttribute('data-paseo-manual-turn')){const i=Number(b.dataset.paseoManualTurn);manualAccess.offer(paseoStepMaterial(history[i],i,manualIdentity(),theme?.id));}else{const [i,j]=b.dataset.paseoManualSource.split(':').map(Number);manualAccess.offer(paseoReadingMaterial(history[i]?.sources[j],manualIdentity()));}}catch(e){const p=document.createElement('p');p.dataset.paseoManualError='1';p.setAttribute('role','alert');p.textContent=e.message;b.after(p);}return;}
+   if(b.hasAttribute('data-reader-font-step')){cambiarTamanoLector(el,Number(b.dataset.readerFontStep));return;}
+   if(b.hasAttribute('data-passport')&&!busy){passport.ensure(true).catch(e=>{if(!disposed){error=e.message;render();}});return;}
+   if(busy||!data||stale)return;
+@@ -107,5 +112,5 @@ export function createLabPaseosView(){
+   try{const status=await fetchLabJSON('/api/llm/session',abort.signal);cap=paseoCapabilities(status);mode=defaultPaseoMode(cap);try{await passport.refresh();}catch{/* Servidor anterior o pasaporte no disponible. */}}catch{/* Sin confirmación de capacidades, solo lectura editorial. */}
+   if(disposed)return;data=candidate;loading=false;render();
+  }).catch(e=>{if(!disposed){data=null;loading=false;error=e.message;render();}});
+- return {el,destroy(){disposed=true;passport.destroy();graphHandle?.destroy();graphHandle=null;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
++ return {el,destroy(){disposed=true;manualAccess.destroy();passport.destroy();graphHandle?.destroy();graphHandle=null;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
+ }
+diff --git a/public/js/views/reading.js b/public/js/views/reading.js
+index d1fd2f8..8cf2184 100644
+--- a/public/js/views/reading.js
++++ b/public/js/views/reading.js
+@@ -4,10 +4,15 @@ import { renderChapter } from '../reader/render.js';
+ import { renderCatalogHeader, renderSiteFooter } from './shared.js';
+ import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
+ 
++import { createManualAccess } from '../lab/personalManualAccess.js';
++import { readerManualMaterial, collectReaderMaterials } from '../lab/personalManualExternalSources.js';
++
+ export async function createReadingView(App) {
+   const el = document.createElement('div');
+   el.className = 'scrollable has-scroll catalog-view reading-catalog';
+-  let chapters = new Map();
++  let chapters = new Map(), booksById = new Map(), currentReading = null;
++  const manualAccess = createManualAccess({getMaterials:()=>currentReading?collectReaderMaterials(currentReading.book,currentReading.chapter):{materials:[],warnings:[]}});
++  function manualFailure(button,error){el.querySelector('[data-reader-manual-error]')?.remove();const p=document.createElement('p');p.dataset.readerManualError='1';p.setAttribute('role','alert');p.textContent=error.message;button.after(p);}
+   let loading = false;
+   const sincronizarTamano = () => actualizarLectura(el);
+   document.addEventListener?.('agora:reader-font-change', sincronizarTamano);
+@@ -19,14 +24,19 @@ export async function createReadingView(App) {
+     const details = event.target;
+     if (!details.matches?.('.reader-chapter') || !details.open) return;
+     const content = details.querySelector('.reader-chapter-content');
+-    if (!content || content.dataset.loaded === 'true') return;
++    if (!content) return;
+     const chapter = chapters.get(chapterKey(content.dataset.book, content.dataset.chapter));
+     if (!chapter) {
+       content.textContent = 'No se encontró el capítulo solicitado.';
+       return;
+     }
++    currentReading={book:booksById.get(content.dataset.book),chapter};
++    if(content.dataset.loaded==='true')return;
+     try {
+       content.innerHTML = renderChapter(chapter);
++      for(const article of content.querySelectorAll('.reader-paragraph[data-paragraph]')){
++        const button=document.createElement('button');button.type='button';button.className='btn';button.dataset.readerManualParagraph=article.dataset.paragraph;button.textContent='Agregar párrafo al manual';article.append(button);
++      }
+       content.dataset.loaded = 'true';
+     } catch (error) {
+       content.textContent = `No se pudo mostrar este capítulo: ${error.message}`;
+@@ -40,6 +50,7 @@ export async function createReadingView(App) {
+     try {
+       const library = await App.getLibrary();
+       const books = library.books || [];
++      booksById=new Map(books.map(book=>[String(book.id),book]));currentReading=null;
+       chapters = new Map(books.flatMap(book => book.chapters.map(chapter => [
+         chapterKey(String(book.id), String(chapter.number)), chapter,
+       ])));
+@@ -50,7 +61,7 @@ export async function createReadingView(App) {
+             title: 'Ética nicomáquea',
+             description: 'Texto original y traducción al castellano. El texto se carga progresivamente; el tagueo avanza por capítulos.',
+           })}
+-          <div class="agora-reading-controls">${controlesTamanoLector()}</div>
++          <div class="agora-reading-controls">${controlesTamanoLector()} <button type="button" class="btn" data-reader-manual-open>Mi manual personal</button></div>
+           ${books.map((book, index) => `
+             <details class="reader-book" ${index === 0 ? 'open' : ''}>
+               <summary><span>Libro ${esc(book.id)} · ${esc(book.title)}</span><span class="reader-summary__icon" aria-hidden="true">↓</span></summary>
+@@ -74,11 +85,13 @@ export async function createReadingView(App) {
+   }
+ 
+   el.addEventListener('click', event => {
++    const add=event.target.closest('[data-reader-manual-paragraph]'),open=event.target.closest('[data-reader-manual-open]');
++    if(add||open){try{el.querySelector('[data-reader-manual-error]')?.remove();if(open)manualAccess.open();else{const host=add.closest('.reader-chapter-content');const book=booksById.get(host.dataset.book),chapter=chapters.get(chapterKey(host.dataset.book,host.dataset.chapter));const ps=chapter?.paragraphs.filter(p=>String(p.number)===add.dataset.readerManualParagraph)||[];if(ps.length!==1)throw Error('Párrafo no localizado de manera inequívoca.');currentReading={book,chapter};manualAccess.offer(readerManualMaterial(book,chapter,ps[0]));}}catch(error){manualFailure(add||open,error);}return;}
+     const ajuste = event.target.closest('[data-reader-font-step]');
+     if (ajuste) { cambiarTamanoLector(el, Number(ajuste.dataset.readerFontStep)); return; }
+     if (event.target.closest('[data-retry]')) loadAndRender();
+   });
+ 
+   await loadAndRender();
+-  return { el, destroy() { document.removeEventListener?.('agora:reader-font-change', sincronizarTamano); } };
++  return { el, destroy() { manualAccess.destroy(); document.removeEventListener?.('agora:reader-font-change', sincronizarTamano); } };
+ }
+diff --git a/public/scripts/check-n1u22.6c.mjs b/public/scripts/check-n1u22.6c.mjs
+new file mode 100644
+index 0000000..c4677f4
+--- /dev/null
++++ b/public/scripts/check-n1u22.6c.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readerManualMaterial,paseoReadingMaterial,paseoStepMaterial,paseoGraphMaterial,paseoConclusionMaterial,collectReaderMaterials,collectPaseoMaterials} from '../js/lab/personalManualExternalSources.js';
++import {emptyManual,editManual,readManual,writeManual,MANUAL_KEY} from '../js/lab/personalManual.js';
++import {manualPrintHTML} from '../js/lab/personalManualPrint.js';
++import {createManualAccess} from '../js/lab/personalManualAccess.js';
++const identity={revision:'r',textHash:'t',catalogRevision:'c'};
++const p={number:1,es:'Toda arte <y> toda investigación',gr:'Πᾶσα τέχνη καὶ πᾶσα μέθοδος'};
++const chapter={number:1,paragraphs:[p]},book={id:'I',chapters:[chapter]};
++const source={id:'EN:1:p1',label:'E1',reference:'EN I · 1094a1-3',es:p.es,gr:p.gr,truncated:false};
++const step={step:{focus:'n01',question:'¿Qué es el bien?',kind:'inicio'},text:'Una respuesta [E1]',sources:[source],requestId:'abcd',model:'Terra'};
++const graph={perspective:'editorial',nodes:[{id:'a',label:'Inicio',kind:'inicio',x:0,y:0},{id:'b',label:'Fin',kind:'guiado',x:200,y:0}],edges:[{id:'e',source:'a',target:'b',label:'precisa',kind:'guiado',justification:'Fundamento',reference:'EN I'}]};
++const closure={contextHash:'a'.repeat(64),model:'Sol',reused:true,memoryState:'aprobado',readings:[{id:source.id,references:['1094a1-3'],es:p.es,gr:p.gr}],bibliography:[{id:'b',author:'Autor',work:'Obra',digital:{excerpt:'No copiar'}}],conclusion:{summary:'Síntesis',distinctions:['Distinción'],openQuestions:['¿Qué sigue?'],readings:[{id:source.id,reason:'Razón para leer'}],research:[{id:'b',reason:'Razón bibliográfica'}]}};
++test('lector conserva texto completo e identidad, no inventa huellas',()=>{const m=readerManualMaterial(book,chapter,p);assert.equal(m.body,p.es);assert.equal(m.greek,p.gr);assert.equal(m.source.id,'EN:I:c1:p1');assert.equal(m.source.revision,undefined);assert.match(m.source.reference,/Capítulo 1 · § 1/);assert.throws(()=>readerManualMaterial(book,chapter,{...p}));});
++test('pasaje de Paseos conserva referencia y revisión, rechaza recortes o lengua ausente',()=>{const m=paseoReadingMaterial(source,identity);assert.equal(m.source.reference,source.reference);assert.equal(m.source.textHash,'t');assert.equal(m.greek,p.gr);assert.throws(()=>paseoReadingMaterial({...source,truncated:true},identity));assert.throws(()=>paseoReadingMaterial({...source,gr:''},identity));});
++test('paso editorial no atribuido al LLM, con pregunta y límite',()=>{const m=paseoStepMaterial({...step,editorial:true,limit:'Límite'},0,identity,'fin');assert.equal(m.kind,'editorial');assert.match(m.body,/Pregunta: ¿Qué es el bien\?/);assert.match(m.body,/Límite: Límite/);assert.equal(m.source.model,undefined);});
++test('turno generado conserva pregunta, respuesta, fuente y modelo',()=>{const m=paseoStepMaterial(step,0,identity);assert.equal(m.question,step.step.question);assert.equal(m.body,step.text);assert.equal(m.source.model,'Terra');assert.match(m.source.reference,/\[E1\]/);assert.match(m.source.state,/No validada/);});
++test('memoria aprobada e incompletitud quedan explícitas',()=>{const m=paseoStepMaterial({...step,reused:true,memoryId:'12',memoryState:'aprobado'},1,identity);assert.equal(m.source.id,'paseo:memoria:12');assert.match(m.source.state,/Aprobada/);assert.match(paseoStepMaterial({...step,incomplete:true},1,identity).source.state,/incompleta/);});
++test('grafo visible conserva dirección, posiciones y fundamento, rechaza extremos inexistentes',()=>{const m=paseoGraphMaterial(graph,identity,'fin','El fin');assert.deepEqual(m.graph, {nodes:graph.nodes,edges:graph.edges});assert.throws(()=>paseoGraphMaterial({...graph,edges:[{...graph.edges[0],target:'x'}]},identity));});
++test('conclusión conserva las cinco secciones y referencias, no copia digitalizaciones',()=>{const m=paseoConclusionMaterial(closure,identity);for(const s of ['Síntesis','Distinción','¿Qué sigue?','Razón para leer','Autor · Obra · Razón bibliográfica'])assert.ok(m.body.includes(s));assert.doesNotMatch(m.body,/No copiar/);assert.match(m.source.state,/Aprobada/);assert.throws(()=>paseoConclusionMaterial({...closure,conclusion:{...closure.conclusion,readings:[{id:'desconocido',reason:'x'}]}},identity));});
++test('colección deduplica copias exactas y aísla material inválido',()=>{const c=collectPaseoMaterials({history:[step,{...step,requestId:'efgh',sources:[source,{...source,id:'recorte',truncated:true}]}],identity,snapshot:graph,conclusion:closure});assert.equal(c.materials.filter(m=>m.kind==='reading').length,1);assert.equal(c.materials.length,5);assert.equal(c.warnings.length,1);assert.equal(collectReaderMaterials(book,chapter).materials.length,1);});
++test('materiales de los tres espacios coexisten bajo una misma clave y se imprimen',()=>{const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};let m=editManual(emptyManual(),{type:'chapter-add',id:'c1',title:'Lecturas'});const materials=[readerManualMaterial(book,chapter,p),paseoStepMaterial(step,0,identity),paseoGraphMaterial(graph,identity),paseoConclusionMaterial(closure,identity)];for(const [i,material] of materials.entries())m=editManual(m,{type:'entry-add',chapter:'c1',id:'e'+i,material});writeManual(storage,m);const html=manualPrintHTML(readManual(storage));assert.equal(map.size,1);assert.ok(map.has(MANUAL_KEY));assert.match(html,/Πᾶσα τέχνη/);assert.match(html,/&lt;y&gt;/);assert.match(html,/Inicio → precisa → Fin/);assert.match(html,/Una respuesta/);assert.match(html,/Problemas abiertos/);});
++test('ventana reabre el manual desde almacenamiento, no destruye la vista padre',()=>{class Element{constructor(tag){this.tag=tag;this.listeners={};this.children=[];this.open=false;}append(...x){this.children.push(...x);}setAttribute(){}addEventListener(k,f){this.listeners[k]=f;}showModal(){this.open=true;}close(){this.open=false;this.listeners.close?.();}remove(){this.removed=true;}}const doc={body:new Element('body'),createElement:t=>new Element(t)};let mounts=0,destroyed=0,opens=0,offered;const access=createManualAccess({doc,mount:()=>{mounts++;return {open(){opens++;},offer(m){offered=m;},destroy(){destroyed++;}};}});access.open();access.offer('material');assert.equal(mounts,1);assert.equal(offered,'material');const d=doc.body.children[0];d.listeners.cancel({preventDefault(){}});assert.equal(destroyed,1);assert.equal(d.removed,true);access.open();assert.equal(mounts,2);assert.equal(opens,2);access.destroy();assert.equal(destroyed,2);assert.throws(()=>access.open());});
