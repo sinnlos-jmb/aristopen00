@@ -1,0 +1,294 @@
+diff --git a/public/js/lab/paseoPassport.js b/public/js/lab/paseoPassport.js
+index 7201edf..97781e3 100644
+--- a/public/js/lab/paseoPassport.js
++++ b/public/js/lab/paseoPassport.js
+@@ -14,12 +14,13 @@ export function createPaseoPassport({doc=document,fetchImpl=globalThis.fetch,sig
+  function choose(current){return new Promise((resolve,reject)=>{
+   const d=doc.createElement('dialog');dialog=d;d.className='paseo-passport';d.setAttribute('aria-label','Pasaporte de investigación');
+   d.innerHTML='<h2>Pasaporte de investigación</h2><p>¿Autorizás a Ágora a conservar durante esta sesión tus preguntas filosóficas, respuestas, contexto previo y cuadernos completos de Sol en MariaDB para revisión editorial? Los registros guardados pueden permanecer después de la sesión. No incluyas datos personales. No se incorporan automáticamente a la memoria compartida.</p><p>Podés seguir sin archivar o cambiar la decisión. Autorizar el archivo de un paseo conserva su contexto previo, incluidas sus preguntas anteriores. Revocar detiene nuevas operaciones de archivo; no borra registros ya guardados. Las generaciones siguen enviando material al proveedor elegido; este permiso no controla su tratamiento externo. Las explicaciones y cierres estrictamente canónicos conservan su memoria editorial independiente.</p><p role="status" data-passport-status></p><button type="button" data-decision="accepted">Autorizar durante esta sesión</button> <button type="button" data-decision="denied">Continuar sin archivo personal</button> <button type="button" data-cancel-passport>Cancelar</button>';
+-  d.querySelector('[data-passport-status]').textContent=current.decision==='accepted'?'Ya autorizado. Podés cambiar la decisión para operaciones futuras.':current.decision==='denied'?'Actualmente sin archivo personal.':'';
++  if(current.personalArchiveEnabled){const paragraphs=d.querySelectorAll('p');paragraphs[0].textContent='¿Autorizás a Ágora a conservar durante esta sesión tus preguntas, respuestas, contextos, cuadernos, manual, fichas, notas, grafos, variantes e investigaciones personales en MariaDB? Una única autorización abarca todo el archivo de investigación habilitado. Los registros permanecen después de la sesión.';paragraphs[1].textContent='Las copias personales se guardan cuando elegís hacerlo; incluyen materiales y diálogos históricos. No se incorporan automáticamente al catálogo ni a la memoria compartida. Podés cambiar el permiso: revocar detiene nuevos archivos, no elimina los existentes. Las generaciones siguen enviando su propio contexto al proveedor elegido; este permiso no autoriza enviar las notas o fichas personales al LLM. No incluyas datos sensibles durante el piloto.';}
++  d.querySelector('[data-passport-status]').textContent=current.personalArchiveEnabled&&current.decision==='accepted'&&!current.personalArchiveAuthorized?'Confirmá una vez el alcance ampliado del pasaporte.':current.decision==='accepted'?'Ya autorizado. Podés cambiar la decisión para operaciones futuras.':current.decision==='denied'?'Actualmente sin archivo personal.':'';
+   let settled=false;const finish=value=>{if(settled)return;settled=true;dialog=null;d.remove();resolve(value);};
+   d.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+   d.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-cancel-passport')){finish(null);return;}if(!b.dataset.decision)return;d.querySelectorAll('button').forEach(x=>x.disabled=true);try{const status=await send(b.dataset.decision);finish(status);}catch(err){d.querySelector('[data-passport-status]').textContent=err.message;d.querySelectorAll('button').forEach(x=>x.disabled=false);}});
+   d.addEventListener('close',()=>finish(null),{once:true});doc.body.append(d);try{d.showModal();}catch(err){dialog=null;d.remove();reject(err);}
+  });}
+- function ensure(force=false){if(closed)return Promise.resolve(null);if(active)return active;active=(async()=>{const status=await send('status');if(closed)return null;if(!status.archiveEnabled&&!force)return status;if(force||status.decision==='pending')return choose(status);return status;})().finally(()=>{active=null;});return active;}
++ function ensure(force=false){if(closed)return Promise.resolve(null);if(active)return active;active=(async()=>{const status=await send('status');if(closed)return null;if(!status.archiveEnabled&&!status.personalArchiveEnabled&&!force)return status;if(force||status.decision==='pending'||(status.personalArchiveEnabled&&status.decision==='accepted'&&!status.personalArchiveAuthorized))return choose(status);return status;})().finally(()=>{active=null;});return active;}
+  return {ensure,refresh:()=>send('status'),destroy(){closed=true;if(dialog?.open)dialog.close();dialog?.remove();dialog=null;}};
+ }
+diff --git a/public/js/lab/personalArchiveBundle.js b/public/js/lab/personalArchiveBundle.js
+new file mode 100644
+index 0000000..b197942
+--- /dev/null
++++ b/public/js/lab/personalArchiveBundle.js
+@@ -0,0 +1,36 @@
++// Portable copy of the four existing stores; never writes into the editorial catalog.
++import {MANUAL_KEY,validateManual} from './personalManual.js';
++import {CARD_KEY,validateLibrary} from './researchPersonalCards.js';
++export const ARCHIVE_SCHEMA='agora.personal-archive.v1';
++export const ARCHIVE_MAX_BYTES=10*1024*1024;
++export const ARCHIVE_KEYS=Object.freeze({manual:MANUAL_KEY,cards:CARD_KEY,variants:'agora.research-workspace.collection.v1',investigations:'agora.research-investigations.v1'});
++const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
++const need=(ok,message)=>{if(!ok)throw Error(message);};
++const str=(x,n)=>typeof x==='string'&&x.length<=n&&x.trim().length>0;
++const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
++const graph=x=>obj(x)&&x.schema==='agora.research-workspace.v1'&&['revision','textHash','catalogRevision'].every(k=>str(x[k],128))&&Array.isArray(x.nodeIds)&&Array.isArray(x.edgeIds);
++function records(a,limit,check){need(Array.isArray(a)&&a.length<=limit&&a.every(x=>obj(x)&&str(x.id,100)&&str(x.title,120)&&check(x))&&new Set(a.map(x=>x.id)).size===a.length,'Colección personal inválida o repetida.');}
++export function validateArchiveBundle(raw){
++ need(obj(raw)&&raw.schema===ARCHIVE_SCHEMA&&obj(raw.stores)&&Object.keys(raw).length===2&&Object.keys(raw.stores).length===4&&Object.keys(ARCHIVE_KEYS).every(k=>Object.hasOwn(raw.stores,k)),'Formato de archivo personal incompatible.');
++ need(bytes(raw)<=ARCHIVE_MAX_BYTES,'La copia supera 10 MiB. Exportá las colecciones por separado.');
++ const s=raw.stores;
++ if(s.manual!==null)validateManual(s.manual);
++ if(s.cards!==null)validateLibrary(s.cards);
++ if(s.variants!==null){records(s.variants,20,r=>graph(r.snapshot));need(JSON.stringify(s.variants).length<=2*1024*1024,'Colección de variantes demasiado grande.');}
++ if(s.investigations!==null){records(s.investigations,12,r=>r.schema==='agora.research-investigation.v1'&&graph(r.graph)&&obj(r.dialogue)&&Array.isArray(r.dialogue.turns)&&Array.isArray(r.dialogue.antecedents)&&r.dialogue.turns.length<=6&&r.dialogue.antecedents.length<=6);need(bytes(s.investigations)<=2*1024*1024,'Colección de investigaciones demasiado grande.');}
++ // Preserve original data including positions, annotations, prompts and historical copies.
++ // Verification against the active catalog remains the responsibility of restoreWorkspace / validateInvestigation.
++ return JSON.parse(JSON.stringify({schema:ARCHIVE_SCHEMA,stores:Object.fromEntries(Object.keys(ARCHIVE_KEYS).map(k=>[k,s[k]]))}));
++}
++export function captureArchiveBundle(storage){return validateArchiveBundle({schema:ARCHIVE_SCHEMA,stores:Object.fromEntries(Object.entries(ARCHIVE_KEYS).map(([k,key])=>{const x=storage.getItem(key);return [k,x===null?null:JSON.parse(x)];}))});}
++export function archiveCounts(raw){const s=validateArchiveBundle(raw).stores;return {manual:s.manual?.chapters.reduce((n,c)=>n+c.entries.length,0)||0,cards:s.cards?.cards.length||0,variants:s.variants?.length||0,investigations:s.investigations?.length||0};}
++export function restoreArchiveBundle(storage,raw){
++ const s=validateArchiveBundle(raw).stores,entries=Object.entries(ARCHIVE_KEYS),previous=entries.map(([,key])=>[key,storage.getItem(key)]);
++ try{for(const [,key] of entries)storage.removeItem(key);for(const [k,key] of entries)if(s[k]!==null)storage.setItem(key,JSON.stringify(s[k]));}
++ catch(e){try{for(const [,key] of entries)storage.removeItem(key);for(const [key,value] of previous)if(value!==null)storage.setItem(key,value);}catch{throw Error('No se pudo recuperar la sesión ni revertir por completo. Conservá las copias JSON y la de MariaDB.');}throw Error('No se pudo recuperar la sesión; se conservaron los datos anteriores. '+e.message);}
++}
++export const BROWSER_KEY='agora.personal-archive.browser-key.v1';
++export function browserArchiveKey(storage,random=()=>crypto.getRandomValues(new Uint8Array(32))){
++ let key=storage.getItem(BROWSER_KEY);if(key!==null){need(/^[a-f0-9]{64}$/.test(key),'Clave local inválida. No se genera otra automáticamente.');return key;}
++ key=Array.from(random(),n=>n.toString(16).padStart(2,'0')).join('');need(/^[a-f0-9]{64}$/.test(key),'No se pudo generar una clave segura.');storage.setItem(BROWSER_KEY,key);need(storage.getItem(BROWSER_KEY)===key,'No se confirmó la clave local.');return key;
++}
+diff --git a/public/js/lab/personalArchiveView.js b/public/js/lab/personalArchiveView.js
+new file mode 100644
+index 0000000..d7b1a0d
+--- /dev/null
++++ b/public/js/lab/personalArchiveView.js
+@@ -0,0 +1,28 @@
++import {createPaseoPassport} from './paseoPassport.js';
++import {captureArchiveBundle,restoreArchiveBundle,browserArchiveKey,archiveCounts,validateArchiveBundle} from './personalArchiveBundle.js';
++import {downloadJSON} from './session.js';
++// The same access panel is mounted in the manual, hence also in Paseos and Biblioteca.
++export function mountPersonalArchive(root,{doc=root.ownerDocument,fetchImpl=globalThis.fetch,local=()=>localStorage,session=()=>sessionStorage,reload=()=>location.reload()}={}){
++ const d=doc.createElement('details');d.className='rw-panel agora-personal-archive';
++ d.innerHTML='<summary>Archivo personal en MariaDB</summary><p class="hint">Guardá una copia de tus cuatro colecciones: manual, fichas, variantes e investigaciones ya guardadas (con notas, explicaciones y diálogos). Los cambios no guardados en el grafo actual no se incluyen. Una autorización del pasaporte cubre todo el archivo; no se comparte con el catálogo ni se envía a IA. Piloto local. La clave de este navegador permite recuperar las copias después de cerrar la sesión.</p><div class="rw-tools"><button type="button" data-pa-save>Guardar copia completa</button><button type="button" data-pa-list>Consultar copias guardadas</button><button type="button" data-pa-permission>Consultar o cambiar permiso</button><button type="button" data-pa-export>Exportar copia local JSON</button></div><p role="status" aria-live="polite" data-pa-status></p><div data-pa-listing></div>';root.append(d);
++ const $=s=>d.querySelector(s),say=t=>{$('[data-pa-status]').textContent=t;},ctrl=new AbortController(),passport=createPaseoPassport({doc,fetchImpl,signal:ctrl.signal});
++ let closed=false,busy=false,next=null;
++ const b=(text,fn)=>{const e=doc.createElement('button');e.type='button';e.textContent=text;e.addEventListener('click',()=>run(fn));return e;};
++ const summary=s=>`Manual: ${s.manual||0} materiales · ${s.cards||0} fichas · ${s.variants||0} variantes · ${s.investigations||0} investigaciones`;
++ async function request(body){const token=browserArchiveKey(local());const response=await fetchImpl('/api/llm/personal-archive',{method:'POST',credentials:'same-origin',signal:ctrl.signal,headers:{'Content-Type':'application/json','X-Agora-Archive-Key':token},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw Error(result.error||'No se confirmó la operación.');return result;}
++ async function run(fn){if(closed||busy)return;busy=true;d.querySelectorAll('button').forEach(e=>e.disabled=true);try{await fn();}catch(e){if(!closed)say(e.message);}finally{busy=false;if(!closed)d.querySelectorAll('button').forEach(e=>e.disabled=false);}}
++ async function list(before=null){const r=await request({action:'list',...(before?{before}:{})});if(closed)return;const host=$('[data-pa-listing]');host.replaceChildren();next=r.next;
++  for(const item of r.copies){const row=doc.createElement('div');row.className='rw-tools';const label=doc.createElement('p');label.textContent=`Copia #${item.id} · ${new Date(item.created).toLocaleString('es-AR')} · ${summary(item.summary)}`;
++   row.append(label,b('Recuperar',async()=>{const result=await request({action:'load',id:item.id});if(closed)return;const bundle=validateArchiveBundle(result.bundle);if(!window.confirm('¿Sustituir las cuatro colecciones locales por esta copia? Exportá la copia local si querés conservarla. Se recargará Ágora y se perderán los cambios no guardados del grafo actual.'))return;restoreArchiveBundle(session(),bundle);reload();}),b('Descargar JSON',async()=>{const r=await request({action:'load',id:item.id});if(!closed)downloadJSON(validateArchiveBundle(r.bundle),'agora-archivo-personal-'+item.id+'.json');}),b('Eliminar copia de MariaDB',async()=>{if(!window.confirm('¿Eliminar definitivamente esta copia de MariaDB? No cambia la colección local.'))return;await request({action:'delete',id:item.id});await list();}));host.append(row);}
++  if(!r.copies.length){const p=doc.createElement('p');p.textContent='No hay copias guardadas para esta clave.';host.append(p);}
++  if(next)host.append(b('Copias más antiguas',()=>list(next)));if(before)host.append(b('Volver a las más recientes',()=>list()));say(r.copies.length+' copias recuperadas.');
++ }
++ $('[data-pa-list]').addEventListener('click',()=>run(()=>list()));
++ $('[data-pa-save]').addEventListener('click',()=>run(async()=>{const status=await passport.refresh();if(closed)return;if(!status.personalArchiveEnabled)throw Error('Archivo personal deshabilitado en el servidor.');const permission=await passport.ensure();if(closed||!permission)return;if(!permission.personalArchiveEnabled)throw Error('Archivo personal deshabilitado en el servidor.');if(!permission.personalArchiveAuthorized)throw Error('Sin autorización de archivo. Podés cambiarla desde el mismo pasaporte.');const bundle=captureArchiveBundle(session());if(Object.values(bundle.stores).every(x=>x===null))throw Error('Todavía no hay colecciones guardadas.');const result=await request({action:'save',bundle});if(closed)return;const confirmed='Copia confirmada en MariaDB · #'+result.saved.id+' · '+summary(archiveCounts(bundle));try{await list();}catch(e){if(!closed)say(confirmed+' · No se pudo refrescar la lista: '+e.message);return;}if(!closed)say(confirmed);}));
++ $('[data-pa-permission]').addEventListener('click',()=>run(async()=>{const p=await passport.ensure(true);if(!closed&&p)say(p.personalArchiveAuthorized?'Pasaporte autorizado para todo el archivo personal.':'No se autorizaron nuevas escrituras del archivo personal.');}));
++ $('[data-pa-export]').addEventListener('click',()=>run(()=>{downloadJSON(captureArchiveBundle(session()),'agora-archivo-personal-local.json');say('Descarga solicitada; no escribe en MariaDB.');}));
++ // Import full local backup independently of server access. Validate before changing the session.
++ const label=doc.createElement('label'),file=doc.createElement('input');label.textContent='Recuperar copia completa JSON ';file.type='file';file.accept='.json,application/json';label.append(file);d.querySelector('.rw-tools').append(label);
++ file.addEventListener('change',()=>{const selected=file.files?.[0];file.value='';if(!selected)return;void run(async()=>{if(selected.size>12*1024*1024)throw Error('Archivo demasiado grande.');const bundle=validateArchiveBundle(JSON.parse(await selected.text()));if(closed)return;if(!window.confirm('¿Sustituir las cuatro colecciones locales y recargar Ágora? Los cambios no guardados se perderán.'))return;restoreArchiveBundle(session(),bundle);reload();});});
++ return {destroy(){closed=true;ctrl.abort();passport.destroy();d.remove();}};
++}
+diff --git a/public/js/lab/personalManualView.js b/public/js/lab/personalManualView.js
+index 870c45f..6ba8c09 100644
+--- a/public/js/lab/personalManualView.js
++++ b/public/js/lab/personalManualView.js
+@@ -1,9 +1,11 @@
+ import {openManualPrint} from './personalManualPrint.js';
++import {mountPersonalArchive} from './personalArchiveView.js';
+ import {downloadJSON} from './session.js';
+ import {MANUAL_BYTES,MATERIAL_KINDS,emptyManual,validateManual,validateMaterial,readManual,writeManual,editManual} from './personalManual.js';
+ // Todo texto procedente del usuario, el catálogo o una importación se inserta como texto, nunca HTML.
+ export function mountPersonalManual(root,{getMaterials,storage=()=>sessionStorage}={}){
+  const panel=document.createElement('details');panel.className='rw-panel rw-manual';panel.innerHTML=`<summary>Mi manual personal · <span data-manual-count></span></summary><p class="hint">Cuaderno acumulativo independiente de las investigaciones. Elegí materiales, organizalos por capítulos y añadí tus comentarios. El material de origen queda intacto. Guardado local en esta pestaña; exportá JSON para conservarlo. No hay llamadas a IA ni archivo en MariaDB.</p><div class="rw-tools"><label>Título del manual<input data-manual-title maxlength="160"></label><button type="button" data-manual-rename>Guardar título</button><button type="button" data-manual-export>Exportar manual JSON</button><button type="button" data-manual-print>Edición imprimible / PDF</button><label>Importar manual JSON<input type="file" data-manual-import accept=".json,application/json"></label></div><p role="status" aria-live="polite" data-manual-status></p><div class="rw-tools"><label>Nuevo capítulo<input data-manual-chapter-name maxlength="160" placeholder="El bien humano"></label><button type="button" data-manual-chapter-add>Crear capítulo</button></div><section class="rw-panel"><h2>Agregar al manual</h2><label>Capítulo de destino<select data-manual-dest></select></label><div class="rw-tools"><button type="button" data-manual-refresh>Actualizar materiales de la investigación</button><label>Material<select data-manual-source></select></label><button type="button" data-manual-add>Agregar al capítulo</button></div><div data-manual-preview></div><details><summary>Escribir una elaboración personal</summary><label>Título<input data-manual-own-title maxlength="160"></label><label>Mis palabras<textarea data-manual-own-text rows="4" maxlength="4000"></textarea></label><button type="button" data-manual-own-add>Agregar elaboración al capítulo</button></details></section><div data-manual-chapters></div>`;root.prepend(panel);
++ const personalArchive=mountPersonalArchive(panel,{session:storage});
+  const $=s=>panel.querySelector(s),title=$('[data-manual-title]'),dest=$('[data-manual-dest]'),source=$('[data-manual-source]'),preview=$('[data-manual-preview]'),chapters=$('[data-manual-chapters]');
+  let state=emptyManual(),materials=[],available=true,closed=false,epoch=0,activeChapter='',openedChapters=new Set(),openedEntries=new Set();
+  const say=s=>{$('[data-manual-status]').textContent=s;};
+@@ -34,5 +36,5 @@ export function mountPersonalManual(root,{getMaterials,storage=()=>sessionStorag
+  handle('[data-manual-print]',()=>{openManualPrint(state);say('Edición abierta. Se imprimen las modificaciones ya guardadas; el JSON sigue siendo editable.');});
+  $('[data-manual-import]').addEventListener('change',async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;const ticket=++epoch;try{if(file.size>MANUAL_BYTES)throw Error('Archivo mayor de 1,5 MiB.');const next=validateManual(JSON.parse(await file.text()));if(closed||ticket!==epoch)return;if(!window.confirm('¿Sustituir el manual actual por el archivo importado? Exportá el actual antes si querés conservarlo.'))return;const saved=writeManual(storage(),next);available=true;state=saved;openedChapters.clear();openedEntries.clear();render();say('Manual importado. Se comprobó su estructura, no la autenticidad de los textos ni la vigencia del catálogo.');}catch(e){if(!closed&&ticket===epoch)say(e.message);}});
+  try{state=readManual(storage());}catch(e){available=false;say('No se pudo abrir el manual local: '+e.message+' · Podés importar un JSON válido.');}render();
+- return {open(){panel.open=true;refreshMaterials();panel.scrollIntoView({block:'start'});},offer(raw){try{const m=validateMaterial(raw);panel.open=true;refreshMaterials();let i=materials.findIndex(v=>JSON.stringify(v)===JSON.stringify(m));if(i<0){i=materials.length;materials.push(m);source.append(new Option(MATERIAL_KINDS[m.kind]+' · '+m.title,i));}source.value=String(i);sourcePreview();say('Material seleccionado. Elegí el capítulo de destino y agregalo.');panel.scrollIntoView({block:'start'});}catch(e){say(e.message);}},destroy(){closed=true;panel.remove();}};
++ return {open(){panel.open=true;refreshMaterials();panel.scrollIntoView({block:'start'});},offer(raw){try{const m=validateMaterial(raw);panel.open=true;refreshMaterials();let i=materials.findIndex(v=>JSON.stringify(v)===JSON.stringify(m));if(i<0){i=materials.length;materials.push(m);source.append(new Option(MATERIAL_KINDS[m.kind]+' · '+m.title,i));}source.value=String(i);sourcePreview();say('Material seleccionado. Elegí el capítulo de destino y agregalo.');panel.scrollIntoView({block:'start'});}catch(e){say(e.message);}},destroy(){closed=true;personalArchive.destroy();panel.remove();}};
+ }
+diff --git a/public/scripts/check-n1u22.5f.mjs b/public/scripts/check-n1u22.5f.mjs
+new file mode 100644
+index 0000000..4567cc4
+--- /dev/null
++++ b/public/scripts/check-n1u22.5f.mjs
+@@ -0,0 +1,28 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {ARCHIVE_SCHEMA,ARCHIVE_KEYS,BROWSER_KEY,validateArchiveBundle,captureArchiveBundle,restoreArchiveBundle,archiveCounts,browserArchiveKey} from '../js/lab/personalArchiveBundle.js';
++import {emptyManual,editManual} from '../js/lab/personalManual.js';
++import {emptyLibrary,saveCard} from '../js/lab/researchPersonalCards.js';
++import {createPersonalArchiveHandler,createPersonalArchiveStore,localArchiveRequest,personalArchiveAuthorized} from '../../src/llm/personalArchive.js';
++import * as contract from '../js/lab/personalArchiveBundle.js';
++const memory=(initial={})=>{const m=new Map(Object.entries(initial));return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k),m};};
++const empty=()=>({schema:ARCHIVE_SCHEMA,stores:{manual:null,cards:null,variants:null,investigations:null}});
++const card=()=>saveCard(emptyLibrary(),{id:'a'.repeat(32),title:'Érgon',body:'λόγος',reference:'EN I.7'});
++const graph=()=>({schema:'agora.research-workspace.v1',revision:'r',textHash:'t',catalogRevision:'c',nodeIds:['nucleo:n02'],edgeIds:[],positions:[{id:'nucleo:n02',x:20,y:-7}],annotations:{notes:[{text:'mi comprensión'}]},personalCards:{placements:[{card:card().cards[0]}]}});
++const bundle=()=>({schema:ARCHIVE_SCHEMA,stores:{manual:editManual(emptyManual(),{type:'chapter-add',id:'c',title:'Ética'}),cards:card(),variants:[{id:'v',title:'Grafo',snapshot:graph()}],investigations:[{schema:'agora.research-investigation.v1',id:'i',title:'Diálogo',graph:graph(),dialogue:{turns:[{answer:'mi respuesta',snapshot:graph()}],antecedents:[]}}]}});
++const session={paseoPassport:'accepted',personalArchiveAuthorized:true};
++function fakeStore(){const rows=[];return {rows,async save(owner,b,summary){const digest=JSON.stringify(b);let r=rows.find(x=>x.owner===owner&&x.digest===digest);if(!r){r={owner,digest,summary,bundle:b,id:String(rows.length+1),created:'2026-12-07T00:00:00Z'};rows.push(r);}return {id:r.id,created:r.created};},async list(owner){return {copies:rows.filter(r=>r.owner===owner).map(({id,created,summary})=>({id,created,summary})),next:null};},async load(owner,id){return rows.find(r=>r.owner===owner&&r.id===id)?.bundle||null;},async remove(owner,id){const i=rows.findIndex(r=>r.owner===owner&&r.id===id);if(i<0)return false;rows.splice(i,1);return true;}};}
++function harness({env={AGORA_PERSONAL_ARCHIVE_ENABLED:'1'},s=session,origin=true,local=true,store=fakeStore()}={}){const handler=createPersonalArchiveHandler({sessions:{open:()=>s},providerEnv:env,allowedRequest:()=>origin,localRequest:()=>local,json:(res,status,body)=>({status,body}),store,loadContract:async()=>contract});return {store,call:(body,token='a'.repeat(64))=>handler({body,get:n=>n==='X-Agora-Archive-Key'?token:null},{})};}
++test('four stores round trip incl Unicode, notes, positions and historical answers',()=>{const m=memory(),b=bundle();restoreArchiveBundle(m,b);assert.deepEqual(captureArchiveBundle(m),b);assert.deepEqual(archiveCounts(b),{manual:0,cards:1,variants:1,investigations:1});});
++test('missing stores are represented explicitly; unrelated storage remains intact',()=>{const m=memory({other:'keep',[ARCHIVE_KEYS.manual]:JSON.stringify(emptyManual())});restoreArchiveBundle(m,empty());assert.equal(m.getItem(ARCHIVE_KEYS.manual),null);assert.equal(m.getItem('other'),'keep');assert.deepEqual(captureArchiveBundle(m),empty());});
++test('reject malformed or extra stores before mutating local state',()=>{const m=memory({other:'keep',[ARCHIVE_KEYS.manual]:JSON.stringify(emptyManual())}),original=[...m.m];assert.throws(()=>restoreArchiveBundle(m,{...empty(),stores:{...empty().stores,other:1}}));assert.deepEqual([...m.m],original);assert.throws(()=>validateArchiveBundle({...empty(),stores:{...empty().stores,cards:{schema:'bad'}}}));});
++test('duplicate records and invalid revisions rejected',()=>{const b=bundle();b.stores.variants.push(b.stores.variants[0]);assert.throws(()=>validateArchiveBundle(b));const c=bundle();c.stores.variants[0].snapshot.revision='';assert.throws(()=>validateArchiveBundle(c));});
++test('quota failure restores previous local values',()=>{const m=memory({[ARCHIVE_KEYS.manual]:JSON.stringify(emptyManual()),other:'keep'}),old=m.setItem;m.setItem=(k,v)=>{if(k===ARCHIVE_KEYS.cards)throw Error('quota');old(k,v);};assert.throws(()=>restoreArchiveBundle(m,bundle()),/se conservaron/);assert.equal(m.getItem(ARCHIVE_KEYS.manual),JSON.stringify(emptyManual()));assert.equal(m.getItem('other'),'keep');});
++test('browser key stable between sessions; never regenerate a corrupt one',()=>{const m=memory(),a=browserArchiveKey(m,()=>new Uint8Array(32).fill(1));assert.equal(a,'01'.repeat(32));assert.equal(browserArchiveKey(m,()=>{throw Error('unexpected');}),a);m.setItem(BROWSER_KEY,'bad');assert.throws(()=>browserArchiveKey(m));});
++test('new scope requires explicit acceptance and revocation stops writes',()=>{assert.equal(personalArchiveAuthorized({paseoPassport:'accepted'}),false);assert.equal(personalArchiveAuthorized(session),true);assert.equal(personalArchiveAuthorized({...session,paseoPassport:'denied'}),false);});
++test('local-only and feature switch checked before persistence',async()=>{assert.equal(localArchiveRequest({socket:{remoteAddress:'::1'}}),true);assert.equal(localArchiveRequest({socket:{remoteAddress:'192.168.1.1'}}),false);for(const [options,status] of [[{env:{}},404],[{origin:false},403],[{local:false},403]]){const h=harness(options);assert.equal((await h.call({action:'save',bundle:bundle()})).status,status);assert.equal(h.store.rows.length,0);}});
++test('one authorization required for save; access/deletion not new writing consent',async()=>{const h=harness({s:{paseoPassport:'accepted'}});assert.equal((await h.call({action:'save',bundle:bundle()})).status,403);assert.equal((await h.call({action:'list'})).status,200);});
++test('owner key separates archives, duplicates reuse same id, new versions coexist',async()=>{const h=harness();const a=await h.call({action:'save',bundle:bundle()});assert.equal(a.status,200);const dup=await h.call({action:'save',bundle:bundle()});assert.equal(dup.body.saved.id,a.body.saved.id);const next=bundle();next.stores.manual.title='Otro título';assert.equal((await h.call({action:'save',bundle:next})).status,200);assert.equal((await h.call({action:'list'})).body.copies.length,2);assert.equal((await h.call({action:'list'},'b'.repeat(64))).body.copies.length,0);assert.equal((await h.call({action:'load',id:a.body.saved.id},'b'.repeat(64))).status,404);assert.equal((await h.call({action:'delete',id:a.body.saved.id},'b'.repeat(64))).status,404);assert.deepEqual((await h.call({action:'load',id:a.body.saved.id})).body.bundle,bundle());assert.equal((await h.call({action:'delete',id:a.body.saved.id})).status,200);});
++test('reject bad capability or invalid operations before DB access',async()=>{const h=harness();assert.equal((await h.call({action:'list'},'invalid')).status,400);assert.equal((await h.call({action:'load',id:'1 OR 1=1'})).status,400);assert.equal((await h.call({action:'save',bundle:{}})).status,400);assert.equal(h.store.rows.length,0);});
++test('database statements are owner-scoped and parameterized; digest checked on retrieval',async()=>{const calls=[],b=bundle(),p=JSON.stringify(b),digest=createHash('sha256').update(p).digest('hex');const db={async query(sql,args){calls.push({sql,args});if(sql.startsWith('INSERT'))return {affectedRows:1};if(sql.startsWith('DELETE'))return {affectedRows:1};if(sql.includes(' AS content'))return [{content:p,digest}];if(sql.includes(' AS summary'))return [{id:'1',created:'now',summary:'{"manual":0}'}];return [{id:'1',created:'now'}];}};const store=createPersonalArchiveStore({db}),owner='c'.repeat(64);await store.save(owner,b,archiveCounts(b));await store.list(owner,'2');assert.deepEqual(await store.load(owner,'1'),b);await store.remove(owner,'1');assert.ok(calls.every(c=>c.args[0]===owner&&c.sql.includes('propietario_hash')));assert.ok(calls.every(c=>!c.sql.includes(owner)));const corrupt=createPersonalArchiveStore({db:{query:async()=>[{content:p,digest:'0'.repeat(64)}]}});await assert.rejects(()=>corrupt.load(owner,'1'),/Huella/);});
+diff --git a/sql/migrations/20261207_archivo_personal.sql b/sql/migrations/20261207_archivo_personal.sql
+new file mode 100644
+index 0000000..c6976d5
+--- /dev/null
++++ b/sql/migrations/20261207_archivo_personal.sql
+@@ -0,0 +1,13 @@
++-- N1-U.22.5f · Ejecutar explícitamente en la base configurada de Ágora.
++-- Archivo privado del piloto, independiente del catálogo y de la memoria editorial.
++CREATE TABLE IF NOT EXISTS agora_archivo_personal (
++ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
++ propietario_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
++ contenido_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
++ contenido_json JSON NOT NULL,
++ resumen_json JSON NOT NULL,
++ creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
++ PRIMARY KEY(id),
++ UNIQUE KEY uq_personal_contenido(propietario_hash,contenido_hash),
++ KEY ix_personal_propietario(propietario_hash,id)
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+diff --git a/src/app.js b/src/app.js
+index 16c26f4..bac572e 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -8,6 +8,8 @@ import { crearLLMRouter } from './llm/routes.js';
+ export function createApp({ servicioLabo } = {}) {
+   const app = express();
+   app.disable('x-powered-by');
++  // N1-U.22.5f · Límite ampliado únicamente para las copias de las cuatro colecciones.
++  app.use('/api/llm/personal-archive', express.json({ limit: '12mb' }));
+   app.use(express.json({ limit: '5mb' }));
+   // N1-U.17: antes del router general, cuyo final responde 404 para rutas desconocidas.
+   app.use('/api/llm', crearLLMRouter({ servicio: servicioLabo }));
+diff --git a/src/llm/gateway.js b/src/llm/gateway.js
+index da52f90..99f0f10 100644
+--- a/src/llm/gateway.js
++++ b/src/llm/gateway.js
+@@ -25,6 +25,7 @@ import {createSessionResearchMemory} from './paseoSessionResearch.js';
+ import {createBotLabHandlers} from './botLab.js';
+ import {createBotResearchBackend} from './botResearch.js';
+ import {createPassportHandler,passportAllowsArchive,archiveCompletedFreeTurn} from './paseoPassport.js';
++import {createPersonalArchiveHandler} from './personalArchive.js';
+ 
+ export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
+ const SEMANTIC_PROMPT_VERSION = 'agora.llm.semantic.v2';
+@@ -562,6 +563,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
+   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
+   const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,conclusionMemory,sessionResearch,archivePermission:passportAllowsArchive});
+   const passport=createPassportHandler({sessions,providerEnv,allowedRequest,requireRate,json});
++  const personalArchive=createPersonalArchiveHandler({sessions,providerEnv,allowedRequest,json});
+   async function loadBotResearch(){
+     const corpus=await (await getService()).obtener();
+     const data=await semanticLoader(corpus,config.publicDir);
+@@ -577,5 +579,5 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
+     return createBotResearchBackend({data,graph,parseSemanticPlan,reconstructSemanticContext,runGraphTool});
+   }
+   const {botStatus,botRun}=createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options:paseoProviderOptions,normalize:normalizeOpenAIResponse,loadResearch:loadBotResearch});
+-  return {session,chat,stream,curate,conclude,passport,botStatus,botRun};
++  return {session,chat,stream,curate,conclude,passport,botStatus,botRun,personalArchive};
+ }
+diff --git a/src/llm/paseoPassport.js b/src/llm/paseoPassport.js
+index a95296c..b8ce708 100644
+--- a/src/llm/paseoPassport.js
++++ b/src/llm/paseoPassport.js
+@@ -2,14 +2,16 @@
+ import {conclusionPacket,validateConclusionRequest} from './paseoConclusion.js';
+ import {createFreeArchive} from './paseoFreeArchive.js';
+ import {passportDecision,passportAllowsArchive} from './paseoPassportPolicy.js';
++import {personalArchiveAuthorized,localArchiveRequest} from './personalArchive.js';
+ export {passportDecision,passportAllowsArchive};
+ export function createPassportHandler({sessions,allowedRequest,requireRate,json,providerEnv}){
+  return async (req,res)=>{
+   if(!allowedRequest(req))return json(res,403,{error:'Origen no permitido.'});
+   const b=req.body;if(!b||Object.keys(b).join(',')!=='decision'||!['status','accepted','denied'].includes(b.decision))return json(res,400,{error:'Decisión de pasaporte inválida.'});
+   const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Sesión no disponible.'});
+-  try{if(b.decision!=='status'){requireRate(req);s.paseoPassport=b.decision;}
+-   return json(res,200,{decision:passportDecision(s),archiveEnabled:providerEnv.AGORA_PASEO_FREE_ARCHIVE_ENABLED==='1',...sessions.summary(s)});
++  const personalEnabled=providerEnv.AGORA_PERSONAL_ARCHIVE_ENABLED==='1'&&localArchiveRequest(req);
++  try{if(b.decision!=='status'){requireRate(req);s.paseoPassport=b.decision;s.personalArchiveAuthorized=personalEnabled&&b.decision==='accepted';}
++   return json(res,200,{decision:passportDecision(s),archiveEnabled:providerEnv.AGORA_PASEO_FREE_ARCHIVE_ENABLED==='1',...(personalEnabled?{personalArchiveEnabled:true,personalArchiveAuthorized:personalArchiveAuthorized(s)}:{}),...sessions.summary(s)});
+   }catch(e){return json(res,e.status||503,{error:e.status?e.message:'No se pudo confirmar el pasaporte.'});}
+  };
+ }
+diff --git a/src/llm/personalArchive.js b/src/llm/personalArchive.js
+new file mode 100644
+index 0000000..1afdeb2
+--- /dev/null
++++ b/src/llm/personalArchive.js
+@@ -0,0 +1,42 @@
++// Pilot only. Browser capability is separate from the ephemeral LLM cookie.
++import {createHash} from 'node:crypto';
++import {passportAllowsArchive} from './paseoPassportPolicy.js';
++const hash=x=>createHash('sha256').update(x,'utf8').digest('hex');
++const id=x=>typeof x==='string'&&/^[1-9]\d{0,19}$/.test(x);
++const key=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
++export const localArchiveRequest=req=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket?.remoteAddress);
++export const personalArchiveAuthorized=s=>passportAllowsArchive(s)&&s.personalArchiveAuthorized===true;
++export function createPersonalArchiveStore({db=null}={}){
++ const getDB=async()=>db||(await import('../utils/db.js')).getPool();
++ return {
++  async save(owner,bundle,counts){const payload=JSON.stringify(bundle),digest=hash(payload),pool=await getDB();await pool.query('INSERT INTO agora_archivo_personal (propietario_hash,contenido_hash,contenido_json,resumen_json) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE id=id',[owner,digest,payload,JSON.stringify(counts)]);const rows=await pool.query('SELECT CAST(id AS CHAR) AS id,creado_en AS created FROM agora_archivo_personal WHERE propietario_hash=? AND contenido_hash=?',[owner,digest]);if(!rows[0])throw Error('No se confirmó la copia.');return rows[0];},
++  async list(owner,before=null){const pool=await getDB();const rows=await pool.query('SELECT CAST(id AS CHAR) AS id,creado_en AS created,resumen_json AS summary FROM agora_archivo_personal WHERE propietario_hash=?'+(before?' AND id < ?':'')+' ORDER BY id DESC LIMIT 41',before?[owner,before]:[owner]);const more=rows.length>40;const copies=rows.slice(0,40).map(r=>({id:r.id,created:r.created,summary:typeof r.summary==='string'?JSON.parse(r.summary):r.summary}));return {copies,next:more?copies.at(-1).id:null};},
++  async load(owner,copyId){const pool=await getDB();const rows=await pool.query('SELECT contenido_json AS content,contenido_hash AS digest FROM agora_archivo_personal WHERE propietario_hash=? AND id=?',[owner,copyId]);if(!rows[0])return null;const content=typeof rows[0].content==='string'?rows[0].content:JSON.stringify(rows[0].content);if(hash(content)!==rows[0].digest)throw Error('Huella de copia incompatible.');return JSON.parse(content);},
++  async remove(owner,copyId){const pool=await getDB();const r=await pool.query('DELETE FROM agora_archivo_personal WHERE propietario_hash=? AND id=?',[owner,copyId]);return r.affectedRows===1;}
++ };
++}
++const defaultContract=async()=>{const {loadPublicModule}=await import('../utils/public-module.js');return loadPublicModule('js/lab/personalArchiveBundle.js');};
++export function createPersonalArchiveHandler({sessions,providerEnv,allowedRequest,json,store=createPersonalArchiveStore(),loadContract=defaultContract,localRequest=localArchiveRequest}){
++ return async(req,res)=>{
++  if(!allowedRequest(req)||!localRequest(req))return json(res,403,{error:'Archivo personal disponible solo en el piloto local.'});
++  if(providerEnv.AGORA_PERSONAL_ARCHIVE_ENABLED!=='1')return json(res,404,{error:'Archivo personal deshabilitado.'});
++  const token=req.get('X-Agora-Archive-Key');if(!key(token))return json(res,400,{error:'Clave de recuperación inválida.'});
++  const b=req.body;if(!b||typeof b!=='object'||Array.isArray(b)||!['save','list','load','delete'].includes(b.action))return json(res,400,{error:'Operación inválida.'});
++  const expected=b.action==='save'?['action','bundle']:b.action==='list'?['action',...(b.before===undefined?[]:['before'])]:['action','id'];
++  if(Object.keys(b).length!==expected.length||expected.some(k=>!Object.hasOwn(b,k))||(b.action==='list'&&b.before!==undefined&&!id(b.before))||(['load','delete'].includes(b.action)&&!id(b.id)))return json(res,400,{error:'Operación inválida.'});
++  const owner=hash('agora-personal-archive:v1:'+token);
++  try{
++   if(b.action==='save'){
++    const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Sesión no disponible.'});
++    if(!personalArchiveAuthorized(s))return json(res,403,{error:'Autorizá el pasaporte de investigación para guardar.'});
++    const contract=await loadContract();let bundle,counts;try{bundle=contract.validateArchiveBundle(b.bundle);counts=contract.archiveCounts(bundle);}catch(e){return json(res,400,{error:e.message});}
++    if(!personalArchiveAuthorized(s))return json(res,403,{error:'El permiso fue revocado.'});
++    return json(res,200,{saved:await store.save(owner,bundle,counts)});
++   }
++   // Access or deletion of already stored copies requires the browser key, not new consent to write.
++   if(b.action==='list')return json(res,200,await store.list(owner,b.before));
++   if(b.action==='delete')return await store.remove(owner,b.id)?json(res,200,{deleted:true}):json(res,404,{error:'Copia no encontrada.'});
++   const bundle=await store.load(owner,b.id);if(!bundle)return json(res,404,{error:'Copia no encontrada.'});const contract=await loadContract();return json(res,200,{bundle:contract.validateArchiveBundle(bundle)});
++  }catch{console.error('[Ágora archivo personal] Operación no confirmada.');return json(res,503,{error:'No se pudo confirmar la operación en MariaDB. Revisá la migración y la conexión; tus materiales locales no cambian.'});}
++ };
++}
+diff --git a/src/llm/routes.js b/src/llm/routes.js
+index 9112dac..2906112 100644
+--- a/src/llm/routes.js
++++ b/src/llm/routes.js
+@@ -17,5 +17,6 @@ export function crearLLMRouter({ servicio, fetchImpl, apiKey, model, sessions }=
+     .post('/paseo/curation',(req,res)=>gateway.curate(req,res))
+     .post('/paseo/conclusion',(req,res)=>gateway.conclude(req,res))
+     .post('/paseo/passport',(req,res)=>gateway.passport(req,res))
++    .post('/personal-archive',(req,res)=>gateway.personalArchive(req,res))
+     .post('/chat/stream',(req,res)=>gateway.stream(req,res));
+ }

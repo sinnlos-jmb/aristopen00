@@ -25,6 +25,7 @@ import {createSessionResearchMemory} from './paseoSessionResearch.js';
 import {createBotLabHandlers} from './botLab.js';
 import {createBotResearchBackend} from './botResearch.js';
 import {createPassportHandler,passportAllowsArchive,archiveCompletedFreeTurn} from './paseoPassport.js';
+import {createPersonalArchiveHandler} from './personalArchive.js';
 
 export const LLM_PROMPT_VERSION = 'agora.llm.prompt.v6';
 const SEMANTIC_PROMPT_VERSION = 'agora.llm.semantic.v2';
@@ -562,6 +563,7 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
   const curate=createCurationHandler({sessions,providers,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json});
   const conclude=createConclusionHandler({sessions,providerEnv,fetchImpl,getService,semanticLoader,verifySemanticData,publicDir:config.publicDir,allowedRequest,requireRate,json,paseoMemory,conclusionMemory,sessionResearch,archivePermission:passportAllowsArchive});
   const passport=createPassportHandler({sessions,providerEnv,allowedRequest,requireRate,json});
+  const personalArchive=createPersonalArchiveHandler({sessions,providerEnv,allowedRequest,json});
   async function loadBotResearch(){
     const corpus=await (await getService()).obtener();
     const data=await semanticLoader(corpus,config.publicDir);
@@ -577,5 +579,5 @@ export function createLLMGateway({service=null, fetchImpl=globalThis.fetch,
     return createBotResearchBackend({data,graph,parseSemanticPlan,reconstructSemanticContext,runGraphTool});
   }
   const {botStatus,botRun}=createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,allowedRequest,requireRate,json,options:paseoProviderOptions,normalize:normalizeOpenAIResponse,loadResearch:loadBotResearch});
-  return {session,chat,stream,curate,conclude,passport,botStatus,botRun};
+  return {session,chat,stream,curate,conclude,passport,botStatus,botRun,personalArchive};
 }

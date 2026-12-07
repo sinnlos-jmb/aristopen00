@@ -2,14 +2,16 @@
 import {conclusionPacket,validateConclusionRequest} from './paseoConclusion.js';
 import {createFreeArchive} from './paseoFreeArchive.js';
 import {passportDecision,passportAllowsArchive} from './paseoPassportPolicy.js';
+import {personalArchiveAuthorized,localArchiveRequest} from './personalArchive.js';
 export {passportDecision,passportAllowsArchive};
 export function createPassportHandler({sessions,allowedRequest,requireRate,json,providerEnv}){
  return async (req,res)=>{
   if(!allowedRequest(req))return json(res,403,{error:'Origen no permitido.'});
   const b=req.body;if(!b||Object.keys(b).join(',')!=='decision'||!['status','accepted','denied'].includes(b.decision))return json(res,400,{error:'Decisión de pasaporte inválida.'});
   const s=sessions.open(req,res);if(!s)return json(res,503,{error:'Sesión no disponible.'});
-  try{if(b.decision!=='status'){requireRate(req);s.paseoPassport=b.decision;}
-   return json(res,200,{decision:passportDecision(s),archiveEnabled:providerEnv.AGORA_PASEO_FREE_ARCHIVE_ENABLED==='1',...sessions.summary(s)});
+  const personalEnabled=providerEnv.AGORA_PERSONAL_ARCHIVE_ENABLED==='1'&&localArchiveRequest(req);
+  try{if(b.decision!=='status'){requireRate(req);s.paseoPassport=b.decision;s.personalArchiveAuthorized=personalEnabled&&b.decision==='accepted';}
+   return json(res,200,{decision:passportDecision(s),archiveEnabled:providerEnv.AGORA_PASEO_FREE_ARCHIVE_ENABLED==='1',...(personalEnabled?{personalArchiveEnabled:true,personalArchiveAuthorized:personalArchiveAuthorized(s)}:{}),...sessions.summary(s)});
   }catch(e){return json(res,e.status||503,{error:e.status?e.message:'No se pudo confirmar el pasaporte.'});}
  };
 }

@@ -17,5 +17,6 @@ export function crearLLMRouter({ servicio, fetchImpl, apiKey, model, sessions }=
     .post('/paseo/curation',(req,res)=>gateway.curate(req,res))
     .post('/paseo/conclusion',(req,res)=>gateway.conclude(req,res))
     .post('/paseo/passport',(req,res)=>gateway.passport(req,res))
+    .post('/personal-archive',(req,res)=>gateway.personalArchive(req,res))
     .post('/chat/stream',(req,res)=>gateway.stream(req,res));
 }
