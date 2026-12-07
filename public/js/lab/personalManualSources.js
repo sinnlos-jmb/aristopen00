@@ -1,4 +1,5 @@
 import {answerMaterial,noteMaterial,currentGraphMaterial,validateMaterial} from './personalManual.js';
+import {cardMaterial,validateCardLayer} from './researchPersonalCards.js';
 import {explanationPacket,pilotLegends} from './researchArticulation.js';
 // Cosechar solo materiales expresamente seleccionables. Ninguno se añade automáticamente.
 export function collectManualMaterials({args,snapshot,focus,readings=[],notes=[],explanation=null,dialogue=null,label=id=>id}){
@@ -9,6 +10,7 @@ export function collectManualMaterials({args,snapshot,focus,readings=[],notes=[]
   if(args.pilotEnabled&&args.pilot&&snapshot.presentation?.legends){m.body+='\n\n'+pilotLegends(args.visible,args.pilot,args.mode).map(l=>[l.title,l.text,l.enigma].filter(Boolean).join('\n')).join('\n\n');}return m;
  });
  for(const n of notes)attempt('Nota',()=>noteMaterial(n,args.identity,n.target===null?'Grafo entero':label(n.target)||n.target));
+ for(const p of validateCardLayer(snapshot.personalCards).placements)attempt('Ficha personal',()=>cardMaterial(p.card));
  if(explanation)attempt('Explicación',()=>answerMaterial(explanation,'explanation'));
  for(const t of [...(dialogue?.antecedents||[]),...(dialogue?.turns||[])])attempt('Respuesta',()=>answerMaterial(t,'dialogue'));
  const n=args.items.get(focus);

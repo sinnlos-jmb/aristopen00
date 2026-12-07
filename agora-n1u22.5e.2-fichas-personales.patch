@@ -1,0 +1,237 @@
+diff --git a/public/js/lab/personalManualSources.js b/public/js/lab/personalManualSources.js
+index 1b7aa01952e30bad4cc35a8f14f917f03eb4ec26..1c4b383e817a9d56881d4d8b4aee21b28fac0801 100644
+--- a/public/js/lab/personalManualSources.js
++++ b/public/js/lab/personalManualSources.js
+@@ -1,4 +1,5 @@
+ import {answerMaterial,noteMaterial,currentGraphMaterial,validateMaterial} from './personalManual.js';
++import {cardMaterial,validateCardLayer} from './researchPersonalCards.js';
+ import {explanationPacket,pilotLegends} from './researchArticulation.js';
+ // Cosechar solo materiales expresamente seleccionables. Ninguno se añade automáticamente.
+ export function collectManualMaterials({args,snapshot,focus,readings=[],notes=[],explanation=null,dialogue=null,label=id=>id}){
+@@ -9,6 +10,7 @@ export function collectManualMaterials({args,snapshot,focus,readings=[],notes=[]
+   if(args.pilotEnabled&&args.pilot&&snapshot.presentation?.legends){m.body+='\n\n'+pilotLegends(args.visible,args.pilot,args.mode).map(l=>[l.title,l.text,l.enigma].filter(Boolean).join('\n')).join('\n\n');}return m;
+  });
+  for(const n of notes)attempt('Nota',()=>noteMaterial(n,args.identity,n.target===null?'Grafo entero':label(n.target)||n.target));
++ for(const p of validateCardLayer(snapshot.personalCards).placements)attempt('Ficha personal',()=>cardMaterial(p.card));
+  if(explanation)attempt('Explicación',()=>answerMaterial(explanation,'explanation'));
+  for(const t of [...(dialogue?.antecedents||[]),...(dialogue?.turns||[])])attempt('Respuesta',()=>answerMaterial(t,'dialogue'));
+  const n=args.items.get(focus);
+diff --git a/public/js/lab/researchNotesView.js b/public/js/lab/researchNotesView.js
+index 1c45d8274f387ff6c23ee383a5c22eb8aeef03f2..4bc7a92c5cc7c9602032fa4c0bb00f76fde35dd6 100644
+--- a/public/js/lab/researchNotesView.js
++++ b/public/js/lab/researchNotesView.js
+@@ -1,6 +1,6 @@
+ import {emptyNotes,validateNotes,upsertNote,removeNote,targetVisible,screenPoint,worldPoint,NOTE_LIMIT,NOTE_TEXT_LIMIT,NOTE_KINDS} from './researchNotes.js';
+ // DOM overlay: no Cytoscape elements, no effects on graph signatures or LLM packets.
+-export function mountResearchNotes(root,overlay,{cy,getFocus,getVisible,items,label,onFocus,onManual}){
++export function mountResearchNotes(root,overlay,{cy,getFocus,getVisible,items,label,onFocus,onManual,onCard}){
+  let state=emptyNotes(),editing=null,drag=null,closed=false;
+  const panel=document.createElement('details');panel.className='rw-panel rw-notes-panel';panel.innerHTML=`<summary>Mis notas personales <span data-note-count></span></summary><p class="hint">Notas de tu autoría, no conocimiento editorial. Arrastrá la cabecera o usá las flechas del teclado. Una nota puede referirse a un nodo, a una arista o al grafo. No se envían al LLM; se conservan al guardar o exportar la investigación.</p><div class="rw-tools"><label><input type="checkbox" data-note-show checked> Mostrar notas en el grafo</label><button type="button" data-note-new>Nueva nota</button></div><form data-note-form hidden><label>Tipo<select data-note-kind>${Object.entries(NOTE_KINDS).map(([id,t])=>`<option value="${id}">${t}</option>`).join('')}</select></label><label>Asociación<select data-note-target></select></label><label>Mis palabras<textarea data-note-text rows="4" maxlength="${NOTE_TEXT_LIMIT}" required></textarea></label><div class="rw-tools"><button type="submit">Guardar nota</button><button type="button" data-note-cancel>Cancelar</button></div></form><p role="status" data-note-status></p><div data-note-list></div>`;root.append(panel);
+  const $=s=>panel.querySelector(s),form=$('[data-note-form]'),list=$('[data-note-list]'),show=$('[data-note-show]'),target=$('[data-note-target]');
+@@ -15,7 +15,7 @@ export function mountResearchNotes(root,overlay,{cy,getFocus,getVisible,items,la
+  function begin(n=null){editing=n?.id??null;const f=getFocus(),v=getVisible(),validFocus=f&&(v.nodes.has(f)||v.edges.has(f));const choices=new Map([['','Grafo entero']]);if(n?.target)choices.set(n.target,describe(n));if(validFocus)choices.set(f,label(f));target.replaceChildren(...[...choices].map(([id,t])=>new Option(t,id)));target.value=n?n.target??'':validFocus?f:'';$('[data-note-kind]').value=n?.kind??'comprension';$('[data-note-text]').value=n?.text??'';form.hidden=false;panel.open=true;$('[data-note-text]').focus();}
+  function center(n){const z=cy.zoom();cy.pan({x:Math.max(10,(cy.width()-200)/2)-n.x*z,y:Math.max(10,(cy.height()-120)/2)-n.y*z});}
+  function render(){if(closed)return;show.checked=state.visible;overlay.hidden=!state.visible;$('[data-note-count]').textContent=`· ${state.notes.length}/${NOTE_LIMIT}`;$('[data-note-new]').disabled=state.notes.length>=NOTE_LIMIT;list.replaceChildren();for(const c of cards.values())c.box.remove();cards.clear();svg.replaceChildren();drag=null;
+-  for(const n of state.notes){const row=document.createElement('div');row.className='rw-note-row';const text=document.createElement('p');text.textContent=NOTE_KINDS[n.kind]+' · '+describe(n)+'\n'+n.text;const locate=btn('Ver en grafo',()=>{state={...state,visible:true};render();center(n);});const edit=btn('Editar',()=>begin(n));const del=btn('Quitar',()=>{if(!window.confirm('¿Quitar esta nota de la selección actual? Las variantes guardadas no cambian.'))return;state=removeNote(state,n.id);if(editing===n.id){editing=null;form.hidden=true;}render();say('Nota quitada.');});row.append(text,locate,edit,del);if(onManual)row.append(btn('Agregar al manual',()=>onManual(n)));if(n.target&&targetVisible(n,getVisible()))row.append(btn('Inspeccionar referencia',()=>onFocus(n.target)));list.append(row);
++  for(const n of state.notes){const row=document.createElement('div');row.className='rw-note-row';const text=document.createElement('p');text.textContent=NOTE_KINDS[n.kind]+' · '+describe(n)+'\n'+n.text;const locate=btn('Ver en grafo',()=>{state={...state,visible:true};render();center(n);});const edit=btn('Editar',()=>begin(n));const del=btn('Quitar',()=>{if(!window.confirm('¿Quitar esta nota de la selección actual? Las variantes guardadas no cambian.'))return;state=removeNote(state,n.id);if(editing===n.id){editing=null;form.hidden=true;}render();say('Nota quitada.');});row.append(text,locate,edit,del);if(onManual)row.append(btn('Agregar al manual',()=>onManual(n)));if(onCard)row.append(btn('Convertir en ficha personal',()=>onCard(n)));if(n.target&&targetVisible(n,getVisible()))row.append(btn('Inspeccionar referencia',()=>onFocus(n.target)));list.append(row);
+    const box=document.createElement('article');box.className='rw-sticky';const handle=btn(NOTE_KINDS[n.kind],()=>{});handle.className='rw-note-handle';handle.title='Arrastrá o usá las flechas del teclado para mover la nota';handle.setAttribute('aria-label',NOTE_KINDS[n.kind]+' · mover nota con flechas');const caption=document.createElement('small');caption.textContent=describe(n);const body=document.createElement('p');body.textContent=n.text;const editCard=btn('Editar',()=>begin(state.notes.find(v=>v.id===n.id)));box.append(handle,caption,body,editCard);overlay.append(box);
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');svg.append(line);cards.set(n.id,{box,line});
+    handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();const current=state.notes.find(v=>v.id===n.id);drag={id:n.id,pointer:e.pointerId,startX:e.clientX,startY:e.clientY,x:current.x,y:current.y,zoom:cy.zoom()};handle.setPointerCapture(e.pointerId);});handle.addEventListener('pointermove',e=>{if(drag?.id!==n.id||drag.pointer!==e.pointerId)return;move(n.id,drag.x+(e.clientX-drag.startX)/drag.zoom,drag.y+(e.clientY-drag.startY)/drag.zoom);});const end=e=>{if(drag?.pointer===e.pointerId)drag=null;};handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);handle.addEventListener('lostpointercapture',end);handle.addEventListener('keydown',e=>{const delta={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(!delta)return;e.preventDefault();const current=state.notes.find(v=>v.id===n.id);move(n.id,current.x+delta[0]/cy.zoom(),current.y+delta[1]/cy.zoom());});
+diff --git a/public/js/lab/researchPersonalCards.js b/public/js/lab/researchPersonalCards.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5aba2d3660a377035ff81717db62fc568992267
+--- /dev/null
++++ b/public/js/lab/researchPersonalCards.js
+@@ -0,0 +1,30 @@
++// N1-U.22.5e.2 — Private, portable user-authored cards. No canonical edges.
++export const CARD_SCHEMA='agora.personal-card-library.v1', PLACEMENT_SCHEMA='agora.personal-card-layer.v1';
++export const CARD_KEY=CARD_SCHEMA, LIBRARY_LIMIT=60, PLACEMENT_LIMIT=16, CARD_BYTES=512*1024;
++const need=(ok,msg)=>{if(!ok)throw Error(msg);};
++const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
++const str=(x,max,empty=false)=>typeof x==='string'&&x.length<=max&&(empty||!!x.trim());
++const id=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
++const coord=x=>Number.isFinite(x)&&Math.abs(x)<=1e7;
++const bytes=x=>new TextEncoder().encode(JSON.stringify(x)).length;
++export const newCardId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
++export function validateCard(c){
++ need(obj(c)&&id(c.id)&&Number.isSafeInteger(c.version)&&c.version>=1&&c.version<=1e6&&str(c.title,120)&&str(c.body,4000)&&str(c.reference,1000,true),'Ficha personal inválida.');
++ const out={id:c.id,version:c.version,title:c.title,body:c.body,reference:c.reference,origin:null};
++ if(c.origin!=null){const o=c.origin;need(obj(o)&&typeof o.noteId==='string'&&/^[a-zA-Z0-9_-]{8,64}$/.test(o.noteId)&&str(o.text,600)&&str(o.reference,1000,true),'Origen de nota inválido.');out.origin={noteId:o.noteId,text:o.text,reference:o.reference};for(const k of ['revision','textHash','catalogRevision']){need(str(o[k],128),'Revisión de origen inválida.');out.origin[k]=o[k];}}
++ return out;
++}
++export const emptyLibrary=()=>({schema:CARD_SCHEMA,cards:[]});
++export function validateLibrary(raw){need(obj(raw)&&raw.schema===CARD_SCHEMA&&Array.isArray(raw.cards)&&raw.cards.length<=LIBRARY_LIMIT,'Biblioteca personal inválida.');const cards=raw.cards.map(validateCard);need(new Set(cards.map(c=>c.id)).size===cards.length&&bytes(cards)<=CARD_BYTES,'Biblioteca repetida o demasiado grande.');return {schema:CARD_SCHEMA,cards};}
++export function readLibrary(storage){const s=storage.getItem(CARD_KEY);if(s===null)return emptyLibrary();need(s.length<=CARD_BYTES*2,'Biblioteca demasiado grande.');return validateLibrary(JSON.parse(s));}
++export function writeLibrary(storage,raw){const v=validateLibrary(raw);storage.setItem(CARD_KEY,JSON.stringify(v));return v;}
++export function saveCard(library,draft){const l=validateLibrary(library),old=l.cards.find(c=>c.id===draft.id);const c=validateCard({...draft,version:old?old.version+1:1,origin:old?old.origin:draft.origin??null});return validateLibrary({schema:CARD_SCHEMA,cards:old?l.cards.map(x=>x.id===c.id?c:x):[...l.cards,c]});}
++export function draftFromNote(note,identity,reference,id){return validateCard({id,version:1,title:'Mi ficha personal',body:note.text,reference,origin:{noteId:note.id,text:note.text,reference,...identity}});}
++export function recoverCard(library,card){const l=validateLibrary(library),c=validateCard(card);need(!l.cards.some(x=>x.id===c.id),'La ficha ya existe en la biblioteca; no se sobrescribe.');return validateLibrary({...l,cards:[...l.cards,c]});}
++export const emptyCardLayer=()=>({schema:PLACEMENT_SCHEMA,visible:true,placements:[]});
++export function validateCardLayer(raw){if(raw===undefined)return emptyCardLayer();need(obj(raw)&&raw.schema===PLACEMENT_SCHEMA&&typeof raw.visible==='boolean'&&Array.isArray(raw.placements)&&raw.placements.length<=PLACEMENT_LIMIT,'Capa de fichas inválida.');const placements=raw.placements.map(p=>{need(obj(p)&&coord(p.x)&&coord(p.y)&&(p.target===null||str(p.target,1000)),'Posición o asociación de ficha inválida.');return {card:validateCard(p.card),x:p.x,y:p.y,target:p.target};});need(new Set(placements.map(p=>p.card.id)).size===placements.length&&bytes(placements)<=CARD_BYTES,'Fichas repetidas o demasiado grandes.');return {schema:PLACEMENT_SCHEMA,visible:raw.visible,placements};}
++export function placeCard(layer,card,{x,y,target=null}){const l=validateCardLayer(layer),c=validateCard(card),old=l.placements.find(p=>p.card.id===c.id);return validateCardLayer({...l,visible:true,placements:old?l.placements.map(p=>p===old?{...p,card:c}:p):[...l.placements,{card:c,x,y,target}]});}
++export function moveCard(layer,id,x,y){return validateCardLayer({...layer,placements:layer.placements.map(p=>p.card.id===id?{...p,x,y}:p)});}
++export function attachCard(layer,id,target){return validateCardLayer({...layer,placements:layer.placements.map(p=>p.card.id===id?{...p,target}:p)});}
++export function removeCardPlacement(layer,id){return validateCardLayer({...layer,placements:layer.placements.filter(p=>p.card.id!==id)});}
++export function cardMaterial(raw){const c=validateCard(raw);return {kind:'personal',title:c.title,body:c.body,source:{id:`ficha-personal:${c.id}:v${c.version}`,origin:'Usuario · ficha personal',state:'Elaboración personal no validada',reference:[c.reference,c.origin?'Nota de origen: '+c.origin.noteId:''].filter(Boolean).join(' · '),...(c.origin?{revision:c.origin.revision,textHash:c.origin.textHash,catalogRevision:c.origin.catalogRevision}:{})}};}
+diff --git a/public/js/lab/researchPersonalCardsView.js b/public/js/lab/researchPersonalCardsView.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c71d6b5e06ef56e54100391dc9bfd7a63c26250b
+--- /dev/null
++++ b/public/js/lab/researchPersonalCardsView.js
+@@ -0,0 +1,35 @@
++import {emptyLibrary,readLibrary,writeLibrary,saveCard,draftFromNote,newCardId,validateLibrary,emptyCardLayer,validateCardLayer,placeCard,moveCard,attachCard,recoverCard,removeCardPlacement,cardMaterial,CARD_BYTES,LIBRARY_LIMIT,PLACEMENT_LIMIT} from './researchPersonalCards.js';
++import {downloadJSON} from './session.js';
++// Overlay independiente: no se incorpora a Cytoscape ni a los paquetes del LLM.
++export function mountPersonalCards(root,stage,{cy,getNotes,getFocus,getVisible,label,identity,onManual,storage=()=>sessionStorage}){
++ let library=emptyLibrary(),state=emptyCardLayer(),draft=null,closed=false,available=true;
++ const panel=document.createElement('details');panel.className='rw-panel rw-notes-panel';panel.innerHTML=`<summary>Mis fichas personales <span data-count></span></summary><p class="hint">Elaboraciones propias reutilizables. Cada grafo conserva una copia independiente; no son fichas editoriales ni se envían al LLM. Guardá el grafo para conservar sus fichas situadas.</p><div class="rw-tools"><button type="button" data-new>Nueva ficha</button><button type="button" data-notes>Convertir una nota en ficha</button><label><input type="checkbox" data-show checked> Mostrar fichas en el grafo</label><button type="button" data-export>Exportar biblioteca</button><label>Importar biblioteca <input type="file" data-card-import accept=".json,application/json"></label></div><div data-picker hidden><select data-note></select><button type="button" data-convert>Elaborar nota</button></div><form hidden><label>Título<input data-title maxlength="120" required></label><label>Elaboración personal<textarea data-body rows="6" maxlength="4000" required></textarea></label><label>Referencias / contexto<input data-ref maxlength="1000"></label><div class="rw-tools"><button type="submit">Guardar ficha en biblioteca</button><button type="button" data-cancel>Cancelar</button></div></form><p role="status" data-status></p><h3>Biblioteca</h3><div data-library></div><h3>Fichas en esta selección</h3><div data-placements></div>`;
++ root.append(panel);const $=s=>panel.querySelector(s),form=$('form'),say=s=>{$('[data-status]').textContent=s;};
++ const overlay=document.createElement('div');overlay.className='rw-note-overlay';stage.append(overlay);const boxes=new Map(),links=new Map();const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('rw-note-links');svg.setAttribute('aria-hidden','true');overlay.append(svg);
++ const btn=(t,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{try{fn();}catch(e){say(e.message);}};return b;};
++ const targetVisible=t=>t!==null&&(getVisible().nodes.has(t)||getVisible().edges.has(t));
++ const describe=t=>t===null?'Grafo entero':(label(t)||t)+(targetVisible(t)?'':' · referencia no visible');
++ const focusTarget=()=>{const t=getFocus();return targetVisible(t)?t:null;};
++ const update=()=>{if(closed||!state.visible)return;for(const p of state.placements){const box=boxes.get(p.card.id);if(!box)continue;const z=cy.zoom(),pan=cy.pan();box.style.left=p.x*z+pan.x+'px';box.style.top=p.y*z+pan.y+'px';const line=links.get(p.card.id),e=targetVisible(p.target)?cy.getElementById(p.target):null;const a=e?.length?(e.isNode()?e.renderedPosition():e.renderedMidpoint?.()):null;if(line){if(a&&Number.isFinite(a.x)&&Number.isFinite(a.y)){line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',p.x*z+pan.x);line.setAttribute('y2',p.y*z+pan.y+15);line.removeAttribute('display');}else line.setAttribute('display','none');}}};
++ function begin(c){draft=c;form.hidden=false;$('[data-title]').value=c.title;$('[data-body]').value=c.body;$('[data-ref]').value=c.reference;panel.open=true;$('[data-title]').focus();}
++ function fromNote(n){begin(draftFromNote(n,identity,describe(n.target),newCardId()));panel.scrollIntoView({block:'nearest'});}
++ function persist(next){if(!available)throw Error('Biblioteca no disponible; exportá o importá una copia válida.');library=writeLibrary(storage(),next);}
++ function insert(c){const old=state.placements.find(p=>p.card.id===c.id);if(old&&JSON.stringify(old.card)===JSON.stringify(c))throw Error('Esta versión ya está incorporada.');if(old&&!window.confirm('¿Sustituir la copia de este grafo por la versión seleccionada?'))return;const z=cy.zoom(),pan=cy.pan(),t=focusTarget(),e=t?cy.getElementById(t):null;const a=e?.length?(e.isNode()?e.renderedPosition():e.renderedMidpoint?.()):null;state=placeCard(state,c,{x:((a?.x??cy.width()/2)+25-pan.x)/z,y:((a?.y??cy.height()/2)+25-pan.y)/z,target:t});render();say('Ficha incorporada como copia personal.');}
++ function material(c){onManual?.(cardMaterial(c));}
++ function render(){if(closed)return;$('[data-count]').textContent=`· ${library.cards.length}/${LIBRARY_LIMIT} · ${state.placements.length}/${PLACEMENT_LIMIT} en grafo`;$('[data-show]').checked=state.visible;overlay.hidden=!state.visible;overlay.replaceChildren(svg);svg.replaceChildren();boxes.clear();links.clear();$('[data-library]').replaceChildren();$('[data-placements]').replaceChildren();
++  for(const c of library.cards){const row=document.createElement('div');row.className='rw-note-row';const p=document.createElement('p');p.textContent=c.title+' · v'+c.version+'\n'+c.body;row.append(p,btn('Incorporar al grafo',()=>insert(c)),btn('Editar biblioteca',()=>begin(c)),btn('Agregar al manual',()=>material(c)),btn('Quitar de biblioteca',()=>{if(window.confirm('¿Quitar de la biblioteca? Las copias de los grafos y manuales se conservan.')){persist({...library,cards:library.cards.filter(x=>x.id!==c.id)});render();}}));$('[data-library]').append(row);}
++  for(const p of state.placements){const c=p.card,row=document.createElement('div');row.className='rw-note-row';const text=document.createElement('p');text.textContent=c.title+' · v'+c.version+' · '+describe(p.target);row.append(text,btn('Localizar',()=>{state={...state,visible:true};render();const z=cy.zoom();cy.pan({x:Math.max(10,(cy.width()-220)/2)-p.x*z,y:Math.max(10,(cy.height()-150)/2)-p.y*z});}),btn('Agregar al manual',()=>material(c)),btn('Asociar a la selección actual',()=>{state=attachCard(state,c.id,focusTarget());render();}),btn('Quitar del grafo',()=>{state=removeCardPlacement(state,c.id);render();}));if(!library.cards.some(x=>x.id===c.id))row.append(btn('Recuperar en biblioteca',()=>{persist(recoverCard(library,c));render();say('Copia recuperada en biblioteca.');}));$('[data-placements]').append(row);
++   const box=document.createElement('article');box.className='rw-sticky';box.style.background='#eee5fa';box.style.borderColor='#8262ab';box.style.color='#38234e';box.style.width='220px';const handle=btn('Ficha · '+c.title,()=>{});handle.className='rw-note-handle';handle.style.background='#d8c5ed';handle.style.color='#38234e';handle.style.borderColor='#8262ab';handle.title='Arrastrá o usá las flechas';const body=document.createElement('p');body.textContent=c.body;const caption=document.createElement('small');caption.textContent='Personal · v'+c.version+' · '+describe(p.target);box.append(handle,caption,body,btn('Agregar al manual',()=>material(c)));overlay.append(box);boxes.set(c.id,box);const line=document.createElementNS('http://www.w3.org/2000/svg','line');line.style.stroke='#8262ab';svg.append(line);links.set(c.id,line);let drag=null;
++   const move=(x,y)=>{try{state=moveCard(state,c.id,x,y);update();}catch(e){say(e.message);}};
++   handle.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();const q=state.placements.find(x=>x.card.id===c.id);drag={id:e.pointerId,x:q.x,y:q.y,sx:e.clientX,sy:e.clientY,z:cy.zoom()};handle.setPointerCapture(e.pointerId);};handle.onpointermove=e=>{if(drag?.id===e.pointerId)move(drag.x+(e.clientX-drag.sx)/drag.z,drag.y+(e.clientY-drag.sy)/drag.z);};handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=()=>{drag=null;};handle.onkeydown=e=>{const d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(d){e.preventDefault();const q=state.placements.find(x=>x.card.id===c.id);move(q.x+d[0]/cy.zoom(),q.y+d[1]/cy.zoom());}};
++  }update();
++ }
++ $('[data-new]').onclick=()=>{try{begin({id:newCardId(),version:1,title:'',body:'',reference:describe(focusTarget()),origin:null});}catch(e){say(e.message);}};
++ $('[data-notes]').onclick=()=>{const notes=getNotes();$('[data-note]').replaceChildren(...notes.map(n=>new Option(n.text.slice(0,100),n.id)));$('[data-picker]').hidden=!notes.length;if(!notes.length)say('No hay notas en el grafo actual.');};
++ $('[data-convert]').onclick=()=>{try{const n=getNotes().find(n=>n.id===$('[data-note]').value);if(!n)throw Error('La nota ya no está disponible.');fromNote(n);$('[data-picker]').hidden=true;}catch(e){say(e.message);}};
++ form.onsubmit=e=>{e.preventDefault();try{persist(saveCard(library,{...draft,title:$('[data-title]').value.trim(),body:$('[data-body]').value.trim(),reference:$('[data-ref]').value.trim()}));draft=null;form.hidden=true;render();say('Ficha guardada en biblioteca. Las copias anteriores no cambian.');}catch(e){say(e.message);}};
++ $('[data-cancel]').onclick=()=>{draft=null;form.hidden=true;};$('[data-show]').onchange=e=>{state={...state,visible:e.target.checked};render();};$('[data-export]').onclick=()=>downloadJSON(library,'agora-fichas-personales.json');
++ $('[data-card-import]').onchange=async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{if(f.size>CARD_BYTES*2)throw Error('Archivo demasiado grande.');const next=validateLibrary(JSON.parse(await f.text()));if(closed||!window.confirm('¿Sustituir la biblioteca local? Las fichas incorporadas a grafos no cambian.'))return;library=writeLibrary(storage(),next);available=true;render();say('Biblioteca recuperada.');}catch(e){if(!closed)say(e.message);}};
++ try{library=readLibrary(storage());}catch(e){available=false;say('Biblioteca no disponible: '+e.message);}
++ cy.on('pan zoom resize position',update);render();return {refresh:render,fromNote(n){try{fromNote(n);}catch(e){say(e.message);}},getState:()=>validateCardLayer(state),restoreState(raw){state=validateCardLayer(raw);draft=null;form.hidden=true;render();},destroy(){closed=true;cy.off('pan zoom resize position',update);panel.remove();overlay.remove();}};
++}
+diff --git a/public/js/lab/researchWorkspaceCollection.js b/public/js/lab/researchWorkspaceCollection.js
+index f2d7d46b0b113947df15d071900222832459a7b4..aef3da2187cb7922f98a3a52f558da0c0518b336 100644
+--- a/public/js/lab/researchWorkspaceCollection.js
++++ b/public/js/lab/researchWorkspaceCollection.js
+@@ -1,4 +1,5 @@
+ import {validateNotes} from './researchNotes.js';
++import {validateCardLayer} from './researchPersonalCards.js';
+ // R.2.1.2 · Instantáneas locales. Resolver las identidades en el catálogo activo.
+ import {WORKSPACE_VERSION,workspaceSelection,workspaceVisible} from './researchWorkspace.js';
+ import {findWorkspacePath} from './researchWorkspacePaths.js';
+@@ -31,7 +32,7 @@ export function restoreWorkspace(raw,{model,items,layer,pilot,expand}){
+  const viewport=raw.viewport;need(viewport===null||object(viewport)&&Number.isFinite(viewport.zoom)&&viewport.zoom>=.12&&viewport.zoom<=2.8&&coord(viewport.pan?.x)&&coord(viewport.pan?.y),'Zoom o desplazamiento no válido.');
+  const paths=raw.connections??[];need(Array.isArray(paths)&&paths.length<=100,'Demasiados caminos guardados.');
+  const connections=[];for(const path of paths){need(object(path)&&path.status==='found'&&ids(path.nodeIds,9)&&ids(path.edgeIds,8)&&path.nodeIds.every(id=>selected.has(id))&&path.edgeIds.every(id=>base.edges.has(id))&&typeof path.sense==='string'&&typeof path.structural==='boolean','Camino guardado inválido.');const verified=findWorkspacePath(model,{start:path.start,target:path.target,end:path.end,sense:path.sense,structural:path.structural});need(verified.status==='found'&&JSON.stringify(verified.nodeIds)===JSON.stringify(path.nodeIds)&&JSON.stringify(verified.edgeIds)===JSON.stringify(path.edgeIds),'El camino guardado no coincide con el catálogo.');connections.push(verified);}
+- return {selected,opened,positions,mode:raw.mode,pilotEnabled,documentary,legends,focus:raw.focus,viewport,connections,annotations:validateNotes(raw.annotations,items)};
++ return {selected,opened,positions,mode:raw.mode,pilotEnabled,documentary,legends,focus:raw.focus,viewport,connections,annotations:validateNotes(raw.annotations,items),personalCards:validateCardLayer(raw.personalCards)};
+ }
+ export function readCollection(storage){
+  const raw=storage.getItem(COLLECTION_KEY);if(raw===null)return [];
+diff --git a/public/js/views/labResearchWorkspaceView.js b/public/js/views/labResearchWorkspaceView.js
+index a7d5ffe5c5b9124e1263b2d207a322003de43127..69994b2f44dafbb0e8525b231cf526b4ab41c4de 100644
+--- a/public/js/views/labResearchWorkspaceView.js
++++ b/public/js/views/labResearchWorkspaceView.js
+@@ -23,6 +23,7 @@ import {mountResearchNotes} from '../lab/researchNotesView.js';
+ import {mountPersonalManual} from '../lab/personalManualView.js';
+ import {collectManualMaterials} from '../lab/personalManualSources.js';
+ import {answerMaterial,noteMaterial} from '../lab/personalManual.js';
++import {mountPersonalCards} from '../lab/researchPersonalCardsView.js';
+ const kindLabel={nucleo:'Núcleo',concepto:'Concepto',ficha:'FAQ','faq-parte':'Apoyo breve'};
+ const button=(attr,id,label)=>`<button type="button" ${attr}="${esc(id)}">${esc(label)}</button>`;
+ function styles(p){return [
+@@ -48,7 +49,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+  const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
+  const abort=new AbortController(),doubleTap=createGraphDoubleTap(),positions=new Map(),opened=new Set();
+  let disposed=false,model,check,layer,items,cy,selected=new Set(),focus=null,visible,themeObserver;
+- let pilot=null,pilotEnabled=false,mode='neutral',documentary=true,explanation=null,dialogue=null,archive=null,noteView=null,manual=null;
++ let pilot=null,pilotEnabled=false,mode='neutral',documentary=true,explanation=null,dialogue=null,archive=null,noteView=null,manual=null,cardsView=null;
+  let records=[],parentVariant=null,collectionAvailable=true,importEpoch=0;
+  const panels={left:true,right:true};
+  let landmarks=[],landmarkRoles=new Map(),candidate=null,acceptedPaths=[];
+@@ -115,7 +116,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+   });
+   if(!visible.nodes.has(focus)&&!visible.edges.has(focus))focus=[...selected][0]||null;
+   $('[data-count]').textContent=`${selected.size}/${MAX_WORKSPACE_NODES} nodos principales · ${visible.nodes.size} visibles · ${visible.edges.size} conexiones`;
+-  search();inspect();renderOrientation();noteView?.refresh();
++  search();inspect();renderOrientation();noteView?.refresh();cardsView?.refresh();
+  }
+  function renderPaths(){
+   const panel=$('[data-path-panel]');if(!panel||!model)return;
+@@ -154,7 +155,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+  function offerManual(build){try{manual?.offer(build());}catch(e){say(e.message);}}
+  function capture(){
+   remember();const base=workspaceSnapshot(model,selected,model.identity,{opened,positions,focus,viewport:{zoom:cy.zoom(),pan:cy.pan()}});
+-  return {...base,annotations:noteView?.getState(),mode,focus:visible.nodes.has(focus)||visible.edges.has(focus)?focus:null,positions:[...visible.nodes].flatMap(id=>{const p=positions.get(id);return p?[{id,x:p.x,y:p.y}]:[];}),presentation:{pilot:pilotEnabled?'r2.1-ergon':null,documentary,legends:$('[data-legends]').checked,visibleEdgeIds:[...visible.edges],projectedEdge:visible.edges.has(pilot?.id)?pilot:null},connections:retainedWorkspacePaths(model,selected,acceptedPaths)};
++  return {...base,annotations:noteView?.getState(),personalCards:cardsView?.getState(),mode,focus:visible.nodes.has(focus)||visible.edges.has(focus)?focus:null,positions:[...visible.nodes].flatMap(id=>{const p=positions.get(id);return p?[{id,x:p.x,y:p.y}]:[];}),presentation:{pilot:pilotEnabled?'r2.1-ergon':null,documentary,legends:$('[data-legends]').checked,visibleEdgeIds:[...visible.edges],projectedEdge:visible.edges.has(pilot?.id)?pilot:null},connections:retainedWorkspacePaths(model,selected,acceptedPaths)};
+  }
+  const collectionStatus=s=>{$('[data-collection-status]').textContent=s;};
+  function renderCollection(){
+@@ -167,7 +168,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+   cy.elements().remove();positions.clear();for(const [id,p] of v.positions)positions.set(id,p);
+   selected=v.selected;opened.clear();for(const id of v.opened)opened.add(id);acceptedPaths=v.connections;mode=v.mode;focus=v.focus;pilotEnabled=v.pilotEnabled;documentary=v.documentary;
+   $('[data-mode]').value=mode;$('[data-documentary]').checked=documentary;$('[data-legends]').checked=v.legends;parentVariant=origin;sync();
+-  noteView?.restoreState(v.annotations);
++  noteView?.restoreState(v.annotations);cardsView?.restoreState(v.personalCards);
+   if(v.viewport){cy.zoom(v.viewport.zoom);cy.pan(v.viewport.pan);}else if(cy.nodes().length)cy.fit(undefined,32);
+   renderCollection();say('Grafo recuperado y editable; identidades verificadas contra la revisión activa.');
+  }
+@@ -215,8 +216,9 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
+   cy.on('drag','node',()=>doubleTap.reset());cy.on('pan zoom',()=>doubleTap.reset());
+   const refresh=()=>{if(!disposed&&cy)cy.style(styles(graphThemePalette(getComputedStyle(canvas).backgroundColor))).update();};themeObserver=new MutationObserver(refresh);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme','style']});
+   // Colocación del hilo inicial; no modificar zoom en operaciones posteriores.
+-  model.seed.forEach((id,i)=>positions.set(id,{x:(i%3)*260,y:Math.floor(i/3)*180}));sync();cy.fit(undefined,32);noteView=mountResearchNotes($('[data-notes-panel]'),$('[data-note-overlay]'),{cy,getFocus:()=>focus,getVisible:()=>visible,items,label,onManual:n=>offerManual(()=>noteMaterial(n,model.identity,n.target===null?'Grafo entero':label(n.target))),onFocus(id){if(visible.nodes.has(id)||visible.edges.has(id)){focus=id;inspect();}}});try{records=readCollection(sessionStorage);}catch(e){collectionAvailable=false;collectionStatus('Colección no disponible: '+e.message+' · La importación y exportación JSON siguen disponibles.');}renderCollection();archive=mountResearchArchive($('[data-explanation]'),{capture,loadGraph:loadSnapshot,dialogue,explanation,verifyGraph(raw){const v=restoreWorkspace(raw,{model,items,layer,pilot,expand:visibleCompactFaqs});const projected=projectArticulation(visibleCompactFaqs(workspaceVisible(model,v.selected),layer,v.opened),items,pilot,{enabled:v.pilotEnabled,documentary:v.documentary});return {visible:projected,signature:graphSignature(projected,v.mode,v.pilotEnabled)};}});
++  model.seed.forEach((id,i)=>positions.set(id,{x:(i%3)*260,y:Math.floor(i/3)*180}));sync();cy.fit(undefined,32);noteView=mountResearchNotes($('[data-notes-panel]'),$('[data-note-overlay]'),{cy,getFocus:()=>focus,getVisible:()=>visible,items,label,onCard:n=>cardsView?.fromNote(n),onManual:n=>offerManual(()=>noteMaterial(n,model.identity,n.target===null?'Grafo entero':label(n.target))),onFocus(id){if(visible.nodes.has(id)||visible.edges.has(id)){focus=id;inspect();}}});try{records=readCollection(sessionStorage);}catch(e){collectionAvailable=false;collectionStatus('Colección no disponible: '+e.message+' · La importación y exportación JSON siguen disponibles.');}renderCollection();archive=mountResearchArchive($('[data-explanation]'),{capture,loadGraph:loadSnapshot,dialogue,explanation,verifyGraph(raw){const v=restoreWorkspace(raw,{model,items,layer,pilot,expand:visibleCompactFaqs});const projected=projectArticulation(visibleCompactFaqs(workspaceVisible(model,v.selected),layer,v.opened),items,pilot,{enabled:v.pilotEnabled,documentary:v.documentary});return {visible:projected,signature:graphSignature(projected,v.mode,v.pilotEnabled)};}});
+   manual=mountPersonalManual($('[data-manual]'),{getMaterials(){const n=items.get(focus);return collectManualMaterials({args:{visible,items,identity:model.identity,mode,check,pilot,pilotEnabled},snapshot:capture(),focus,readings:n?.kind==='nucleo'?thematicReadings(check,n.focus):[],notes:noteView.getState().notes,explanation:explanation.getState(),dialogue:dialogue.getState(),label});}});say('Grafo listo. '+(model.sheetWarning?'FAQ no disponibles; ver detalle al pie.':'Elegí un nodo para investigar.'));
+- }).catch(e=>{if(!disposed){manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;themeObserver?.disconnect();$('[data-work]').hidden=true;say('No se pudo abrir el espacio: '+e.message);}});
+- return {el,destroy(){disposed=true;abort.abort();themeObserver?.disconnect();explanation?.destroy();dialogue?.destroy();archive?.destroy();manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;el.removeEventListener('click',click);el.removeEventListener('input',filter);el.removeEventListener('change',filter);}};
++  cardsView=mountPersonalCards($('[data-notes-panel]'),$('[data-note-overlay]').parentElement,{cy,getNotes:()=>noteView.getState().notes,getFocus:()=>focus,getVisible:()=>visible,label,identity:model.identity,onManual:m=>offerManual(()=>m)});
++ }).catch(e=>{if(!disposed){cardsView?.destroy();manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;themeObserver?.disconnect();$('[data-work]').hidden=true;say('No se pudo abrir el espacio: '+e.message);}});
++ return {el,destroy(){disposed=true;abort.abort();themeObserver?.disconnect();explanation?.destroy();dialogue?.destroy();archive?.destroy();cardsView?.destroy();manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;el.removeEventListener('click',click);el.removeEventListener('input',filter);el.removeEventListener('change',filter);}};
+ }
+diff --git a/public/scripts/check-n1u22.5e.2.mjs b/public/scripts/check-n1u22.5e.2.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5600cf06c9168ddaca2f79197d356f117047536b
+--- /dev/null
++++ b/public/scripts/check-n1u22.5e.2.mjs
+@@ -0,0 +1,35 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {emptyLibrary,validateLibrary,readLibrary,writeLibrary,saveCard,draftFromNote,recoverCard,emptyCardLayer,validateCardLayer,placeCard,moveCard,attachCard,removeCardPlacement,cardMaterial,CARD_KEY,LIBRARY_LIMIT,PLACEMENT_LIMIT} from '../js/lab/researchPersonalCards.js';
++import {workspaceSnapshot} from '../js/lab/researchWorkspace.js';
++import {restoreWorkspace,appendVariant,readCollection,writeCollection} from '../js/lab/researchWorkspaceCollection.js';
++import {graphSignature,explanationPacket} from '../js/lab/researchArticulation.js';
++import {prepareDialogue,finishDialogue,dialogueExport} from '../js/lab/researchGraphDialogue.js';
++import {makeInvestigation,forkInvestigation} from '../js/lab/researchArchive.js';
++import {validateMaterial,emptyManual,editManual} from '../js/lab/personalManual.js';
++import {collectManualMaterials} from '../js/lab/personalManualSources.js';
++import {manualPrintHTML} from '../js/lab/personalManualPrint.js';
++const id=i=>i.toString(16).padStart(32,'0'),a='nucleo:n02',b='nucleo:n04',e='transicion:n02:n04',identity={revision:'r',textHash:'h',catalogRevision:'c'};
++const note={id:'note0001',kind:'comprension',text:'Mi texto privado: ἀρετή <script>',target:a,x:2,y:3};
++const draft=draftFromNote(note,identity,'Función propia',id(1));
++const library=()=>saveCard(emptyLibrary(),{...draft,title:'Érgon'});
++const card=()=>library().cards[0];
++const place=()=>placeCard(emptyCardLayer(),card(),{x:10,y:-3,target:a});
++const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
++const nodes=new Map([[a,{id:a,kind:'nucleo',label:'Función',formulation:'Actividad',evidence:[]}],[b,{id:b,kind:'nucleo',label:'Bien humano',formulation:'Virtud completa en una vida entera',evidence:[]}]]),edges=new Map([[e,{id:e,kind:'transicion',source:a,target:b,label:'fundamenta'}]]),items=new Map([...nodes,...edges]),model={identity,nodes,edges};
++const opts={model,items,layer:{branches:new Map()},pilot:null,expand:base=>base};
++const snapshot=(personalCards,ids=[a,b])=>({...workspaceSnapshot(model,new Set(ids),identity),personalCards});
++const visible={nodes:new Set([a,b]),edges:new Set([e])},args={visible,items,identity,mode:'neutral',check:{paragraphs:new Map()},pilot:null,pilotEnabled:false};
++const verifyGraph=s=>{const v=restoreWorkspace(s,opts),visible={nodes:v.selected,edges:new Set(s.edgeIds)};return {visible,signature:graphSignature(visible,s.mode,false)};};
++test('conversión conserva texto, autoría y referencia de la nota original',()=>{assert.equal(draft.body,note.text);assert.equal(draft.origin.noteId,note.id);assert.equal(draft.origin.text,note.text);assert.equal(draft.origin.textHash,'h');assert.equal(draft.version,1);});
++test('edición produce nueva versión sin modificar copia situada',()=>{const l=library(),p=place(),v=saveCard(l,{...l.cards[0],body:'Revisada'});assert.equal(v.cards[0].version,2);assert.equal(v.cards[0].body,'Revisada');assert.equal(p.placements[0].card.body,note.text);const replaced=placeCard(p,v.cards[0],{x:99,y:99,target:b});assert.equal(replaced.placements[0].card.version,2);assert.equal(replaced.placements[0].x,10);assert.equal(replaced.placements[0].target,a);});
++test('creación independiente y recuperación de una copia exportada',()=>{const c=saveCard(emptyLibrary(),{id:id(2),title:'Nueva',body:'Mis palabras',reference:'',origin:null}).cards[0];assert.equal(c.origin,null);const v=recoverCard(emptyLibrary(),card());assert.deepEqual(v.cards[0],card());assert.throws(()=>recoverCard(v,card()));});
++test('validación de biblioteca rechaza duplicados, campos inválidos y límite',()=>{const l=library();assert.throws(()=>validateLibrary({...l,cards:[card(),card()]}));assert.throws(()=>saveCard(l,{...card(),title:''}));assert.throws(()=>saveCard(l,{...card(),body:'x'.repeat(4001)}));assert.throws(()=>validateLibrary({...l,cards:Array.from({length:LIBRARY_LIMIT+1},(_,i)=>({...card(),id:id(i)}))}));});
++test('biblioteca portátil y guardado previo intacto ante error de cuota',()=>{const s=storage(),l=library();writeLibrary(s,l);assert.deepEqual(readLibrary(s),l);const prior=s.getItem(CARD_KEY);assert.throws(()=>writeLibrary({...s,setItem(){throw Error('quota');}},saveCard(l,{...card(),body:'Otra'})),/quota/);assert.equal(s.getItem(CARD_KEY),prior);});
++test('mover, asociar, ocultar y quitar sin modificar biblioteca ni copia anterior',()=>{const p=place(),v=attachCard(moveCard(p,id(1),100,-30),id(1),b);assert.equal(v.placements[0].target,b);assert.equal(v.placements[0].x,100);assert.equal(p.placements[0].x,10);assert.equal(validateCardLayer({...v,visible:false}).visible,false);assert.equal(removeCardPlacement(v,id(1)).placements.length,0);assert.equal(library().cards.length,1);});
++test('capa rechaza coordenadas inválidas, duplicados y exceso',()=>{const p=place();assert.throws(()=>moveCard(p,id(1),Infinity,0));assert.throws(()=>validateCardLayer({...p,placements:[...p.placements,...p.placements]}));assert.throws(()=>validateCardLayer({...p,placements:Array.from({length:PLACEMENT_LIMIT+1},(_,i)=>({...p.placements[0],card:{...card(),id:id(i)}}))}));});
++test('JSON previo sin fichas y variantes con referencia fuera de selección',()=>{assert.deepEqual(restoreWorkspace(snapshot(undefined),opts).personalCards,emptyCardLayer());const s=snapshot(place(),[b]),r=appendVariant([],{id:'v1',title:'Prueba',snapshot:s});s.personalCards.placements[0].card.body='Otra';const local=storage();writeCollection(local,r);assert.deepEqual(restoreWorkspace(readCollection(local)[0].snapshot,opts).personalCards,place());});
++test('expediente y solicitud de LLM excluyen fichas; instantánea y rama histórica conservan copia',()=>{const s=snapshot(place());s.presentation={pilot:null,documentary:true,legends:true,visibleEdgeIds:[e],projectedEdge:null};const built=prepareDialogue({args,snapshot:s,turns:[],question:'¿Qué significa?',profile:'openai-luna',requestId:'request-001'});assert.doesNotMatch(JSON.stringify(explanationPacket(args)),/Mi texto privado/);assert.doesNotMatch(JSON.stringify(built.request),/Mi texto privado/);assert.deepEqual(built.snapshot.personalCards,place());const turns=finishDialogue([],built,{schema:'agora.bot-lab.v1',requestId:built.request.requestId,format:'texto',status:'valid',raw:'Respuesta',reportedModel:'modelo'});const r=makeInvestigation({id:'r1',title:'Prueba',created:'2026-12-06',graph:snapshot(emptyCardLayer()),dialogue:dialogueExport(turns)},verifyGraph);assert.deepEqual(forkInvestigation(r,0).graph.personalCards,place());assert.equal(r.graph.personalCards.placements.length,0);});
++test('manual selecciona ficha como material personal, conserva versión, no copia por arrastre de grafo',()=>{const collected=collectManualMaterials({args,snapshot:snapshot(place()),focus:null});assert.deepEqual(collected.warnings,[]);assert.deepEqual(collected.materials.map(m=>m.kind),['graph','personal']);assert.doesNotMatch(JSON.stringify(collected.materials[0]),/Mi texto privado/);const m=validateMaterial(cardMaterial(card()));assert.equal(m.source.origin,'Usuario · ficha personal');assert.match(m.source.id,/:v1$/);let manual=editManual(emptyManual(),{type:'chapter-add',id:'c1',title:'Mis fichas'});manual=editManual(manual,{type:'entry-add',chapter:'c1',id:'e1',material:m});assert.equal(manual.chapters[0].entries[0].material.body,note.text);assert.match(manualPrintHTML(manual),/Mi texto privado/);assert.doesNotMatch(manualPrintHTML(manual),/ἀρετή <script>/);});
++test('cableado de la vista: captura, restaura, convierte nota y conserva separación gráfica',()=>{const read=f=>readFileSync(new URL(f,import.meta.url),'utf8'),view=read('../js/views/labResearchWorkspaceView.js'),cards=read('../js/lab/researchPersonalCardsView.js'),notes=read('../js/lab/researchNotesView.js');assert.match(view,/personalCards:cardsView\?\.getState\(\)/);assert.match(view,/cardsView\?\.restoreState\(v\.personalCards\)/);assert.match(view,/cardsView\?\.fromNote\(n\)/);assert.match(view,/cardsView\?\.destroy\(\)/);assert.match(notes,/Convertir en ficha personal/);assert.doesNotMatch(cards,/cy\.add\(|fetch\(/);assert.match(cards,/body\.textContent=c\.body/);assert.match(cards,/data-card-import/);});

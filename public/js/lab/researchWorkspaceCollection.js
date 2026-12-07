@@ -1,4 +1,5 @@
 import {validateNotes} from './researchNotes.js';
+import {validateCardLayer} from './researchPersonalCards.js';
 // R.2.1.2 · Instantáneas locales. Resolver las identidades en el catálogo activo.
 import {WORKSPACE_VERSION,workspaceSelection,workspaceVisible} from './researchWorkspace.js';
 import {findWorkspacePath} from './researchWorkspacePaths.js';
@@ -31,7 +32,7 @@ export function restoreWorkspace(raw,{model,items,layer,pilot,expand}){
  const viewport=raw.viewport;need(viewport===null||object(viewport)&&Number.isFinite(viewport.zoom)&&viewport.zoom>=.12&&viewport.zoom<=2.8&&coord(viewport.pan?.x)&&coord(viewport.pan?.y),'Zoom o desplazamiento no válido.');
  const paths=raw.connections??[];need(Array.isArray(paths)&&paths.length<=100,'Demasiados caminos guardados.');
  const connections=[];for(const path of paths){need(object(path)&&path.status==='found'&&ids(path.nodeIds,9)&&ids(path.edgeIds,8)&&path.nodeIds.every(id=>selected.has(id))&&path.edgeIds.every(id=>base.edges.has(id))&&typeof path.sense==='string'&&typeof path.structural==='boolean','Camino guardado inválido.');const verified=findWorkspacePath(model,{start:path.start,target:path.target,end:path.end,sense:path.sense,structural:path.structural});need(verified.status==='found'&&JSON.stringify(verified.nodeIds)===JSON.stringify(path.nodeIds)&&JSON.stringify(verified.edgeIds)===JSON.stringify(path.edgeIds),'El camino guardado no coincide con el catálogo.');connections.push(verified);}
- return {selected,opened,positions,mode:raw.mode,pilotEnabled,documentary,legends,focus:raw.focus,viewport,connections,annotations:validateNotes(raw.annotations,items)};
+ return {selected,opened,positions,mode:raw.mode,pilotEnabled,documentary,legends,focus:raw.focus,viewport,connections,annotations:validateNotes(raw.annotations,items),personalCards:validateCardLayer(raw.personalCards)};
 }
 export function readCollection(storage){
  const raw=storage.getItem(COLLECTION_KEY);if(raw===null)return [];
