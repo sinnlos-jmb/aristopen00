@@ -1,0 +1,135 @@
+diff --git a/public/js/lab/educationIntegrated.js b/public/js/lab/educationIntegrated.js
+new file mode 100644
+index 0000000..dba319f
+--- /dev/null
++++ b/public/js/lab/educationIntegrated.js
+@@ -0,0 +1,37 @@
++// 22.7b.1 · Proyección editorial de solo lectura. Sin persistencia ni nuevas aristas.
++const need=(ok,msg)=>{if(!ok)throw Error(msg)};
++const norm=s=>String(s??'').normalize('NFC').trim().replace(/\s+/g,' ');
++const arr=x=>Array.isArray(x)?x:[];
++export const SUMMARY='La educación pertenece a la tarea de la ciudad porque procurar el bien humano implica cultivar las condiciones para su realización excelente, sin garantizar la felicidad de cada ciudadano.';
++// Propuestas locales de examinación, no entradas del catálogo ni respuestas únicas.
++export const EXAM=Object.freeze({
++ p1:{question:'¿Por qué la educación no sería solamente un bien de utilidad individual? ¿Qué parte de nuestra respuesta es una elaboración interpretativa?',guide:'Distinguir la finalidad arquitectónica de la política del traslado propuesto del érgon a la pólis. Los ejemplos de bienes públicos son nuestros.'},
++ p2:{question:'¿En qué sentido la buena formación permite comenzar la investigación práctica? ¿Por qué no vuelve innecesaria la búsqueda del porqué?',guide:'Distinguir el hecho suficientemente manifiesto del porqué; considerar hábitos y experiencia, sin identificar ambos con una demostración causal.'},
++ p3:{question:'¿Cómo puede alguien tener aptitud para la virtud sin realizar todavía el bien humano? ¿Qué puede aportar la educación?',guide:'Distinguir capacidad, disposición y ejercicio; aprendizaje y esmerado cultivo no garantizan la felicidad.'},
++ p4:{question:'¿Es lo mismo obedecer a la razón que concordar con ella? ¿Qué papel puede cumplir la palabra?',guide:'Distinguir resistencia, obediencia y concordancia. La exhortación no garantiza virtud ni reemplaza el ejercicio.'},
++ p5:{question:'¿Por qué el legislador debe conocer el alma? ¿Basta la obediencia a la ley para ser un buen ciudadano?',guide:'Relacionar el fin formativo de la política con el examen del alma; dejar abierta la diferencia entre obediencia y excelencia.'}
++});
++export function buildIntegratedEducation({data,catalog,lectura,check,contractIssues=[],hashError=''}){
++ need(!hashError,hashError);need(!contractIssues.length&&!check?.issues?.length&&!check?.graph?.issues?.length,'Incidencias de integridad del catálogo activo.');
++ need(check?.nodes instanceof Map&&check.concepts instanceof Map&&check.paragraphs instanceof Map&&check.transitions instanceof Map,'Falta catálogo semántico comprobado.');
++ need(lectura?.revision&&lectura.revision===catalog?.revision_catalogo&&lectura.revision===check.graph?.revision,'Revisión del catálogo incompatible.');
++ need(lectura.sha256_texto&&lectura.sha256_texto===catalog.texto?.sha256,'Huella del texto incompatible.');
++ const faqs=arr(lectura.tags?.faqs).filter(f=>norm(f.pregunta)===norm(data.pregunta));
++ need(faqs.length===1&&faqs[0].id&&arr(lectura.tags.faqs).filter(f=>f.id===faqs[0].id).length===1,'FAQ de educación ausente o ambigua.');
++ const subs=new Map();for(const u of arr(lectura.tags?.unidades))for(const s of arr(u.subunidades))subs.set(s.id,subs.has(s.id)?null:{unit:u.id,sub:s});
++ const notes=data.notas_laterales||{},usedNotes=new Set(),usedNuclei=new Set(),stepIds=new Set();
++ need(arr(data.pasos).length===5,'El piloto debe conservar sus cinco pasos.');
++ const steps=data.pasos.map(p=>{
++  need(p.id&&!stepIds.has(p.id)&&EXAM[p.id]&&p.exposicion&&p.pendiente,`Paso inválido: ${p.id}`);stepIds.add(p.id);
++  need(arr(p.subunidades).length&&p.subunidades.every(id=>subs.get(id)),`Subunidad ausente o ambigua: ${p.id}`);
++  need(arr(p.nucleos).length&&new Set(p.nucleos).size===p.nucleos.length&&p.nucleos.every(id=>check.nodes.has(id)),`Núcleo no resuelto: ${p.id}`);
++  for(const id of p.nucleos)usedNuclei.add(id);
++  for(const id of arr(p.notas_laterales)){need(notes[id]?.texto&&!usedNotes.has(id),`Nota ausente o repetida: ${id}`);usedNotes.add(id)}
++  return {step:p,supports:p.subunidades.map(id=>subs.get(id)),nuclei:p.nucleos.map(id=>check.nodes.get(id)),antecedent:p.id==='p5',exam:EXAM[p.id]};
++ });
++ need(usedNuclei.size===8&&usedNotes.size===10&&usedNotes.size===Object.keys(notes).length,'El piloto no conserva ocho núcleos y diez notas.');
++ const horizons=arr(catalog.horizontes_abiertos).filter(h=>usedNuclei.has(h.desde)&&h.estado==='pendiente');
++ const transitions=[...check.transitions.values()].filter(t=>usedNuclei.has(t.de)&&usedNuclei.has(t.a));
++ const enigmaId='piloto.educacion.enigma';need(usedNotes.has(enigmaId),'Enigma editorial no localizado.');
++ return {faq:faqs[0],steps,notes,horizons,transitions,enigmaId,usedNuclei,revision:lectura.revision,textHash:lectura.sha256_texto,check};
++}
+diff --git a/public/js/lab/educationIntegratedView.js b/public/js/lab/educationIntegratedView.js
+new file mode 100644
+index 0000000..6d29a9a
+--- /dev/null
++++ b/public/js/lab/educationIntegratedView.js
+@@ -0,0 +1,33 @@
++import {EDUCATION_PILOT} from '../bot/educationPilotData.js';
++import {fetchLabJSON,loadLabCorpus} from './labCorpus.js';
++import {buildTagTrees} from './tagTreesGraph.js';
++import {inspectNuclei} from './semanticNuclei.js';
++import {inspectSemanticContract,inspectProposedSenses} from './semanticContract.js';
++import {inspectHorizons} from './semanticHorizon.js';
++import {semanticHashStatus} from './semanticDialogueReadiness.js';
++import {buildLibrary,passageText} from '../reader/text.js';
++import {LABELS} from './thematicRoutes.js';
++import {buildIntegratedEducation,SUMMARY} from './educationIntegrated.js';
++const $=id=>document.getElementById(id);
++const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
++const add=(p,tag,text,cls)=>{const x=el(tag,text,cls);p.append(x);return x;};
++const detail=(p,title,cls)=>{const d=add(p,'details',null,cls);add(d,'summary',title);return d;};
++const button=(p,label,fn)=>{const b=add(p,'button',label);b.type='button';b.addEventListener('click',fn);return b;};
++const label=(m,id)=>m.check.concepts.get(id)?.label||id;
++function note(p,n){const d=detail(p,n.titulo);add(d,'p',n.ref,'small');add(d,'p',n.texto);add(d,'p','Nota editorial preliminar; las fuentes externas no han sido cotejadas en este experimento.','small');}
++function support(p,s,book,library){const d=detail(p,`${s.sub.id} · ${s.sub.titulo||s.unit}`);add(d,'p',`Unidad: ${s.unit}`,'small');const passage=library.passages[s.sub.id];for(const lang of ['es','gr']){const t=passage&&passageText(book,passage,lang);const q=add(d,'p',t||'Ancla exacta no localizada; no se sustituye por otro texto.');q.lang=lang==='gr'?'grc':'es';}}
++function nucleus(p,m,n){const d=detail(p,`${n.id} · ${LABELS[n.id]||n.id}`);add(d,'p',`${n.voz} · ${n.estado}`,'small');add(d,'p',n.formulacion);add(d,'h3','Manifestaciones y sentidos');
++ for(const v of n.manifestaciones){const c=m.check.concepts.get(v.concepto);const sub=detail(d,`${c.label} · ${v.id}`,'manifest');add(sub,'p',v.determinacion);add(sub,'p',`${v.concepto} · ${v.papel_local} · ${v.expreso?'expreso':'implícito'}`,'small');const sense=c.source?.sentidos?.find(s=>s.id===v.sentido);add(sub,'p',v.sentido?`Sentido registrado: ${sense?.label||v.sentido}${sense?.def?' — '+sense.def:''}`:v.sentido_candidato?`Sentido candidato, no confirmado: ${v.sentido_candidato}`:'Sin sentido individualizado');if(v.justificacion_implicito)add(sub,'p',v.justificacion_implicito);const a=add(sub,'p',v.ancla);a.lang='grc';const e=n.evidencias[v.evidencia];add(sub,'p',`Fundamento: ${e.subunidad} · §${e.parrafo_local}`,'small');}
++ add(d,'h3','Aristas dirigidas registradas');for(const r of n.relaciones){const from=n.manifestaciones.find(v=>v.id===r.de),to=n.manifestaciones.find(v=>v.id===r.a);const edge=add(d,'div',null,'edge');add(edge,'strong',`${label(m,from.concepto)} (${from.id})`);add(edge,'span',`— ${r.rel} →`);add(edge,'strong',`${label(m,to.concepto)} (${to.id})`);add(d,'p',`${r.justificacion} · ${r.voz} / ${r.estado}`,'small');}
++ add(d,'h3','Fundamentos documentales');for(const e of n.evidencias){const q=detail(d,`EN I · ${e.subunidad} · §${e.parrafo_local}`);const a=add(q,'p',`Ancla: ${e.gr_ancla}`);a.lang='grc';const para=m.check.paragraphs.get(e.parrafo_local);add(q,'p',para.es);add(q,'p',para.gr).lang='grc';add(q,'p','Párrafo completo de contexto, no una cita limitada al ancla.','small');}add(d,'p',`Límite: ${n.limite}`,'pending');}
++function mount(m,book,library){const app=$('app');const shell=add(app,'div',null,'grid');const nav=add(shell,'nav',null,'nav');nav.setAttribute('aria-label','Secciones de la ficha');const panel=add(shell,'article',null,'panel');let active='intro';const tabs=new Map();const drafts=new Map();const revealed=new Set();
++ function go(id){active=id;render();panel.focus();}panel.tabIndex=-1;
++ tabs.set('intro',button(nav,'Ficha condensada',()=>go('intro')));for(const [i,s] of m.steps.entries())tabs.set(s.step.id,button(nav,`${i+1}. ${s.step.titulo}`,()=>go(s.step.id)));tabs.set('axis',button(nav,'Eje · Formación humana',()=>go('axis')));tabs.set('horizon',button(nav,'Horizonte de interrogación',()=>go('horizon')));
++ function question(p,h){add(p,'p',h.pregunta);add(p,'p',`${h.id} · ${h.desde} · ${h.referencias.join('; ')} · pendiente`,'small');}
++ function render(){panel.replaceChildren();for(const [id,b] of tabs)b.setAttribute('aria-current',String(active===id));
++ if(active==='intro'){add(panel,'h2','Interpretación preliminar');add(panel,'p',SUMMARY);add(panel,'p','La ficha moviliza cinco pasos del recorrido local de educación. No sustituye una FAQ publicada ni convierte sus interpretaciones en aristas filosóficas.');add(panel,'p',`FAQ existente: ${m.faq.id}`,'small');if(m.faq.trayecto_curado)add(panel,'p','Existe un trayecto publicado: esta ficha sigue siendo una proyección experimental independiente.','pending');for(const s of m.steps)button(add(panel,'p'),s.step.titulo,()=>go(s.step.id));return;}
++ if(active==='axis'){add(panel,'h2','Formación humana');add(panel,'p','Vista transversal propuesta, no concepto nuevo ni arista filosófica.');const docs=detail(panel,'Familia documental');for(const s of m.steps){add(docs,'h3',s.step.titulo);for(const x of s.supports)support(docs,x,book,library);}const c=detail(panel,'Familia conceptual');const concepts=new Set();for(const id of m.usedNuclei)for(const v of m.check.nodes.get(id).manifestaciones)concepts.add(v.concepto);for(const id of concepts)add(c,'p',`${label(m,id)} · ${id}`);const r=detail(panel,'Familia relacional');for(const id of m.usedNuclei)nucleus(r,m,m.check.nodes.get(id));const f=detail(panel,'Familia explicativa');button(f,m.faq.pregunta,()=>go('intro'));add(f,'p','Cinco pasos, diez notas laterales y una examinación voluntaria.');return;}
++ if(active==='horizon'){add(panel,'h2','Horizonte de interrogación');add(panel,'p','Aperturas registradas, no respuestas ni aristas nuevas.');for(const h of m.horizons)question(panel,h);add(panel,'h3','Continuaciones de los núcleos');for(const id of m.usedNuclei)add(panel,'p',`${id} · ${m.check.nodes.get(id).pregunta_continuacion}`);add(panel,'h3','Transiciones entre núcleos de esta ficha');for(const t of m.transitions){add(panel,'p',`${t.de} — ${t.tipo} → ${t.a} · ${t.estado}`);add(panel,'p',t.pregunta+' '+t.justificacion,'small');}add(panel,'h3','Esfinge · enigma de la obediencia');add(panel,'p','Apertura editorial voluntaria a partir de los pasos 4 y 5; no se presume que el lector ya los haya comprendido.');note(panel,m.notes[m.enigmaId]);const b=add(panel,'div',null,'tools');button(b,'Volver a Educar el deseo',()=>go('p4'));button(b,'Volver a La tarea del legislador',()=>go('p5'));return;}
++ const i=m.steps.findIndex(s=>s.step.id===active),s=m.steps[i],p=s.step;add(panel,'p',`Paso ${i+1} de ${m.steps.length}`,'small');add(panel,'h2',p.titulo);if(p.transicion_entrante)add(panel,'p',p.transicion_entrante,'small');add(panel,'p',p.exposicion);const docs=detail(panel,'Apoyos textuales · griego y castellano');for(const x of s.supports)support(docs,x,book,library);const sem=detail(panel,s.antecedent?'Articulación semántica · núcleo antecedente':'Articulación semántica · núcleos de referencia');for(const n of s.nuclei)nucleus(sem,m,n);add(sem,'p',`Pendiente de articulación: ${p.pendiente}`,'pending');const notes=detail(panel,'Notas laterales');for(const id of p.notas_laterales)note(notes,m.notes[id]);const exam=detail(panel,'Examinar mi comprensión');add(exam,'p',s.exam.question);const ta=add(exam,'textarea');ta.setAttribute('aria-label','Mi reflexión (temporal)');ta.placeholder='Escribí si querés, o reflexioná sin escribir…';ta.value=drafts.get(active)||'';const key=active;ta.addEventListener('input',()=>drafts.set(key,ta.value));add(exam,'p','La respuesta permanece solo en memoria de esta página. No se envía, guarda ni califica.','small');const g=add(exam,'p',s.exam.guide,'guide');g.hidden=!revealed.has(key);const gb=button(exam,g.hidden?'Ver orientación':'Ocultar orientación',()=>{g.hidden=!g.hidden;gb.textContent=g.hidden?'Ver orientación':'Ocultar orientación';if(g.hidden)revealed.delete(key);else revealed.add(key)});const h=detail(panel,'Abrir una nueva pregunta');for(const n of s.nuclei){add(h,'p',`${n.id} · ${n.pregunta_continuacion}`);for(const x of m.horizons.filter(x=>x.desde===n.id))question(h,x);}button(h,'Ver horizonte de interrogación',()=>go('horizon'));const tools=add(panel,'div',null,'tools');if(i>0)button(tools,'← Anterior',()=>go(m.steps[i-1].step.id));if(i<m.steps.length-1)button(tools,'Siguiente →',()=>go(m.steps[i+1].step.id));else button(tools,'Horizonte de interrogación →',()=>go('horizon'));
++ }render();app.hidden=false;}
++(async()=>{try{const [catalog,{lectura,book}]=await Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json'),loadLabCorpus()]);const graph=buildTagTrees(lectura);const subs=new Set(lectura.tags.unidades.flatMap(u=>u.subunidades.map(s=>`${u.id}/${s.id}`)));const check=inspectNuclei(catalog,graph,book,subs);const contractIssues=[...inspectSemanticContract(catalog),...inspectHorizons(catalog),...inspectProposedSenses(catalog,graph).filter(s=>s.estado!=='propuesto')];const hashError=semanticHashStatus({pilot:catalog,options:{textHash:lectura.sha256_texto}});const m=buildIntegratedEducation({data:EDUCATION_PILOT,catalog,lectura,check,contractIssues,hashError});const library=buildLibrary([book],{repo:{libroTagueado:()=>book.id},SUB:Object.fromEntries(m.steps.flatMap(s=>s.supports.map(x=>[x.sub.id,x.sub])))});$('status').textContent=`Revisión comprobada: ${m.revision} · Proyección local sin escrituras.`;$('status').className='status';mount(m,book,library);}catch(e){$('app').hidden=true;$('status').textContent='Experimento bloqueado: '+e.message;$('status').className='error';}})();
+diff --git a/public/labo/ficha-educacion.css b/public/labo/ficha-educacion.css
+new file mode 100644
+index 0000000..1cfc90d
+--- /dev/null
++++ b/public/labo/ficha-educacion.css
+@@ -0,0 +1 @@
++:root{color-scheme:light dark;font:16px/1.6 system-ui,sans-serif;--line:#8886;--accent:#477d69;--tint:#477d6914;--muted:#8882}*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;gap:1rem;padding:.8rem max(1rem,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line)}main{max-width:1120px;margin:auto;padding:1.2rem}h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.2;margin:.3rem 0 1rem}h2{font-size:1.25rem;line-height:1.3}h3{font-size:1.1rem}p{white-space:pre-wrap}button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:.45rem .75rem;background:transparent;text-align:left}button[aria-current=true]{border-color:var(--accent);background:var(--tint);outline:1px solid var(--accent)}button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}button:disabled{opacity:.45;cursor:default}textarea{width:100%;min-height:6rem;background:transparent;border:1px solid var(--line);border-radius:6px;padding:.6rem}details{border:1px solid var(--line);border-radius:8px;margin:.65rem 0;padding:.65rem .8rem}summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:.6rem}.eyebrow,.small{font-size:.85rem;overflow-wrap:anywhere}.eyebrow{letter-spacing:.04em}.grid{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr);gap:1.2rem;align-items:start}.nav{display:grid;gap:.45rem}.panel{border:1px solid var(--line);border-radius:10px;padding:1rem;min-width:0}.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}.pending{border-left:3px dashed var(--accent);padding:.1rem .75rem;background:var(--tint)}.edge{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;background:var(--muted);border-radius:6px;padding:.55rem;overflow-wrap:anywhere}.edge span{font-size:.86rem}.edge strong{font-size:.9rem}.manifest{background:var(--tint)}[lang=grc]{font-family:serif;font-size:1.1rem}mark{background:#efd98a;color:#201b0d}a{color:inherit}.error{border:2px solid #b65b4b;padding:.8rem}.status{font-size:.83rem;overflow-wrap:anywhere}.guide{padding:.6rem;background:var(--muted)}@media(max-width:680px){.grid{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}.panel{padding:.7rem}}
+diff --git a/public/labo/ficha-educacion.html b/public/labo/ficha-educacion.html
+new file mode 100644
+index 0000000..cd0754f
+--- /dev/null
++++ b/public/labo/ficha-educacion.html
+@@ -0,0 +1,3 @@
++<!doctype html>
++<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Ágora · Ficha integrada · 22.7b.1</title><link rel="stylesheet" href="./ficha-educacion.css"><script type="module" src="../js/lab/educationIntegratedView.js"></script></head>
++<body><header><a href="./">← Laboratorio</a><span>Ágora · 22.7b.1</span></header><main><p class="eyebrow">Experimento de solo lectura · Propuesta editorial</p><h1>¿Por qué la educación es tarea de la ciudad?</h1><p id="status" role="status">Comprobando el corpus activo…</p><section id="app" hidden></section></main></body></html>
+diff --git a/public/labo/index.html b/public/labo/index.html
+index d3a15e9..f802e59 100644
+--- a/public/labo/index.html
++++ b/public/labo/index.html
+@@ -29,6 +29,7 @@
+       <a href="#/config" data-section="config">Configuración</a>
+       <a href="#/historial" data-section="historial">Historial</a>
+       <a href="#/agentes" data-section="agentes">Agentes <span>final</span></a>
++      <a href="./ficha-educacion.html">Ficha integrada <span>22.7b.1</span></a>
+     </nav>
+   </header>
+   <main id="app" tabindex="-1">
+diff --git a/public/scripts/check-education-integrated.mjs b/public/scripts/check-education-integrated.mjs
+new file mode 100644
+index 0000000..37372a3
+--- /dev/null
++++ b/public/scripts/check-education-integrated.mjs
+@@ -0,0 +1,19 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {buildIntegratedEducation} from '../js/lab/educationIntegrated.js';
++// Fixture sintético: comprueba el contrato de proyección, no el contenido del corpus.
++function fixture(){
++ const ids=[['n15'],['n13','n11'],['n02','n04','n10'],['n16','n07'],['n15']];
++ const notes=Array.from({length:10},(_,i)=>i===9?'piloto.educacion.enigma':`note${i}`);
++ const groups=[[0],[1,2],[3,4],[5,6],[7,8,9]];
++ const nodes=new Map([...new Set(ids.flat())].map(id=>[id,{id}]));
++ const transitions=new Map([['n11/n13',{de:'n11',a:'n13'}],['n15/n01',{de:'n15',a:'n01'}]]);
++ return {data:{pregunta:'¿Educación?',pasos:ids.map((nucleos,i)=>({id:`p${i+1}`,subunidades:[`s${i}`],nucleos,notas_laterales:groups[i].map(j=>notes[j]),exposicion:'x',pendiente:'y'})),notas_laterales:Object.fromEntries(notes.map(id=>[id,{texto:id}]))},catalog:{revision_catalogo:'r',texto:{sha256:'h'},horizontes_abiertos:[{id:'h1',desde:'n15',estado:'pendiente'},{id:'h2',desde:'n01',estado:'pendiente'}]},lectura:{revision:'r',sha256_texto:'h',tags:{faqs:[{id:'existing',pregunta:'¿Educación?'}],unidades:[{id:'u',subunidades:ids.map((_,i)=>({id:`s${i}`}))}]}},check:{issues:[],graph:{revision:'r',issues:[]},nodes,transitions,concepts:new Map(),paragraphs:new Map()}};
++}
++test('cinco pasos, ocho identidades, diez notas; antecedente compartido y no duplicado',()=>{const f=fixture(),m=buildIntegratedEducation(f);assert.equal(m.steps.length,5);assert.equal(m.usedNuclei.size,8);assert.equal(Object.keys(m.notes).length,10);assert.equal(m.faq.id,'existing');assert.equal(m.steps[4].antecedent,true);assert.strictEqual(m.steps[0].nuclei[0],m.steps[4].nuclei[0]);assert.strictEqual(m.steps[0].nuclei[0],f.check.nodes.get('n15'));assert.ok(m.steps.every(s=>s.exam.question&&s.exam.guide));});
++test('conserva solo transiciones registradas entre núcleos usados, sin invertir dirección',()=>{const m=buildIntegratedEducation(fixture());assert.deepEqual(m.transitions,[{de:'n11',a:'n13'}]);assert.deepEqual(m.horizons.map(h=>h.id),['h1']);assert.equal(m.enigmaId,'piloto.educacion.enigma');});
++test('rechaza revisión o huella incompatibles y errores de integridad',()=>{for(const change of [f=>f.lectura.revision='other',f=>f.lectura.sha256_texto='other',f=>f.hashError='Error de huella',f=>f.contractIssues=[{}],f=>f.check.issues.push({}),f=>f.check.graph.issues.push({})]){const f=fixture();change(f);assert.throws(()=>buildIntegratedEducation(f));}});
++test('no inventa FAQ: ausente, ambigua o identidad repetida',()=>{for(const change of [f=>f.lectura.tags.faqs=[],f=>f.lectura.tags.faqs.push({id:'x',pregunta:f.data.pregunta}),f=>f.lectura.tags.faqs.push({id:'existing',pregunta:'otra'})]){const f=fixture();change(f);assert.throws(()=>buildIntegratedEducation(f),/FAQ/);}});
++test('rechaza subunidad no resuelta o duplicada',()=>{for(const change of [f=>f.data.pasos[0].subunidades=['missing'],f=>f.lectura.tags.unidades[0].subunidades.push({id:'s0'})]){const f=fixture();change(f);assert.throws(()=>buildIntegratedEducation(f),/Subunidad/);}});
++test('rechaza núcleo ausente y nota repetida',()=>{const f=fixture();f.check.nodes.delete('n15');assert.throws(()=>buildIntegratedEducation(f),/Núcleo/);const g=fixture();g.data.pasos[4].notas_laterales[0]='note0';assert.throws(()=>buildIntegratedEducation(g),/Nota/);});
++test('no muta materiales de entrada',()=>{const f=fixture();const before=structuredClone(f);buildIntegratedEducation(f);assert.deepEqual(f,before);});
