@@ -1,0 +1,191 @@
+// Propuesta editorial. No modifica MariaDB ni el catálogo semántico.
+export const EDUCATION_PILOT = {
+  "schema": "agora.faq-piloto.v1",
+  "pregunta": "¿Por qué la educación es tarea de la ciudad?",
+  "estado_editorial": "preliminar",
+  "origen": "piloto.educacion-ciudad.v1",
+  "pasos": [
+    {
+      "id": "p1",
+      "titulo": "El bien de la ciudad",
+      "subunidades": [
+        "1094a26-b3",
+        "1094b4-7",
+        "1094b7-10",
+        "1097b6-11"
+      ],
+      "bekker": [
+        "1094a26",
+        "1094b3"
+      ],
+      "exposicion": "Versión preliminar · recorrido editorial de Ágora.\n\nLa política aparece al comienzo de la Ética como el saber arquitectónico: establece qué ciencias necesita la ciudad, quién debe aprenderlas y hasta qué punto (1094a26–b3). Su finalidad abarca el bien humano. Procurarlo y conservarlo para la ciudad es más grande y completo, más noble y divino (1094b4–10).\n\nPodemos expresar esta idea mediante el érgon, la función propia: la tarea de la pólis consiste en realizar bienes públicos, como la justicia, la seguridad y la educación. Estos ejemplos son una elaboración nuestra, no una enumeración literal de Aristóteles en el Proemio. La educación pertenece así a la finalidad de la ciudad, no solo a la utilidad particular de cada individuo. La autosuficiencia tampoco significa vivir en soledad: el ser humano es político por naturaleza (1097b6–11).",
+      "notas_laterales": [
+        "piloto.educacion.heraclito-comun"
+      ],
+      "nucleos": [
+        "n15"
+      ],
+      "pendiente": "Articular érgon de la pólis, bienes públicos y función educativa; no trasladar sin justificación la definición de érgon humano a la ciudad."
+    },
+    {
+      "id": "p2",
+      "titulo": "La formación del oyente",
+      "subunidades": [
+        "1095b4-8",
+        "1095a2-6",
+        "1095a6-11",
+        "1095a30-b4",
+        "1095b8-13"
+      ],
+      "bekker": [
+        "1095b4",
+        "1095b8"
+      ],
+      "transicion_entrante": "Si la ciudad procura el bien humano, ¿qué formación necesita quien quiere comprenderlo y realizarlo?",
+      "exposicion": "El fin de la investigación ética no es el conocimiento sino la acción. Los razonamientos parten de las acciones de la vida y versan sobre ellas. El oyente sin experiencia o dominado por sus pasiones no obtiene necesariamente provecho del discurso (1095a2–11).\n\nPor eso quien escucha acerca de lo noble y lo justo debe haber sido bien criado en los hábitos. El principio es el hecho, τὸ ὅτι: quien reconoce inicialmente lo noble y lo justo puede partir de esa experiencia sin exigir antes el porqué, τὸ διότι (1095b4–8). No se renuncia a comprender las razones; la educación prepara el punto de partida vital de la investigación práctica.",
+      "notas_laterales": [
+        "piloto.educacion.hesiodo",
+        "piloto.educacion.platon-conversion"
+      ],
+      "nucleos": [
+        "n13",
+        "n11"
+      ],
+      "pendiente": "Habituación como condición del reconocimiento práctico."
+    },
+    {
+      "id": "p3",
+      "titulo": "Llegar a ser lo que somos",
+      "subunidades": [
+        "1099b18-20",
+        "1098a7-8",
+        "1098a16-18",
+        "1098a18-20",
+        "1099b9-11",
+        "1099b14-18",
+        "1099b20-24"
+      ],
+      "bekker": [
+        "1099b18",
+        "1099b20"
+      ],
+      "transicion_entrante": "La buena formación dispone para reconocer el bien. Pero ¿qué relación tiene con la naturaleza del ser humano?",
+      "exposicion": "El argumento del érgon sitúa el bien humano en una actividad excelente: virtud completa en una vida entera. La felicidad no es la mera posesión de una capacidad. Aristóteles examina si se adquiere por aprendizaje, habituación, ejercicio, don divino o fortuna. Afirma que puede ser ampliamente compartida por quienes no están mermados para la virtud mediante cierto aprendizaje y esmerado cultivo (μάθησις, ἐπιμέλεια).\n\nPodemos pensar la educación como una mediación entre las capacidades naturales y su realización efectiva. En nuestra perspectiva experimental, el llamado inicialmente indeterminado de la phúsis hacia la areté adquiere determinación en la actividad práctica y teórica. Es una hipótesis nuestra de lectura, no una definición textual. La educación no garantiza la felicidad.",
+      "notas_laterales": [
+        "piloto.educacion.berti",
+        "piloto.educacion.owens"
+      ],
+      "nucleos": [
+        "n02",
+        "n04",
+        "n10"
+      ],
+      "pendiente": "Mediación entre naturaleza, potencia y realización; no confundir hábito con potencia pura."
+    },
+    {
+      "id": "p4",
+      "titulo": "Educar el deseo",
+      "subunidades": [
+        "1102b28-31",
+        "1102b25-28",
+        "1102b31-33",
+        "1102b33-1103a1",
+        "1103a1-3",
+        "1103a3-7"
+      ],
+      "bekker": [
+        "1102b28",
+        "1102b31"
+      ],
+      "transicion_entrante": "¿Cómo puede intervenir la educación en la realización excelente de la naturaleza humana?",
+      "exposicion": "La parte desiderativa del alma participa de la razón en cuanto puede escucharla y obedecerla. La amonestación, la reprensión y la exhortación muestran que puede dejarse persuadir por ella (1102b28–1103a1). En el continente, el deseo acata a la razón pese a su oposición; en el templado y el valiente, Aristóteles señala una concordancia más profunda: todo concuerda al unísono con la razón (1102b25–28).\n\nLa formación ética no se reduce a conseguir obediencia exterior. Puede contribuir a transformar nuestra manera de desear. Esta posibilidad no implica que toda exhortación produzca virtud, ni que la palabra sustituya el ejercicio. La distinción entre modos de participar del lógos prepara la distinción de virtudes éticas y dianoéticas (1103a1–7).",
+      "notas_laterales": [
+        "piloto.educacion.lengua",
+        "piloto.educacion.colli"
+      ],
+      "nucleos": [
+        "n16",
+        "n07"
+      ],
+      "pendiente": "Distinguir obediencia, concordancia y formación de disposiciones; revisar el anclaje de la exhortación en n16."
+    },
+    {
+      "id": "p5",
+      "titulo": "La tarea del legislador",
+      "subunidades": [
+        "1099b28-31",
+        "1102a7-12",
+        "1102a13-18",
+        "1102a18-23",
+        "1102a23-26"
+      ],
+      "bekker": [
+        "1099b28",
+        "1099b31"
+      ],
+      "transicion_entrante": "Volvamos a la ciudad: si el ser humano puede formarse para actuar excelentemente, ¿por qué debe la política ocuparse de esa formación?",
+      "exposicion": "Aristóteles afirma que la política pone el mayor esmero en formar ciudadanos buenos y capaces de realizar acciones nobles (1099b28–31). El auténtico político quiere hacerlos buenos y dóciles a las leyes (1102a7–12). Por eso debe conocer el alma en la medida necesaria para su tarea.\n\nLa epiméleia aparece tanto en el aprendizaje y cultivo que conducen a la felicidad como en el esmero de la política por formar ciudadanos. El bien individual y el común se articulan así en una actividad formativa. En Política VIII.1, 1337a10–32, se explicita que, al existir un fin común, la educación debe ser objeto de legislación y cuidado común.\n\nLa educación es tarea de la ciudad porque procurar el bien humano implica cultivar las condiciones para su realización excelente. No significa garantizar la felicidad de cada uno ni identificar la pólis antigua con las instituciones educativas actuales.",
+      "notas_laterales": [
+        "piloto.educacion.habito-ley",
+        "piloto.educacion.platon-retorno",
+        "piloto.educacion.enigma"
+      ],
+      "nucleos": [
+        "n15"
+      ],
+      "pendiente": "Nuevo núcleo propuesto: política, esmero, ciudadanos y acciones nobles."
+    }
+  ],
+  "notas_laterales": {
+    "piloto.educacion.heraclito-comun": {
+      "titulo": "Heráclito y lo común",
+      "ref": "Heráclito, DK 22 B114",
+      "texto": "Heráclito vincula el discurso inteligente con lo común, del mismo modo que la ciudad se atiene a su ley; las leyes humanas se nutren de una ley divina. Podemos reconstruir una analogía: ciudad : ley :: discurso inteligente : lo común. ¿Qué continuidad y diferencia hay entre ese horizonte arcaico y el bien humano que procura la política aristotélica? Es una comparación, no una identidad."
+    },
+    "piloto.educacion.hesiodo": {
+      "titulo": "Hesíodo: pensar y escuchar",
+      "ref": "EN I.4, 1095b8–13; Trabajos y días 293–297",
+      "texto": "Aristóteles cita a Hesíodo: «El mejor de todos es quien piensa todo por sí mismo; bueno también quien obedece a quien habla bien». El poema distingue comprender por sí, escuchar provechosamente y no hacer ninguna de las dos cosas. Podemos preguntar por su relación con los dos modos de participar del lógos al final del Libro I; esa continuidad es una propuesta de lectura."
+    },
+    "piloto.educacion.platon-conversion": {
+      "titulo": "Platón: la conversión del alma",
+      "ref": "República VII, 518b–d",
+      "texto": "Platón no concibe educar como introducir conocimiento en un alma vacía, sino como orientar una capacidad ya presente. La conversión hacia lo inteligible y el Bien ofrece un contraste con el acento aristotélico de EN I.3–4 en los hábitos y la experiencia práctica. No implica negar que Platón también se ocupe de la habituación."
+    },
+    "piloto.educacion.berti": {
+      "titulo": "Berti: llegar a ser lo que somos",
+      "ref": "Il bene · sección Aristóteles · berti:aristoteles:03",
+      "texto": "Berti formula una paradoja: «uno deve diventare ciò che è» (uno debe llegar a ser lo que es). La distinción entre potencia y acto hace inteligible que realizar la naturaleza humana requiera ejercicio efectivo. En ese mismo párrafo Berti privilegia las virtudes dianoéticas y la sabiduría. La articulación entre realización práctica y teórica queda abierta en nuestra ficha. Fuente: digitalización del proyecto, berti-il-bene.json, aristoteles:03."
+    },
+    "piloto.educacion.owens": {
+      "titulo": "Owens, Empédocles y la phúsis",
+      "ref": "Aristotle on Empedocles, V, §§29–30",
+      "texto": "Owens interpreta que Aristóteles entiende phúsis en el fragmento 8 de Empédocles como naturaleza estable: forma en la categoría de sustancia, irreductible a los elementos y fuerzas. Esto permite preguntar, desde nuestra perspectiva, cómo se realiza la forma propia del viviente. No atribuimos una teoría educativa a Empédocles u Owens. Fuente: owens-empedocles.json, V, 29–30."
+    },
+    "piloto.educacion.lengua": {
+      "titulo": "Escuchar, persuadir, concordar",
+      "ref": "EN I.13, 1102b25–1103a1",
+      "texto": "κατήκοον: dispuesto a escuchar; πειθαρχικόν: dispuesto a obedecer una autoridad; πείθεται: se deja persuadir u obedece. ὁμοφωνεῖ, de ὁμός (mismo) y φωνή (voz), expresa concordar, sonar al unísono. πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ: todo concuerda al unísono con la razón. La imagen de la concordancia abre una comprensión de la formación como armonización, no mera imposición."
+    },
+    "piloto.educacion.colli": {
+      "titulo": "Colli y la palabra enigmática",
+      "ref": "Heráclito DK 22 B93; Colli, El nacimiento de la filosofía",
+      "texto": "Heráclito dice que el señor del oráculo de Delfos no dice ni oculta, sino que indica mediante signos. Colli investiga la palabra oracular y el enigma en relación con la sabiduría y la dialéctica. Podemos confrontar la exhortación que orienta el deseo con el enigma que solicita la interpretación del oyente: dos eficacias diferentes del lógos. Apertura nuestra inspirada en Colli; referencia a su obra pendiente de cotejo detallado."
+    },
+    "piloto.educacion.habito-ley": {
+      "titulo": "Ética, hábito y legislación",
+      "ref": "EN II.1, 1103 a14–18; 1103 b2–6 (fuera del lector del Libro I)",
+      "texto": "Aristóteles aproxima ἠθική (ética) a ἔθος (hábito o costumbre) por una pequeña variación del nombre. Afirma después que los legisladores hacen buenos a los ciudadanos habituándolos y que en ello se distingue una buena constitución de una mala. Es una apertura al futuro tagueo del Libro II, no un pasaje incorporado ya a nuestra edición del Libro I."
+    },
+    "piloto.educacion.platon-retorno": {
+      "titulo": "Platón: el retorno a la caverna",
+      "ref": "República VII, 519c–520e",
+      "texto": "Quienes han ascendido hacia el conocimiento del Bien deben retornar a la caverna y participar en el gobierno: la ley procura el bien del conjunto, no solo el de una clase. Comparemos la formación platónica de los gobernantes con el propósito aristotélico de formar ciudadanos capaces de acciones nobles, sin reducir a Platón a intelectualismo ni a Aristóteles a práctica sin contemplación."
+    },
+    "piloto.educacion.enigma": {
+      "titulo": "Enigma de la obediencia · apertura",
+      "ref": "EN I.13, 1102b25–33; 1102a7–12",
+      "texto": "Deseo : razón :: ciudadano : ley. Si el deseo puede pasar de la resistencia a la obediencia y de la obediencia a la concordancia, ¿podría acontecer algo análogo entre el ciudadano y la ley? ¿En qué difieren un ciudadano obediente y uno verdaderamente bueno? ¿Qué ocurre cuando la ley no es buena? La analogía es un enigma de investigación, no una demostración. EN II.4, V y X.9 ofrecen horizontes de lectura."
+    }
+  }
+};

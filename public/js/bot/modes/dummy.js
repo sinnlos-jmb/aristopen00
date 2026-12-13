@@ -6,6 +6,7 @@
 import { composePaso } from '../../content/trayecto.js';
 import { V } from '../voice.js';
 import { resourcesFor } from '../resources.js';
+import { educationPilot } from '../educationPilot.js';
 
 const RESTART = [{ id: 'restart', label: 'Nueva conversación' }];
 
@@ -16,6 +17,7 @@ export function startPlayback(bot, vigente, goal) {
     avisos: vigente.avisos,
     index: 0,
     visitedNotes: [],
+    pilotNotes: vigente.notas_laterales || null,
   };
   bot.state.goal = goal;
   bot.state.plan = vigente.trayecto.pasos.map(p => p.subunidades[0]);
@@ -34,27 +36,31 @@ export function playbackNext(bot) {
   const last = i === pasos.length - 1;
   pb.index++;
   bot.state.position = pb.index;
-  bot.state.phase = last ? 'ended' : 'awaiting';
+  const options = optionsFor(bot, paso, pasos[i + 1]);
+  const endsNow = last && options.length === 1; // sin notas pendientes
+  bot.state.phase = endsNow ? 'ended' : 'awaiting';
 
   const msg = {
     role: 'bot', kind: 'step', step: paso.subunidades[0],
-    text: [composePaso(paso), last ? V.closing.done : ''].filter(Boolean).join('\n\n'),
+    text: [composePaso(paso), endsNow ? V.closing.done : ''].filter(Boolean).join('\n\n'),
     meta: {
       bekker: paso.bekker, titulo: paso.titulo, momento: null, unidad: null,
       progreso: `${i + 1}/${pasos.length}`,
       origen: pb.origen, trayecto: pb.trayecto.id, paso: paso.id,
     },
-    options: last ? [] : optionsFor(bot, paso, pasos[i + 1]),
-    resources: last ? resourcesFor(bot.state.goal) : [],
-    actions: last ? RESTART : null,
+    options: endsNow ? [] : options,
+    resources: endsNow ? resourcesFor(bot.state.goal) : [],
+    actions: endsNow ? RESTART : null,
   };
   bot.state.messages.push(msg);
   return msg;
 }
 
 function optionsFor(bot, paso, next) {
-  const outs = [{ id: 'seguir', kind: 'seguir', label: `Seguir: ${next.titulo}` }];
-  const notes = bot.S.manual?.notas_laterales || {};
+  const outs = next
+    ? [{ id: 'seguir', kind: 'seguir', label: `Seguir: ${next.titulo}` }]
+    : [{ id: 'close', kind: 'close', label: 'Cerrar el recorrido' }];
+  const notes = bot.state.playback.pilotNotes || bot.S.manual?.notas_laterales || {};
   for (const nid of paso.notas_laterales) {
     if (notes[nid] && !bot.state.playback.visitedNotes.includes(nid)) {
       outs.push({ id: `nota:${nid}`, kind: 'nota', noteId: nid, label: `Nota: ${notes[nid].titulo || nid}` });
@@ -75,15 +81,16 @@ export function playbackOption(bot, optionId) {
     return [closing(bot)];
   }
   const m = /^nota:(.+)$/.exec(optionId);
-  const note = m && bot.S.manual?.notas_laterales?.[m[1]];
-  if (!note) return null;
+  const note = m && (pb.pilotNotes || bot.S.manual?.notas_laterales || {})[m[1]];
+  const current = pb.trayecto.pasos[pb.index - 1];
+  if (!note || !current?.notas_laterales.includes(m[1]) || pb.visitedNotes.includes(m[1])) return null;
   pb.visitedNotes.push(m[1]);
   bot.state.messages.push({ role: 'user', text: `Nota: ${note.titulo || m[1]}` });
   const next = pb.trayecto.pasos[pb.index];
   const msg = {
     role: 'bot', kind: 'lateral', text: note.texto,
     meta: { bekker: note.ref || 'Nota lateral', titulo: note.titulo || 'Nota lateral', progreso: 'nota', origen: pb.origen },
-    options: next ? [{ id: 'seguir', kind: 'seguir', label: `Seguir: ${next.titulo}` }] : [{ id: 'close', kind: 'close', label: 'Cerrar el recorrido' }],
+    options: optionsFor(bot, current, next),
   };
   bot.state.messages.push(msg);
   return [msg];
@@ -99,9 +106,13 @@ function closing(bot) {
 
 // Opciones para iniciar las FAQ que sí tienen regla explícita.
 export function curatedOptions(bot, exceptId = null) {
-  return bot.S.repo.trayectosPublicados()
-    .map(t => bot.S.repo.faq(t.faq))
-    .filter(f => f && f.id !== exceptId)
+  const faqs = bot.S.repo.trayectosPublicados().map(t => bot.S.repo.faq(t.faq)).filter(Boolean);
+  for (const f of bot.S.repo.faqs()) {
+    if (faqs.some(x => x.id === f.id)) continue;
+    const pilot = educationPilot(bot.S, f.id);
+    if (pilot && !pilot.errores.length) faqs.push(f);
+  }
+  return faqs.filter(f => f.id !== exceptId)
     .map(f => ({ id: `faq:${f.id}`, kind: 'faq', label: f.pregunta }));
 }
 

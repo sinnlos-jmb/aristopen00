@@ -7,6 +7,7 @@ import { V } from './voice.js';
 import { resourcesFor } from './resources.js';
 import { normalizeConfig, DIALOGO_CONFIG } from './config.js';
 import { startPlayback, playbackNext, playbackOption, noRuleMessage, invalidRuleMessage, curatedOptions } from './modes/dummy.js';
+import { educationPilot } from './educationPilot.js';
 
 function primaryConceptOf(S, subId) {
   const atomics = expandStep(S, subId);
@@ -112,7 +113,7 @@ export class Bot {
     // ── 1. Regla explícita: trayecto publicado (o borrador en previsualización) ──
     // Se reproduce tal cual en ambos modos. Si tiene errores, no se muestra.
     const vigente = goal?.type === 'faq'
-      ? this.S.repo.trayectoVigente(goal.id, { previewDrafts: this.config.previewDrafts })
+      ? this.S.repo.trayectoVigente(goal.id, { previewDrafts: this.config.previewDrafts }) || educationPilot(this.S, goal.id)
       : null;
     if (vigente) {
       if (vigente.errores.length) return [invalidRuleMessage(this, goal, vigente)];

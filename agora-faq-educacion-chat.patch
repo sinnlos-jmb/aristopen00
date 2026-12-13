@@ -1,0 +1,361 @@
+diff --git a/public/js/bot/educationPilot.js b/public/js/bot/educationPilot.js
+new file mode 100644
+index 0000000..d372c2a
+--- /dev/null
++++ b/public/js/bot/educationPilot.js
+@@ -0,0 +1,16 @@
++// Fallback acotado a una FAQ existente. Un trayecto de MariaDB tiene prioridad.
++import { normalizeTrayecto, validateTrayecto } from '../content/trayecto.js';
++import { EDUCATION_PILOT } from './educationPilotData.js';
++const norm = s => String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
++export function educationPilot(S, faqId) {
++  const faq = S?.repo?.faq(faqId);
++  if (!faq || norm(faq.pregunta) !== norm(EDUCATION_PILOT.pregunta)) return null;
++  const matches = S.repo.faqs().filter(f => norm(f.pregunta) === norm(EDUCATION_PILOT.pregunta));
++  if (matches.length !== 1 || matches[0].id !== faqId) return null;
++  const notas_laterales = structuredClone(EDUCATION_PILOT.notas_laterales);
++  const context = { FAQ: { [faqId]: faq }, SUB: S.SUB || {}, manual: { notas_laterales } };
++  const trayecto = normalizeTrayecto({ id: 'tr.piloto.educacion-ciudad.v1', faq: faqId,
++    titulo: EDUCATION_PILOT.pregunta, estado: 'borrador', version: 1,
++    origen: EDUCATION_PILOT.origen, pasos: EDUCATION_PILOT.pasos }, context);
++  return { trayecto, ...validateTrayecto(trayecto, context), notas_laterales };
++}
+diff --git a/public/js/bot/educationPilotData.js b/public/js/bot/educationPilotData.js
+new file mode 100644
+index 0000000..cf819f5
+--- /dev/null
++++ b/public/js/bot/educationPilotData.js
+@@ -0,0 +1,191 @@
++// Propuesta editorial. No modifica MariaDB ni el catálogo semántico.
++export const EDUCATION_PILOT = {
++  "schema": "agora.faq-piloto.v1",
++  "pregunta": "¿Por qué la educación es tarea de la ciudad?",
++  "estado_editorial": "preliminar",
++  "origen": "piloto.educacion-ciudad.v1",
++  "pasos": [
++    {
++      "id": "p1",
++      "titulo": "El bien de la ciudad",
++      "subunidades": [
++        "1094a26-b3",
++        "1094b4-7",
++        "1094b7-10",
++        "1097b6-11"
++      ],
++      "bekker": [
++        "1094a26",
++        "1094b3"
++      ],
++      "exposicion": "Versión preliminar · recorrido editorial de Ágora.\n\nLa política aparece al comienzo de la Ética como el saber arquitectónico: establece qué ciencias necesita la ciudad, quién debe aprenderlas y hasta qué punto (1094a26–b3). Su finalidad abarca el bien humano. Procurarlo y conservarlo para la ciudad es más grande y completo, más noble y divino (1094b4–10).\n\nPodemos expresar esta idea mediante el érgon, la función propia: la tarea de la pólis consiste en realizar bienes públicos, como la justicia, la seguridad y la educación. Estos ejemplos son una elaboración nuestra, no una enumeración literal de Aristóteles en el Proemio. La educación pertenece así a la finalidad de la ciudad, no solo a la utilidad particular de cada individuo. La autosuficiencia tampoco significa vivir en soledad: el ser humano es político por naturaleza (1097b6–11).",
++      "notas_laterales": [
++        "piloto.educacion.heraclito-comun"
++      ],
++      "nucleos": [
++        "n15"
++      ],
++      "pendiente": "Articular érgon de la pólis, bienes públicos y función educativa; no trasladar sin justificación la definición de érgon humano a la ciudad."
++    },
++    {
++      "id": "p2",
++      "titulo": "La formación del oyente",
++      "subunidades": [
++        "1095b4-8",
++        "1095a2-6",
++        "1095a6-11",
++        "1095a30-b4",
++        "1095b8-13"
++      ],
++      "bekker": [
++        "1095b4",
++        "1095b8"
++      ],
++      "transicion_entrante": "Si la ciudad procura el bien humano, ¿qué formación necesita quien quiere comprenderlo y realizarlo?",
++      "exposicion": "El fin de la investigación ética no es el conocimiento sino la acción. Los razonamientos parten de las acciones de la vida y versan sobre ellas. El oyente sin experiencia o dominado por sus pasiones no obtiene necesariamente provecho del discurso (1095a2–11).\n\nPor eso quien escucha acerca de lo noble y lo justo debe haber sido bien criado en los hábitos. El principio es el hecho, τὸ ὅτι: quien reconoce inicialmente lo noble y lo justo puede partir de esa experiencia sin exigir antes el porqué, τὸ διότι (1095b4–8). No se renuncia a comprender las razones; la educación prepara el punto de partida vital de la investigación práctica.",
++      "notas_laterales": [
++        "piloto.educacion.hesiodo",
++        "piloto.educacion.platon-conversion"
++      ],
++      "nucleos": [
++        "n13",
++        "n11"
++      ],
++      "pendiente": "Habituación como condición del reconocimiento práctico."
++    },
++    {
++      "id": "p3",
++      "titulo": "Llegar a ser lo que somos",
++      "subunidades": [
++        "1099b18-20",
++        "1098a7-8",
++        "1098a16-18",
++        "1098a18-20",
++        "1099b9-11",
++        "1099b14-18",
++        "1099b20-24"
++      ],
++      "bekker": [
++        "1099b18",
++        "1099b20"
++      ],
++      "transicion_entrante": "La buena formación dispone para reconocer el bien. Pero ¿qué relación tiene con la naturaleza del ser humano?",
++      "exposicion": "El argumento del érgon sitúa el bien humano en una actividad excelente: virtud completa en una vida entera. La felicidad no es la mera posesión de una capacidad. Aristóteles examina si se adquiere por aprendizaje, habituación, ejercicio, don divino o fortuna. Afirma que puede ser ampliamente compartida por quienes no están mermados para la virtud mediante cierto aprendizaje y esmerado cultivo (μάθησις, ἐπιμέλεια).\n\nPodemos pensar la educación como una mediación entre las capacidades naturales y su realización efectiva. En nuestra perspectiva experimental, el llamado inicialmente indeterminado de la phúsis hacia la areté adquiere determinación en la actividad práctica y teórica. Es una hipótesis nuestra de lectura, no una definición textual. La educación no garantiza la felicidad.",
++      "notas_laterales": [
++        "piloto.educacion.berti",
++        "piloto.educacion.owens"
++      ],
++      "nucleos": [
++        "n02",
++        "n04",
++        "n10"
++      ],
++      "pendiente": "Mediación entre naturaleza, potencia y realización; no confundir hábito con potencia pura."
++    },
++    {
++      "id": "p4",
++      "titulo": "Educar el deseo",
++      "subunidades": [
++        "1102b28-31",
++        "1102b25-28",
++        "1102b31-33",
++        "1102b33-1103a1",
++        "1103a1-3",
++        "1103a3-7"
++      ],
++      "bekker": [
++        "1102b28",
++        "1102b31"
++      ],
++      "transicion_entrante": "¿Cómo puede intervenir la educación en la realización excelente de la naturaleza humana?",
++      "exposicion": "La parte desiderativa del alma participa de la razón en cuanto puede escucharla y obedecerla. La amonestación, la reprensión y la exhortación muestran que puede dejarse persuadir por ella (1102b28–1103a1). En el continente, el deseo acata a la razón pese a su oposición; en el templado y el valiente, Aristóteles señala una concordancia más profunda: todo concuerda al unísono con la razón (1102b25–28).\n\nLa formación ética no se reduce a conseguir obediencia exterior. Puede contribuir a transformar nuestra manera de desear. Esta posibilidad no implica que toda exhortación produzca virtud, ni que la palabra sustituya el ejercicio. La distinción entre modos de participar del lógos prepara la distinción de virtudes éticas y dianoéticas (1103a1–7).",
++      "notas_laterales": [
++        "piloto.educacion.lengua",
++        "piloto.educacion.colli"
++      ],
++      "nucleos": [
++        "n16",
++        "n07"
++      ],
++      "pendiente": "Distinguir obediencia, concordancia y formación de disposiciones; revisar el anclaje de la exhortación en n16."
++    },
++    {
++      "id": "p5",
++      "titulo": "La tarea del legislador",
++      "subunidades": [
++        "1099b28-31",
++        "1102a7-12",
++        "1102a13-18",
++        "1102a18-23",
++        "1102a23-26"
++      ],
++      "bekker": [
++        "1099b28",
++        "1099b31"
++      ],
++      "transicion_entrante": "Volvamos a la ciudad: si el ser humano puede formarse para actuar excelentemente, ¿por qué debe la política ocuparse de esa formación?",
++      "exposicion": "Aristóteles afirma que la política pone el mayor esmero en formar ciudadanos buenos y capaces de realizar acciones nobles (1099b28–31). El auténtico político quiere hacerlos buenos y dóciles a las leyes (1102a7–12). Por eso debe conocer el alma en la medida necesaria para su tarea.\n\nLa epiméleia aparece tanto en el aprendizaje y cultivo que conducen a la felicidad como en el esmero de la política por formar ciudadanos. El bien individual y el común se articulan así en una actividad formativa. En Política VIII.1, 1337a10–32, se explicita que, al existir un fin común, la educación debe ser objeto de legislación y cuidado común.\n\nLa educación es tarea de la ciudad porque procurar el bien humano implica cultivar las condiciones para su realización excelente. No significa garantizar la felicidad de cada uno ni identificar la pólis antigua con las instituciones educativas actuales.",
++      "notas_laterales": [
++        "piloto.educacion.habito-ley",
++        "piloto.educacion.platon-retorno",
++        "piloto.educacion.enigma"
++      ],
++      "nucleos": [
++        "n15"
++      ],
++      "pendiente": "Nuevo núcleo propuesto: política, esmero, ciudadanos y acciones nobles."
++    }
++  ],
++  "notas_laterales": {
++    "piloto.educacion.heraclito-comun": {
++      "titulo": "Heráclito y lo común",
++      "ref": "Heráclito, DK 22 B114",
++      "texto": "Heráclito vincula el discurso inteligente con lo común, del mismo modo que la ciudad se atiene a su ley; las leyes humanas se nutren de una ley divina. Podemos reconstruir una analogía: ciudad : ley :: discurso inteligente : lo común. ¿Qué continuidad y diferencia hay entre ese horizonte arcaico y el bien humano que procura la política aristotélica? Es una comparación, no una identidad."
++    },
++    "piloto.educacion.hesiodo": {
++      "titulo": "Hesíodo: pensar y escuchar",
++      "ref": "EN I.4, 1095b8–13; Trabajos y días 293–297",
++      "texto": "Aristóteles cita a Hesíodo: «El mejor de todos es quien piensa todo por sí mismo; bueno también quien obedece a quien habla bien». El poema distingue comprender por sí, escuchar provechosamente y no hacer ninguna de las dos cosas. Podemos preguntar por su relación con los dos modos de participar del lógos al final del Libro I; esa continuidad es una propuesta de lectura."
++    },
++    "piloto.educacion.platon-conversion": {
++      "titulo": "Platón: la conversión del alma",
++      "ref": "República VII, 518b–d",
++      "texto": "Platón no concibe educar como introducir conocimiento en un alma vacía, sino como orientar una capacidad ya presente. La conversión hacia lo inteligible y el Bien ofrece un contraste con el acento aristotélico de EN I.3–4 en los hábitos y la experiencia práctica. No implica negar que Platón también se ocupe de la habituación."
++    },
++    "piloto.educacion.berti": {
++      "titulo": "Berti: llegar a ser lo que somos",
++      "ref": "Il bene · sección Aristóteles · berti:aristoteles:03",
++      "texto": "Berti formula una paradoja: «uno deve diventare ciò che è» (uno debe llegar a ser lo que es). La distinción entre potencia y acto hace inteligible que realizar la naturaleza humana requiera ejercicio efectivo. En ese mismo párrafo Berti privilegia las virtudes dianoéticas y la sabiduría. La articulación entre realización práctica y teórica queda abierta en nuestra ficha. Fuente: digitalización del proyecto, berti-il-bene.json, aristoteles:03."
++    },
++    "piloto.educacion.owens": {
++      "titulo": "Owens, Empédocles y la phúsis",
++      "ref": "Aristotle on Empedocles, V, §§29–30",
++      "texto": "Owens interpreta que Aristóteles entiende phúsis en el fragmento 8 de Empédocles como naturaleza estable: forma en la categoría de sustancia, irreductible a los elementos y fuerzas. Esto permite preguntar, desde nuestra perspectiva, cómo se realiza la forma propia del viviente. No atribuimos una teoría educativa a Empédocles u Owens. Fuente: owens-empedocles.json, V, 29–30."
++    },
++    "piloto.educacion.lengua": {
++      "titulo": "Escuchar, persuadir, concordar",
++      "ref": "EN I.13, 1102b25–1103a1",
++      "texto": "κατήκοον: dispuesto a escuchar; πειθαρχικόν: dispuesto a obedecer una autoridad; πείθεται: se deja persuadir u obedece. ὁμοφωνεῖ, de ὁμός (mismo) y φωνή (voz), expresa concordar, sonar al unísono. πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ: todo concuerda al unísono con la razón. La imagen de la concordancia abre una comprensión de la formación como armonización, no mera imposición."
++    },
++    "piloto.educacion.colli": {
++      "titulo": "Colli y la palabra enigmática",
++      "ref": "Heráclito DK 22 B93; Colli, El nacimiento de la filosofía",
++      "texto": "Heráclito dice que el señor del oráculo de Delfos no dice ni oculta, sino que indica mediante signos. Colli investiga la palabra oracular y el enigma en relación con la sabiduría y la dialéctica. Podemos confrontar la exhortación que orienta el deseo con el enigma que solicita la interpretación del oyente: dos eficacias diferentes del lógos. Apertura nuestra inspirada en Colli; referencia a su obra pendiente de cotejo detallado."
++    },
++    "piloto.educacion.habito-ley": {
++      "titulo": "Ética, hábito y legislación",
++      "ref": "EN II.1, 1103 a14–18; 1103 b2–6 (fuera del lector del Libro I)",
++      "texto": "Aristóteles aproxima ἠθική (ética) a ἔθος (hábito o costumbre) por una pequeña variación del nombre. Afirma después que los legisladores hacen buenos a los ciudadanos habituándolos y que en ello se distingue una buena constitución de una mala. Es una apertura al futuro tagueo del Libro II, no un pasaje incorporado ya a nuestra edición del Libro I."
++    },
++    "piloto.educacion.platon-retorno": {
++      "titulo": "Platón: el retorno a la caverna",
++      "ref": "República VII, 519c–520e",
++      "texto": "Quienes han ascendido hacia el conocimiento del Bien deben retornar a la caverna y participar en el gobierno: la ley procura el bien del conjunto, no solo el de una clase. Comparemos la formación platónica de los gobernantes con el propósito aristotélico de formar ciudadanos capaces de acciones nobles, sin reducir a Platón a intelectualismo ni a Aristóteles a práctica sin contemplación."
++    },
++    "piloto.educacion.enigma": {
++      "titulo": "Enigma de la obediencia · apertura",
++      "ref": "EN I.13, 1102b25–33; 1102a7–12",
++      "texto": "Deseo : razón :: ciudadano : ley. Si el deseo puede pasar de la resistencia a la obediencia y de la obediencia a la concordancia, ¿podría acontecer algo análogo entre el ciudadano y la ley? ¿En qué difieren un ciudadano obediente y uno verdaderamente bueno? ¿Qué ocurre cuando la ley no es buena? La analogía es un enigma de investigación, no una demostración. EN II.4, V y X.9 ofrecen horizontes de lectura."
++    }
++  }
++};
+diff --git a/public/js/bot/modes/dummy.js b/public/js/bot/modes/dummy.js
+index dfed01b..26ae8cc 100644
+--- a/public/js/bot/modes/dummy.js
++++ b/public/js/bot/modes/dummy.js
+@@ -6,6 +6,7 @@
+ import { composePaso } from '../../content/trayecto.js';
+ import { V } from '../voice.js';
+ import { resourcesFor } from '../resources.js';
++import { educationPilot } from '../educationPilot.js';
+ 
+ const RESTART = [{ id: 'restart', label: 'Nueva conversación' }];
+ 
+@@ -16,6 +17,7 @@ export function startPlayback(bot, vigente, goal) {
+     avisos: vigente.avisos,
+     index: 0,
+     visitedNotes: [],
++    pilotNotes: vigente.notas_laterales || null,
+   };
+   bot.state.goal = goal;
+   bot.state.plan = vigente.trayecto.pasos.map(p => p.subunidades[0]);
+@@ -34,27 +36,31 @@ export function playbackNext(bot) {
+   const last = i === pasos.length - 1;
+   pb.index++;
+   bot.state.position = pb.index;
+-  bot.state.phase = last ? 'ended' : 'awaiting';
++  const options = optionsFor(bot, paso, pasos[i + 1]);
++  const endsNow = last && options.length === 1; // sin notas pendientes
++  bot.state.phase = endsNow ? 'ended' : 'awaiting';
+ 
+   const msg = {
+     role: 'bot', kind: 'step', step: paso.subunidades[0],
+-    text: [composePaso(paso), last ? V.closing.done : ''].filter(Boolean).join('\n\n'),
++    text: [composePaso(paso), endsNow ? V.closing.done : ''].filter(Boolean).join('\n\n'),
+     meta: {
+       bekker: paso.bekker, titulo: paso.titulo, momento: null, unidad: null,
+       progreso: `${i + 1}/${pasos.length}`,
+       origen: pb.origen, trayecto: pb.trayecto.id, paso: paso.id,
+     },
+-    options: last ? [] : optionsFor(bot, paso, pasos[i + 1]),
+-    resources: last ? resourcesFor(bot.state.goal) : [],
+-    actions: last ? RESTART : null,
++    options: endsNow ? [] : options,
++    resources: endsNow ? resourcesFor(bot.state.goal) : [],
++    actions: endsNow ? RESTART : null,
+   };
+   bot.state.messages.push(msg);
+   return msg;
+ }
+ 
+ function optionsFor(bot, paso, next) {
+-  const outs = [{ id: 'seguir', kind: 'seguir', label: `Seguir: ${next.titulo}` }];
+-  const notes = bot.S.manual?.notas_laterales || {};
++  const outs = next
++    ? [{ id: 'seguir', kind: 'seguir', label: `Seguir: ${next.titulo}` }]
++    : [{ id: 'close', kind: 'close', label: 'Cerrar el recorrido' }];
++  const notes = bot.state.playback.pilotNotes || bot.S.manual?.notas_laterales || {};
+   for (const nid of paso.notas_laterales) {
+     if (notes[nid] && !bot.state.playback.visitedNotes.includes(nid)) {
+       outs.push({ id: `nota:${nid}`, kind: 'nota', noteId: nid, label: `Nota: ${notes[nid].titulo || nid}` });
+@@ -75,15 +81,16 @@ export function playbackOption(bot, optionId) {
+     return [closing(bot)];
+   }
+   const m = /^nota:(.+)$/.exec(optionId);
+-  const note = m && bot.S.manual?.notas_laterales?.[m[1]];
+-  if (!note) return null;
++  const note = m && (pb.pilotNotes || bot.S.manual?.notas_laterales || {})[m[1]];
++  const current = pb.trayecto.pasos[pb.index - 1];
++  if (!note || !current?.notas_laterales.includes(m[1]) || pb.visitedNotes.includes(m[1])) return null;
+   pb.visitedNotes.push(m[1]);
+   bot.state.messages.push({ role: 'user', text: `Nota: ${note.titulo || m[1]}` });
+   const next = pb.trayecto.pasos[pb.index];
+   const msg = {
+     role: 'bot', kind: 'lateral', text: note.texto,
+     meta: { bekker: note.ref || 'Nota lateral', titulo: note.titulo || 'Nota lateral', progreso: 'nota', origen: pb.origen },
+-    options: next ? [{ id: 'seguir', kind: 'seguir', label: `Seguir: ${next.titulo}` }] : [{ id: 'close', kind: 'close', label: 'Cerrar el recorrido' }],
++    options: optionsFor(bot, current, next),
+   };
+   bot.state.messages.push(msg);
+   return [msg];
+@@ -99,9 +106,13 @@ function closing(bot) {
+ 
+ // Opciones para iniciar las FAQ que sí tienen regla explícita.
+ export function curatedOptions(bot, exceptId = null) {
+-  return bot.S.repo.trayectosPublicados()
+-    .map(t => bot.S.repo.faq(t.faq))
+-    .filter(f => f && f.id !== exceptId)
++  const faqs = bot.S.repo.trayectosPublicados().map(t => bot.S.repo.faq(t.faq)).filter(Boolean);
++  for (const f of bot.S.repo.faqs()) {
++    if (faqs.some(x => x.id === f.id)) continue;
++    const pilot = educationPilot(bot.S, f.id);
++    if (pilot && !pilot.errores.length) faqs.push(f);
++  }
++  return faqs.filter(f => f.id !== exceptId)
+     .map(f => ({ id: `faq:${f.id}`, kind: 'faq', label: f.pregunta }));
+ }
+ 
+diff --git a/public/scripts/check-faq-educacion.mjs b/public/scripts/check-faq-educacion.mjs
+new file mode 100644
+index 0000000..6184884
+--- /dev/null
++++ b/public/scripts/check-faq-educacion.mjs
+@@ -0,0 +1,19 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {EDUCATION_PILOT as data} from '../js/bot/educationPilotData.js';
++import {educationPilot} from '../js/bot/educationPilot.js';
++import {startPlayback,playbackNext,playbackOption} from '../js/bot/modes/dummy.js';
++const fresh=()=>({state:{messages:[]},S:{manual:{notas_laterales:data.notas_laterales}}});
++const begin=(b,pasos=data.pasos)=>startPlayback(b,{trayecto:{id:'test',estado:'publicado',pasos},avisos:[]},{id:'test'})[0];
++const noteIds=m=>m.options.filter(o=>o.kind==='nota').map(o=>o.noteId);
++test('cinco pasos, diez notas únicas, todas accesibles y referencias explícitas',()=>{assert.equal(data.pasos.length,5);const ids=data.pasos.flatMap(p=>p.notas_laterales);assert.equal(ids.length,10);assert.equal(new Set(ids).size,10);assert.deepEqual(new Set(ids),new Set(Object.keys(data.notas_laterales)));for(const p of data.pasos){assert.ok(p.exposicion&&p.subunidades.length&&p.notas_laterales.length);assert.ok(p.bekker.length===2);}});
++test('recorrido completo, sin saltar pasos; todas las notas se pueden elegir',()=>{const b=fresh();let m=begin(b);for(let i=0;i<5;i++){assert.equal(m.meta.progreso,`${i+1}/5`);assert.equal(m.step,data.pasos[i].subunidades[0]);assert.deepEqual(noteIds(m),data.pasos[i].notas_laterales);for(const nid of data.pasos[i].notas_laterales){m=playbackOption(b,`nota:${nid}`)[0];assert.equal(m.text,data.notas_laterales[nid].texto);assert.ok(!noteIds(m).includes(nid));}assert.equal(b.state.phase,'awaiting');m=playbackOption(b,i===4?'close':'seguir')[0];}assert.equal(m.kind,'closing');assert.equal(b.state.phase,'ended');assert.equal(b.state.playback.visitedNotes.length,10);});
++test('se puede omitir toda nota y cerrar al final',()=>{const b=fresh();begin(b);for(let i=1;i<5;i++)playbackNext(b);assert.equal(b.state.phase,'awaiting');const m=playbackNext(b);assert.equal(m.kind,'closing');assert.equal(b.state.phase,'ended');});
++test('no acepta notas ajenas al paso ni repetidas',()=>{const b=fresh();begin(b);assert.equal(playbackOption(b,'nota:'+data.pasos[1].notas_laterales[0]),null);const id=data.pasos[0].notas_laterales[0];assert.ok(playbackOption(b,'nota:'+id));assert.equal(playbackOption(b,'nota:'+id),null);});
++test('último paso sin notas conserva cierre automático anterior',()=>{const b=fresh();const m=begin(b,[{...data.pasos[0],notas_laterales:[]}]);assert.equal(b.state.phase,'ended');assert.deepEqual(m.options,[]);assert.equal(m.actions[0].id,'restart');});
++
++const faq={id:'faq.test.educacion',pregunta:data.pregunta};
++const source=()=>({repo:{faq:id=>id===faq.id?faq:null,faqs:()=>[faq]},SUB:Object.fromEntries(data.pasos.flatMap(p=>p.subunidades).map(id=>[id,{id}])),manual:{notas_laterales:{}}});
++test('fallback utiliza identidad existente, no muta el store y se marca como borrador',()=>{const S=source();const v=educationPilot(S,faq.id);assert.equal(v.trayecto.faq,faq.id);assert.equal(v.trayecto.estado,'borrador');assert.deepEqual(v.errores,[]);assert.deepEqual(v.avisos,[]);assert.deepEqual(S.manual.notas_laterales,{});const b={S,state:{messages:[]}};const m=startPlayback(b,v,{id:faq.id})[0];assert.equal(noteIds(m).length,1);assert.equal(playbackOption(b,m.options[1].id)[0].kind,'lateral');});
++test('fallback no crea FAQ y rechaza subunidad no resuelta',()=>{const S=source();assert.equal(educationPilot(S,'otra'),null);delete S.SUB[data.pasos[0].subunidades[0]];assert.ok(educationPilot(S,faq.id).errores.length);});
++test('título ambiguo no se resuelve por similitud',()=>{const S=source();S.repo.faqs=()=>[faq,{...faq,id:'duplicada'}];assert.equal(educationPilot(S,faq.id),null);});
+diff --git a/public/js/bot/bot.js b/public/js/bot/bot.js
+--- a/public/js/bot/bot.js
++++ b/public/js/bot/bot.js
+@@ -7,6 +7,7 @@
+ import { resourcesFor } from './resources.js';
+ import { normalizeConfig, DIALOGO_CONFIG } from './config.js';
+ import { startPlayback, playbackNext, playbackOption, noRuleMessage, invalidRuleMessage, curatedOptions } from './modes/dummy.js';
++import { educationPilot } from './educationPilot.js';
+ 
+ function primaryConceptOf(S, subId) {
+   const atomics = expandStep(S, subId);
+@@ -112,8 +113,8 @@
+     // ── 1. Regla explícita: trayecto publicado (o borrador en previsualización) ──
+     // Se reproduce tal cual en ambos modos. Si tiene errores, no se muestra.
+     const vigente = goal?.type === 'faq'
+-      ? this.S.repo.trayectoVigente(goal.id, { previewDrafts: this.config.previewDrafts })
++      ? this.S.repo.trayectoVigente(goal.id, { previewDrafts: this.config.previewDrafts }) || educationPilot(this.S, goal.id)
+       : null;
+     if (vigente) {
+       if (vigente.errores.length) return [invalidRuleMessage(this, goal, vigente)];
+       return startPlayback(this, vigente, goal);
