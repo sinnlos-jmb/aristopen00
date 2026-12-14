@@ -1,0 +1,34 @@
+// Vista independiente del catálogo. Cytoscape es opcional: lista navegable siempre disponible.
+import {projectSheetNetwork} from './educationSheetNetwork.js';
+import {cargarCytoscape} from './cytoscapeLoader.js';
+const add=(p,tag,text,cls)=>{const x=p.ownerDocument.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;p.append(x);return x;};
+const button=(p,text,fn)=>{const b=add(p,'button',text);b.type='button';b.addEventListener('click',fn);return b;};
+export function mountSheetNetwork(root,network,state,{inspect,load=cargarCytoscape}={}){
+ let cy=null,disposed=false,visible,first=true,lastTap=null;const positions=new Map();
+ add(root,'h2','Red de fichas · Formación humana');add(root,'p','Seleccioná un nodo y desplegá o retraé su rama. Las subfichas son propuestas editoriales locales, no pasos renombrados ni nuevas identidades canónicas.');
+ const tools=add(root,'div',null,'tools');button(tools,'Restablecer',()=>{state.expanded=new Set([network.root]);state.selected=network.root;sync(true);});button(tools,'Expandir subfichas',()=>{for(const n of network.nodes.values())if(n.kind==='ficha'&&network.branches.has(n.id))state.expanded.add(n.id);sync(true);});const fit=button(tools,'Centrar grafo',()=>cy?.fit(undefined,36));fit.disabled=true;
+ const l=add(tools,'label');const cb=add(l,'input');cb.type='checkbox';cb.checked=state.semantic; l.append(' Mostrar aristas semánticas registradas');cb.addEventListener('change',()=>{state.semantic=cb.checked;sync();});
+ const status=add(root,'p','Cargando visor gráfico…','small');status.setAttribute('role','status');
+ const canvas=add(root,'div',null,'sheet-network-canvas');canvas.setAttribute('aria-label','Grafo de fichas, núcleos y manifestaciones');
+ add(root,'p','Azul: ficha · verde: núcleo · gris: manifestación. Línea discontinua: composición/uso/pertenencia; flecha continua: relación o transición registrada. No toda transición constituye una inferencia.','small');
+ const listBox=add(root,'details');listBox.open=true;add(listBox,'summary','Nodos visibles · navegación y expansión accesibles');const list=add(listBox,'div',null,'sheet-network-list');
+ const inspector=add(root,'section',null,'sheet-network-inspector');
+ function toggle(id){if(!visible.nodes.has(id)||!network.branches.has(id))return;state.selected=id;if(state.expanded.has(id))state.expanded.delete(id);else state.expanded.add(id);sync();}
+ function select(id){if(!visible.nodes.has(id))return;state.selected=id;sync();}
+ function renderDetails(){list.replaceChildren();for(const id of visible.nodes){const n=network.nodes.get(id),row=add(list,'div',null,'sheet-network-row');const b=button(row,n.label,()=>select(id));b.setAttribute('aria-current',String(id===state.selected));if(network.branches.has(id)){const active=state.expanded.has(id),t=button(row,active?'− Retraer':'+ Desplegar',()=>toggle(id));t.setAttribute('aria-expanded',String(active));t.setAttribute('aria-label',`${active?'Retraer':'Desplegar'} ${n.label}`);}}
+  inspector.replaceChildren();const n=network.nodes.get(state.selected);add(inspector,'h3',n.label);const bar=add(inspector,'div',null,'tools');if(network.branches.has(n.id)){const expanded=state.expanded.has(n.id);const t=button(bar,expanded?'− Retraer rama':'+ Desplegar rama',()=>toggle(n.id));t.setAttribute('aria-expanded',String(expanded));}inspect(inspector,n);const incoming=[...network.edges.values()].filter(e=>e.target===n.id&&visible.edges.has(e.id));if(incoming.length){add(inspector,'h3','Conexiones entrantes visibles');for(const e of incoming)button(add(inspector,'p'),`${network.nodes.get(e.source).label} · ${e.label}`,()=>select(e.source));}
+ }
+ function sync(recenter=false){visible=projectSheetNetwork(network,state.expanded,{semantic:state.semantic});if(!visible.nodes.has(state.selected))state.selected=network.root;renderDetails();if(!cy)return;
+  for(const n of cy.nodes())positions.set(n.id(),{...n.position()});const added=[...visible.nodes].some(id=>!cy.getElementById(id).length);
+  cy.batch(()=>{cy.edges().filter(e=>!visible.edges.has(e.id())).remove();cy.nodes().filter(n=>!visible.nodes.has(n.id())).remove();for(const id of visible.nodes){const n=network.nodes.get(id),label=(network.branches.has(id)?(state.expanded.has(id)?'− ':'+ '):'')+n.label;let e=cy.getElementById(id);if(!e.length){const position=positions.get(id);e=cy.add({group:'nodes',data:{id,label,kind:n.kind},...(position?{position}:{})});}e.data('label',label);e.toggleClass('chosen',id===state.selected);}for(const id of visible.edges){if(cy.getElementById(id).length)continue;const e=network.edges.get(id);cy.add({group:'edges',data:{id:e.id,source:e.source,target:e.target,label:e.label,kind:e.kind}});}});
+  if(first||added||recenter){const structural=cy.edges().filter(e=>['composicion','uso','manifestacion'].includes(e.data('kind')));cy.nodes().union(structural).layout({name:'breadthfirst',directed:true,roots:cy.getElementById(network.root),spacingFactor:1.35,avoidOverlap:true,fit:true,padding:36,animate:false}).run();first=false;}
+ }
+ sync();Promise.resolve().then(load).then(factory=>{if(disposed)return;cy=factory({container:canvas,elements:[],minZoom:.12,maxZoom:2.5,style:[
+ {selector:'node',style:{shape:'round-rectangle',width:170,height:58,label:'data(label)','text-wrap':'wrap','text-max-width':155,'text-valign':'center','text-halign':'center','font-size':12,color:'#17212a','background-color':'#dce7f5','border-width':2,'border-color':'#7194c0'}},
+ {selector:'node[kind = "nucleo"]',style:{'background-color':'#dceee4','border-color':'#477d69'}},{selector:'node[kind = "manifestacion"]',style:{'background-color':'#ececec','border-color':'#888',width:145,height:48,'text-max-width':132}},
+ {selector:'node.chosen',style:{'border-width':5,'border-color':'#9971c5'}},{selector:'edge',style:{width:1.5,'line-color':'#777','curve-style':'bezier','target-arrow-shape':'triangle','target-arrow-color':'#777',label:'data(label)','font-size':10,'text-wrap':'wrap','text-max-width':120,color:'#333','text-background-color':'#fff','text-background-opacity':.9,'text-background-padding':2}},
+ {selector:'edge[kind = "composicion"],edge[kind = "uso"],edge[kind = "manifestacion"]',style:{'line-style':'dashed','target-arrow-shape':'none','line-color':'#7898c7'}}]});
+  cy.on('tap','node',e=>{const id=e.target.id(),now=Date.now();if(lastTap?.id===id&&now-lastTap.time<350){lastTap=null;toggle(id);}else{lastTap={id,time:now};select(id);}});fit.disabled=false;status.textContent='Grafo interactivo: arrastrá nodos, desplazá el lienzo y usá zoom; doble toque para desplegar/retraer.';sync(true);
+ }).catch(e=>{if(disposed)return;cy?.destroy();cy=null;canvas.hidden=true;fit.disabled=true;status.textContent='Visor no disponible: '+e.message+'. La navegación por lista sigue disponible.';});
+ return {destroy(){disposed=true;cy?.destroy();cy=null;}};
+}
