@@ -1,3 +1,4 @@
+import {searchActive} from '../searchLifecycle.js';
 import { esc } from '../ui.js';
 import { parseBook } from '../../../js/reader/text.js';
 import { buildEvidenceDocuments, buildSheetLinks, makeIndex, searchIndex, categoryChoices } from '../vectorial-engine.js';
@@ -7,8 +8,8 @@ const initialState = () => ({
   query:'', contrast:'', claim:'', type:'ambos', filterMode:'boost', sheetId:'',
   staticTags:[], functionalTags:[], limit:12, searched:false, expandedTags:false, status:'',
 });
-const getJSON = async url => {
-  const r=await fetch(url,{cache:'no-store'});
+const getJSON = async (url,signal) => {
+  const r=await fetch(url,{cache:'no-store',signal});
   if (!r.ok) throw Error(`${url}: HTTP ${r.status}`);
   return r.json();
 };
@@ -16,17 +17,15 @@ const label=(id,map)=>map.get(id)||id.replaceAll('_',' ');
 
 async function loadIndex(app) {
   if (app.vectorialIndex) return app.vectorialIndex;
-  const [lectura, texto, f5, f6, f7] = await Promise.all([
-    getJSON('/api/labo/lectura'),
-    fetch('/api/texto/EN_libro1_v8.txt',{cache:'no-store'}).then(async r=>{
-      if(!r.ok) throw Error(`No se pudo cargar el texto bilingüe (${r.status}).`);
-      return r.text();
-    }),
-    getJSON('/lab/n1u5-fichas-explicativas.json').catch(()=>null),
-    getJSON('/lab/n1u6-puentes-explicativos.json').catch(()=>null),
-    getJSON('/lab/n1u7-fichas-red-piloto.json').catch(()=>null),
+  const [lectura, f5, f6, f7] = await Promise.all([
+    getJSON('/api/labo/lectura?revision='+encodeURIComponent(app.revision),app.signal),
+    getJSON('/lab/n1u5-fichas-explicativas.json',app.signal).catch(()=>null),
+    getJSON('/lab/n1u6-puentes-explicativos.json',app.signal).catch(()=>null),
+    getJSON('/lab/n1u7-fichas-red-piloto.json',app.signal).catch(()=>null),
   ]);
-  const book=parseBook(texto);
+  if (!searchActive(app)) throw Error('Vista cerrada.');
+  if (lectura.revision!==app.revision || typeof lectura.txt!=='string' || !lectura.txt.trim()) throw Error('Instantánea documental incompatible.');
+  const book=parseBook(lectura.txt);
   const data=buildEvidenceDocuments(lectura,book);
   const index=makeIndex(data.documents);
   const links=buildSheetLinks([f5,f7].filter(Boolean),f6);
@@ -39,7 +38,7 @@ async function loadIndex(app) {
   const staticChoices=categoryChoices(index.documents,'static');
   const functionalChoices=categoryChoices(index.documents,'functional');
   const editorialRevisions=[f5?.fuente?.revision,f6?.fuente?.revision,f7?.fuente?.revision].filter(Boolean);
-  const matching=editorialRevisions.every(rev=>rev===lectura.revision);
+  const matching=Boolean(f5&&f6&&f7)&&editorialRevisions.length===3&&editorialRevisions.every(rev=>rev===lectura.revision);
   const obj={...data,index,links:matching?links:new Map(),sheets:matching?sheets:new Map(),staticChoices,functionalChoices,labels,
     editorialState:matching?'Correspondencia de revisión comprobada':'Revisión de las fichas distinta o no disponible: enlaces desactivados',
     sheetsPresent:Boolean(f5&&f7)};
@@ -89,7 +88,7 @@ function renderContents(root,app,data) {
   root.innerHTML=`<div class="vexp-wrapper">
     <header class="vexp-heading"><div><span class="eyebrow">Ágora · N1-U.15 · Exploración experimental</span><h1>Citas y relaciones documentales</h1>
     <p>Recuperación vectorial TF-IDF sobre el Libro I. Las coincidencias ayudan a localizar pasajes y revisar interpretaciones; <strong>no prueban por sí mismas que un texto apoye o refute una lectura</strong>.</p></div>
-    <a href="#/buscar">Buscador y Query Builder anterior</a></header>
+    <a href="${app.active ? '#/lab/labo-buscar' : '#/buscar'}">Buscador y Query Builder anterior</a></header>
     <p class="vexp-muted">${data.index.size} documentos: ${data.documents.filter(x=>x.kind==='subunidad').length} subunidades y ${data.documents.filter(x=>x.kind==='parrafo').length} párrafos · revisión documental: ${esc(data.revision.slice(0,14))}… · ${esc(data.editorialState)}</p>
     <form id="vexp-form" class="vexp-form">
       <div class="vexp-grid2"><label>Buscar una cita, una idea o una pregunta<input name="query" type="search" value="${esc(s.query)}" placeholder="Ej.: la felicidad es actividad" autocomplete="off"></label>
@@ -152,8 +151,10 @@ export async function render(root,app,route) {
   root.innerHTML='<div class="loading">Preparando índice de subunidades y párrafos…</div>';
   try {
     const data=await loadIndex(app);
+    if (!searchActive(app)) return;
     renderContents(root,app,data);
   } catch(error) {
-    root.innerHTML=`<section class="placeholder"><h2>No se pudo preparar el índice vectorial</h2><p>${esc(error.message)}</p><a href="#/buscar">Volver al buscador editorial</a></section>`;
+    if (!searchActive(app)) return;
+    root.innerHTML=`<section class="placeholder"><h2>No se pudo preparar el índice vectorial</h2><p>${esc(error.message)}</p><a href="${app.active ? '#/lab/labo-buscar' : '#/buscar'}">Volver al buscador editorial</a></section>`;
   }
 }

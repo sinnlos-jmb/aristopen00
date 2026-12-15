@@ -26,6 +26,8 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  'labo-buscar': {id:'labo-buscar',tab:1,title:'Búsqueda y constructor',desc:'Recuperación textual y consultas guiadas sobre el corpus activo.',tag:'22.7b.2c.1',icon:'🔎',featured:false},
+  'labo-vectorial': {id:'labo-vectorial',tab:1,title:'Vectorial',desc:'Recuperación léxica vectorizada TF-IDF con contraste de pasajes.',tag:'22.7b.2c.1',icon:'🔎',featured:false},
   'ficha-educacion': {id:'ficha-educacion',tab:1,title:'Ficha filosófica integrada',desc:'Explorá la educación como tarea de la ciudad: subfichas, núcleos, examinación y horizontes.',tag:'22.7b.2b · Piloto',icon:'📖',featured:false},
   evaluacion: {id:'evaluacion',tab:3,title:'Evaluación filosófica y conversacional',desc:'Compará pruebas de bots y paseos con criterios filosóficos, documentales y de lectura.',tag:'N1-U.22.3 · Piloto',icon:'✍️',featured:false},
   bots: {
@@ -167,6 +169,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (['labo-buscar','labo-vectorial'].includes(opts.exp)) return import('./labRetrievalView.js').then(m=>m.createLabRetrievalView(opts.exp));
   if (opts.exp === 'ficha-educacion') return import('../lab/educationIntegratedView.js').then(m => m.createEducationIntegratedView());
   if (opts.exp === 'evaluacion') return createLabEvaluationView();
   if (opts.exp === 'bots') return createLabBotsView();

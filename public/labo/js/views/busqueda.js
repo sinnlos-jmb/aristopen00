@@ -1,3 +1,4 @@
+import {searchActive,replaceSearchUrl} from '../searchLifecycle.js';
 import { normalize, SOURCE_GROUPS } from '../buscar.js';
 import { remoteSearch } from '../store.js';
 import { addInteraction, patchInteraction } from '../historial.js';
@@ -23,6 +24,7 @@ const TYPE_LABELS = {
 };
 
 export async function render(root, app, route) {
+  if (!searchActive(app)) return;
   const routeQuery = route.query.get('q');
   const routeScope = route.query.get('scope');
   const routeCriteria = route.query.get('c');
@@ -35,7 +37,7 @@ export async function render(root, app, route) {
   if (routeBuilder != null) {
     app.search.mode = 'builder';
     try { app.search.builder = cleanBuilder(JSON.parse(routeBuilder), app.corpus, app.queryModel); }
-    catch { app.search.builder = emptyBuilder(); toast('No se pudo leer la consulta guiada. Elegí de nuevo los objetos.'); }
+    catch { app.search.builder = emptyBuilder(); (app.notify || toast)('No se pudo leer la consulta guiada. Elegí de nuevo los objetos.'); }
     app.search.criteria = app.search.builder.slots.filter(Boolean);
   } else if (hasLegacy || route.query.get('mode') === 'libre') {
     app.search.mode = 'lexical';
@@ -47,6 +49,7 @@ export async function render(root, app, route) {
     if (!app.search.sources.length) app.search.sources = ['paragraphs'];
   }
   if (routeBuilder != null || hasLegacy || routeSources != null) await perform(app, routeQuery ?? '', false);
+  if (!searchActive(app)) return;
   const guided = app.search.mode === 'builder';
   root.classList.toggle('guided-search', guided);
   const complete = !guided || validation(app.search.builder, app.corpus, app.queryModel).complete;
@@ -96,7 +99,7 @@ function bind(root, app, route) {
     app.selector.open = false; app.builderUI.open = false;
     app.search.query = ''; app.search.results = []; app.search.selected = new Set(); app.search.interactionId = null; app.search.evaluation = null; app.search.plan = null; app.search.hasRun = false; app.search.error = '';
     app.search.criteria = app.search.mode === 'builder' ? app.search.builder.slots.filter(Boolean) : [];
-    history.replaceState(null, '', app.search.mode === 'builder' ? '#/buscar' : '#/buscar?mode=libre');
+    replaceSearchUrl(app, app.search.mode === 'builder' ? '#/buscar' : '#/buscar?mode=libre');
     await rerender();
   }));
   root.querySelector('#search-form').addEventListener('submit', async event => {
@@ -105,10 +108,10 @@ function bind(root, app, route) {
     app.config.includeUnstructured = root.querySelector('#include-unstructured').checked;
     app.saveConfig();
     const query = app.search.mode === 'builder' ? questionText(app.search.builder, app.corpus, app.queryModel) : root.querySelector('#query').value;
-    if (app.search.mode === 'builder' && !validation(app.search.builder, app.corpus, app.queryModel).complete) { toast('Completá o ajustá la consulta guiada.'); return; }
-    if (!query.trim() && !app.search.criteria.length) { toast('Escribí una consulta o seleccioná al menos un criterio.'); return; }
+    if (app.search.mode === 'builder' && !validation(app.search.builder, app.corpus, app.queryModel).complete) { (app.notify || toast)('Completá o ajustá la consulta guiada.'); return; }
+    if (!query.trim() && !app.search.criteria.length) { (app.notify || toast)('Escribí una consulta o seleccioná al menos un criterio.'); return; }
     if (!await perform(app, query, true)) { await rerender(); return; }
-    history.replaceState(null, '', searchUrl(app));
+    if (!searchActive(app)) return;
     await render(root, app, { section: 'buscar', query: new URLSearchParams() });
   });
   root.querySelector('#scope').addEventListener('change', async event => { app.config.scope = event.target.value; app.saveConfig(); if (app.search.hasRun) await perform(app, app.search.query, false); await rerender(); });
@@ -124,7 +127,7 @@ function bind(root, app, route) {
     const id = event.target.dataset.sourceGroup;
     if (event.target.checked) app.search.sources = [...new Set([...app.search.sources, id])];
     else {
-      if (app.search.sources.length === 1) { event.target.checked = true; toast('Tiene que quedar al menos una fuente activa.'); return; }
+      if (app.search.sources.length === 1) { event.target.checked = true; (app.notify || toast)('Tiene que quedar al menos una fuente activa.'); return; }
       app.search.sources = app.search.sources.filter(x => x !== id);
     }
     app.sourcesPanelOpen = true;
@@ -170,17 +173,24 @@ function bind(root, app, route) {
   const evalForm = root.querySelector('#evaluation-form');
   if (evalForm) evalForm.addEventListener('submit', async event => {
     event.preventDefault(); const form = new FormData(evalForm); const rating = form.get('rating');
-    if (!rating) { toast('Elegí una evaluación general.'); return; }
-    if (!app.search.interactionId) app.search.interactionId = await saveCurrent(app);
+    if (!rating) { (app.notify || toast)('Elegí una evaluación general.'); return; }
+    if (!searchActive(app)) return;
+    if (!app.search.interactionId) {
+      const id = await saveCurrent(app);
+      if (!searchActive(app)) return;
+      app.search.interactionId = id;
+    }
     await patchInteraction(app.search.interactionId, { selectedIds: [...app.search.selected], evaluation: {
       rating, issues: form.getAll('issues'), comment: String(form.get('comment') || '').trim(), evaluatedAt: new Date().toISOString(),
     }});
+    if (!searchActive(app)) return;
     app.search.evaluation = { rating, issues: form.getAll('issues'), comment: String(form.get('comment') || '').trim() };
-    toast('Evaluación guardada.');
+    (app.notify || toast)('Evaluación guardada.');
   });
 }
 
 async function perform(app, query, save) {
+  if (!searchActive(app)) return false;
   const serial = app.search.requestSeq = (app.search.requestSeq || 0) + 1;
   const guided = app.search.mode === 'builder';
   const requested = guided
@@ -188,10 +198,11 @@ async function perform(app, query, save) {
     : { modo:'libre', query:String(query || '').trim(), options:{...app.config,criteria:[...app.search.criteria],sources:[...app.search.sources]} };
   const fingerprint = () => JSON.stringify({mode:app.search.mode,builder:app.search.builder,criteria:app.search.criteria,sources:app.search.sources,config:app.config});
   const atRequest = fingerprint();
-  const stillCurrent = () => serial === app.search.requestSeq && fingerprint() === atRequest;
+  const stillCurrent = () => searchActive(app) && serial === app.search.requestSeq && fingerprint() === atRequest;
   try {
-    const response = await remoteSearch(app.revision, requested);
+    const response = await remoteSearch(app.revision, requested, app.signal);
     if (!stillCurrent()) return false;
+    if (response.revision !== app.revision) throw Error('La búsqueda pertenece a otra revisión del corpus.');
     app.search.error = '';
     if (guided) {
       app.search.criteria = app.search.builder.slots.filter(Boolean);
@@ -208,8 +219,13 @@ async function perform(app, query, save) {
     }
     app.search.selected = new Set(app.search.results.filter(x => x.item.role === 'evidencia' && (x.item.voiceStatus === 'estructurada' || app.config.includeUnstructured)).slice(0, 8).map(x => x.item.id));
     app.search.interactionId = null; app.search.evaluation = null;
-    if (save && app.search.hasRun) app.search.interactionId = await saveCurrent(app);
-    if (app.search.hasRun) history.replaceState(null, '', searchUrl(app));
+    if (save && app.search.hasRun) {
+      const id = await saveCurrent(app);
+      if (!stillCurrent()) return false;
+      app.search.interactionId = id;
+    }
+    if (!stillCurrent()) return false;
+    if (app.search.hasRun) replaceSearchUrl(app, searchUrl(app));
     return true;
   } catch (error) {
     if (!stillCurrent()) return false;
@@ -217,7 +233,7 @@ async function perform(app, query, save) {
     app.search.error = error.message || 'No se pudo consultar el servidor.';
     app.search.results = []; app.search.plan = null; app.search.hasRun = false;
     app.search.selected = new Set(); app.search.interactionId = null;
-    toast(app.search.error);
+    (app.notify || toast)(app.search.error);
     return false;
   }
 }

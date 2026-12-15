@@ -1,3 +1,4 @@
+import {replaceSearchUrl} from '../searchLifecycle.js';
 import { esc, voiceLabel } from '../ui.js';
 import { normalize } from '../buscar.js';
 import { emptyBuilder, cleanBuilder, validation, questionText, recommendIntents, affinity, equivalent, functionalIds, isEdge, OPERATIONS } from '../constructor.js';
@@ -90,7 +91,7 @@ export function bind(root,app,{rerender,perform}){
  root.querySelectorAll('[data-qb-remove]').forEach(el=>el.addEventListener('click',()=>{const slots=app.search.builder.slots.slice();slots[+el.dataset.qbRemove]=null;return change({...app.search.builder,slots});}));
  root.querySelectorAll('[data-qb-example]').forEach(el=>el.addEventListener('click',()=>change({...emptyBuilder(),...app.queryModel.examples[+el.dataset.qbExample]})));
  root.querySelector('#qb-faq')?.addEventListener('change',e=>{const s=app.queryModel.faqs.flatMap(f=>f.signatures).find(s=>s.id===e.target.value);if(s)return change({...emptyBuilder(),intent:s.intent,slots:[...s.arguments,...Array(3-s.arguments.length).fill(null)],signatureId:s.id,operation:s.operation||'abierta'},true);});
- root.querySelector('#qb-new')?.addEventListener('click',async()=>{app.search.sources=['paragraphs'];app.sourcesPanelOpen=false;await change(emptyBuilder());history.replaceState(null,'','#/buscar');});
+ root.querySelector('#qb-new')?.addEventListener('click',async()=>{app.search.sources=['paragraphs'];app.sourcesPanelOpen=false;await change(emptyBuilder());replaceSearchUrl(app,'#/buscar');});
  root.querySelector('#qb-undo')?.addEventListener('click',async()=>{const previous=app.builderUndo.pop();if(!previous)return;app.search.builder=previous;app.search.criteria=previous.slots.filter(Boolean);app.search.query='';app.search.hasRun=false;app.search.results=[];app.search.selected=new Set();app.search.plan=null;app.search.interactionId=null;app.search.evaluation=null;await rerender();});
  const dlg=root.querySelector('#qb-dialog');
  dlg?.addEventListener('cancel',()=>{app.builderUI.open=false;});

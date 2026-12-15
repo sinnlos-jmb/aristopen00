@@ -2,7 +2,9 @@ export function createRouter({ routes, notFound, onChange }) {
   let current = null;
   let revision = 0;
   const parse = () => {
-    const h = location.hash.replace(/^#/, '') || '/';
+    let h = location.hash.replace(/^#/, '') || '/';
+    // Solo estas rutas admiten parámetros de consulta; el resto conserva su contrato.
+    if (/^\/lab\/labo-(buscar|vectorial)(?:\?|$)/.test(h)) h = h.split('?')[0];
     return h.startsWith('/') ? h : '/' + h;
   };
   const resolve = async () => {

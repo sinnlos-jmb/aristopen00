@@ -38,8 +38,8 @@ async function jsonResponse(response) {
   if (!response.ok) throw new Error(data.error || `El servicio no está disponible (${response.status}).`);
   return data;
 }
-export async function loadInitial() {
-  const response = await fetch('/api/labo/inicio', {cache:'no-store'});
+export async function loadInitial(signal) {
+  const response = await fetch('/api/labo/inicio', {cache:'no-store',signal});
   const data = await jsonResponse(response);
   const corpus = data.corpus;
   if (!data.revision || !corpus?.catalog?.criteria || !data.constructor || data.constructor.corpusHash !== corpus.contentHash)
@@ -53,8 +53,8 @@ export async function loadInitial() {
   }
   return { corpus, queryModel:data.constructor, revision:data.revision, avisos:data.avisos || [] };
 }
-export async function remoteSearch(revision, params) {
-  const response=await fetch('/api/labo/buscar',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({revision,...params})});
+export async function remoteSearch(revision, params, signal) {
+  const response=await fetch('/api/labo/buscar',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal,body:JSON.stringify({revision,...params})});
   return jsonResponse(response);
 }
 
