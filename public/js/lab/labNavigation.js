@@ -1,11 +1,12 @@
 // N1-U.20.2 · Navegación entre vistas existentes, fuera de #app.
 // Las pestañas son enlaces de ruta, no paneles DOM simultáneos.
-import { LAB_GROUPS, LAB_CATALOG_ALIASES } from './labCatalogGroups.js';
+import { LAB_GROUPS, LAB_CATALOG_ALIASES, labExperimentHref, LEGACY_LAB } from './labCatalogGroups.js';
 
 export function labNavigationContext(path) {
   const match = /^\/lab\/([^/]+)$/.exec(path);
   if (!match) return null;
   const id = match[1];
+  if (Object.hasOwn(LEGACY_LAB,id)) return null;
   const active = Object.hasOwn(LAB_CATALOG_ALIASES, id) ? LAB_CATALOG_ALIASES[id] : id;
   const group = LAB_GROUPS.find(g => g.items.some(([key]) => key === active));
   if (!group) return null;
@@ -19,7 +20,7 @@ export function renderLabNavigation(context, esc) {
   return `<div class="lab-context__head"><a class="lab-context__back" href="#/lab">← Laboratorio</a>
     <span aria-hidden="true">/</span><strong>${esc(group.title)}</strong></div>
     ${items.length ? `<div class="lab-context__tabs">${items.map(([id, label]) =>
-      `<a href="#/lab/${esc(id)}" data-lab-route="${esc(id)}"${active === id ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</div>` : ''}`;
+      `<a href="${esc(labExperimentHref(id))}" data-lab-route="${esc(id)}"${active === id ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</div>` : ''}`;
 }
 
 // El marco permanece montado al navegar dentro de un grupo: conserva el foco

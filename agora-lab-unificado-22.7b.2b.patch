@@ -1,0 +1,305 @@
+diff --git a/public/js/lab/educationIntegratedEntry.js b/public/js/lab/educationIntegratedEntry.js
+new file mode 100644
+index 0000000..3572a0c
+--- /dev/null
++++ b/public/js/lab/educationIntegratedEntry.js
+@@ -0,0 +1,5 @@
++// Compatibilidad de la URL anterior. Usa exactamente la misma vista que la SPA.
++import {createEducationIntegratedView} from './educationIntegratedView.js';
++const view=createEducationIntegratedView();
++document.getElementById('education-host').append(view.el);
++window.addEventListener('pagehide',event=>{if(!event.persisted)view.destroy();});
+diff --git a/public/js/lab/educationIntegratedLifecycle.js b/public/js/lab/educationIntegratedLifecycle.js
+new file mode 100644
+index 0000000..a1218a9
+--- /dev/null
++++ b/public/js/lab/educationIntegratedLifecycle.js
+@@ -0,0 +1,18 @@
++// 22.7b.2b · Ciclo de vida común para la SPA y la ruta histórica.
++// No toca los IDs globales del marco de Ágora ni monta una segunda aplicación.
++export function createEducationView({doc=globalThis.document,load,render}){
++ const el=doc.createElement('div');el.className='view-lab scrollable has-scroll education-integrated';
++ const content=doc.createElement('div');content.className='ei-content';el.append(content);
++ const eyebrow=doc.createElement('p');eyebrow.className='eyebrow';eyebrow.textContent='Experimento de solo lectura · Propuesta editorial';content.append(eyebrow);
++ const title=doc.createElement('h1');title.textContent='¿Por qué la educación es tarea de la ciudad?';content.append(title);
++ const status=doc.createElement('p');status.setAttribute('role','status');status.className='status';status.textContent='Comprobando el corpus activo…';content.append(status);
++ const panel=doc.createElement('section');panel.hidden=true;content.append(panel);
++ const controller=new AbortController();let disposed=false,mounted=null;
++ const ready=Promise.resolve().then(()=>{if(!disposed)return load(controller.signal);}).then(data=>{
++  if(disposed)return;
++  mounted=render(panel,data);
++  status.textContent=`Revisión comprobada: ${data.m.revision} · Proyección local sin escrituras.`;
++  panel.hidden=false;
++ }).catch(error=>{if(disposed)return;mounted?.destroy();mounted=null;panel.replaceChildren();panel.hidden=true;status.textContent='Experimento bloqueado: '+(error?.message||String(error));status.className='error';});
++ return {el,ready,destroy(){if(disposed)return;disposed=true;controller.abort();mounted?.destroy();mounted=null;panel.replaceChildren();}};
++}
+diff --git a/public/js/lab/educationIntegratedView.js b/public/js/lab/educationIntegratedView.js
+index 5d5a4b8..9a5a524 100644
+--- a/public/js/lab/educationIntegratedView.js
++++ b/public/js/lab/educationIntegratedView.js
+@@ -10,7 +10,7 @@ import {LABELS} from './thematicRoutes.js';
+ import {buildIntegratedEducation,SUMMARY} from './educationIntegrated.js';
+ import {buildSheetNetwork,ROOT} from './educationSheetNetwork.js';
+ import {mountSheetNetwork} from './educationSheetNetworkView.js';
+-const $=id=>document.getElementById(id);
++import {createEducationView} from './educationIntegratedLifecycle.js';
+ const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
+ const add=(p,tag,text,cls)=>{const x=el(tag,text,cls);p.append(x);return x;};
+ const detail=(p,title,cls)=>{const d=add(p,'details',null,cls);add(d,'summary',title);return d;};
+@@ -22,7 +22,7 @@ function nucleus(p,m,n){const d=detail(p,`${n.id} · ${LABELS[n.id]||n.id}`);add
+  for(const v of n.manifestaciones){const c=m.check.concepts.get(v.concepto);const sub=detail(d,`${c.label} · ${v.id}`,'manifest');add(sub,'p',v.determinacion);add(sub,'p',`${v.concepto} · ${v.papel_local} · ${v.expreso?'expreso':'implícito'}`,'small');const sense=c.source?.sentidos?.find(s=>s.id===v.sentido);add(sub,'p',v.sentido?`Sentido registrado: ${sense?.label||v.sentido}${sense?.def?' — '+sense.def:''}`:v.sentido_candidato?`Sentido candidato, no confirmado: ${v.sentido_candidato}`:'Sin sentido individualizado');if(v.justificacion_implicito)add(sub,'p',v.justificacion_implicito);const a=add(sub,'p',v.ancla);a.lang='grc';const e=n.evidencias[v.evidencia];add(sub,'p',`Fundamento: ${e.subunidad} · §${e.parrafo_local}`,'small');}
+  add(d,'h3','Aristas dirigidas registradas');for(const r of n.relaciones){const from=n.manifestaciones.find(v=>v.id===r.de),to=n.manifestaciones.find(v=>v.id===r.a);const edge=add(d,'div',null,'edge');add(edge,'strong',`${label(m,from.concepto)} (${from.id})`);add(edge,'span',`— ${r.rel} →`);add(edge,'strong',`${label(m,to.concepto)} (${to.id})`);add(d,'p',`${r.justificacion} · ${r.voz} / ${r.estado}`,'small');}
+  add(d,'h3','Fundamentos documentales');for(const e of n.evidencias){const q=detail(d,`EN I · ${e.subunidad} · §${e.parrafo_local}`);const a=add(q,'p',`Ancla: ${e.gr_ancla}`);a.lang='grc';const para=m.check.paragraphs.get(e.parrafo_local);add(q,'p',para.es);add(q,'p',para.gr).lang='grc';add(q,'p','Párrafo completo de contexto, no una cita limitada al ancla.','small');}add(d,'p',`Límite: ${n.limite}`,'pending');return d;}
+-function mount(m,book,library){const app=$('app');const shell=add(app,'div',null,'grid');const nav=add(shell,'nav',null,'nav');nav.setAttribute('aria-label','Secciones de la ficha');const panel=add(shell,'article',null,'panel');let active='intro';const tabs=new Map();const drafts=new Map();const revealed=new Set();const network=buildSheetNetwork(m,LABELS),networkState={expanded:new Set([ROOT]),selected:ROOT,semantic:true};let networkView=null;
++function mount(app,{m,book,library}){const shell=add(app,'div',null,'grid');const nav=add(shell,'nav',null,'nav');nav.setAttribute('aria-label','Secciones de la ficha');const panel=add(shell,'article',null,'panel');let active='intro';const tabs=new Map();const drafts=new Map();const revealed=new Set();const network=buildSheetNetwork(m,LABELS),networkState={expanded:new Set([ROOT]),selected:ROOT,semantic:true};let networkView=null;
+  function go(id){active=id;render();panel.focus();}panel.tabIndex=-1;
+  tabs.set('intro',button(nav,'Ficha condensada',()=>go('intro')));for(const [i,s] of m.steps.entries())tabs.set(s.step.id,button(nav,`${i+1}. ${s.step.titulo}`,()=>go(s.step.id)));tabs.set('network',button(nav,'Red de fichas',()=>go('network')));tabs.set('axis',button(nav,'Eje · Formación humana',()=>go('axis')));tabs.set('horizon',button(nav,'Horizonte de interrogación',()=>go('horizon')));
+  function question(p,h){add(p,'p',h.pregunta);add(p,'p',`${h.id} · ${h.desde} · ${h.referencias.join('; ')} · pendiente`,'small');}
+@@ -36,5 +36,15 @@ function mount(m,book,library){const app=$('app');const shell=add(app,'div',null
+  if(active==='axis'){add(panel,'h2','Formación humana');add(panel,'p','Vista transversal propuesta, no concepto nuevo ni arista filosófica.');const docs=detail(panel,'Familia documental');for(const s of m.steps){add(docs,'h3',s.step.titulo);for(const x of s.supports)support(docs,x,book,library);}const c=detail(panel,'Familia conceptual');const concepts=new Set();for(const id of m.usedNuclei)for(const v of m.check.nodes.get(id).manifestaciones)concepts.add(v.concepto);for(const id of concepts)add(c,'p',`${label(m,id)} · ${id}`);const r=detail(panel,'Familia relacional');for(const id of m.usedNuclei)nucleus(r,m,m.check.nodes.get(id));const f=detail(panel,'Familia explicativa');button(f,m.faq.pregunta,()=>go('intro'));add(f,'p','Cinco pasos, diez notas laterales y una examinación voluntaria.');button(f,'Explorar subfichas en la red',()=>go('network'));return;}
+  if(active==='horizon'){add(panel,'h2','Horizonte de interrogación');add(panel,'p','Aperturas registradas, no respuestas ni aristas nuevas.');for(const h of m.horizons)question(panel,h);add(panel,'h3','Continuaciones de los núcleos');for(const id of m.usedNuclei)add(panel,'p',`${id} · ${m.check.nodes.get(id).pregunta_continuacion}`);add(panel,'h3','Transiciones entre núcleos de esta ficha');for(const t of m.transitions){add(panel,'p',`${t.de} — ${t.tipo} → ${t.a} · ${t.estado}`);add(panel,'p',t.pregunta+' '+t.justificacion,'small');}add(panel,'h3','Esfinge · enigma de la obediencia');add(panel,'p','Apertura editorial voluntaria a partir de los pasos 4 y 5; no se presume que el lector ya los haya comprendido.');note(panel,m.notes[m.enigmaId]);const b=add(panel,'div',null,'tools');button(b,'Volver a Educar el deseo',()=>go('p4'));button(b,'Volver a La tarea del legislador',()=>go('p5'));return;}
+  const i=m.steps.findIndex(s=>s.step.id===active),s=m.steps[i],p=s.step;add(panel,'p',`Paso ${i+1} de ${m.steps.length}`,'small');add(panel,'h2',p.titulo);if(p.transicion_entrante)add(panel,'p',p.transicion_entrante,'small');add(panel,'p',p.exposicion);const docs=detail(panel,'Apoyos textuales · griego y castellano');for(const x of s.supports)support(docs,x,book,library);const sem=detail(panel,s.antecedent?'Articulación semántica · núcleo antecedente':'Articulación semántica · núcleos de referencia');for(const n of s.nuclei)nucleus(sem,m,n);add(sem,'p',`Pendiente de articulación: ${p.pendiente}`,'pending');const notes=detail(panel,'Notas laterales');for(const id of p.notas_laterales)note(notes,m.notes[id]);const exam=detail(panel,'Examinar mi comprensión');add(exam,'p',s.exam.question);const ta=add(exam,'textarea');ta.setAttribute('aria-label','Mi reflexión (temporal)');ta.placeholder='Escribí si querés, o reflexioná sin escribir…';ta.value=drafts.get(active)||'';const key=active;ta.addEventListener('input',()=>drafts.set(key,ta.value));add(exam,'p','La respuesta permanece solo en memoria de esta página. No se envía, guarda ni califica.','small');const g=add(exam,'p',s.exam.guide,'guide');g.hidden=!revealed.has(key);const gb=button(exam,g.hidden?'Ver orientación':'Ocultar orientación',()=>{g.hidden=!g.hidden;gb.textContent=g.hidden?'Ver orientación':'Ocultar orientación';if(g.hidden)revealed.delete(key);else revealed.add(key)});const h=detail(panel,'Abrir una nueva pregunta');for(const n of s.nuclei){add(h,'p',`${n.id} · ${n.pregunta_continuacion}`);for(const x of m.horizons.filter(x=>x.desde===n.id))question(h,x);}button(h,'Ver horizonte de interrogación',()=>go('horizon'));const tools=add(panel,'div',null,'tools');if(i>0)button(tools,'← Anterior',()=>go(m.steps[i-1].step.id));if(i<m.steps.length-1)button(tools,'Siguiente →',()=>go(m.steps[i+1].step.id));else button(tools,'Horizonte de interrogación →',()=>go('horizon'));
+- }render();app.hidden=false;}
+-(async()=>{try{const [catalog,{lectura,book}]=await Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json'),loadLabCorpus()]);const graph=buildTagTrees(lectura);const subs=new Set(lectura.tags.unidades.flatMap(u=>u.subunidades.map(s=>`${u.id}/${s.id}`)));const check=inspectNuclei(catalog,graph,book,subs);const contractIssues=[...inspectSemanticContract(catalog),...inspectHorizons(catalog),...inspectProposedSenses(catalog,graph).filter(s=>s.estado!=='propuesto')];const hashError=semanticHashStatus({pilot:catalog,options:{textHash:lectura.sha256_texto}});const m=buildIntegratedEducation({data:EDUCATION_PILOT,catalog,lectura,check,contractIssues,hashError});const library=buildLibrary([book],{repo:{libroTagueado:()=>book.id},SUB:Object.fromEntries(m.steps.flatMap(s=>s.supports.map(x=>[x.sub.id,x.sub])))});$('status').textContent=`Revisión comprobada: ${m.revision} · Proyección local sin escrituras.`;$('status').className='status';mount(m,book,library);}catch(e){$('app').hidden=true;$('status').textContent='Experimento bloqueado: '+e.message;$('status').className='error';}})();
++ }render();return {destroy(){networkView?.destroy();networkView=null;app.replaceChildren();drafts.clear();revealed.clear();}};}
++async function loadEducation(signal){
++ const [catalog,{lectura,book}]=await Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',signal),loadLabCorpus(signal)]);
++ const graph=buildTagTrees(lectura);const subs=new Set(lectura.tags.unidades.flatMap(u=>u.subunidades.map(s=>`${u.id}/${s.id}`)));
++ const check=inspectNuclei(catalog,graph,book,subs);
++ const contractIssues=[...inspectSemanticContract(catalog),...inspectHorizons(catalog),...inspectProposedSenses(catalog,graph).filter(s=>s.estado!=='propuesto')];
++ const hashError=semanticHashStatus({pilot:catalog,options:{textHash:lectura.sha256_texto}});
++ const m=buildIntegratedEducation({data:EDUCATION_PILOT,catalog,lectura,check,contractIssues,hashError});
++ const library=buildLibrary([book],{repo:{libroTagueado:()=>book.id},SUB:Object.fromEntries(m.steps.flatMap(s=>s.supports.map(x=>[x.sub.id,x.sub])))});
++ return {m,book,library};
++}
++export function createEducationIntegratedView(){return createEducationView({load:loadEducation,render:mount});}
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+index b60796c..9c4796f 100644
+--- a/public/js/lab/labCatalogGroups.js
++++ b/public/js/lab/labCatalogGroups.js
+@@ -1,11 +1,21 @@
+ // N1-U.20.1 · Agrupación de accesos, sin sustituir el registro de rutas.
++// Las entradas transitorias son enlaces reales, no rutas falsas de la SPA.
++export const LEGACY_LAB = Object.freeze({
++  'labo-buscar':'buscar', 'labo-vectorial':'vectorial', 'labo-recorrido':'recorrido',
++  'labo-stream':'recorrido-stream', 'labo-recorrido-anterior':'recorrido-anterior',
++  'labo-config':'config', 'labo-historial':'historial', 'labo-grafos':'grafos', 'labo-agentes':'agentes'
++});
++export function labExperimentHref(id) {
++  return Object.hasOwn(LEGACY_LAB,id) ? `/labo/#/${LEGACY_LAB[id]}` : `#/lab/${encodeURIComponent(id)}`;
++}
+ export const LAB_GROUPS = Object.freeze([
+-  { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual']] },
+-  { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación']] },
+-  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['consultas', 'Consultas y recuperación'], ['nucleos', 'Articulaciones semánticas'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['bots', 'Banco de bots']] },
+-  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['trayectos-tematicos', 'Trayectos filosóficos temáticos'], ['trayectos-investigacion', 'Trayectos de investigación filosófica'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge']] },
++  { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual'], ['ficha-educacion', 'Ficha integrada · educación']] },
++  { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación'], ['labo-grafos', 'Grafos de Labo · pendiente']] },
++  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['nucleos', 'Articulaciones semánticas'], ['bots', 'Banco de bots'], ['labo-stream', 'Bot stream · transitorio'], ['labo-agentes', 'Agentes de Labo · pendiente']] },
++  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['trayectos-tematicos', 'Trayectos filosóficos temáticos'], ['trayectos-investigacion', 'Trayectos de investigación filosófica'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge'], ['labo-recorrido', 'Recorrido · transitorio'], ['labo-recorrido-anterior', 'Recorrido anterior · transitorio']] },
++  { id: 'recuperacion', title: 'Consultas y recuperación', icon: '🔎', desc: 'Explorá herramientas de búsqueda y patrones; los accesos transitorios conservan la aplicación histórica.', items: [['consultas', 'Consultas y recuperación'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['labo-buscar', 'Búsqueda y constructor · transitorio'], ['labo-vectorial', 'Vectorial · transitorio']] },
+   { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
+-  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional']] },
++  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional'], ['labo-config', 'Configuración · transitorio'], ['labo-historial', 'Historial · transitorio']] },
+ ]);
+ // Ambas rutas ya abren la misma pestaña. No se elimina el alias histórico.
+ export const LAB_CATALOG_ALIASES = Object.freeze({ editor: 'trayectorias' });
+@@ -15,9 +25,9 @@ export function renderLabGroups(experiments, esc) {
+   const used = new Set();
+   const renderLink = ([id, label]) => {
+     const exp = byId.get(id);
+-    if (!exp) return '';
++    if (!exp && !Object.hasOwn(LEGACY_LAB,id)) return '';
+     used.add(id);
+-    return `<li><a href="#/lab/${esc(id)}"><span>${esc(label)}</span><span aria-hidden="true">→</span></a></li>`;
++    return `<li><a href="${esc(labExperimentHref(id))}"><span>${esc(label)}</span><span aria-hidden="true">→</span></a></li>`;
+   };
+   const renderGroup = group => {
+     const links = group.items.map(renderLink).join('');
+diff --git a/public/js/lab/labNavigation.js b/public/js/lab/labNavigation.js
+index 1dac16e..7be26a5 100644
+--- a/public/js/lab/labNavigation.js
++++ b/public/js/lab/labNavigation.js
+@@ -1,11 +1,12 @@
+ // N1-U.20.2 · Navegación entre vistas existentes, fuera de #app.
+ // Las pestañas son enlaces de ruta, no paneles DOM simultáneos.
+-import { LAB_GROUPS, LAB_CATALOG_ALIASES } from './labCatalogGroups.js';
++import { LAB_GROUPS, LAB_CATALOG_ALIASES, labExperimentHref, LEGACY_LAB } from './labCatalogGroups.js';
+ 
+ export function labNavigationContext(path) {
+   const match = /^\/lab\/([^/]+)$/.exec(path);
+   if (!match) return null;
+   const id = match[1];
++  if (Object.hasOwn(LEGACY_LAB,id)) return null;
+   const active = Object.hasOwn(LAB_CATALOG_ALIASES, id) ? LAB_CATALOG_ALIASES[id] : id;
+   const group = LAB_GROUPS.find(g => g.items.some(([key]) => key === active));
+   if (!group) return null;
+@@ -19,7 +20,7 @@ export function renderLabNavigation(context, esc) {
+   return `<div class="lab-context__head"><a class="lab-context__back" href="#/lab">← Laboratorio</a>
+     <span aria-hidden="true">/</span><strong>${esc(group.title)}</strong></div>
+     ${items.length ? `<div class="lab-context__tabs">${items.map(([id, label]) =>
+-      `<a href="#/lab/${esc(id)}" data-lab-route="${esc(id)}"${active === id ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</div>` : ''}`;
++      `<a href="${esc(labExperimentHref(id))}" data-lab-route="${esc(id)}"${active === id ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</div>` : ''}`;
+ }
+ 
+ // El marco permanece montado al navegar dentro de un grupo: conserva el foco
+diff --git a/public/labo/ficha-educacion.css b/public/labo/ficha-educacion.css
+index 5e67216..f4b3164 100644
+--- a/public/labo/ficha-educacion.css
++++ b/public/labo/ficha-educacion.css
+@@ -1,3 +1,49 @@
+-:root{color-scheme:light dark;font:16px/1.6 system-ui,sans-serif;--line:#8886;--accent:#477d69;--tint:#477d6914;--muted:#8882}*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;gap:1rem;padding:.8rem max(1rem,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line)}main{max-width:1120px;margin:auto;padding:1.2rem}h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.2;margin:.3rem 0 1rem}h2{font-size:1.25rem;line-height:1.3}h3{font-size:1.1rem}p{white-space:pre-wrap}button,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:6px;padding:.45rem .75rem;background:transparent;text-align:left}button[aria-current=true]{border-color:var(--accent);background:var(--tint);outline:1px solid var(--accent)}button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}button:disabled{opacity:.45;cursor:default}textarea{width:100%;min-height:6rem;background:transparent;border:1px solid var(--line);border-radius:6px;padding:.6rem}details{border:1px solid var(--line);border-radius:8px;margin:.65rem 0;padding:.65rem .8rem}summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:.6rem}.eyebrow,.small{font-size:.85rem;overflow-wrap:anywhere}.eyebrow{letter-spacing:.04em}.grid{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr);gap:1.2rem;align-items:start}.nav{display:grid;gap:.45rem}.panel{border:1px solid var(--line);border-radius:10px;padding:1rem;min-width:0}.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}.pending{border-left:3px dashed var(--accent);padding:.1rem .75rem;background:var(--tint)}.edge{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;background:var(--muted);border-radius:6px;padding:.55rem;overflow-wrap:anywhere}.edge span{font-size:.86rem}.edge strong{font-size:.9rem}.manifest{background:var(--tint)}[lang=grc]{font-family:serif;font-size:1.1rem}mark{background:#efd98a;color:#201b0d}a{color:inherit}.error{border:2px solid #b65b4b;padding:.8rem}.status{font-size:.83rem;overflow-wrap:anywhere}.guide{padding:.6rem;background:var(--muted)}@media(max-width:680px){.grid{grid-template-columns:1fr}.nav{grid-template-columns:1fr 1fr}.panel{padding:.7rem}}
+-/* 22.7b.2 · Red de fichas */
+-.sheet-network-canvas{height:clamp(320px,58vh,620px);width:100%;border:1px solid var(--line);border-radius:9px;background:#f4f6f8;touch-action:none}.sheet-network-canvas[hidden]{display:none}.sheet-network-list{display:grid;gap:.35rem;max-height:18rem;overflow:auto}.sheet-network-row{display:flex;gap:.4rem;align-items:stretch}.sheet-network-row>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.sheet-network-row>button:last-child{white-space:normal}.sheet-network-inspector{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.3rem;overflow-wrap:anywhere}.tools label{display:flex;align-items:center;gap:.35rem;font-size:.85rem}@media(prefers-color-scheme:dark){.sheet-network-canvas{background:#30343b}}
++/* 22.7b.2b · Estilos compartidos, confinados a la ficha y su URL histórica. */
++.ei-legacy{color-scheme:light dark;font:16px/1.6 system-ui,sans-serif;margin:0}
++.ei-legacy-header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding:.8rem max(1rem,calc((100vw - 1120px)/2));border-bottom:1px solid #8886}
++.ei-legacy-header a{color:inherit}
++.education-integrated{--ei-line:#8886;--ei-accent:#477d69;--ei-tint:#477d6914;--ei-muted:#8882;line-height:1.6;min-width:0}
++.education-integrated *{box-sizing:border-box}
++.education-integrated .ei-content{max-width:1120px;margin:auto;padding:1.2rem}
++.education-integrated h1{font-size:clamp(1.65rem,4vw,2.5rem);line-height:1.2;margin:.3rem 0 1rem}
++.education-integrated h2{font-size:1.25rem;line-height:1.3}
++.education-integrated h3{font-size:1.1rem}
++.education-integrated p{white-space:pre-wrap;overflow-wrap:anywhere}
++.education-integrated button,.education-integrated textarea{font:inherit;color:inherit}
++.education-integrated button{cursor:pointer;border:1px solid var(--ei-line);border-radius:6px;padding:.45rem .75rem;background:transparent;text-align:left}
++.education-integrated button[aria-current=true]{border-color:var(--ei-accent);background:var(--ei-tint);outline:1px solid var(--ei-accent)}
++.education-integrated :is(button,summary,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
++.education-integrated button:disabled{opacity:.45;cursor:default}
++.education-integrated textarea{width:100%;min-height:6rem;background:transparent;border:1px solid var(--ei-line);border-radius:6px;padding:.6rem}
++.education-integrated details{border:1px solid var(--ei-line);border-radius:8px;margin:.65rem 0;padding:.65rem .8rem}
++.education-integrated summary{cursor:pointer;font-weight:600}
++.education-integrated details[open]>summary{margin-bottom:.6rem}
++.education-integrated :is(.eyebrow,.small){font-size:.85rem;overflow-wrap:anywhere}
++.education-integrated .eyebrow{letter-spacing:.04em}
++.education-integrated .grid{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr);gap:1.2rem;align-items:start}
++.education-integrated .nav{display:grid;gap:.45rem;min-width:0}
++.education-integrated .panel{border:1px solid var(--ei-line);border-radius:10px;padding:1rem;min-width:0}
++.education-integrated .tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
++.education-integrated .pending{border-left:3px dashed var(--ei-accent);padding:.1rem .75rem;background:var(--ei-tint)}
++.education-integrated .edge{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;background:var(--ei-muted);border-radius:6px;padding:.55rem;overflow-wrap:anywhere}
++.education-integrated .edge span{font-size:.86rem}
++.education-integrated .edge strong{font-size:.9rem}
++.education-integrated .manifest{background:var(--ei-tint)}
++.education-integrated [lang=grc]{font-family:serif;font-size:1.1rem}
++.education-integrated mark{background:#efd98a;color:#201b0d}
++.education-integrated a{color:inherit}
++.education-integrated .error{border:2px solid #b65b4b;padding:.8rem}
++.education-integrated .status{font-size:.83rem;overflow-wrap:anywhere}
++.education-integrated .guide{padding:.6rem;background:var(--ei-muted)}
++.education-integrated .sheet-network-canvas{height:clamp(320px,58vh,620px);width:100%;border:1px solid var(--ei-line);border-radius:9px;background:#f4f6f8;touch-action:none}
++.education-integrated [hidden]{display:none!important}
++.education-integrated .sheet-network-list{display:grid;gap:.35rem;max-height:18rem;overflow:auto}
++.education-integrated .sheet-network-row{display:flex;gap:.4rem;align-items:stretch}
++.education-integrated .sheet-network-row>button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
++.education-integrated .sheet-network-row>button:last-child{white-space:normal}
++.education-integrated .sheet-network-inspector{border-top:1px solid var(--ei-line);margin-top:.8rem;padding-top:.3rem;overflow-wrap:anywhere}
++.education-integrated .tools label{display:flex;align-items:center;gap:.35rem;font-size:.85rem}
++:root[data-theme=dark] .education-integrated .sheet-network-canvas{background:#30343b}
++@media(prefers-color-scheme:dark){.ei-legacy .education-integrated .sheet-network-canvas{background:#30343b}}
++@media(max-width:850px){.education-integrated .grid{grid-template-columns:1fr}.education-integrated .nav{grid-template-columns:repeat(2,minmax(0,1fr))}.education-integrated .panel{padding:.7rem}}
++@media(max-width:420px){.education-integrated .nav{grid-template-columns:1fr}.education-integrated .ei-content{padding:.7rem}}
+diff --git a/public/labo/ficha-educacion.html b/public/labo/ficha-educacion.html
+index 67f4ebb..aa8c7c9 100644
+--- a/public/labo/ficha-educacion.html
++++ b/public/labo/ficha-educacion.html
+@@ -1,3 +1,3 @@
+ <!doctype html>
+-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Ágora · Ficha integrada · 22.7b.2</title><link rel="stylesheet" href="./ficha-educacion.css"><script type="module" src="../js/lab/educationIntegratedView.js"></script></head>
+-<body><header><a href="./">← Laboratorio</a><span>Ágora · 22.7b.2</span></header><main><p class="eyebrow">Experimento de solo lectura · Propuesta editorial</p><h1>¿Por qué la educación es tarea de la ciudad?</h1><p id="status" role="status">Comprobando el corpus activo…</p><section id="app" hidden></section></main></body></html>
++<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Ágora · Ficha integrada</title><link rel="stylesheet" href="./ficha-educacion.css"><script type="module" src="../js/lab/educationIntegratedEntry.js"></script></head>
++<body class="ei-legacy"><header class="ei-legacy-header"><a href="/#/lab">← Laboratorio de Ágora</a><a href="/#/lab/ficha-educacion">Abrir en el Laboratorio integrado →</a></header><main id="education-host"></main></body></html>
+diff --git a/public/labo/index.html b/public/labo/index.html
+index ad77b6e..4467704 100644
+--- a/public/labo/index.html
++++ b/public/labo/index.html
+@@ -21,6 +21,7 @@
+       </div>
+     </div>
+     <nav class="nav" aria-label="Secciones del Laboratorio">
++      <a href="/#/lab">← Laboratorio de Ágora</a>
+       <a href="#/buscar" data-section="buscar">Búsqueda</a>
+       <a href="#/vectorial" data-section="vectorial">Vectorial <span>N1-U.15</span></a>
+       <a href="#/recorrido" data-section="recorrido">Recorrido</a>
+@@ -29,7 +30,7 @@
+       <a href="#/config" data-section="config">Configuración</a>
+       <a href="#/historial" data-section="historial">Historial</a>
+       <a href="#/agentes" data-section="agentes">Agentes <span>final</span></a>
+-      <a href="./ficha-educacion.html">Ficha integrada <span>22.7b.2</span></a>
++      <a href="/#/lab/ficha-educacion">Ficha integrada <span>22.7b.2b</span></a>
+     </nav>
+   </header>
+   <main id="app" tabindex="-1">
+diff --git a/public/scripts/check-lab-unification.mjs b/public/scripts/check-lab-unification.mjs
+new file mode 100644
+index 0000000..1083b3f
+--- /dev/null
++++ b/public/scripts/check-lab-unification.mjs
+@@ -0,0 +1,42 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {LAB_GROUPS,LEGACY_LAB,labExperimentHref,renderLabGroups} from '../js/lab/labCatalogGroups.js';
++import {labNavigationContext,renderLabNavigation} from '../js/lab/labNavigation.js';
++import {createEducationView} from '../js/lab/educationIntegratedLifecycle.js';
++const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
++const oldIds=['arquitectura','arboles','visor-grafos','semantica','orientador','consultas','nucleos','consultas-semanticas','bots','paseos','trayectos-tematicos','trayectos-investigacion','enigma','esfinge','bibliografia','motor','trayectorias','corpus','evaluacion'];
++const experiments=Object.fromEntries([...oldIds,'ficha-educacion','editor','nuevo'].map(id=>[id,{id,title:id}]));
++const all=LAB_GROUPS.flatMap(g=>g.items.map(([id])=>id));
++const source=p=>readFileSync(new URL(p,import.meta.url),'utf8');
++test('todos los experimentos anteriores, ficha nativa y nueve accesos históricos se clasifican una sola vez',()=>{
++ assert.equal(new Set(all).size,all.length);for(const id of [...oldIds,'ficha-educacion',...Object.keys(LEGACY_LAB)])assert.ok(all.includes(id),id);
++ assert.equal(Object.keys(LEGACY_LAB).length,9);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
++});
++test('catálogo conserva alias y otros experimentos; los accesos históricos no son rutas falsas',()=>{
++ const html=renderLabGroups(experiments,esc);
++ for(const id of [...oldIds,'ficha-educacion','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
++ assert.ok(!html.includes('href="#/lab/editor"'));assert.ok(html.includes('Otros experimentos'));
++ for(const [id,section] of Object.entries(LEGACY_LAB)){assert.ok(html.includes(`href="/labo/#/${section}"`),id);assert.ok(!html.includes(`href="#/lab/${id}"`));}
++});
++test('navegación contextual de la ficha y consultas conserva enlaces nativos y transitorios',()=>{
++ const ctx=labNavigationContext('/lab/ficha-educacion');assert.equal(ctx.group.id,'texto');assert.equal(ctx.active,'ficha-educacion');assert.ok(renderLabNavigation(ctx,esc).includes('data-lab-route="ficha-educacion" aria-current="page"'));
++ const query=renderLabNavigation(labNavigationContext('/lab/consultas'),esc);assert.ok(query.includes('href="/labo/#/buscar"'));assert.equal(labNavigationContext('/lab/labo-buscar'),null);assert.equal(labNavigationContext('/lab/editor').active,'trayectorias');
++});
++test('cableado SPA y URL histórica: misma fábrica sin importación autoejecutable, CSS confinado',()=>{
++ const lab=source('../js/views/lab.js'),view=source('../js/lab/educationIntegratedView.js'),entry=source('../js/lab/educationIntegratedEntry.js'),legacy=source('../labo/ficha-educacion.html'),home=source('../index.html');
++ assert.ok(lab.includes("'ficha-educacion': {id:'ficha-educacion'"));assert.ok(lab.includes("if (opts.exp === 'ficha-educacion') return import('../lab/educationIntegratedView.js')"));assert.ok(view.includes('export function createEducationIntegratedView()'));assert.ok(!view.includes('document.getElementById'));assert.ok(!view.includes('(async()=>'));assert.ok(entry.includes('createEducationIntegratedView()'));assert.ok(legacy.includes('educationIntegratedEntry.js'));assert.ok(!legacy.includes('id="app"'));assert.ok(home.includes('/labo/ficha-educacion.css'));assert.ok(source('../labo/index.html').includes('href="/#/lab"'));
++});
++function dom(){const doc={createElement:tag=>({tag,children:[],attrs:{},append(...n){this.children.push(...n)},replaceChildren(...n){this.children=n},setAttribute(k,v){this.attrs[k]=v}})};return doc;}
++function parts(view){return view.el.children[0].children;}
++test('montaje aislado: datos verificados, sin IDs globales, desmontaje único',async()=>{
++ let destroys=0,signal;const view=createEducationView({doc:dom(),load:async s=>{signal=s;return {m:{revision:'r'}}},render(panel){panel.append('contenido');return {destroy(){destroys++}}}});assert.equal(parts(view)[3].hidden,true);await view.ready;assert.equal(parts(view)[3].hidden,false);assert.match(parts(view)[2].textContent,/r · Proyección/);assert.equal(parts(view)[3].children[0],'contenido');view.destroy();view.destroy();assert.equal(destroys,1);assert.equal(signal.aborted,true);assert.deepEqual(parts(view)[3].children,[]);
++});
++test('salida durante carga aborta y descarta incluso respuesta tardía',async()=>{
++ let release,signal,renders=0;const view=createEducationView({doc:dom(),load:s=>{signal=s;return new Promise(r=>release=r)},render(){renders++}});await Promise.resolve();view.destroy();assert.equal(signal.aborted,true);release({m:{revision:'r'}});await view.ready;assert.equal(renders,0);assert.equal(parts(view)[3].hidden,true);
++});
++test('salida antes de iniciar carga no dispara peticiones',async()=>{let loads=0;const view=createEducationView({doc:dom(),load(){loads++},render(){assert.fail()}});view.destroy();await view.ready;assert.equal(loads,0);});
++test('fallo de revisión o render bloquea la vista sin afectar el marco',async()=>{
++ for(const scenario of ['load','render']){const view=createEducationView({doc:dom(),load:async()=>{if(scenario==='load')throw Error('revisión incompatible');return {m:{revision:'r'}}},render(panel){panel.append('incompleto');throw Error('render incompleto')}});await view.ready;assert.equal(parts(view)[3].hidden,true);assert.deepEqual(parts(view)[3].children,[]);assert.match(parts(view)[2].textContent,/Experimento bloqueado:/);view.destroy();}
++});
++test('dos instancias independientes no comparten montaje ni estado',async()=>{const make=r=>createEducationView({doc:dom(),load:async()=>({m:{revision:r}}),render(panel){panel.append(r);return {destroy(){}}}});const a=make('a'),b=make('b');await Promise.all([a.ready,b.ready]);a.destroy();assert.equal(parts(b)[3].children[0],'b');assert.match(parts(b)[2].textContent,/b ·/);b.destroy();});
+diff --git a/public/js/views/lab.js b/public/js/views/lab.js
+--- a/public/js/views/lab.js
++++ b/public/js/views/lab.js
+@@ -28,4 +28,5 @@
+ // Catálogo de experimentos para la maqueta grid
+ export const EXPERIMENTS = Object.freeze({
++  'ficha-educacion': {id:'ficha-educacion',tab:1,title:'Ficha filosófica integrada',desc:'Explorá la educación como tarea de la ciudad: subfichas, núcleos, examinación y horizontes.',tag:'22.7b.2b · Piloto',icon:'📖',featured:false},
+   evaluacion: {id:'evaluacion',tab:3,title:'Evaluación filosófica y conversacional',desc:'Compará pruebas de bots y paseos con criterios filosóficos, documentales y de lectura.',tag:'N1-U.22.3 · Piloto',icon:'✍️',featured:false},
+   bots: {
+@@ -168,3 +169,4 @@
+ export function createLabView(App, opts = {}) {
++  if (opts.exp === 'ficha-educacion') return import('../lab/educationIntegratedView.js').then(m => m.createEducationIntegratedView());
+   if (opts.exp === 'evaluacion') return createLabEvaluationView();
+   if (opts.exp === 'bots') return createLabBotsView();
+diff --git a/public/index.html b/public/index.html
+--- a/public/index.html
++++ b/public/index.html
+@@ -28,5 +28,6 @@
+   <link rel="stylesheet" href="/css/reader-n1u14.css" />
+   <link rel="stylesheet" href="/css/lab-dialogue-n1u20.css" />
++  <link rel="stylesheet" href="/labo/ficha-educacion.css" />
+ 
+   <!-- main.js importa shell.js: sidebar, tema, breadcrumbs y scroll dinámico -->
+   <script type="module" src="/js/main.js"></script>

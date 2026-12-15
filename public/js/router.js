@@ -15,6 +15,7 @@ export function createRouter({ routes, notFound, onChange }) {
     try {
       view = await factory();
     } catch (e) {
+      if (request !== revision) return;
       console.error('Router: factory failed:', e);
       const message = document.createElement('div');
       message.className = 'empty';

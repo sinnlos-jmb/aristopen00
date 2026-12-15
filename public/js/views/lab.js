@@ -26,6 +26,7 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  'ficha-educacion': {id:'ficha-educacion',tab:1,title:'Ficha filosófica integrada',desc:'Explorá la educación como tarea de la ciudad: subfichas, núcleos, examinación y horizontes.',tag:'22.7b.2b · Piloto',icon:'📖',featured:false},
   evaluacion: {id:'evaluacion',tab:3,title:'Evaluación filosófica y conversacional',desc:'Compará pruebas de bots y paseos con criterios filosóficos, documentales y de lectura.',tag:'N1-U.22.3 · Piloto',icon:'✍️',featured:false},
   bots: {
     id: 'bots', tab: 1, title: 'Banco de bots',
@@ -166,6 +167,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (opts.exp === 'ficha-educacion') return import('../lab/educationIntegratedView.js').then(m => m.createEducationIntegratedView());
   if (opts.exp === 'evaluacion') return createLabEvaluationView();
   if (opts.exp === 'bots') return createLabBotsView();
   if (opts.exp === 'trayectos-tematicos') return createLabThematicRoutesView();
