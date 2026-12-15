@@ -58,24 +58,27 @@ export async function remoteSearch(revision, params, signal) {
   return jsonResponse(response);
 }
 
-export async function loadCourseModel(app,tipo) {
-  const data=await jsonResponse(await fetch(`/api/labo/modelos/${encodeURIComponent(tipo)}?revision=${encodeURIComponent(app.revision)}`,{cache:'no-store'}));
+export async function loadCourseModel(app,tipo,signal=app.signal) {
+  const data=await jsonResponse(await fetch(`/api/labo/modelos/${encodeURIComponent(tipo)}?revision=${encodeURIComponent(app.revision)}`,{cache:'no-store',signal}));
+  signal?.throwIfAborted();
   if(data.revision!==app.revision||data.modelo?.corpusHash!==app.corpus.contentHash||!Array.isArray(data.compatibles))throw Error('El guion y el corpus no corresponden a la misma revisión.');
   return {...data.modelo,compatiblePreviousHashes:data.compatibles};
 }
-export async function loadReadings(app,model) {
+export async function loadReadings(app,model,signal=app.signal) {
+  signal?.throwIfAborted();
   const nums=new Set();
   function walk(x){if(!x||typeof x!=='object')return;for(const [k,v] of Object.entries(x)){if((k==='paragraphs'||k==='dependencyParagraphs')&&Array.isArray(v)){for(const n of v)if(Number.isInteger(n)&&n>0)nums.add(n);}else if(typeof v==='object')walk(v);}}
   walk(model);
   const ids=[...nums].flatMap(n=>[`texto:p${n}:es`,`texto:p${n}:gr`]).filter(id=>!app.corpus.byId.has(id));
   for(let i=0;i<ids.length;i+=100){
-    const data=await jsonResponse(await fetch('/api/labo/fragmentos',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({revision:app.revision,ids:ids.slice(i,i+100)})}));
+    const data=await jsonResponse(await fetch('/api/labo/fragmentos',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal,body:JSON.stringify({revision:app.revision,ids:ids.slice(i,i+100)})}));
+    signal?.throwIfAborted();
     if(data.revision!==app.revision||!Array.isArray(data.faltantes)||data.faltantes.length)throw Error('Faltan pasajes del recorrido en esta revisión; no se cargó el recorrido.');
     for(const f of data.fragmentos)app.corpus.byId.set(f.id,f);
   }
 }
-export async function remoteCommand(revision,tipo,payload){
- return jsonResponse(await fetch('/api/labo/comando',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({revision,tipo,...payload})}));
+export async function remoteCommand(revision,tipo,payload,signal){
+ return jsonResponse(await fetch('/api/labo/comando',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal,body:JSON.stringify({revision,tipo,...payload})}));
 }
 // Un registro que no se puede validar se conserva intacto y no permite acciones que lo sobrescriban.
 export function protectRecord(root,raw){

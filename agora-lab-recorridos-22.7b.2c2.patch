@@ -1,0 +1,462 @@
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+index 0c4d1609fd58163a04e3f8d750e86d30570d6fb7..ac21a7e3a2e4f3882a14b376e83d669365740a5e 100644
+--- a/public/js/lab/labCatalogGroups.js
++++ b/public/js/lab/labCatalogGroups.js
+@@ -1,8 +1,6 @@
+ // N1-U.20.1 · Agrupación de accesos, sin sustituir el registro de rutas.
+ // Las entradas transitorias son enlaces reales, no rutas falsas de la SPA.
+ export const LEGACY_LAB = Object.freeze({
+-  'labo-recorrido':'recorrido',
+-  'labo-stream':'recorrido-stream', 'labo-recorrido-anterior':'recorrido-anterior',
+   'labo-config':'config', 'labo-historial':'historial', 'labo-grafos':'grafos', 'labo-agentes':'agentes'
+ });
+ export function labExperimentHref(id) {
+@@ -11,8 +9,8 @@ export function labExperimentHref(id) {
+ export const LAB_GROUPS = Object.freeze([
+   { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual'], ['ficha-educacion', 'Ficha integrada · educación']] },
+   { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación'], ['labo-grafos', 'Grafos de Labo · pendiente']] },
+-  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['nucleos', 'Articulaciones semánticas'], ['bots', 'Banco de bots'], ['labo-stream', 'Bot stream · transitorio'], ['labo-agentes', 'Agentes de Labo · pendiente']] },
+-  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['trayectos-tematicos', 'Trayectos filosóficos temáticos'], ['trayectos-investigacion', 'Trayectos de investigación filosófica'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge'], ['labo-recorrido', 'Recorrido · transitorio'], ['labo-recorrido-anterior', 'Recorrido anterior · transitorio']] },
++  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['nucleos', 'Articulaciones semánticas'], ['bots', 'Banco de bots'], ['labo-stream', 'Bot stream'], ['labo-agentes', 'Agentes de Labo · pendiente']] },
++  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['trayectos-tematicos', 'Trayectos filosóficos temáticos'], ['trayectos-investigacion', 'Trayectos de investigación filosófica'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge'], ['labo-recorrido', 'Recorrido'], ['labo-recorrido-anterior', 'Recorrido anterior']] },
+   { id: 'recuperacion', title: 'Consultas y recuperación', icon: '🔎', desc: 'Explorá herramientas de búsqueda y patrones; los accesos transitorios conservan la aplicación histórica.', items: [['consultas', 'Consultas y recuperación'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['labo-buscar', 'Búsqueda y constructor'], ['labo-vectorial', 'Vectorial']] },
+   { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
+   { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional'], ['labo-config', 'Configuración · transitorio'], ['labo-historial', 'Historial · transitorio']] },
+diff --git a/public/js/views/lab.js b/public/js/views/lab.js
+index 6f9b4fd634d22486155afb622fe6432b2e8de83a..2fa9b27f9d2d109a1190784c184b7854f53f2ce5 100644
+--- a/public/js/views/lab.js
++++ b/public/js/views/lab.js
+@@ -26,6 +26,9 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
+ 
+ // Catálogo de experimentos para la maqueta grid
+ export const EXPERIMENTS = Object.freeze({
++  'labo-recorrido': {id:'labo-recorrido',tab:1,title:'Recorrido · fase cero',desc:'Tres conceptos, fichas y lecturas del guion editorial.',tag:'22.7b.2c.2',icon:'🧭',featured:false},
++  'labo-stream': {id:'labo-stream',tab:1,title:'Bot stream',desc:'Conversación guiada, recuperación y escritura simulada.',tag:'22.7b.2c.2',icon:'💬',featured:false},
++  'labo-recorrido-anterior': {id:'labo-recorrido-anterior',tab:1,title:'Recorrido anterior',desc:'Guion local original, lecturas y retorno a la pregunta.',tag:'22.7b.2c.2',icon:'🧭',featured:false},
+   'labo-buscar': {id:'labo-buscar',tab:1,title:'Búsqueda y constructor',desc:'Recuperación textual y consultas guiadas sobre el corpus activo.',tag:'22.7b.2c.1',icon:'🔎',featured:false},
+   'labo-vectorial': {id:'labo-vectorial',tab:1,title:'Vectorial',desc:'Recuperación léxica vectorizada TF-IDF con contraste de pasajes.',tag:'22.7b.2c.1',icon:'🔎',featured:false},
+   'ficha-educacion': {id:'ficha-educacion',tab:1,title:'Ficha filosófica integrada',desc:'Explorá la educación como tarea de la ciudad: subfichas, núcleos, examinación y horizontes.',tag:'22.7b.2b · Piloto',icon:'📖',featured:false},
+@@ -169,6 +172,7 @@ const EXAMPLES = [
+ ];
+ 
+ export function createLabView(App, opts = {}) {
++  if (['labo-recorrido','labo-stream','labo-recorrido-anterior'].includes(opts.exp)) return import('./labCourseView.js').then(m=>m.createLabCourseView(opts.exp));
+   if (['labo-buscar','labo-vectorial'].includes(opts.exp)) return import('./labRetrievalView.js').then(m=>m.createLabRetrievalView(opts.exp));
+   if (opts.exp === 'ficha-educacion') return import('../lab/educationIntegratedView.js').then(m => m.createEducationIntegratedView());
+   if (opts.exp === 'evaluacion') return createLabEvaluationView();
+diff --git a/public/js/views/labCourseView.js b/public/js/views/labCourseView.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..b05186be80be41849ae20c1532f4130f91613984
+--- /dev/null
++++ b/public/js/views/labCourseView.js
+@@ -0,0 +1,26 @@
++import {loadInitial,loadConfig} from '../../labo/js/store.js';
++import {COURSE_ROUTES,createCourseLifetime} from '../../labo/js/courseLifecycle.js';
++
++// Reutiliza el estilo aislado de 22.7b.2c.1. La revisión visual queda diferida.
++export function createLabCourseView(id) {
++  const life=createCourseLifetime(id);
++  const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
++  const host=document.createElement('div');host.style.minWidth='0';el.append(host);
++  const shadow=host.attachShadow({mode:'open'});
++  const syncTheme=()=>{host.dataset.theme=document.documentElement.dataset.theme==='dark'?'dark':'light';};
++  syncTheme();const theme=new MutationObserver(syncTheme);
++  theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
++  const css=document.createElement('link');css.rel='stylesheet';css.href='/css/labo-retrieval-native.css';shadow.append(css);
++  const root=document.createElement('main');root.id='app';root.tabIndex=-1;
++  const notice=document.createElement('div');notice.className='native-notice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');shadow.append(root,notice);
++  root.textContent='Cargando guion y corpus activo…';
++  const app={...life,config:loadConfig(),notify(message){if(life.active())notice.textContent=String(message);}};
++  let view=null,destroyed=false;
++  const ready=Promise.resolve().then(async()=>{
++    if(!life.active())return;
++    Object.assign(app,await loadInitial(life.signal));if(!life.active())return;
++    view=await (COURSE_ROUTES[id]==='recorrido'?import('../../labo/js/views/fase-cero.js'):COURSE_ROUTES[id]==='recorrido-stream'?import('../../labo/js/views/fase-cero-stream.js'):import('../../labo/js/views/recorrido.js'));
++    if(life.active())await view.render(root,app);
++  }).catch(error=>{if(life.active()){view?.dispose?.(root);root.replaceChildren();const p=document.createElement('p');p.setAttribute('role','alert');p.textContent='No se pudo preparar el recorrido: '+error.message;root.append(p);}});
++  return {el,ready,destroy(){if(destroyed)return;destroyed=true;life.destroy();theme.disconnect();view?.dispose?.(root);root.onclick=null;root.onsubmit=null;for(const d of root.querySelectorAll('dialog[open]'))d.close();root.replaceChildren();notice.textContent='';}};
++}
+diff --git a/public/labo/js/courseLifecycle.js b/public/labo/js/courseLifecycle.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..c417ab4d2a7ee522e468130e0e2fb86e8443fff0
+--- /dev/null
++++ b/public/labo/js/courseLifecycle.js
+@@ -0,0 +1,41 @@
++// Ciclo de vida de recorridos, independiente del DOM y del motor editorial.
++export const COURSE_ROUTES=Object.freeze({
++  'labo-recorrido':'recorrido', 'labo-stream':'recorrido-stream',
++  'labo-recorrido-anterior':'recorrido-anterior'
++});
++export const courseActive=app=>!app.signal?.aborted&&app.active?.()!==false;
++export function courseHref(app,section,params={}) {
++  const id=section==='buscar'?'labo-buscar':Object.keys(COURSE_ROUTES).find(k=>COURSE_ROUTES[k]===section);
++  if(app.native&&!id)throw Error('Ruta de recorrido no registrada.');
++  const q=new URLSearchParams(Object.entries(params).filter(([,v])=>v!=null&&v!==''));
++  return `${app.native?'#/lab/'+id:'#/'+section}${q.size?'?'+q:''}`;
++}
++export function createCourseLifetime(id,{getHash=()=>location.hash}={}) {
++  if(!Object.hasOwn(COURSE_ROUTES,id))throw Error('Recorrido desconocido.');
++  const controller=new AbortController();
++  const active=()=>!controller.signal.aborted&&getHash()===`#/lab/${id}`;
++  return {native:true,signal:controller.signal,active,destroy(){controller.abort();}};
++}
++// Una animación y una petición pendientes por instancia. Destruir A nunca afecta B.
++export function createStreamRegistry() {
++  const sessions=new WeakMap();
++  function dispose(root) {
++    const state=sessions.get(root);if(!state)return;
++    sessions.delete(root);state.destroy();
++  }
++  function begin(root,app,cleanup=()=>{}) {
++    dispose(root);
++    const controller=new AbortController();let player=null,closed=false;
++    const live=()=>!closed&&courseActive(app);
++    const onAbort=()=>dispose(root);
++    const state={signal:controller.signal,live,
++      setPlayer(next){if(!live()){next?.cancel();return;}player=next;},
++      clearPlayer(){player=null;},finish(){if(live())player?.finish();},
++      destroy(){if(closed)return;closed=true;app.signal?.removeEventListener('abort',onAbort);controller.abort();try{player?.cancel();}finally{player=null;cleanup();}}
++    };
++    sessions.set(root,state);
++    if(app.signal?.aborted)dispose(root);else app.signal?.addEventListener('abort',onAbort,{once:true});
++    return state;
++  }
++  return {begin,dispose};
++}
+diff --git a/public/labo/js/main.js b/public/labo/js/main.js
+index d76a9c050036e646e579c91c4da0e40773101abf..6ba03398ef7a9a062c4c3f2bfc58faa599f42607 100644
+--- a/public/labo/js/main.js
++++ b/public/labo/js/main.js
+@@ -27,7 +27,7 @@ const app = {
+ 
+ async function mount() {
+   const route = parse();
+-  streamView.dispose();
++  streamView.dispose(root);
+   root.onclick=null;root.onsubmit=null;
+   root.classList.remove('bot-view','zero-view','stream-view','stream-unified','stream-textual');
+   if (route.section !== 'buscar') { app.builderUI.open = false; app.selector.open = false; root.classList.remove('guided-search'); }
+diff --git a/public/labo/js/store.js b/public/labo/js/store.js
+index 245d83d48e66037cb808f7dc023b128dfe77b1d0..ac93e7e6c34b0462e4497cf006cb1c32ac738e38 100644
+--- a/public/labo/js/store.js
++++ b/public/labo/js/store.js
+@@ -58,24 +58,27 @@ export async function remoteSearch(revision, params, signal) {
+   return jsonResponse(response);
+ }
+ 
+-export async function loadCourseModel(app,tipo) {
+-  const data=await jsonResponse(await fetch(`/api/labo/modelos/${encodeURIComponent(tipo)}?revision=${encodeURIComponent(app.revision)}`,{cache:'no-store'}));
++export async function loadCourseModel(app,tipo,signal=app.signal) {
++  const data=await jsonResponse(await fetch(`/api/labo/modelos/${encodeURIComponent(tipo)}?revision=${encodeURIComponent(app.revision)}`,{cache:'no-store',signal}));
++  signal?.throwIfAborted();
+   if(data.revision!==app.revision||data.modelo?.corpusHash!==app.corpus.contentHash||!Array.isArray(data.compatibles))throw Error('El guion y el corpus no corresponden a la misma revisión.');
+   return {...data.modelo,compatiblePreviousHashes:data.compatibles};
+ }
+-export async function loadReadings(app,model) {
++export async function loadReadings(app,model,signal=app.signal) {
++  signal?.throwIfAborted();
+   const nums=new Set();
+   function walk(x){if(!x||typeof x!=='object')return;for(const [k,v] of Object.entries(x)){if((k==='paragraphs'||k==='dependencyParagraphs')&&Array.isArray(v)){for(const n of v)if(Number.isInteger(n)&&n>0)nums.add(n);}else if(typeof v==='object')walk(v);}}
+   walk(model);
+   const ids=[...nums].flatMap(n=>[`texto:p${n}:es`,`texto:p${n}:gr`]).filter(id=>!app.corpus.byId.has(id));
+   for(let i=0;i<ids.length;i+=100){
+-    const data=await jsonResponse(await fetch('/api/labo/fragmentos',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({revision:app.revision,ids:ids.slice(i,i+100)})}));
++    const data=await jsonResponse(await fetch('/api/labo/fragmentos',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal,body:JSON.stringify({revision:app.revision,ids:ids.slice(i,i+100)})}));
++    signal?.throwIfAborted();
+     if(data.revision!==app.revision||!Array.isArray(data.faltantes)||data.faltantes.length)throw Error('Faltan pasajes del recorrido en esta revisión; no se cargó el recorrido.');
+     for(const f of data.fragmentos)app.corpus.byId.set(f.id,f);
+   }
+ }
+-export async function remoteCommand(revision,tipo,payload){
+- return jsonResponse(await fetch('/api/labo/comando',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({revision,tipo,...payload})}));
++export async function remoteCommand(revision,tipo,payload,signal){
++ return jsonResponse(await fetch('/api/labo/comando',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal,body:JSON.stringify({revision,tipo,...payload})}));
+ }
+ // Un registro que no se puede validar se conserva intacto y no permite acciones que lo sobrescriban.
+ export function protectRecord(root,raw){
+diff --git a/public/labo/js/stream-container.js b/public/labo/js/stream-container.js
+index 761ba9087bad8e2e67fe7c7103851a96e7242f8d..f67b6a87ec148907f8d18eb2d495b525315ecb83 100644
+--- a/public/labo/js/stream-container.js
++++ b/public/labo/js/stream-container.js
+@@ -1,5 +1,6 @@
+ // Transcripción de texto, sin botones, formularios, tarjetas ni enlaces dentro del panel.
+ import {esc} from './ui.js';
++import {courseHref} from './courseLifecycle.js';
+ import {menuOptions,menuText,contextLabel} from './stream-course.js';
+ const mounted=new WeakMap();
+ function readings(nums,c){return nums.map(n=>{const es=c.byId.get(`texto:p${n}:es`),gr=c.byId.get(`texto:p${n}:gr`);return `Párrafo ${n} · ${es.ref}\nTraducción del corpus:\n${es.text}\n\nOriginal griego · voz textual:\n${gr.text}`;}).join('\n\n');}
+@@ -14,11 +15,12 @@ export function entryText(e,m,c){
+  if(e.kind==='final')text+=`\n\n${readings(m.final.paragraphs,c)}\n\nDos preguntas para próximas etapas\n${m.final.frontier.map(f=>`${f.term}\n${f.text}`).join('\n\n')}\n${m.final.caveat}`;
+  return text;
+ }
+-export function mountCourseChat(root){
+- let v=mounted.get(root);if(v?.panel.parentNode===root)return v;
+- root.innerHTML=`<header class="course-text-head"><div class="eyebrow">Bot-local · estructura textual</div><h1>Conversación guiada</h1><p>Guion editorial y recuperación desde el servidor. Sin IA generativa conectada.</p></header><p class="stream-context"></p><section id="stream-conversation" class="stream-conversation" aria-label="Conversación guiada, solo texto" tabindex="0"><div class="zero-dialogue" data-stream-dialogue></div><div class="stream-controls"></div></section><p id="stream-status" class="stream-sr" role="status" aria-live="polite"></p><p id="course-status-error" role="alert"></p><form class="course-composer" id="course-command-form"><label for="course-command">Escribí una opción o palabra clave</label><textarea id="course-command" name="command" rows="2" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="menu · I.A. · mapa · query · ?"></textarea><p class="course-input-hint">Enter envía · Shift+Enter cambia de línea · Enter vacío completa la escritura</p></form><input type="file" id="course-import" accept=".json,application/json" hidden><div id="course-visual" hidden></div><p class="bot-footnote">Registro independiente en este navegador. El avance registra acciones, no comprensión. <a href="#/recorrido">Ir al recorrido original</a></p>`;
++export function unmountCourseChat(root){const v=mounted.get(root);if(!v)return;v.observer?.disconnect();v.panel.removeEventListener('scroll',v.onScroll);mounted.delete(root);}
++export function mountCourseChat(root,app={}){
++ let v=mounted.get(root);if(v?.panel.parentNode===root)return v;unmountCourseChat(root);
++ root.innerHTML=`<header class="course-text-head"><div class="eyebrow">Bot-local · estructura textual</div><h1>Conversación guiada</h1><p>Guion editorial y recuperación desde el servidor. Sin IA generativa conectada.</p></header><p class="stream-context"></p><section id="stream-conversation" class="stream-conversation" aria-label="Conversación guiada, solo texto" tabindex="0"><div class="zero-dialogue" data-stream-dialogue></div><div class="stream-controls"></div></section><p id="stream-status" class="stream-sr" role="status" aria-live="polite"></p><p id="course-status-error" role="alert"></p><form class="course-composer" id="course-command-form"><label for="course-command">Escribí una opción o palabra clave</label><textarea id="course-command" name="command" rows="2" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="menu · I.A. · mapa · query · ?"></textarea><p class="course-input-hint">Enter envía · Shift+Enter cambia de línea · Enter vacío completa la escritura</p></form><input type="file" id="course-import" accept=".json,application/json" hidden><div id="course-visual" hidden></div><p class="bot-footnote">Registro independiente en este navegador. El avance registra acciones, no comprensión. <a href="${esc(courseHref(app,'recorrido'))}">Ir al recorrido original</a></p>`;
+  v={panel:root.querySelector('#stream-conversation'),dialogue:root.querySelector('[data-stream-dialogue]'),controls:root.querySelector('.stream-controls'),context:root.querySelector('.stream-context'),entries:new Map(),follow:true};
+- v.panel.addEventListener('scroll',()=>{v.follow=v.panel.scrollHeight-v.panel.clientHeight-v.panel.scrollTop<90;});
++ v.onScroll=()=>{v.follow=v.panel.scrollHeight-v.panel.clientHeight-v.panel.scrollTop<90;};v.panel.addEventListener('scroll',v.onScroll);
+  v.observer=new MutationObserver(()=>{if(v.follow&&v.panel.isConnected)v.panel.scrollTop=v.panel.scrollHeight;});v.observer.observe(v.dialogue,{childList:true,subtree:true,characterData:true});mounted.set(root,v);return v;
+ }
+ export function updateCourseChat(root,s,m,c){
+diff --git a/public/labo/js/stream.js b/public/labo/js/stream.js
+index 382a0eee3a1ab40aef4ea4efa9a94e5a6c604fb4..bbc886e188d1f2118bf49274115d7460c1f8e9f5 100644
+--- a/public/labo/js/stream.js
++++ b/public/labo/js/stream.js
+@@ -20,7 +20,7 @@ export function revealTurn(turn,root,{onComplete=()=>{},reduced=matchMedia('(pre
+  const first=paragraphs[0];turn.insertBefore(panel,first);turn.setAttribute('aria-busy','true');nodes.forEach(x=>x.node.textContent='');
+  const announcer=root.querySelector('#stream-status');if(announcer)announcer.textContent='La guía está mostrando una intervención. Podés mostrarla completa.';
+  const media=matchMedia('(prefers-reduced-motion: reduce)');let player;
+- const restore=(notify=true)=>{const focused=panel.contains(document.activeElement);nodes.forEach(x=>x.node.textContent=x.text);aria.forEach(({p,old})=>old===null?p.removeAttribute('aria-hidden'):p.setAttribute('aria-hidden',old));hidden.forEach(({el,was})=>el.hidden=was);accessible.remove();panel.remove();turn.removeAttribute('aria-busy');media.removeEventListener('change',reduce);if(notify){if(announcer)announcer.textContent='Intervención completa. Podés continuar cuando quieras.';onComplete();if(focused)root.querySelector('.zero-actions button:not(:disabled),.course-options button,.course-navigation button,.zero-dependencies button,button[data-zero-relation]')?.focus({preventScroll:true});}};
++ const restore=(notify=true)=>{const focused=panel.contains(panel.getRootNode().activeElement);nodes.forEach(x=>x.node.textContent=x.text);aria.forEach(({p,old})=>old===null?p.removeAttribute('aria-hidden'):p.setAttribute('aria-hidden',old));hidden.forEach(({el,was})=>el.hidden=was);accessible.remove();panel.remove();turn.removeAttribute('aria-busy');media.removeEventListener('change',reduce);if(notify){if(announcer)announcer.textContent='Intervención completa. Podés continuar cuando quieras.';onComplete();if(focused)root.querySelector('.zero-actions button:not(:disabled),.course-options button,.course-navigation button,.zero-dependencies button,button[data-zero-relation]')?.focus({preventScroll:true});}};
+  const reduce=e=>{if(e.matches)player?.finish();};media.addEventListener('change',reduce);
+  player=playChunks(chunks,x=>x.item.node.textContent+=x.text,()=>restore(),textOnly?{delay:12}:{});const completeButton=panel.querySelector('button');if(completeButton)completeButton.onclick=()=>player.finish();
+  return {get busy(){return player.busy;},finish(){player.finish();},cancel(){if(player.busy){player.cancel();restore(false);}}};
+diff --git a/public/labo/js/views/fase-cero-stream.js b/public/labo/js/views/fase-cero-stream.js
+index c15819e21b85102a6ebc39229f7ae9f2db90bcc1..8f0d6069b21e13c177d3272d69cdb61309850a0a 100644
+--- a/public/labo/js/views/fase-cero-stream.js
++++ b/public/labo/js/views/fase-cero-stream.js
+@@ -3,21 +3,27 @@ import {downloadJson} from '../ui.js';
+ import {freshCourse,cleanCourse,savedCourse,exportCourse,importCourse,courseAction} from '../stream-course.js';
+ import {STREAM_KEY} from '../stream-state.js';
+ import {revealTurn} from '../stream.js';
+-import {mountCourseChat,updateCourseChat} from '../stream-container.js';
++import {mountCourseChat,updateCourseChat,unmountCourseChat} from '../stream-container.js';
++import {createStreamRegistry,courseActive} from '../courseLifecycle.js';
+ import {closureGraph} from '../fase-cero-grafo.js';
+-let active=null,epoch=0;
+-export function dispose(){epoch++;active?.cancel();active=null;}
++const registry=createStreamRegistry();
++export function dispose(root){registry.dispose(root); }
+ export async function render(root,app){
+- dispose();
+- if(!app.zeroModel)app.zeroModel=await loadCourseModel(app,'fase');
+- await loadReadings(app,app.zeroModel);
++ if(!courseActive(app))return;
++ const session=registry.begin(root,app,()=>{unmountCourseChat(root);root.onsubmit=null;});
++ if(!session.live())return;
++ try {
++ if(!app.zeroModel)app.zeroModel=await loadCourseModel(app,'fase',session.signal);
++ await loadReadings(app,app.zeroModel,session.signal);
++ } catch(error) {if(!session.live())return;dispose(root);throw error;}
++ if(!session.live())return;
+  const m=app.zeroModel;if(m.corpusHash!==app.corpus.contentHash)throw Error('El guion y el corpus no corresponden.');
+  if(!app.courseSession){const raw=localStorage.getItem(STREAM_KEY);try{app.courseSession=raw?cleanCourse(JSON.parse(raw),m):freshCourse(m);}catch{protectRecord(root,raw);return;}}
+- root.classList.add('bot-view','zero-view','stream-view','stream-unified','stream-textual');mountCourseChat(root);
++ root.classList.add('bot-view','zero-view','stream-view','stream-unified','stream-textual');mountCourseChat(root,app);
+  const input=root.querySelector('#course-command');
+- function save(){try{localStorage.setItem(STREAM_KEY,JSON.stringify(savedCourse(app.courseSession)));}catch{app.courseSession=courseAction(app.courseSession,{type:'notice',text:'No se pudo guardar en este navegador. Podés exportar el historial desde su menú numérico.'},m);}}
++ function save(){if(!session.live())return;try{localStorage.setItem(STREAM_KEY,JSON.stringify(savedCourse(app.courseSession)));}catch{app.courseSession=courseAction(app.courseSession,{type:'notice',text:'No se pudo guardar en este navegador. Podés exportar el historial desde su menú numérico.'},m);}}
+  function draw(animate=false){const v=updateCourseChat(root,app.courseSession,m,app.corpus);const visual=root.querySelector('#course-visual');visual.hidden=!app.courseSession.ui.graph;if(!visual.hidden){visual.innerHTML=closureGraph(m,app.courseSession.core);visual.querySelectorAll('[role="button"]').forEach(n=>{n.removeAttribute('role');n.removeAttribute('tabindex');n.removeAttribute('data-zero-log');n.removeAttribute('data-zero-relation');n.removeAttribute('aria-pressed');n.removeAttribute('aria-label');});visual.querySelector('.stream-closure-graph>p').textContent='Referencia visual de las relaciones. Se eligen por número en el panel de texto.';visual.querySelectorAll('svg').forEach(svg=>{svg.setAttribute('role','img');svg.querySelector('desc').textContent='Felicidad, Naturaleza y Filosofía práctica conectadas por capacidades y ejercicio, bien y fin, capacidad y acción. No hay flechas causales. La selección se realiza con números en el panel de texto.';});visual.setAttribute('aria-label','Grafo de cierre, referencia visual. Las opciones se eligen por número en el panel.');}else visual.replaceChildren();
+-  if(animate&&v.newBot)active=revealTurn(v.newBot,root,{textOnly:true,onComplete:()=>{active=null;if(v.follow)v.panel.scrollTop=v.panel.scrollHeight;}});
++  if(animate&&v.newBot)session.setPlayer(revealTurn(v.newBot,root,{textOnly:true,onComplete:()=>{session.clearPlayer();if(session.live()&&v.follow)v.panel.scrollTop=v.panel.scrollHeight;}}));
+   return v;
+  }
+  let busy=false;
+@@ -29,15 +35,15 @@ export async function render(root,app){
+   return ['ia','query'].includes(mode)&&pregunta?{tipo:mode,payload:{pregunta}}:null;
+  }
+  async function act(a){
+-  if(busy)return false;
++  if(!session.live()||busy)return false;
+   const request=a.type==='command'?requestFor(a.text,app.courseSession):null;
+   if(request){
+-   busy=true;input.disabled=true;const previousEpoch=epoch;
+-   try{const result=await remoteCommand(app.revision,request.tipo,request.payload);if(previousEpoch!==epoch)return false;if(result.revision!==app.revision||result.tipo!==request.tipo||typeof result.text!=='string')throw Error('Respuesta de recuperación inválida.');a={...a,recuperacion:result};}
+-   catch(error){if(previousEpoch===epoch){const status=root.querySelector('#course-status-error');if(status)status.textContent=`No se procesó ni guardó la entrada: ${error.message}`;}return false;}
+-   finally{busy=false;input.disabled=false;}
++   busy=true;input.disabled=true;
++   try{const result=await remoteCommand(app.revision,request.tipo,request.payload,session.signal);if(!session.live())return false;if(result.revision!==app.revision||result.tipo!==request.tipo||typeof result.text!=='string')throw Error('Respuesta de recuperación inválida.');a={...a,recuperacion:result};}
++   catch(error){if(session.live()){const status=root.querySelector('#course-status-error');if(status)status.textContent=`No se procesó ni guardó la entrada: ${error.message}`;}return false;}
++   finally{busy=false;if(session.live())input.disabled=false;}
+   }
+-  active?.finish();dispose();const next=courseAction(app.courseSession,a,m,app.corpus),effect=next.effect;app.courseSession=next;delete app.courseSession.effect;
++  if(!session.live())return false;session.finish();const next=courseAction(app.courseSession,a,m,app.corpus),effect=next.effect;app.courseSession=next;delete app.courseSession.effect;
+   if(effect==='reset'){app.courseSession=freshCourse(m);app.coursePendingImport=null;input.value='';}
+   if(effect==='import-confirm'){if(app.coursePendingImport){app.courseSession=app.coursePendingImport;app.coursePendingImport=null;}else app.courseSession=courseAction(app.courseSession,{type:'notice',text:'La importación pendiente ya no está disponible. Volvé a elegir el archivo desde Historial.'},m);}
+   if(app.courseSession.ui.menu!=='import-confirm'&&effect!=='import')app.coursePendingImport=null;
+@@ -46,8 +52,8 @@ export async function render(root,app){
+   if(effect==='import')root.querySelector('#course-import').click();
+   return true;
+  }
+- root.onsubmit=async e=>{if(e.target.id!=='course-command-form')return;e.preventDefault();const text=input.value;if(!text.trim()){active?.finish();return;}if(await act({type:'command',text})){input.value='';const status=root.querySelector('#course-status-error');if(status)status.textContent='';}input.focus({preventScroll:true});};
++ root.onsubmit=async e=>{if(e.target.id!=='course-command-form')return;e.preventDefault();const text=input.value;if(!session.live())return;if(!text.trim()){session.finish();return;}if(await act({type:'command',text})&&session.live()){input.value='';const status=root.querySelector('#course-status-error');if(status)status.textContent='';}if(session.live())input.focus({preventScroll:true});};
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();root.querySelector('#course-command-form').requestSubmit();}};
+- root.querySelector('#course-import').onchange=async e=>{const el=e.target,file=el.files[0];if(!file)return;try{if(file.size>4000000)throw Error('El historial supera el límite de 4 MB.');const next=importCourse(JSON.parse(await file.text()),m);app.coursePendingImport=next;act({type:'import-ready'});}catch(error){act({type:'notice',text:`No se importó el archivo: ${error.message}`});}finally{el.value='';input.focus({preventScroll:true});}};
++ root.querySelector('#course-import').onchange=async e=>{const el=e.target,file=el.files[0];if(!file)return;try{if(file.size>4000000)throw Error('El historial supera el límite de 4 MB.');const next=importCourse(JSON.parse(await file.text()),m);if(!session.live())return;app.coursePendingImport=next;act({type:'import-ready'});}catch(error){act({type:'notice',text:`No se importó el archivo: ${error.message}`});}finally{if(session.live()){el.value='';input.focus({preventScroll:true});}}};
+  draw();
+ }
+diff --git a/public/labo/js/views/fase-cero.js b/public/labo/js/views/fase-cero.js
+index 131f0541cd7e2161c6c1917f4258a7341e8302f7..969e82eaa0371f2f6cadf1b7dbda8542d597d7f5 100644
+--- a/public/labo/js/views/fase-cero.js
++++ b/public/labo/js/views/fase-cero.js
+@@ -1,18 +1,23 @@
+ import {loadCourseModel,loadReadings,protectRecord} from '../store.js';
+ import {esc,toast,downloadJson,formatDate} from '../ui.js';
+ import {ZERO_KEY,freshZero,cleanZero,missingZero,allZero,transitionZero,zeroLabel,exportZero,importZero} from '../fase-cero.js';
+-let modalReturn=null;
++import {courseActive} from '../courseLifecycle.js';
++const notify=(app,message)=>{if(courseActive(app))(app.notify||toast)(message);};
+ export async function render(root,app,options={}){
++ if(!courseActive(app))return;
+  options.cleanup?.();const storageKey=options.storageKey||ZERO_KEY;
++ try {
+  if(!app.zeroModel)app.zeroModel=await loadCourseModel(app,'fase');
+  await loadReadings(app,app.zeroModel);
++ } catch(error) {if(!courseActive(app))return;throw error;}
++ if(!courseActive(app))return;
+  const m=app.zeroModel;if(!app.zeroState){const raw=localStorage.getItem(storageKey);try{app.zeroState=raw?cleanZero(JSON.parse(raw),m):freshZero(m);}catch{protectRecord(root,raw);return;}}
+  const s=app.zeroState,t=m.topics.find(t=>t.id===s.current);root.classList.add('bot-view','zero-view');
+- const nav=document.querySelector(`[data-section="${options.navSection||'recorrido'}"]`);if(nav)nav.textContent=options.navSection?'Bot stream':s.first?'Retomar recorrido':'Recorrido';
++ const nav=app.native?null:document.querySelector(`[data-section="${options.navSection||'recorrido'}"]`);if(nav)nav.textContent=options.navSection?'Bot stream':s.first?'Retomar recorrido':'Recorrido';
+  const html=`<div class="page-head"><div><div class="eyebrow">${esc(options.heading||'Bot-local · fase cero')}</div><h1>Tres conceptos para empezar</h1><p>Comprender, leer, discutir. Nueve fichas y una vuelta sobre la pregunta inicial.</p></div><div class="tags"><span class="tag source">Sin IA generativa</span><span class="tag nuestra">Guion experimental</span></div></div>${options.intro||''}${app.zeroNotice?`<p class="bot-notice" role="status">${esc(app.zeroNotice)}</p>`:''}${s.page==='home'?home(s,m,options):s.page==='gate'?gate(s,t,m,app.corpus):s.page==='closure'?closure(s,m,app.corpus,options):lesson(s,t,m,app.corpus)}<p class="bot-footnote">Las respuestas de la guía son redacción editorial, no palabras literales de Aristóteles. «Recorrido» registra acciones, no dominio del tema. El registro se guarda en este navegador; el guion y los pasajes se solicitan al servidor.</p>`;
+  if(options.renderContent)options.renderContent(root,html,{state:s,model:m,corpus:app.corpus});else root.innerHTML=html;
+- const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(app.zeroState));app.zeroNotice='';}catch{app.zeroNotice='No se pudo guardar. Podés seguir en esta sesión y exportar el registro.';toast(app.zeroNotice);}};
+- const act=async a=>{if(options.isBusy?.()&&!['home','inquiry'].includes(a.type))return;options.cleanup?.();const before=app.zeroState;app.zeroState=transitionZero(app.zeroState,a,m);save();await render(root,app,options);const target=options.focusTarget?options.focusTarget(a):['advance','clarify','relation','final'].includes(a.type)?[...root.querySelectorAll('.zero-dialogue>.zero-turn.bot')].at(-1):root.querySelector('.zero-focus');target?.focus({preventScroll:true});if(target)target.scrollIntoView({block:'start'});else window.scrollTo(0,0);options.afterAction?.({before,state:app.zeroState,action:a});};
++ const save=()=>{if(!courseActive(app))return;try{localStorage.setItem(storageKey,JSON.stringify(app.zeroState));app.zeroNotice='';}catch{app.zeroNotice='No se pudo guardar. Podés seguir en esta sesión y exportar el registro.';notify(app,app.zeroNotice);}};
++ const act=async a=>{if(!courseActive(app))return;if(options.isBusy?.()&&!['home','inquiry'].includes(a.type))return;options.cleanup?.();const before=app.zeroState;app.zeroState=transitionZero(app.zeroState,a,m);save();await render(root,app,options);if(!courseActive(app))return;const target=options.focusTarget?options.focusTarget(a):['advance','clarify','relation','final'].includes(a.type)?[...root.querySelectorAll('.zero-dialogue>.zero-turn.bot')].at(-1):root.querySelector('.zero-focus');target?.focus({preventScroll:true});if(target)target.scrollIntoView({block:'start'});else if(!app.native)window.scrollTo(0,0);options.afterAction?.({before,state:app.zeroState,action:a});};
+  root.querySelectorAll('[data-zero-home]').forEach(b=>b.onclick=()=>act({type:'home'}));
+  root.querySelectorAll('[data-zero-select]').forEach(b=>b.onclick=()=>{const id=b.dataset.zeroSelect;if(app.zeroState.topics[id].done)openLog(root,app,id,b,options);else act({type:'select',topic:id});});
+  root.querySelectorAll('[data-zero-closure]').forEach(b=>b.onclick=()=>act({type:'closure'}));
+@@ -23,7 +28,7 @@ export async function render(root,app,options={}){
+  root.querySelector('#zero-note-form')?.addEventListener('submit',e=>{e.preventDefault();const text=e.currentTarget.elements.question.value.trim();if(text)act({type:'inquiry',text});});
+  root.querySelector('#zero-export')?.addEventListener('click',()=>downloadJson((options.exportState||exportZero)(app.zeroState,m),options.exportFilename||'eni-fase-cero.json'));
+  root.querySelector('#zero-import-trigger')?.addEventListener('click',()=>root.querySelector('#zero-import').click());
+- root.querySelector('#zero-import')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2000000)throw Error('El registro supera el tamaño admitido (2 MB).');const next=(options.importState||importZero)(JSON.parse(await f.text()),m);if(!confirm(options.importPrompt||'¿Reemplazar solo el registro de la fase cero?'))return;app.zeroState=next;save();await render(root,app,options);toast('Fase cero importada.');}catch(e){toast(e.message);}});
++ root.querySelector('#zero-import')?.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2000000)throw Error('El registro supera el tamaño admitido (2 MB).');const next=(options.importState||importZero)(JSON.parse(await f.text()),m);if(!courseActive(app))return;if(!confirm(options.importPrompt||'¿Reemplazar solo el registro de la fase cero?'))return;app.zeroState=next;save();await render(root,app,options);notify(app,'Fase cero importada.');}catch(e){notify(app,e.message);}});
+  root.querySelector('#zero-reset')?.addEventListener('click',()=>{if(!confirm(options.resetPrompt||'¿Borrar solo la fase cero? Se conservan el recorrido anterior y el historial de búsquedas.'))return;app.zeroState=freshZero(m);save();render(root,app,options);});
+  options.afterRender?.();
+ }
+@@ -38,7 +43,7 @@ function turn(e,topic,m,c){const node=topic==='closure'?m.relations.find(r=>r.id
+ function closure(s,m,c,options){const rec=m.recommendations[s.first]||m.relations[0].id;let entries=s.logs.closure;if(s.closeStage!=='menu'){const last=entries.findLastIndex(e=>e.kind==='relation');entries=entries.slice(Math.max(0,last-1));}return `${top('Cierre','Relaciones y vuelta')}<section class="bot-dialog zero-focus" tabindex="-1"><div class="eyebrow">Volver no es repetir</div><h2>${s.closeStage==='final'?esc(m.final.title):'Relacionemos lo recorrido'}</h2>${s.closeStage==='menu'?`<div class="zero-turn bot"><div class="zero-speaker">Guía del proyecto</div><p>Elegiste primero ${esc(title(m,s.first).toLowerCase())}. Ahora podemos retomarlo desde sus relaciones. Te propongo empezar por <strong>${esc(m.relations.find(r=>r.id===rec).title.toLowerCase())}</strong>.</p></div><button type="button" class="primary" data-zero-relation="${rec}">Acepto la propuesta</button>${options.closureGraphic?.(m,s)||''}<label class="zero-menu-label">O elegí otra relación</label><div class="zero-relation-menu">${m.relations.map(r=>`<button type="button" data-zero-relation="${r.id}">${esc(r.title)}</button>`).join('')}</div>`:`<div class="zero-dialogue">${entries.map(e=>turn(e,'closure',m,c)).join('')}</div><div class="zero-actions">${s.closeStage==='relation'?'<button type="button" class="primary" data-zero-final>Retomemos la definición de felicidad</button>':'<button type="button" class="primary" data-zero-finish>Terminar por ahora</button>'}<button type="button" data-zero-closure>Elegir otra relación</button></div>`}<button type="button" class="ghost" data-zero-log="closure">Ver el registro del cierre</button></section>`;}
+ function inquiry(name){return `<details class="bot-inquiry"><summary>Quiero dejar una inquietud</summary><p>La guía no genera respuestas libres. Podés guardar una duda sobre ${esc(name.toLowerCase())} para nuestra revisión editorial.</p><form id="zero-note-form"><label for="zero-question">Tu inquietud</label><textarea id="zero-question" name="question" required maxlength="2000" rows="3"></textarea><button type="submit">Guardar localmente, sin avanzar</button></form></details>`;}
+ function record(s,m,options){return `<details class="bot-record"><summary>Mi registro local y las reglas del recorrido</summary>${options.recordHint?`<p>${esc(options.recordHint)}</p>`:''}<p>Naturaleza prepara Filosofía práctica; ambas preparan Felicidad. Es un orden pedagógico experimental del proyecto, no una deducción automática de normas ni la afirmación de que un concepto cause al otro.</p><p>Realismo naturalista y Estado ético son orientaciones de nuestro proyecto, no citas de Aristóteles. Esta fase no agrega otras tarjetas ni desarrolla las cuatro causas.</p><div class="toolbar"><button id="zero-export">Exportar fase cero</button><button id="zero-import-trigger">Importar fase cero</button><input type="file" id="zero-import" accept=".json,application/json" hidden><button id="zero-reset" class="danger">Borrar fase cero</button></div><h3>Inquietudes guardadas · ${s.pending.length}</h3>${s.pending.length?s.pending.map(n=>`<article class="bot-pending"><p>${esc(n.text)}</p><span class="bot-small">${esc(title(m,n.topic))} · ${n.createdAt?esc(formatDate(n.createdAt)):''}</span></article>`).join(''):'<p>Solo se guardan si elegís hacerlo; no entrenan al bot.</p>'}<h3>Selecciones con antecedentes pendientes · ${s.attempts.length}</h3>${s.attempts.slice(-10).map(a=>`<details><summary>${esc(title(m,a.topic))}</summary><p>${esc(a.text)}</p><p class="bot-small">Pendientes en ese momento: ${a.missing.map(id=>esc(title(m,id))).join(', ')}</p></details>`).join('')}<p><a href="#/recorrido-anterior">Consultar el recorrido experimental anterior</a> · Se conserva aparte; su avance no se traslada automáticamente.</p></details>`;}
+-function openLog(root,app,id,button,options={}){options.beforeLog?.();const m=app.zeroModel,s=app.zeroState;root.querySelector('#zero-log')?.remove();const d=document.createElement('dialog');d.id='zero-log';d.className='zero-modal';d.setAttribute('aria-labelledby','zero-log-title');const t=m.topics.find(t=>t.id===id),entries=s.logs[id]||[];d.innerHTML=`<div class="zero-modal-head"><div><div class="eyebrow">Registro local · solo lectura</div><h2 id="zero-log-title">${esc(id==='closure'?'Cierre de la fase':t.title)}</h2></div><button type="button" data-zero-close>Cerrar</button></div><div class="zero-modal-body"><p class="bot-small">Se muestran las opciones elegidas y los textos guardados. Las intervenciones breves corresponden a botones, no a frases que hayas escrito. La guía no continúa desde este modal.</p>${id!=='closure'?s.attempts.filter(a=>a.topic===id).map(a=>`<section class="zero-turn bot"><div class="zero-speaker">Orientación previa tras elegir este concepto</div><p>${esc(a.text)}</p><p class="bot-small">Pendientes entonces: ${a.missing.map(x=>esc(title(m,x))).join(', ')}</p></section>`).join(''):''}${entries.length?entries.map(e=>`${e.card!=null&&e.role==='bot'&&e.kind==='explanation'?`<h3>Ficha ${e.card+1} · ${esc(t.cards[e.card].title)}</h3>`:''}${turn(e,id,m,app.corpus)}`).join(''):'<p>Todavía no hay intervenciones registradas.</p>'}</div>`;root.append(d);modalReturn=button;d.querySelector('[data-zero-close]').onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();(options.logReturnTarget?.(modalReturn)||modalReturn)?.focus({preventScroll:true});});d.showModal();}
++function openLog(root,app,id,button,options={}){if(!courseActive(app))return;options.beforeLog?.();const m=app.zeroModel,s=app.zeroState;root.querySelector('#zero-log')?.remove();const d=document.createElement('dialog');d.id='zero-log';d.className='zero-modal';d.setAttribute('aria-labelledby','zero-log-title');const t=m.topics.find(t=>t.id===id),entries=s.logs[id]||[];d.innerHTML=`<div class="zero-modal-head"><div><div class="eyebrow">Registro local · solo lectura</div><h2 id="zero-log-title">${esc(id==='closure'?'Cierre de la fase':t.title)}</h2></div><button type="button" data-zero-close>Cerrar</button></div><div class="zero-modal-body"><p class="bot-small">Se muestran las opciones elegidas y los textos guardados. Las intervenciones breves corresponden a botones, no a frases que hayas escrito. La guía no continúa desde este modal.</p>${id!=='closure'?s.attempts.filter(a=>a.topic===id).map(a=>`<section class="zero-turn bot"><div class="zero-speaker">Orientación previa tras elegir este concepto</div><p>${esc(a.text)}</p><p class="bot-small">Pendientes entonces: ${a.missing.map(x=>esc(title(m,x))).join(', ')}</p></section>`).join(''):''}${entries.length?entries.map(e=>`${e.card!=null&&e.role==='bot'&&e.kind==='explanation'?`<h3>Ficha ${e.card+1} · ${esc(t.cards[e.card].title)}</h3>`:''}${turn(e,id,m,app.corpus)}`).join(''):'<p>Todavía no hay intervenciones registradas.</p>'}</div>`;root.append(d);d.querySelector('[data-zero-close]').onclick=()=>d.close();d.addEventListener('close',()=>{d.remove();if(courseActive(app))(options.logReturnTarget?.(button)||button)?.focus({preventScroll:true});});d.showModal();}
+ 
+ // Render compartido: permite conservar los turnos de la variante stream sin cambiar su guion.
+ export {turn as renderZeroTurn};
+diff --git a/public/labo/js/views/recorrido.js b/public/labo/js/views/recorrido.js
+index f7acb3fa903e958a9e118dd9032d4695803a6d9c..21bfa6a4f953d861756df7c3828053843f17ebf8 100644
+--- a/public/labo/js/views/recorrido.js
++++ b/public/labo/js/views/recorrido.js
+@@ -1,20 +1,25 @@
+ import {loadCourseModel,loadReadings,protectRecord} from '../store.js';
+ import { esc, toast, downloadJson, formatDate } from '../ui.js';
+ import { BOT_KEY, freshState, cleanState, transition, canReturn, suggestRoutes, exportBot, importBot } from '../bot.js';
+-import { href } from '../router.js';
++import {courseActive,courseHref} from '../courseLifecycle.js';
++const notify=(app,message)=>{if(courseActive(app))(app.notify||toast)(message);};
+ export async function render(root,app){
++ if(!courseActive(app))return;
++ try {
+  if(!app.botModel)app.botModel=await loadCourseModel(app,'bot');
+  await loadReadings(app,app.botModel);
++ } catch(error) {if(!courseActive(app))return;throw error;}
++ if(!courseActive(app))return;
+  const m=app.botModel;
+  if(!app.botState){const raw=localStorage.getItem(BOT_KEY);try{app.botState=raw?cleanState(JSON.parse(raw),m):freshState(m);}catch{protectRecord(root,raw);return;}}
+  const s=app.botState,t=m.topics.find(x=>x.id===s.current);
+- const nav=document.querySelector('[data-section="recorrido"]');if(nav)nav.textContent=s.first?'Retomar recorrido':'Recorrido';
++ const nav=app.native?null:document.querySelector('[data-section="recorrido"]');if(nav)nav.textContent=s.first?'Retomar recorrido':'Recorrido';
+  root.classList.add('bot-view');
+  root.innerHTML=`<div class="page-head"><div><div class="eyebrow">Bot-local · versión preliminar</div><h1>Recorrido guiado</h1><p>Una explicación, una lectura y un problema. Volver no es repetir.</p></div><div class="tags"><span class="tag source">Sin IA generativa</span><span class="tag nuestra">Guion editorial revisable</span></div></div>
+  ${app.botNotice?`<p class="bot-notice" role="status">${esc(app.botNotice)}</p>`:''}
+- ${s.page==='home'?home(s,m):s.page==='return'?returnView(s,t,m,app.corpus):lesson(s,t,m,app.corpus)}
++ ${s.page==='home'?home(s,m,app):s.page==='return'?returnView(s,t,m,app.corpus):lesson(s,t,m,app.corpus)}
+  <div class="bot-footnote">Se guarda solo en este navegador. El servidor entrega el guion y los pasajes; no hay entrenamiento automático ni evaluación de dominio. Los estudios se citan mediante paráfrasis atribuidas; no se incluyen sus textos íntegros.</div>`;
+- const act=a=>{app.botState=transition(app.botState,a,m);save(app);render(root,app).then(()=>{root.querySelector('.bot-focus')?.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});});};
++ const act=a=>{if(!courseActive(app))return;app.botState=transition(app.botState,a,m);save(app);render(root,app).then(()=>{if(!courseActive(app))return;root.querySelector('.bot-focus')?.focus({preventScroll:true});if(!app.native)window.scrollTo({top:0,behavior:'instant'});});};
+  root.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>act({type:'home'}));
+  root.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>act({type:'select',topic:b.dataset.select}));
+  root.querySelectorAll('[data-revisit]').forEach(b=>b.onclick=()=>act({type:'return',topic:b.dataset.revisit}));
+@@ -27,20 +32,20 @@ export async function render(root,app){
+  root.querySelector('#bot-return-confirm')?.addEventListener('change',e=>{root.querySelector('#bot-return-review').disabled=!e.target.checked;});
+  root.querySelector('#bot-export')?.addEventListener('click',()=>downloadJson(exportBot(s,m),'eni-bot-local-recorrido.json'));
+  root.querySelector('#bot-import-trigger')?.addEventListener('click',()=>root.querySelector('#bot-import').click());
+- root.querySelector('#bot-import')?.addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const next=importBot(JSON.parse(await file.text()),m);if(!confirm('¿Reemplazar el recorrido local con este registro?'))return;app.botState=next;save(app);await render(root,app);toast('Recorrido importado.');}catch(e){toast(e.message);}});
++ root.querySelector('#bot-import')?.addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const next=importBot(JSON.parse(await file.text()),m);if(!courseActive(app))return;if(!confirm('¿Reemplazar el recorrido local con este registro?'))return;app.botState=next;save(app);await render(root,app);notify(app,'Recorrido importado.');}catch(e){notify(app,e.message);}});
+  root.querySelector('#bot-reset')?.addEventListener('click',()=>{if(!confirm('¿Borrar solo el recorrido y las inquietudes del bot? El historial de búsquedas no se modifica.'))return;app.botState=freshState(m);save(app);render(root,app);});
+  const form=root.querySelector('#bot-note-form');
+  form?.addEventListener('submit',e=>{e.preventDefault();const value=form.elements.question.value.trim();if(!value)return;const list=suggestRoutes(value,m);app.botSuggestions=list;app.botDraft=value;showSuggestions(root,app,m);});
+- root.querySelector('#bot-save-note')?.addEventListener('click',()=>{const value=form.elements.question.value.trim();if(!value){form.elements.question.reportValidity();return;}app.botState=transition(app.botState,{type:'note',text:value},m);save(app);toast('Inquietud guardada localmente para revisión.');render(root,app);});
+- root.querySelector('#bot-feedback-form')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;app.botState=transition(app.botState,{type:'feedback',rating:f.elements.rating.value,comment:f.elements.comment.value},m);save(app);toast('Evaluación guardada; no cambia las respuestas.');});
++ root.querySelector('#bot-save-note')?.addEventListener('click',()=>{const value=form.elements.question.value.trim();if(!value){form.elements.question.reportValidity();return;}app.botState=transition(app.botState,{type:'note',text:value},m);save(app);notify(app,'Inquietud guardada localmente para revisión.');render(root,app);});
++ root.querySelector('#bot-feedback-form')?.addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;app.botState=transition(app.botState,{type:'feedback',rating:f.elements.rating.value,comment:f.elements.comment.value},m);save(app);notify(app,'Evaluación guardada; no cambia las respuestas.');});
+ }
+-function save(app){try{localStorage.setItem(BOT_KEY,JSON.stringify(app.botState));app.botNotice='';const a=document.querySelector('[data-section="recorrido"]');if(a)a.textContent=app.botState.first?'Retomar recorrido':'Recorrido';}catch{app.botNotice='No se pudo guardar en este navegador. Podés continuar en esta sesión y exportar tu registro.';toast(app.botNotice);}}
++function save(app){if(!courseActive(app))return;try{localStorage.setItem(BOT_KEY,JSON.stringify(app.botState));app.botNotice='';const a=app.native?null:document.querySelector('[data-section="recorrido"]');if(a)a.textContent=app.botState.first?'Retomar recorrido':'Recorrido';}catch{app.botNotice='No se pudo guardar en este navegador. Podés continuar en esta sesión y exportar tu registro.';notify(app,app.botNotice);}}
+ const paragraphs=body=>body.map(p=>`<p>${esc(p)}</p>`).join('');
+-function home(s,m){const all=canReturn(s,m),first=m.topics.find(t=>t.id===s.first),done=s.returned.includes(s.first);return `
++function home(s,m,app){const all=canReturn(s,m),first=m.topics.find(t=>t.id===s.first),done=s.returned.includes(s.first);return `
+  <section class="bot-overview"><div><span class="eyebrow">Primer círculo</span><h2>Siete puertas de entrada</h2><p>Elegí el orden. En cada entrada: una dirección, una explicación opcional y una lectura breve.</p></div><div class="bot-progress"><strong>${s.reviewed.length} / 7</strong><span>entradas revisadas por vos</span></div></section>
+  <div class="bot-topic-grid">${m.topics.map((t,i)=>`<article class="bot-topic"><div class="bot-topic-meta"><span>0${i+1}</span><span class="tag ${s.reviewed.includes(t.id)?'textual':''}">${s.reviewed.includes(t.id)?'Revisado':'Pendiente'}</span></div><h2>${esc(t.title)}</h2><p>${esc(t.subtitle)}</p><button type="button" ${all?`data-revisit="${t.id}"`:`data-select="${t.id}"`}>${all?'Releer con nuevas conexiones':s.lessons[t.id]?'Retomar':'Empezar'}</button>${all?`<button class="ghost" data-select="${t.id}" type="button">Primera aproximación</button>`:''}</article>`).join('')}</div>
+  <section class="bot-circle"><span class="eyebrow">La vuelta del primer círculo</span><h2>${done?'Una nueva densidad de significado':first?`Volver sobre ${esc(first.title)}`:'Volver al primer concepto'}</h2><p>${all?'La vuelta reúne lo que antes estaba separado. No borra el comienzo ni ofrece una conclusión definitiva.':'Después de revisar las siete entradas, volverás a la primera desde nuevas relaciones. No se repetirá su tarjeta inicial.'}</p><button class="primary" type="button" ${all?`data-revisit="${esc(s.first||m.topics[0].id)}"`:'disabled'}>${done?'Retomar la vuelta':all?'Abrir la vuelta de síntesis':'Disponible después de las siete lecturas'}</button><p class="bot-small">El círculo posterior de relaciones queda para otra iteración. No se habilitan combinaciones sin fichas preparadas.</p></section>
+- <details class="bot-record"><summary>Mi registro local y la orientación del proyecto</summary><p>El recorrido sigue el realismo naturalista del proyecto. «Estado ético» es una elaboración nuestra, inspirada en Hegel, sobre la realización colectiva del bien humano. Estos rótulos no son citas literales de Aristóteles.</p><p>Revisado significa que vos marcaste la lectura, no que el sistema certificó comprensión. El registro conserva elecciones, evaluaciones e inquietudes que decidiste guardar.</p><div class="toolbar"><button id="bot-export">Exportar recorrido</button><button id="bot-import-trigger" type="button">Importar recorrido</button><input type="file" id="bot-import" accept="application/json,.json" hidden><button id="bot-reset" class="danger">Borrar recorrido</button></div><h3>Inquietudes pendientes · ${s.pending.length}</h3>${s.pending.length?s.pending.slice().reverse().map(n=>`<article class="bot-pending"><p>${esc(n.text)}</p><span class="bot-small">${esc(m.topics.find(t=>t.id===n.topic)?.title||'Sin tema')} · ${n.createdAt?esc(formatDate(n.createdAt)):''}</span><a class="button" href="${href('buscar',{mode:'libre',q:n.text,src:'paragraphs'})}">Buscar material, no una respuesta aprobada</a></article>`).join(''):'<p>Todavía no guardaste inquietudes. No se envía nada fuera del navegador.</p>'}</details>`;}
++ <details class="bot-record"><summary>Mi registro local y la orientación del proyecto</summary><p>El recorrido sigue el realismo naturalista del proyecto. «Estado ético» es una elaboración nuestra, inspirada en Hegel, sobre la realización colectiva del bien humano. Estos rótulos no son citas literales de Aristóteles.</p><p>Revisado significa que vos marcaste la lectura, no que el sistema certificó comprensión. El registro conserva elecciones, evaluaciones e inquietudes que decidiste guardar.</p><div class="toolbar"><button id="bot-export">Exportar recorrido</button><button id="bot-import-trigger" type="button">Importar recorrido</button><input type="file" id="bot-import" accept="application/json,.json" hidden><button id="bot-reset" class="danger">Borrar recorrido</button></div><h3>Inquietudes pendientes · ${s.pending.length}</h3>${s.pending.length?s.pending.slice().reverse().map(n=>`<article class="bot-pending"><p>${esc(n.text)}</p><span class="bot-small">${esc(m.topics.find(t=>t.id===n.topic)?.title||'Sin tema')} · ${n.createdAt?esc(formatDate(n.createdAt)):''}</span><a class="button" href="${esc(courseHref(app,'buscar',{mode:'libre',q:n.text,src:'paragraphs'}))}">Buscar material, no una respuesta aprobada</a></article>`).join(''):'<p>Todavía no guardaste inquietudes. No se envía nada fuera del navegador.</p>'}</details>`;}
+ function top(t,label){return `<div class="bot-breadcrumb"><button class="ghost" data-home type="button">← Mapa del recorrido</button><span>${esc(t.title)} · ${esc(label)}</span></div>`;}
+ function lesson(s,t,m,c){const l=s.lessons[t.id],r=t.routes.find(x=>x.id===l.route);return `${top(t,l.step==='orientation'?'Elegir una dirección':l.step==='recommend'?'Una propuesta breve':'Lectura y reflexión')}
+  <section class="bot-dialog bot-focus" tabindex="-1"><span class="eyebrow">${l.step==='orientation'?'1 · Una dirección':l.step==='recommend'?'2 · Una explicación opcional':'Ahora, a leer'}</span><h2>${esc(l.step==='orientation'?t.title:r.label)}</h2>
+diff --git a/public/scripts/check-course-lifecycle.mjs b/public/scripts/check-course-lifecycle.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a1e34f9d64a441a166c9e12d6defbdb6679df3b3
+--- /dev/null
++++ b/public/scripts/check-course-lifecycle.mjs
+@@ -0,0 +1,29 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {COURSE_ROUTES,courseActive,courseHref,createCourseLifetime,createStreamRegistry} from '../labo/js/courseLifecycle.js';
++
++test('tres recorridos, rutas nativas e históricas sin duplicar prefijos',()=>{
++ for(const [id,section] of Object.entries(COURSE_ROUTES)){assert.equal(courseHref({native:true},section),'#/lab/'+id);assert.equal(courseHref({},section),'#/'+section);}
++ assert.equal(courseHref({native:true},'buscar',{q:'virtud y razón'}),'#/lab/labo-buscar?q=virtud+y+raz%C3%B3n');assert.throws(()=>courseHref({native:true},'desconocida'));
++});
++test('salir invalida la vista incluso antes de destroy y aborta al destruir',()=>{
++ let hash='#/lab/labo-stream';const v=createCourseLifetime('labo-stream',{getHash:()=>hash});assert.ok(v.active());hash='#/chat';assert.equal(v.active(),false);v.destroy();hash='#/lab/labo-stream';assert.ok(v.signal.aborted);assert.equal(v.active(),false);
++});
++test('una sesión de stream no cancela otra raíz',()=>{
++ const reg=createStreamRegistry(),a={},b={};let cancelsA=0,cancelsB=0;const one=reg.begin(a,{}),two=reg.begin(b,{});one.setPlayer({cancel(){cancelsA++}});two.setPlayer({cancel(){cancelsB++}});reg.dispose(a);assert.ok(one.signal.aborted);assert.equal(cancelsA,1);assert.equal(cancelsB,0);assert.ok(two.live());reg.dispose(b);
++});
++test('reemplazar una sesión descarta la respuesta anterior y libera una sola vez',()=>{
++ const reg=createStreamRegistry(),root={};let disposed=0;const old=reg.begin(root,{},()=>disposed++);const next=reg.begin(root,{});assert.ok(old.signal.aborted);assert.equal(old.live(),false);let late=0;old.setPlayer({cancel(){late++}});assert.equal(late,1);assert.ok(next.live());reg.dispose(root);reg.dispose(root);assert.equal(disposed,1);
++});
++test('abortar la navegación cancela petición, animación y recursos',()=>{
++ const reg=createStreamRegistry(),root={},controller=new AbortController();let cancels=0,cleanup=0;const state=reg.begin(root,{signal:controller.signal},()=>cleanup++);state.setPlayer({cancel(){cancels++}});controller.abort();assert.ok(state.signal.aborted);assert.equal(state.live(),false);assert.equal(cancels,1);assert.equal(cleanup,1);reg.dispose(root);assert.equal(cleanup,1);
++});
++test('una animación finalizada no se cancela de nuevo',()=>{
++ const reg=createStreamRegistry(),root={};let finishes=0,cancels=0;const s=reg.begin(root,{});s.setPlayer({finish(){finishes++;s.clearPlayer()},cancel(){cancels++}});s.finish();reg.dispose(root);assert.equal(finishes,1);assert.equal(cancels,0);
++});
++test('una petición tardía no puede aplicar resultados a otra navegación',async()=>{
++ let route='#/lab/labo-stream',release;const app=createCourseLifetime('labo-stream',{getHash:()=>route});const reg=createStreamRegistry(),s=reg.begin({},app);let applied=0;const task=(async()=>{await new Promise(r=>release=r);if(s.live())applied++})();route='#/chat';release();await task;assert.equal(applied,0);app.destroy();
++});
++test('se respeta el modo histórico y una señal abortada no inicia stream',()=>{
++ assert.equal(courseActive({}),true);const c=new AbortController();c.abort();let cleanup=0;const s=createStreamRegistry().begin({},{signal:c.signal},()=>cleanup++);assert.ok(s.signal.aborted);assert.equal(s.live(),false);assert.equal(cleanup,1);
++});
+diff --git a/public/scripts/check-lab-unification.mjs b/public/scripts/check-lab-unification.mjs
+index 07abee3bc4940a75dd7f76e3afeca5246be7bb3d..6999848c4fa9285c435240404d06880ebe8587fb 100644
+--- a/public/scripts/check-lab-unification.mjs
++++ b/public/scripts/check-lab-unification.mjs
+@@ -6,16 +6,16 @@ import {labNavigationContext,renderLabNavigation} from '../js/lab/labNavigation.
+ import {createEducationView} from '../js/lab/educationIntegratedLifecycle.js';
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+ const oldIds=['arquitectura','arboles','visor-grafos','semantica','orientador','consultas','nucleos','consultas-semanticas','bots','paseos','trayectos-tematicos','trayectos-investigacion','enigma','esfinge','bibliografia','motor','trayectorias','corpus','evaluacion'];
+-const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','editor','nuevo'].map(id=>[id,{id,title:id}]));
++const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','editor','nuevo'].map(id=>[id,{id,title:id}]));
+ const all=LAB_GROUPS.flatMap(g=>g.items.map(([id])=>id));
+ const source=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+-test('todos los experimentos anteriores, ficha nativa y siete accesos históricos y dos vistas de recuperación nativas se clasifican una sola vez',()=>{
++test('todos los experimentos anteriores, ficha nativa y cuatro accesos históricos y cinco vistas nativas se clasifican una sola vez',()=>{
+  assert.equal(new Set(all).size,all.length);for(const id of [...oldIds,'ficha-educacion',...Object.keys(LEGACY_LAB)])assert.ok(all.includes(id),id);
+- assert.equal(Object.keys(LEGACY_LAB).length,7);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
++ assert.equal(Object.keys(LEGACY_LAB).length,4);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
+ });
+ test('catálogo conserva alias y otros experimentos; los accesos históricos no son rutas falsas',()=>{
+  const html=renderLabGroups(experiments,esc);
+- for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
++ for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
+  assert.ok(!html.includes('href="#/lab/editor"'));assert.ok(html.includes('Otros experimentos'));
+  for(const [id,section] of Object.entries(LEGACY_LAB)){assert.ok(html.includes(`href="/labo/#/${section}"`),id);assert.ok(!html.includes(`href="#/lab/${id}"`));}
+ });

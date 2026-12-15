@@ -27,7 +27,7 @@ const app = {
 
 async function mount() {
   const route = parse();
-  streamView.dispose();
+  streamView.dispose(root);
   root.onclick=null;root.onsubmit=null;
   root.classList.remove('bot-view','zero-view','stream-view','stream-unified','stream-textual');
   if (route.section !== 'buscar') { app.builderUI.open = false; app.selector.open = false; root.classList.remove('guided-search'); }

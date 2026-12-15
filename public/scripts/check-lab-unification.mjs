@@ -6,16 +6,16 @@ import {labNavigationContext,renderLabNavigation} from '../js/lab/labNavigation.
 import {createEducationView} from '../js/lab/educationIntegratedLifecycle.js';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const oldIds=['arquitectura','arboles','visor-grafos','semantica','orientador','consultas','nucleos','consultas-semanticas','bots','paseos','trayectos-tematicos','trayectos-investigacion','enigma','esfinge','bibliografia','motor','trayectorias','corpus','evaluacion'];
-const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','editor','nuevo'].map(id=>[id,{id,title:id}]));
+const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','editor','nuevo'].map(id=>[id,{id,title:id}]));
 const all=LAB_GROUPS.flatMap(g=>g.items.map(([id])=>id));
 const source=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-test('todos los experimentos anteriores, ficha nativa y siete accesos históricos y dos vistas de recuperación nativas se clasifican una sola vez',()=>{
+test('todos los experimentos anteriores, ficha nativa y cuatro accesos históricos y cinco vistas nativas se clasifican una sola vez',()=>{
  assert.equal(new Set(all).size,all.length);for(const id of [...oldIds,'ficha-educacion',...Object.keys(LEGACY_LAB)])assert.ok(all.includes(id),id);
- assert.equal(Object.keys(LEGACY_LAB).length,7);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
+ assert.equal(Object.keys(LEGACY_LAB).length,4);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
 });
 test('catálogo conserva alias y otros experimentos; los accesos históricos no son rutas falsas',()=>{
  const html=renderLabGroups(experiments,esc);
- for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
+ for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
  assert.ok(!html.includes('href="#/lab/editor"'));assert.ok(html.includes('Otros experimentos'));
  for(const [id,section] of Object.entries(LEGACY_LAB)){assert.ok(html.includes(`href="/labo/#/${section}"`),id);assert.ok(!html.includes(`href="#/lab/${id}"`));}
 });
