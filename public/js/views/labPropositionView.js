@@ -8,7 +8,7 @@ import {buildLibrary,passageText} from '../reader/text.js';
 import {buildPropositionPilot} from '../lab/propositionPilot.js';
 import {propositionsByLexeme,subjectHead,predicateHead,attributeHead} from '../lab/propositionGrammar.js';
 
-async function load(signal){
+export async function load(signal){
  const [pilot,catalog,{lectura,book}]=await Promise.all([fetchLabJSON('/lab/proposiciones-ergon-piloto.json',signal),fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',signal),loadLabCorpus(signal)]);
  const graph=buildTagTrees(lectura),units=lectura.tags.unidades;
  const subs=new Set(units.flatMap(u=>u.subunidades.map(s=>`${u.id}/${s.id}`)));
@@ -18,14 +18,14 @@ async function load(signal){
  const selected=units.filter(u=>u.id===pilot.unidad).flatMap(u=>u.subunidades);
  const library=buildLibrary([book],{repo:{libroTagueado:()=>book.id},SUB:Object.fromEntries(selected.map(s=>[s.id,s]))});
  const passages=new Map(Object.entries(library.passages).map(([id,p])=>[id,{es:passageText(book,p,'es'),gr:passageText(book,p,'gr'),paragraphs:p.gr.map(r=>r.paragraph)}]));
- return buildPropositionPilot({pilot,catalog,lectura,check,contractIssues,hashError,anchorMatches:containsAnchor,passages});
+ return {...buildPropositionPilot({pilot,catalog,lectura,check,contractIssues,hashError,anchorMatches:containsAnchor,passages}),documentary:{check,passages}};
 }
 const labels={determinacion:'Determinación',determinacion_metodologica:'Determinación metodológica',antecedente_condicional:'Antecedente condicional'};
 function node(tag,value,cls){const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;}
 function detail(parent,title,text){const d=node('details'),s=node('summary',title);d.append(s,node('p',text));parent.append(d);return d;}
 const roleLabels={nucleo:'Núcleo gramatical',complemento_nombre:'Complemento del nombre',complemento_directo:'Complemento directo',relativo:'Relativo',determinante:'Determinante',modificador:'Modificador',predicado:'Predicado',atributo:'Atributo',termino:'Término',auxiliar:'Auxiliar',clitico:'Clítico',alternativa:'Alternativa',conector:'Conector',negador:'Negador',alcance:'Alcance de negación'};
 const typeLabels={nominal:'Sintagma nominal',verbal:'Sintagma verbal',preposicional:'Sintagma preposicional',relativa_semilibre:'Relativa semilibre (análisis propuesto)',coordinado:'Coordinación disyuntiva',negacion:'Negación local'};
-function phraseTree(g,id,label,choose,depth=0){
+export function phraseTree(g,id,label,choose,depth=0){
  const s=g.phrases.get(id),d=node('details'),summary=node('summary',`${label} · ${g.surface(id)} — ${typeLabels[s.tipo]}`);d.append(summary,node('p',s.id,'hint'));d.open=depth===0;
  if(s.contraccion)d.append(node('p','Contracción de + el → del; ambas unidades se conservan.','hint'));
  if(s.operador)d.append(node('p','Disyunción sin fijar exclusividad lógica.','hint'));
@@ -56,7 +56,7 @@ function render(panel,m){
  if(r.manifestations.length){const d=detail(card,'Manifestaciones reutilizadas de n02','Estas remisiones no crean ocurrencias nuevas.');const ul=node('ul');for(const x of r.manifestations)ul.append(node('li',`${x.id} · ${x.concepto}${x.sentido?'#'+x.sentido:''} · ${x.determinacion}`));d.append(ul);}cards.set(p.id,card);panel.append(card);}
  filter();
  const bib=node('section',null,'lab-card');bib.append(node('h3','Bibliografía para la futura ficha comparativa'),node('p','Referencias bibliográficas verificadas. Reconstrucción argumentativa pendiente; ninguna proposición del piloto se atribuye a estos intérpretes.'));const ul=node('ul');for(const b of m.bibliography){const li=node('li'),a=node('a',b.titulo);a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';li.append(node('span',b.autor+' · '),a,node('p',b.publicacion+' · pendiente de reconstrucción','hint'));ul.append(li);}bib.append(ul);panel.append(bib);
- panel.append(node('p','Próximo incremento: articular proposiciones en argumentos y explicaciones. No se han registrado premisas, conclusiones ni aristas inferenciales en este piloto.','hint'));
+ panel.append(node('p','Este catálogo conserva las tres proposiciones originales sin roles inferenciales. La articulación de argumentos y explicaciones se desarrolla en el siguiente instrumento.','hint'));const next=node('a','Continuar: Argumentos y explicaciones · érgon');next.href='#/lab/argumentos-ergon';panel.append(next);
 }
 export function createLabPropositionView(){
  const el=node('div',null,'view-lab scrollable has-scroll'),panel=node('section'),status=node('p','Comprobando revisión, texto y referencias…','hint');status.setAttribute('role','status');el.append(node('h1','Léxico, sintagmas y proposiciones · función humana'),status,panel);panel.hidden=true;
