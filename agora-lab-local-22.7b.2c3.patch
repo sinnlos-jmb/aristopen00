@@ -1,0 +1,406 @@
+diff --git a/public/js/lab/labCatalogGroups.js b/public/js/lab/labCatalogGroups.js
+index ac21a7e3a2e4f3882a14b376e83d669365740a5e..1e8362d398b1f443a1842067436cc5d7d73bdbaf 100644
+--- a/public/js/lab/labCatalogGroups.js
++++ b/public/js/lab/labCatalogGroups.js
+@@ -1,7 +1,7 @@
+ // N1-U.20.1 · Agrupación de accesos, sin sustituir el registro de rutas.
+ // Las entradas transitorias son enlaces reales, no rutas falsas de la SPA.
+ export const LEGACY_LAB = Object.freeze({
+-  'labo-config':'config', 'labo-historial':'historial', 'labo-grafos':'grafos', 'labo-agentes':'agentes'
++  'labo-grafos':'grafos', 'labo-agentes':'agentes'
+ });
+ export function labExperimentHref(id) {
+   return Object.hasOwn(LEGACY_LAB,id) ? `/labo/#/${LEGACY_LAB[id]}` : `#/lab/${encodeURIComponent(id)}`;
+@@ -11,9 +11,9 @@ export const LAB_GROUPS = Object.freeze([
+   { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles', 'Árboles por concepto y completos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación'], ['labo-grafos', 'Grafos de Labo · pendiente']] },
+   { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['nucleos', 'Articulaciones semánticas'], ['bots', 'Banco de bots'], ['labo-stream', 'Bot stream'], ['labo-agentes', 'Agentes de Labo · pendiente']] },
+   { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['trayectos-tematicos', 'Trayectos filosóficos temáticos'], ['trayectos-investigacion', 'Trayectos de investigación filosófica'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge'], ['labo-recorrido', 'Recorrido'], ['labo-recorrido-anterior', 'Recorrido anterior']] },
+-  { id: 'recuperacion', title: 'Consultas y recuperación', icon: '🔎', desc: 'Explorá herramientas de búsqueda y patrones; los accesos transitorios conservan la aplicación histórica.', items: [['consultas', 'Consultas y recuperación'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['labo-buscar', 'Búsqueda y constructor'], ['labo-vectorial', 'Vectorial']] },
++  { id: 'recuperacion', title: 'Consultas y recuperación', icon: '🔎', desc: 'Explorá herramientas de búsqueda y patrones sobre el corpus activo.', items: [['consultas', 'Consultas y recuperación'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['labo-buscar', 'Búsqueda y constructor'], ['labo-vectorial', 'Vectorial']] },
+   { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
+-  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional'], ['labo-config', 'Configuración · transitorio'], ['labo-historial', 'Historial · transitorio']] },
++  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional'], ['labo-config', 'Configuración de recuperación'], ['labo-historial', 'Historial de consultas']] },
+ ]);
+ // Ambas rutas ya abren la misma pestaña. No se elimina el alias histórico.
+ export const LAB_CATALOG_ALIASES = Object.freeze({ editor: 'trayectorias' });
+diff --git a/public/js/views/lab.js b/public/js/views/lab.js
+index 2fa9b27f9d2d109a1190784c184b7854f53f2ce5..09727840a0fa8868486e3e9ef2d3040587523466 100644
+--- a/public/js/views/lab.js
++++ b/public/js/views/lab.js
+@@ -26,6 +26,8 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
+ 
+ // Catálogo de experimentos para la maqueta grid
+ export const EXPERIMENTS = Object.freeze({
++  'labo-config': {id:'labo-config',tab:3,title:'Configuración de recuperación',desc:'Preferencias de búsqueda y política de voces del corpus.',tag:'22.7b.2c.3',icon:'⚙️',featured:false},
++  'labo-historial': {id:'labo-historial',tab:3,title:'Historial de consultas',desc:'Recuperá, exportá e importá consultas y evaluaciones locales.',tag:'22.7b.2c.3',icon:'📚',featured:false},
+   'labo-recorrido': {id:'labo-recorrido',tab:1,title:'Recorrido · fase cero',desc:'Tres conceptos, fichas y lecturas del guion editorial.',tag:'22.7b.2c.2',icon:'🧭',featured:false},
+   'labo-stream': {id:'labo-stream',tab:1,title:'Bot stream',desc:'Conversación guiada, recuperación y escritura simulada.',tag:'22.7b.2c.2',icon:'💬',featured:false},
+   'labo-recorrido-anterior': {id:'labo-recorrido-anterior',tab:1,title:'Recorrido anterior',desc:'Guion local original, lecturas y retorno a la pregunta.',tag:'22.7b.2c.2',icon:'🧭',featured:false},
+@@ -172,6 +174,7 @@ const EXAMPLES = [
+ ];
+ 
+ export function createLabView(App, opts = {}) {
++  if (['labo-config','labo-historial'].includes(opts.exp)) return import('./labLocalToolsView.js').then(m=>m.createLabLocalToolsView(opts.exp));
+   if (['labo-recorrido','labo-stream','labo-recorrido-anterior'].includes(opts.exp)) return import('./labCourseView.js').then(m=>m.createLabCourseView(opts.exp));
+   if (['labo-buscar','labo-vectorial'].includes(opts.exp)) return import('./labRetrievalView.js').then(m=>m.createLabRetrievalView(opts.exp));
+   if (opts.exp === 'ficha-educacion') return import('../lab/educationIntegratedView.js').then(m => m.createEducationIntegratedView());
+diff --git a/public/js/views/labLocalToolsView.js b/public/js/views/labLocalToolsView.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..963b6348e401786640bbab0cf0c6972069a3942f
+--- /dev/null
++++ b/public/js/views/labLocalToolsView.js
+@@ -0,0 +1,30 @@
++import {loadInitial,loadConfig,saveConfig} from '../../labo/js/store.js';
++import {LOCAL_ROUTES,createLocalToolsLifetime} from '../../labo/js/localToolsLifecycle.js';
++
++// Reutiliza los renderizadores históricos y su CSS aislado hasta el repaso visual.
++export function createLabLocalToolsView(id){
++ const life=createLocalToolsLifetime(id);
++ const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
++ const host=document.createElement('div');host.style.minWidth='0';el.append(host);
++ const shadow=host.attachShadow({mode:'open'});
++ const syncTheme=()=>{host.dataset.theme=document.documentElement.dataset.theme==='dark'?'dark':'light';};
++ syncTheme();const theme=new MutationObserver(syncTheme);
++ theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
++ const css=document.createElement('link');css.rel='stylesheet';css.href='/css/labo-retrieval-native.css';shadow.append(css);
++ const root=document.createElement('main');root.id='app';root.tabIndex=-1;
++ const nav=document.createElement('nav');nav.className='toolbar';nav.setAttribute('aria-label','Instrumentos locales');
++ for(const [route,label] of [['labo-buscar','Búsqueda'],['labo-config','Configuración'],['labo-historial','Historial']]){
++  const a=document.createElement('a');a.className='button';a.href='#/lab/'+route;a.textContent=label;if(route===id)a.setAttribute('aria-current','page');nav.append(a);
++ }
++ const panel=document.createElement('div'),notice=document.createElement('div');notice.className='native-notice';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');root.append(nav,panel,notice);shadow.append(root);
++ panel.textContent='Cargando corpus activo…';
++ const app={...life,config:loadConfig(),setConfig(next){if(life.active())this.config=saveConfig(next);return this.config;},notify(message){if(life.active())notice.textContent=String(message);}};
++ const ready=Promise.resolve().then(async()=>{
++  if(!life.active())return;
++  const initial=await loadInitial(life.signal);if(!life.active())return;Object.assign(app,initial);
++  const view=await (LOCAL_ROUTES[id]==='config'?import('../../labo/js/views/config.js'):import('../../labo/js/views/historial.js'));
++  if(life.active())await view.render(panel,app);
++ }).catch(error=>{if(life.active()){panel.replaceChildren();const p=document.createElement('p');p.setAttribute('role','alert');p.textContent='No se pudo preparar el instrumento: '+error.message;panel.append(p);}});
++ let destroyed=false;
++ return {el,ready,destroy(){if(destroyed)return;destroyed=true;life.destroy();theme.disconnect();panel.replaceChildren();notice.textContent='';}};
++}
+diff --git a/public/labo/js/localToolsLifecycle.js b/public/labo/js/localToolsLifecycle.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ba1a4225ff2a580f527e3e04b4e70a0339c61f05
+--- /dev/null
++++ b/public/labo/js/localToolsLifecycle.js
+@@ -0,0 +1,34 @@
++// 22.7b.2c.3 · Estado por montaje; conserva el almacenamiento histórico.
++export const LOCAL_ROUTES=Object.freeze({'labo-config':'config','labo-historial':'historial'});
++export function createLocalToolsLifetime(id,{getHash=()=>location.hash}={}){
++ if(!Object.hasOwn(LOCAL_ROUTES,id))throw Error('Instrumento local desconocido.');
++ const controller=new AbortController();
++ const active=()=>!controller.signal.aborted&&getHash()===`#/lab/${id}`;
++ return {native:true,signal:controller.signal,active,destroy(){controller.abort();}};
++}
++export function localToolActive(app,section,getHash=()=>globalThis.location?.hash){
++ if(app.signal?.aborted)return false;
++ if(typeof app.active==='function')return app.active();
++ const hash=getHash();return hash==null||hash===`#/${section}`||hash.startsWith(`#/${section}?`);
++}
++// Una operación a la vez por render. No empieza una escritura después de salir.
++// Una transacción IndexedDB ya iniciada puede completar; no se promete revertirla.
++export function createLocalOperationGate(active,{onBusy=()=>{},onError=()=>{}}={}){
++ let busy=false;
++ return {get busy(){return busy;},async run(work){
++  if(busy||!active())return false;
++  busy=true;
++  try{onBusy(true);await work(active);return true;}
++  catch(error){if(active())onError(error);return false;}
++  finally{busy=false;if(active())onBusy(false);}
++ }};
++}
++export function savedSearchHref(row,corpus,sourceGroups,{native=false}={}){
++ const criteria=Array.isArray(row.criteria)?row.criteria:[];
++ const sources=Array.isArray(row.sources)?row.sources.filter(id=>Object.hasOwn(sourceGroups,id)):[];
++ const builder=row.builder&&typeof row.builder==='object'&&!Array.isArray(row.builder)?row.builder:null;
++ const params={q:builder?null:row.query,qb:builder?JSON.stringify(builder):null,mode:builder?null:'libre',scope:row.config?.scope==='all'?'all':'en1',
++  c:builder?null:criteria.map(x=>x?.id).filter(id=>typeof id==='string'&&corpus.criterionById.has(id)).join(','),src:(sources.length?sources:['paragraphs']).join(',')};
++ const q=new URLSearchParams(Object.entries(params).filter(([,v])=>v!=null&&v!==''));
++ return `${native?'#/lab/labo-buscar':'#/buscar'}?${q}`;
++}
+diff --git a/public/labo/js/views/config.js b/public/labo/js/views/config.js
+index 195e936ffeaf4954e1098a7dca16e84b23057dc7..2d6c47e41c5c766f55373d6eed24f2d0ef1f0dba 100644
+--- a/public/labo/js/views/config.js
++++ b/public/labo/js/views/config.js
+@@ -1,6 +1,9 @@
+ import { esc, toast } from '../ui.js';
++import {localToolActive} from '../localToolsLifecycle.js';
+ 
+ export async function render(root, app) {
++  if(!localToolActive(app,'config'))return;
++  const notify=message=>{if(localToolActive(app,'config'))(app.notify||toast)(message);};
+   root.innerHTML = `
+     <div class="page-head">
+       <div>
+@@ -51,12 +54,13 @@ export async function render(root, app) {
+   `;
+   root.querySelector('#settings-form').addEventListener('submit', event => {
+     event.preventDefault();
++    if(!localToolActive(app,'config'))return;
+     const form = new FormData(event.currentTarget);
+     app.config = app.setConfig({
+       scope: form.get('scope'),
+       limit: form.get('limit'),
+       includeUnstructured: form.get('includeUnstructured') === 'on',
+     });
+-    toast('Configuración guardada.');
++    notify('Configuración guardada.');
+   });
+ }
+diff --git a/public/labo/js/views/historial.js b/public/labo/js/views/historial.js
+index a7c907c408049f17cf3ec0967eebf9723b1e926f..71172b16581e0542a1f668e320d7ef0f4baf3484 100644
+--- a/public/labo/js/views/historial.js
++++ b/public/labo/js/views/historial.js
+@@ -3,11 +3,25 @@ import {
+   importInteractions, listInteractions,
+ } from '../historial.js';
+ import { downloadJson, esc, formatDate, toast } from '../ui.js';
+-import { href } from '../router.js';
+ import { SOURCE_GROUPS } from '../buscar.js';
++import {localToolActive,createLocalOperationGate,savedSearchHref} from '../localToolsLifecycle.js';
+ 
+-export async function render(root, app) {
+-  const rows = await listInteractions();
++const renders=new WeakMap();
++const array=value=>Array.isArray(value)?value:[];
++const date=iso=>{try{return formatDate(iso);}catch{return 'Fecha no disponible';}};
++const services={clearInteractions,deleteInteraction,exportInteractions,importInteractions,listInteractions,downloadJson};
++
++export async function render(root, app, io=services) {
++  if(!localToolActive(app,'historial'))return;
++  const token={};renders.set(root,token);
++  const active=()=>renders.get(root)===token&&localToolActive(app,'historial');
++  const notify=message=>{if(active())(app.notify||toast)(message);};
++  let rows;
++  try{rows=await io.listInteractions();}catch(error){
++    if(active()){root.innerHTML='<p role="alert">No se pudo leer el historial. Volvé a abrir la sección para reintentar.</p>';notify(error.message);}
++    return;
++  }
++  if(!active())return;
+   root.innerHTML = `
+     <div class="page-head">
+       <div>
+@@ -23,69 +37,74 @@ export async function render(root, app) {
+       </div>
+     </div>
+     <div class="history-list">
+-      ${rows.length ? rows.map(row => historyCard(row, app.corpus)).join('') : '<div class="empty">Todavía no hay consultas guardadas. Cada búsqueda enviada crea una entrada.</div>'}
++      ${rows.length ? rows.map(row => historyCard(row, app.corpus, app.native)).join('') : '<div class="empty">Todavía no hay consultas guardadas. Cada búsqueda enviada crea una entrada.</div>'}
+     </div>
+   `;
+-  root.querySelector('#export-history').addEventListener('click', async () => {
+-    const data = await exportInteractions(app.corpus);
+-    downloadJson(data, `eni-labo-historial-${new Date().toISOString().slice(0, 10)}.json`);
+-    toast('Historial exportado.');
+-  });
++  const controls=[...root.querySelectorAll('button, input[type="file"]')].map(el=>[el,el.disabled]);
++  const gate=createLocalOperationGate(active,{onBusy:busy=>controls.forEach(([el,disabled])=>el.disabled=busy||disabled),onError:error=>notify(error.message)});
++  const refresh=()=>{if(active())return render(root,app,io);};
++  root.querySelector('#export-history').addEventListener('click', () => gate.run(async live=>{
++    const data = await io.exportInteractions(app.corpus);
++    if(!live())return;
++    io.downloadJson(data, `eni-labo-historial-${new Date().toISOString().slice(0, 10)}.json`);
++    notify('Historial exportado.');
++  }));
+   const input = root.querySelector('#import-file');
+-  root.querySelector('#import-history').addEventListener('click', () => input.click());
+-  input.addEventListener('change', async () => {
++  root.querySelector('#import-history').addEventListener('click', () => {if(active()&&!gate.busy)input.click();});
++  input.addEventListener('change', () => gate.run(async live=>{
+     const file = input.files?.[0];
+     if (!file) return;
+     try {
+-      const count = await importInteractions(JSON.parse(await file.text()));
+-      toast(`${count} consulta${count === 1 ? '' : 's'} importada${count === 1 ? '' : 's'}.`);
+-      await render(root, app);
+-    } catch (error) { toast(error.message); }
+-  });
+-  root.querySelector('#clear-history').addEventListener('click', async () => {
+-    if (!confirm('¿Borrar todo el historial local y sus evaluaciones?')) return;
+-    await clearInteractions();
+-    toast('Historial borrado.');
+-    await render(root, app);
+-  });
+-  root.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', async () => {
+-    await deleteInteraction(button.dataset.delete);
+-    toast('Consulta eliminada.');
+-    await render(root, app);
++      const data=JSON.parse(await file.text());
++      if(!live())return;
++      const count = await io.importInteractions(data);
++      if(!live())return;
++      notify(`${count} consulta${count === 1 ? '' : 's'} importada${count === 1 ? '' : 's'}.`);
++      await refresh();
++    } finally {if(live())input.value='';}
++  }));
++  root.querySelector('#clear-history').addEventListener('click', () => gate.run(async live=>{
++    if (!confirm('¿Borrar todo el historial local y sus evaluaciones?')||!live()) return;
++    await io.clearInteractions();
++    if(!live())return;
++    notify('Historial borrado.');
++    await refresh();
+   }));
++  root.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', () => gate.run(async live=>{
++    const id=Number(button.dataset.delete);
++    if(!Number.isSafeInteger(id)||id<=0)throw Error('Identidad de consulta inválida.');
++    await io.deleteInteraction(id);
++    if(!live())return;
++    notify('Consulta eliminada.');
++    await refresh();
++  })));
+ }
+ 
+-function historyCard(row, corpus) {
+-  const rating = row.evaluation?.rating;
++export function historyCard(row, corpus, native=false) {
++  const rating = ['acertado','parcial','desacertado'].includes(row.evaluation?.rating)?row.evaluation.rating:'';
+   const ratingLabel = rating === 'acertado' ? 'Acertado' : rating === 'parcial' ? 'Parcial' : rating === 'desacertado' ? 'Desacertado' : 'Sin evaluar';
++  const criteria=array(row.criteria),sources=array(row.sources),issues=array(row.evaluation?.issues);
+   return `<article class="history-card">
+     <div class="history-top">
+       <div>
+-        <div class="tags"><span class="tag source">${row.builder ? 'Constructor guiado' : row.criteria?.length ? 'Estructurada' : 'Léxica'}</span><span class="tag ${rating || ''}">${ratingLabel}</span></div>
+-        <h2>${esc(row.query || row.criteria?.map(x => x.label).join(' + ') || 'Exploración conceptual')}</h2>
++        <div class="tags"><span class="tag source">${row.builder ? 'Constructor guiado' : criteria.length ? 'Estructurada' : 'Léxica'}</span><span class="tag ${rating}">${ratingLabel}</span></div>
++        <h2>${esc(row.query || criteria.map(x => x?.label).join(' + ') || 'Exploración conceptual')}</h2>
+         <p>${row.evaluation?.comment ? esc(row.evaluation.comment) : 'Sin comentario de evaluación.'}</p>
+       </div>
+-      <span class="count">${formatDate(row.createdAt)}</span>
++      <span class="count">${esc(date(row.createdAt))}</span>
+     </div>
+     <div class="history-meta">
+       <span>${row.config?.scope === 'all' ? 'Todo el material' : 'EN libro I'}</span>
+-      ${row.criteria?.length ? `<span>Criterios: ${esc(row.criteria.map(x => x.label).join(' · '))}</span>` : ''}
+-      <span>Fuentes: ${esc((row.sources?.length ? row.sources : ['paragraphs']).map(id => SOURCE_GROUPS[id]?.label || id).join(' · '))}</span>
++      ${criteria.length ? `<span>Criterios: ${esc(criteria.map(x => x?.label).join(' · '))}</span>` : ''}
++      <span>Fuentes: ${esc((sources.length ? sources : ['paragraphs']).map(id => Object.hasOwn(SOURCE_GROUPS,id)?SOURCE_GROUPS[id].label:id).join(' · '))}</span>
+       ${row.builder ? `<span>Intención: ${esc(row.builder.intent)} · ${esc(row.builder.depth)} · ${esc(row.builder.operation || 'abierta')}</span>` : ''}
+-      <span>${row.results?.length || 0} resultados</span>
+-      <span>${row.selectedIds?.length || 0} en el dossier</span>
+-      ${row.evaluation?.issues?.length ? `<span>Problemas: ${esc(row.evaluation.issues.join(', '))}</span>` : ''}
++      <span>${array(row.results).length} resultados</span>
++      <span>${array(row.selectedIds).length} en el dossier</span>
++      ${issues.length ? `<span>Problemas: ${esc(issues.join(', '))}</span>` : ''}
+     </div>
+     <div class="history-actions">
+-      <a class="button" href="${href('buscar', {
+-        q: row.builder ? null : row.query,
+-        qb: row.builder ? JSON.stringify(row.builder) : null,
+-        mode: row.builder ? null : 'libre',
+-        scope: row.config?.scope || 'en1',
+-        c: row.builder ? null : row.criteria?.map(x => x.id).filter(id => corpus.criterionById.has(id)).join(',') || '',
+-        src: (row.sources?.length ? row.sources : ['paragraphs']).filter(id => SOURCE_GROUPS[id]).join(','),
+-      })}">Repetir búsqueda</a>
+-      <button class="danger" type="button" data-delete="${row.id}">Eliminar</button>
++      <a class="button" href="${esc(savedSearchHref(row,corpus,SOURCE_GROUPS,{native}))}">Repetir búsqueda</a>
++      <button class="danger" type="button" data-delete="${esc(row.id)}">Eliminar</button>
+     </div>
+   </article>`;
+ }
+diff --git a/public/scripts/check-lab-unification.mjs b/public/scripts/check-lab-unification.mjs
+index 6999848c4fa9285c435240404d06880ebe8587fb..dd7d9a4f5d50455814d5c5fc708ddd7af9abbeda 100644
+--- a/public/scripts/check-lab-unification.mjs
++++ b/public/scripts/check-lab-unification.mjs
+@@ -6,22 +6,22 @@ import {labNavigationContext,renderLabNavigation} from '../js/lab/labNavigation.
+ import {createEducationView} from '../js/lab/educationIntegratedLifecycle.js';
+ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+ const oldIds=['arquitectura','arboles','visor-grafos','semantica','orientador','consultas','nucleos','consultas-semanticas','bots','paseos','trayectos-tematicos','trayectos-investigacion','enigma','esfinge','bibliografia','motor','trayectorias','corpus','evaluacion'];
+-const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','editor','nuevo'].map(id=>[id,{id,title:id}]));
++const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','labo-config','labo-historial','editor','nuevo'].map(id=>[id,{id,title:id}]));
+ const all=LAB_GROUPS.flatMap(g=>g.items.map(([id])=>id));
+ const source=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+-test('todos los experimentos anteriores, ficha nativa y cuatro accesos históricos y cinco vistas nativas se clasifican una sola vez',()=>{
++test('todos los experimentos anteriores, ficha nativa y dos marcadores históricos y siete vistas nativas se clasifican una sola vez',()=>{
+  assert.equal(new Set(all).size,all.length);for(const id of [...oldIds,'ficha-educacion',...Object.keys(LEGACY_LAB)])assert.ok(all.includes(id),id);
+- assert.equal(Object.keys(LEGACY_LAB).length,4);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
++ assert.equal(Object.keys(LEGACY_LAB).length,2);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
+ });
+ test('catálogo conserva alias y otros experimentos; los accesos históricos no son rutas falsas',()=>{
+  const html=renderLabGroups(experiments,esc);
+- for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
++ for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','labo-config','labo-historial','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
+  assert.ok(!html.includes('href="#/lab/editor"'));assert.ok(html.includes('Otros experimentos'));
+  for(const [id,section] of Object.entries(LEGACY_LAB)){assert.ok(html.includes(`href="/labo/#/${section}"`),id);assert.ok(!html.includes(`href="#/lab/${id}"`));}
+ });
+ test('navegación contextual de la ficha y consultas conserva enlaces nativos y transitorios',()=>{
+  const ctx=labNavigationContext('/lab/ficha-educacion');assert.equal(ctx.group.id,'texto');assert.equal(ctx.active,'ficha-educacion');assert.ok(renderLabNavigation(ctx,esc).includes('data-lab-route="ficha-educacion" aria-current="page"'));
+- const query=renderLabNavigation(labNavigationContext('/lab/consultas'),esc);assert.ok(query.includes('href="#/lab/labo-buscar"'));assert.equal(labNavigationContext('/lab/labo-buscar').active,'labo-buscar');assert.equal(labNavigationContext('/lab/editor').active,'trayectorias');
++ const query=renderLabNavigation(labNavigationContext('/lab/consultas'),esc);assert.ok(query.includes('href="#/lab/labo-buscar"'));assert.equal(labNavigationContext('/lab/labo-buscar').active,'labo-buscar');assert.equal(labNavigationContext('/lab/editor').active,'trayectorias');assert.equal(labNavigationContext('/lab/labo-config').group.id,'taller');assert.equal(labNavigationContext('/lab/labo-historial').group.id,'taller');
+ });
+ test('cableado SPA y URL histórica: misma fábrica sin importación autoejecutable, CSS confinado',()=>{
+  const lab=source('../js/views/lab.js'),view=source('../js/lab/educationIntegratedView.js'),entry=source('../js/lab/educationIntegratedEntry.js'),legacy=source('../labo/ficha-educacion.html'),home=source('../index.html');
+diff --git a/public/scripts/check-local-tools-view.mjs b/public/scripts/check-local-tools-view.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e5f23e9064229d26d6881f8bd0d176160d40461
+--- /dev/null
++++ b/public/scripts/check-local-tools-view.mjs
+@@ -0,0 +1,29 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {render,historyCard} from '../labo/js/views/historial.js';
++const defer=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
++const row={id:1,query:'virtud',createdAt:'2026-12-14T12:00:00.000Z',sources:['paragraphs'],criteria:[],results:[],selectedIds:[]};
++const app=()=>({native:true,active:()=>true,notify(){},corpus:{criterionById:new Map()}});
++function root(){
++ const el=()=>({disabled:false,value:'',files:[],events:{},addEventListener(type,fn){this.events[type]=fn;},click(){}});
++ const r={html:'',ids:{},del:null,get innerHTML(){return this.html},set innerHTML(v){this.html=v;this.ids=Object.fromEntries(['#export-history','#import-history','#clear-history','#import-file'].map(id=>[id,el()]));this.del=el();this.del.dataset={delete:'1'};},querySelector(id){return this.ids[id]},querySelectorAll(sel){return sel==='[data-delete]'?[this.del]:[...Object.values(this.ids),this.del];}};return r;
++}
++test('lectura tardía de IndexedDB no escribe en el DOM abandonado',async()=>{
++ let active=true;const d=defer(),r=root();const t=render(r,{...app(),active:()=>active},{listInteractions:()=>d.promise});active=false;d.resolve([row]);await t;assert.equal(r.innerHTML,'');
++});
++test('enlace nativo e histórico y escape de datos importados',()=>{
++ const a=app(),evil={...row,query:'<script>alert(1)</script>',id:'" onmouseover="evil',evaluation:{rating:'" onclick="evil',comment:'<img src=x>'}};
++ const html=historyCard(evil,a.corpus,true);assert.match(html,/href="#\/lab\/labo-buscar\?/);assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<script>'));assert.ok(!html.includes('" onclick="evil'));assert.ok(!html.includes('" onmouseover="evil'));assert.match(historyCard(row,a.corpus),/href="#\/buscar\?/);
++});
++test('importación: abandonar durante file.text() impide escribir',async()=>{
++ let active=true,writes=0;const d=defer(),r=root();await render(r,{...app(),active:()=>active},{listInteractions:async()=>[row],importInteractions:async()=>++writes});
++ r.ids['#import-file'].files=[{text:()=>d.promise}];const t=r.ids['#import-file'].events.change();active=false;d.resolve('{"interactions":[]}');await t;assert.equal(writes,0);
++});
++test('importación vigente notifica y relee; bloquea un borrado paralelo',async()=>{
++ const r=root(),d=defer();let writes=0,lists=0,deletes=0;const notices=[];
++ const io={listInteractions:async()=>{lists++;return [row]},importInteractions:async()=>{writes++;return 1},deleteInteraction:async()=>deletes++};
++ await render(r,{...app(),notify:x=>notices.push(x)},io);r.ids['#import-file'].files=[{text:()=>d.promise}];const task=r.ids['#import-file'].events.change();assert.equal(r.del.disabled,true);assert.equal(await r.del.events.click(),false);d.resolve('{}');await task;assert.equal(writes,1);assert.equal(deletes,0);assert.equal(lists,2);assert.match(notices[0],/1 consulta importada/);
++});
++test('segundo render invalida lectura anterior aunque comparta raíz',async()=>{
++ const r=root(),d=defer(),a=app();const first=render(r,a,{listInteractions:()=>d.promise});await render(r,a,{listInteractions:async()=>[{...row,query:'nuevo'}]});d.resolve([{...row,query:'antiguo'}]);await first;assert.match(r.innerHTML,/nuevo/);assert.doesNotMatch(r.innerHTML,/antiguo/);
++});
+diff --git a/public/scripts/check-local-tools.mjs b/public/scripts/check-local-tools.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dff0a5b9090720daa24c364d7f4a1706a7246a0c
+--- /dev/null
++++ b/public/scripts/check-local-tools.mjs
+@@ -0,0 +1,32 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {LOCAL_ROUTES,createLocalToolsLifetime,localToolActive,createLocalOperationGate,savedSearchHref} from '../labo/js/localToolsLifecycle.js';
++const defer=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
++const corpus={criterionById:new Map([['known',{}]])},sources={paragraphs:{},notes:{}};
++test('rutas nativas exactas y cancelación irreversible al desmontar',()=>{
++ for(const id of Object.keys(LOCAL_ROUTES)){let hash='#/lab/'+id;const life=createLocalToolsLifetime(id,{getHash:()=>hash});assert.equal(life.active(),true);hash='#/chat';assert.equal(life.active(),false);life.destroy();hash='#/lab/'+id;assert.equal(life.active(),false);assert.equal(life.signal.aborted,true);}
++ assert.throws(()=>createLocalToolsLifetime('unknown'));
++});
++test('ruta histórica y señal de cancelación',()=>{
++ assert.equal(localToolActive({},'historial',()=> '#/historial'),true);assert.equal(localToolActive({},'historial',()=> '#/buscar'),false);assert.equal(localToolActive({},'config',()=> '#/config?x=1'),true);
++ const c=new AbortController();c.abort();assert.equal(localToolActive({signal:c.signal,active:()=>true},'historial'),false);
++});
++test('repetir búsqueda conserva consulta, alcance, criterios existentes y fuentes',()=>{
++ const row={query:'virtud & razón',config:{scope:'all'},criteria:[{id:'known'},{id:'missing'}],sources:['notes','paragraphs','missing']};
++ const h=savedSearchHref(row,corpus,sources,{native:true});assert.ok(h.startsWith('#/lab/labo-buscar?'));const q=new URLSearchParams(h.split('?')[1]);assert.equal(q.get('q'),row.query);assert.equal(q.get('scope'),'all');assert.equal(q.get('mode'),'libre');assert.equal(q.get('c'),'known');assert.equal(q.get('src'),'notes,paragraphs');assert.ok(savedSearchHref(row,corpus,sources).startsWith('#/buscar?'));
++});
++test('repetir consulta guiada conserva JSON del constructor y fuentes válidas',()=>{
++ const builder={intent:'definir',slots:['known',null,null]};const h=savedSearchHref({builder,sources:['invalid']},corpus,sources,{native:true});const q=new URLSearchParams(h.split('?')[1]);assert.deepEqual(JSON.parse(q.get('qb')),builder);assert.equal(q.has('q'),false);assert.equal(q.get('src'),'paragraphs');assert.equal(q.get('scope'),'en1');
++});
++test('operación simultánea no se ejecuta y los controles se restituyen',async()=>{
++ const d=defer(),busy=[];const gate=createLocalOperationGate(()=>true,{onBusy:x=>busy.push(x)});let calls=0;const task=gate.run(async()=>{calls++;await d.promise;});assert.equal(gate.busy,true);assert.equal(await gate.run(()=>calls++),false);d.resolve();await task;assert.equal(calls,1);assert.deepEqual(busy,[true,false]);assert.equal(gate.busy,false);
++});
++test('salida durante lectura de archivo impide iniciar importación',async()=>{
++ const d=defer();let active=true,writes=0;const gate=createLocalOperationGate(()=>active);const task=gate.run(async live=>{await d.promise;if(live())writes++;});active=false;d.resolve();await task;assert.equal(writes,0);assert.equal(await gate.run(()=>writes++),false);
++});
++test('transacción iniciada puede completar, pero no notifica ni refresca una vista obsoleta',async()=>{
++ let active=true,writes=0,refreshes=0;const d=defer(),busy=[];const gate=createLocalOperationGate(()=>active,{onBusy:x=>busy.push(x)});const t=gate.run(async live=>{await d.promise;writes++;if(live())refreshes++;});active=false;d.resolve();await t;assert.equal(writes,1);assert.equal(refreshes,0);assert.deepEqual(busy,[true]);
++});
++test('errores visibles solo en la instancia vigente y liberación del bloqueo',async()=>{
++ let active=true;const seen=[];const gate=createLocalOperationGate(()=>active,{onError:e=>seen.push(e.message)});assert.equal(await gate.run(()=>{throw Error('vigente')}),false);assert.equal(gate.busy,false);const d=defer();const t=gate.run(()=>d.promise);active=false;d.reject(Error('obsoleto'));await t;assert.deepEqual(seen,['vigente']);assert.equal(gate.busy,false);
++});

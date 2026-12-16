@@ -6,22 +6,22 @@ import {labNavigationContext,renderLabNavigation} from '../js/lab/labNavigation.
 import {createEducationView} from '../js/lab/educationIntegratedLifecycle.js';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const oldIds=['arquitectura','arboles','visor-grafos','semantica','orientador','consultas','nucleos','consultas-semanticas','bots','paseos','trayectos-tematicos','trayectos-investigacion','enigma','esfinge','bibliografia','motor','trayectorias','corpus','evaluacion'];
-const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','editor','nuevo'].map(id=>[id,{id,title:id}]));
+const experiments=Object.fromEntries([...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','labo-config','labo-historial','editor','nuevo'].map(id=>[id,{id,title:id}]));
 const all=LAB_GROUPS.flatMap(g=>g.items.map(([id])=>id));
 const source=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-test('todos los experimentos anteriores, ficha nativa y cuatro accesos históricos y cinco vistas nativas se clasifican una sola vez',()=>{
+test('todos los experimentos anteriores, ficha nativa y dos marcadores históricos y siete vistas nativas se clasifican una sola vez',()=>{
  assert.equal(new Set(all).size,all.length);for(const id of [...oldIds,'ficha-educacion',...Object.keys(LEGACY_LAB)])assert.ok(all.includes(id),id);
- assert.equal(Object.keys(LEGACY_LAB).length,4);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
+ assert.equal(Object.keys(LEGACY_LAB).length,2);assert.equal(labExperimentHref('ficha-educacion'),'#/lab/ficha-educacion');
 });
 test('catálogo conserva alias y otros experimentos; los accesos históricos no son rutas falsas',()=>{
  const html=renderLabGroups(experiments,esc);
- for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
+ for(const id of [...oldIds,'ficha-educacion','labo-buscar','labo-vectorial','labo-recorrido','labo-stream','labo-recorrido-anterior','labo-config','labo-historial','nuevo'])assert.ok(html.includes(`href="#/lab/${id}"`),id);
  assert.ok(!html.includes('href="#/lab/editor"'));assert.ok(html.includes('Otros experimentos'));
  for(const [id,section] of Object.entries(LEGACY_LAB)){assert.ok(html.includes(`href="/labo/#/${section}"`),id);assert.ok(!html.includes(`href="#/lab/${id}"`));}
 });
 test('navegación contextual de la ficha y consultas conserva enlaces nativos y transitorios',()=>{
  const ctx=labNavigationContext('/lab/ficha-educacion');assert.equal(ctx.group.id,'texto');assert.equal(ctx.active,'ficha-educacion');assert.ok(renderLabNavigation(ctx,esc).includes('data-lab-route="ficha-educacion" aria-current="page"'));
- const query=renderLabNavigation(labNavigationContext('/lab/consultas'),esc);assert.ok(query.includes('href="#/lab/labo-buscar"'));assert.equal(labNavigationContext('/lab/labo-buscar').active,'labo-buscar');assert.equal(labNavigationContext('/lab/editor').active,'trayectorias');
+ const query=renderLabNavigation(labNavigationContext('/lab/consultas'),esc);assert.ok(query.includes('href="#/lab/labo-buscar"'));assert.equal(labNavigationContext('/lab/labo-buscar').active,'labo-buscar');assert.equal(labNavigationContext('/lab/editor').active,'trayectorias');assert.equal(labNavigationContext('/lab/labo-config').group.id,'taller');assert.equal(labNavigationContext('/lab/labo-historial').group.id,'taller');
 });
 test('cableado SPA y URL histórica: misma fábrica sin importación autoejecutable, CSS confinado',()=>{
  const lab=source('../js/views/lab.js'),view=source('../js/lab/educationIntegratedView.js'),entry=source('../js/lab/educationIntegratedEntry.js'),legacy=source('../labo/ficha-educacion.html'),home=source('../index.html');

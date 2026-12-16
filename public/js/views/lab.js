@@ -26,6 +26,8 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  'labo-config': {id:'labo-config',tab:3,title:'Configuración de recuperación',desc:'Preferencias de búsqueda y política de voces del corpus.',tag:'22.7b.2c.3',icon:'⚙️',featured:false},
+  'labo-historial': {id:'labo-historial',tab:3,title:'Historial de consultas',desc:'Recuperá, exportá e importá consultas y evaluaciones locales.',tag:'22.7b.2c.3',icon:'📚',featured:false},
   'labo-recorrido': {id:'labo-recorrido',tab:1,title:'Recorrido · fase cero',desc:'Tres conceptos, fichas y lecturas del guion editorial.',tag:'22.7b.2c.2',icon:'🧭',featured:false},
   'labo-stream': {id:'labo-stream',tab:1,title:'Bot stream',desc:'Conversación guiada, recuperación y escritura simulada.',tag:'22.7b.2c.2',icon:'💬',featured:false},
   'labo-recorrido-anterior': {id:'labo-recorrido-anterior',tab:1,title:'Recorrido anterior',desc:'Guion local original, lecturas y retorno a la pregunta.',tag:'22.7b.2c.2',icon:'🧭',featured:false},
@@ -172,6 +174,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (['labo-config','labo-historial'].includes(opts.exp)) return import('./labLocalToolsView.js').then(m=>m.createLabLocalToolsView(opts.exp));
   if (['labo-recorrido','labo-stream','labo-recorrido-anterior'].includes(opts.exp)) return import('./labCourseView.js').then(m=>m.createLabCourseView(opts.exp));
   if (['labo-buscar','labo-vectorial'].includes(opts.exp)) return import('./labRetrievalView.js').then(m=>m.createLabRetrievalView(opts.exp));
   if (opts.exp === 'ficha-educacion') return import('../lab/educationIntegratedView.js').then(m => m.createEducationIntegratedView());

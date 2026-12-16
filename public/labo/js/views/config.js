@@ -1,6 +1,9 @@
 import { esc, toast } from '../ui.js';
+import {localToolActive} from '../localToolsLifecycle.js';
 
 export async function render(root, app) {
+  if(!localToolActive(app,'config'))return;
+  const notify=message=>{if(localToolActive(app,'config'))(app.notify||toast)(message);};
   root.innerHTML = `
     <div class="page-head">
       <div>
@@ -51,12 +54,13 @@ export async function render(root, app) {
   `;
   root.querySelector('#settings-form').addEventListener('submit', event => {
     event.preventDefault();
+    if(!localToolActive(app,'config'))return;
     const form = new FormData(event.currentTarget);
     app.config = app.setConfig({
       scope: form.get('scope'),
       limit: form.get('limit'),
       includeUnstructured: form.get('includeUnstructured') === 'on',
     });
-    toast('Configuración guardada.');
+    notify('Configuración guardada.');
   });
 }
