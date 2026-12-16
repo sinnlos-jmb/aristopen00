@@ -1,0 +1,111 @@
+{
+  "schema": "agora.ficha.comparativa.piloto.v1",
+  "estado": "propuesto",
+  "voz": "nuestra",
+  "revision_catalogo": "3e94a2a6f73eca6b2772a3cd97e3b046b2c2db52a8d4713b4472e14abb2d02a8",
+  "sha256_texto": "c31d40397e27f9898ba6df220ef6f9ead8722a11b95c3bf46b17792f5ff4a333",
+  "raiz": "ficha.ergon.comparativa",
+  "fichas": [
+    {
+      "id": "ficha.ergon.comparativa",
+      "titulo": "El argumento del érgon humano",
+      "fuenteId": null,
+      "interpretacion": "La pregunta por la felicidad orienta la búsqueda de lo propio del ser humano. Determinar la actividad característica no equivale todavía a determinar su realización excelente. La ficha compara tres reconstrucciones para examinar el tránsito entre ambas determinaciones.",
+      "limite": "Propuesta hermenéutica de Ágora. La comparación no identifica las tesis de los autores ni certifica la validez de los argumentos. Se conservan las formulaciones y voces de 22.7b.3b.",
+      "subfichas": ["ficha.ergon.texto", "ficha.ergon.gl89", "ficha.ergon.ach89"],
+      "articulaciones": [], "nucleos": []
+    },
+    {
+      "id": "ficha.ergon.texto",
+      "titulo": "La determinación de lo propio y del bien humano",
+      "fuenteId": "fuente.en",
+      "interpretacion": "La criba de lo común conduce a cierta vida práctica de lo que tiene razón; debe tomarse en ejercicio. El paso de la función al bien humano exige distinguir la realización excelente del mero ejercicio. La formulación del bien humano en una vida entera se conserva como resultado textual condicionado, no como deducción automática.",
+      "limite": "La reconstrucción de 1098a8–16 sigue abierta. No se suple esa laguna con las premisas de los comentaristas. No se resuelve la relación entre las virtudes ni el debate acerca de la felicidad.",
+      "subfichas": [],
+      "articulaciones": ["art.ergon.determinacion", "art.ergon.abierto"],
+      "nucleos": ["n02", "n04"]
+    },
+    {
+      "id": "ficha.ergon.gl89",
+      "titulo": "Gómez-Lobo: descripción y valoración",
+      "fuenteId": "bib.gomez-lobo.1989",
+      "interpretacion": "La función del citarista y del buen citarista es genéricamente la misma. Los ejemplos sirven de apoyo a generalizaciones sobre identidad de la función y excelencia de su ejecución. La caracterización descriptiva del érgon no determina por sí sola qué cuenta como realizarlo bien.",
+      "limite": "Lectura parcial de III, A1–B2 de The Ergon Inference. La aplicación al caso humano y su discusión de las expresiones relativas al λόγος quedan para elaboración posterior; no se atribuyen aquí otras tesis al autor.",
+      "subfichas": [], "articulaciones": ["art.gl89.induccion"], "nucleos": []
+    },
+    {
+      "id": "ficha.ergon.ach89",
+      "titulo": "Achtenberg: función y consumación",
+      "fuenteId": "bib.achtenberg.1989",
+      "interpretacion": "Achtenberg reconstruye el argumento como aplicación al ser humano de una tesis general sobre el bien relativo al érgon. Además explica la virtud y la felicidad como primera y segunda consumaciones de la potencia propia. La explicación de los grados de consumación no constituye una segunda deducción del bien humano.",
+      "limite": "Reconstrucción parcial: apartado del silogismo y discusión de las completitudes. No se identifica sin más potencia definitoria, disposición y actividad; no se convierte esta interpretación en voz textual de Aristóteles.",
+      "subfichas": [], "articulaciones": ["art.ach89.silogismo", "art.ach89.completitud"], "nucleos": []
+    }
+  ],
+  "comparaciones": [
+    {
+      "id": "comp.ergon.excelencia",
+      "titulo": "Identidad de la función y excelencia",
+      "texto": "Ambas lecturas distinguen el mero ejercicio de la realización excelente. Gómez-Lobo destaca la diferencia lógica entre determinar descriptivamente una función y valorar su ejercicio; Achtenberg formula el bien en relación con la buena realización de la función. No se sigue que ambos interpreten del mismo modo el fundamento de esa excelencia.",
+      "referencias": ["prop.gl89.b1", "prop.gl89.b2", "prop.ach89.mayor"]
+    },
+    {
+      "id": "comp.ergon.consumacion",
+      "titulo": "De la función propia a su consumación",
+      "texto": "El esquema explicativo de Achtenberg abre la investigación de la relación entre potencia propia, virtud y felicidad. En el recorte de Gómez-Lobo estudiado aquí el problema se plantea desde la distinción entre descripción y evaluación. Comparar estos aspectos no equivale a afirmar que sean tesis incompatibles.",
+      "referencias": ["art.ach89.completitud", "art.gl89.induccion", "art.ergon.abierto"]
+    },
+    {
+      "id": "comp.ergon.alcance",
+      "titulo": "Alcance de la conclusión",
+      "texto": "El silogismo abreviado de Achtenberg no recoge por sí solo la cláusula sobre la pluralidad de las virtudes ni la vida entera. Nuestra reconstrucción conserva esas determinaciones en p04 y mantiene abierta la reconstrucción del tramo intermedio.",
+      "referencias": ["prop.ach89.conclusion", "prop.ergon.p04", "art.ergon.abierto"]
+    }
+  ],
+  "examinacion": [
+    {
+      "id": "exam.ergon.1",
+      "pregunta": "En la reconstrucción de Gómez-Lobo, ¿qué distingue al buen citarista del citarista sin calificación?",
+      "opciones": [{"id":"a","texto":"Una función de género distinto."},{"id":"b","texto":"La excelencia en la realización de la misma función."},{"id":"c","texto":"El mero hecho de tocar la cítara."}],
+      "correcta":"b", "explicacion":"A1–B1 conservan la identidad de género; A2–B2 introducen la excelencia. El ejercicio no basta para calificarlo como bueno.",
+      "referencias":["art.gl89.induccion"]
+    },
+    {
+      "id": "exam.ergon.2",
+      "pregunta": "¿Cómo se representa la aplicación de la tesis general al ser humano en el silogismo de Achtenberg?",
+      "opciones": [{"id":"a","texto":"Como dos inferencias independientes hacia la conclusión."},{"id":"b","texto":"Como una explicación temporal."},{"id":"c","texto":"Como un nexo que reúne las dos premisas."}],
+      "correcta":"c", "explicacion":"El nexo conjunto exige conservar ambas premisas en la reconstrucción. El programa no verifica por ello la validez del silogismo.",
+      "referencias":["art.ach89.silogismo"]
+    },
+    {
+      "id": "exam.ergon.3",
+      "pregunta": "¿Se ha reconstruido ya el paso de la función humana al bien humano en nuestra lectura?",
+      "opciones": [{"id":"a","texto":"No: el antecedente y el resultado textual se conservan, pero falta el tramo intermedio."},{"id":"b","texto":"Sí: p03 demuestra p04 por sí sola."},{"id":"c","texto":"Sí: el programa incorpora automáticamente las premisas de los intérpretes."}],
+      "correcta":"a", "explicacion":"La articulación abierta carece deliberadamente de nexos inferenciales. Las voces de los comentaristas no suplen la reconstrucción propia.",
+      "referencias":["art.ergon.abierto", "prop.ergon.p03", "prop.ergon.p04"]
+    }
+  ],
+  "interrogantes": [
+    {
+      "id":"h.ergon.naturaleza", "tipo":"enigma_abierto", "estado":"abierto",
+      "pregunta":"¿En qué sentido la naturaleza del ser humano determina la excelencia de su actividad, y en qué sentido no la determina por sí sola?",
+      "suelo":"Distinción entre identidad de la actividad y excelencia de su realización; virtud como consumación en la lectura de Achtenberg.",
+      "limite":"Investigar la relación entre phúsis, potencia, disposición y actividad. No deducir automáticamente un deber de una descripción ni anticipar una solución.",
+      "referencias":["prop.gl89.b2", "prop.ach89.virtud", "art.ergon.abierto"]
+    },
+    {
+      "id":"h.ergon.vida", "tipo":"interrogante", "estado":"abierto",
+      "pregunta":"¿Qué añade una vida entera a la definición del bien humano como actividad excelente?",
+      "suelo":"La determinación temporal conservada en n04, EN I.7, 1098a18–20.",
+      "limite":"No identificar duración con excelencia ni convertir una condición aislada en definición suficiente.",
+      "referencias":["prop.ergon.p04", "nucleo:n04"]
+    },
+    {
+      "id":"h.ergon.razon", "tipo":"interrogante", "estado":"abierto",
+      "pregunta":"¿Cómo se relacionan las dos maneras de tener razón con la distinción de las virtudes y la actividad excelente?",
+      "suelo":"Las dos expresiones de 1098a7–8 y la determinación de la vida que tiene razón.",
+      "limite":"No reducir razón a pensamiento teórico. Queda abierta la investigación posterior de las partes del alma y de la actividad contemplativa; el horizonte de lo divino no se da aquí por resuelto.",
+      "referencias":["prop.ergon.p01", "prop.ergon.p03", "prop.ach89.menor"]
+    }
+  ]
+}

@@ -26,6 +26,7 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  'ficha-ergon': {id:'ficha-ergon',tab:1,title:'Ficha comparativa · argumento del érgon',desc:'Tres lecturas, red de fichas, articulaciones, examinación e interrogantes.',tag:'22.7b.3c · Propuesta',icon:'📖',featured:false},
   'argumentos-ergon': {id:'argumentos-ergon',tab:1,title:'Argumentos y explicaciones · érgon',desc:'Articulaciones proposicionales, nexos y comparación de lecturas del érgon.',tag:'22.7b.3b · Propuesta',icon:'🧩',featured:false},
   'proposiciones-ergon': {id:'proposiciones-ergon',tab:1,title:'Léxico y proposiciones · función humana',desc:'Lemas, sintagmas recursivos y proposiciones con fundamento textual.',tag:'22.7b.3a-r2 · Propuesta',icon:'🧩',featured:false},
   'labo-config': {id:'labo-config',tab:3,title:'Configuración de recuperación',desc:'Preferencias de búsqueda y política de voces del corpus.',tag:'22.7b.2c.3',icon:'⚙️',featured:false},
@@ -176,6 +177,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (opts.exp === 'ficha-ergon') return import('./labErgonSheetView.js').then(m=>m.createLabErgonSheetView());
   if (opts.exp === 'argumentos-ergon') return import('./labArgumentView.js').then(m=>m.createLabArgumentView());
   if (opts.exp === 'proposiciones-ergon') return import('./labPropositionView.js').then(m=>m.createLabPropositionView());
   if (['labo-config','labo-historial'].includes(opts.exp)) return import('./labLocalToolsView.js').then(m=>m.createLabLocalToolsView(opts.exp));

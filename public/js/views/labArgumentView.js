@@ -30,11 +30,17 @@ function render(panel,m){
   const edges=n('section');edges.append(n('h3','Nexos'));if(a.pendiente)edges.append(n('p',a.pendiente));for(const e of a.nexos){const item=n('div',null,'lab-card');item.append(n('strong',edgeLabels[e.tipo]));const ul=n('ul');for(const id of e.desde)ul.append(n('li',describe(m.props.get(id).p)));item.append(ul,n('p',e.desde.length>1?'↓ Las premisas anteriores se toman conjuntamente':'↓ '+edgeLabels[e.tipo]),n('p',describe(m.props.get(e.hacia).p)),n('p',e.justificacion,'hint'));edges.append(item);}card.append(edges,n('p','Límite: '+a.limite,'hint'));
  }
  filter();
- const q=n('section',null,'lab-card');q.append(n('h2','Preguntas abiertas para la comparación'),n('p','¿La determinación de la actividad característica proporciona por sí misma su criterio de excelencia? ¿En qué sentido se distingue la potencia definitoria de su primera y segunda consumación? ¿Qué falta para reconstruir los pasos de 1098a8–16 en nuestra propia articulación?'),n('p','Son preguntas de investigación, no conclusiones del sistema. En el siguiente incremento integraremos las interpretaciones en la ficha del érgon.'));panel.append(q);
+ const q=n('section',null,'lab-card');q.append(n('h2','Preguntas abiertas para la comparación'),n('p','¿La determinación de la actividad característica proporciona por sí misma su criterio de excelencia? ¿En qué sentido se distingue la potencia definitoria de su primera y segunda consumación? ¿Qué falta para reconstruir los pasos de 1098a8–16 en nuestra propia articulación?'),n('p','Son preguntas de investigación, no conclusiones del sistema. La ficha comparativa integra las lecturas y abre un horizonte de interrogación.'));const next=n('a','Continuar: Ficha comparativa · argumento del érgon');next.href='#/lab/ficha-ergon';q.append(next);panel.append(q);
+}
+export async function loadArgumentPilot(signal){
+ const [base,extension]=await Promise.all([loadPropositionPilot(signal),fetchLabJSON('/lab/articulaciones-ergon-piloto.json',signal)]);
+ signal?.throwIfAborted();
+ const m=buildArgumentPilot({base,extension,documentary:base.documentary,anchorMatches:containsAnchor});
+ return {m,base};
 }
 export function createLabArgumentView(){
  const el=n('div',null,'view-lab scrollable has-scroll'),panel=n('section'),status=n('p','Comprobando catálogo, proposiciones y revisión…','hint');status.setAttribute('role','status');el.append(n('h1','Argumentos y explicaciones · érgon humano'),status,panel);panel.hidden=true;
  const controller=new AbortController();const live=()=>!controller.signal.aborted;
- const ready=Promise.resolve().then(async()=>{if(!live())return;const [base,extension]=await Promise.all([loadPropositionPilot(controller.signal),fetchLabJSON('/lab/articulaciones-ergon-piloto.json',controller.signal)]);if(!live())return;const m=buildArgumentPilot({base,extension,documentary:base.documentary,anchorMatches:containsAnchor});render(panel,m);if(!live())return;panel.hidden=false;status.textContent=`Revisión comprobada: ${m.revision} · propuestas locales · solo lectura`;}).catch(e=>{if(!live())return;panel.replaceChildren();panel.hidden=true;status.textContent='Piloto bloqueado: '+e.message;status.setAttribute('role','alert');});
+ const ready=Promise.resolve().then(async()=>{if(!live())return;const {m}=await loadArgumentPilot(controller.signal);if(!live())return;render(panel,m);if(!live())return;panel.hidden=false;status.textContent=`Revisión comprobada: ${m.revision} · propuestas locales · solo lectura`;}).catch(e=>{if(!live())return;panel.replaceChildren();panel.hidden=true;status.textContent='Piloto bloqueado: '+e.message;status.setAttribute('role','alert');});
  return {el,ready,destroy(){controller.abort();panel.replaceChildren();}};
 }
