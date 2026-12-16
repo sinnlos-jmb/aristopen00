@@ -1,0 +1,1059 @@
+{
+  "schema": "agora.proposiciones.piloto.v2",
+  "estado": "propuesto",
+  "voz": "nuestra",
+  "revision_catalogo": "3e94a2a6f73eca6b2772a3cd97e3b046b2c2db52a8d4713b4472e14abb2d02a8",
+  "sha256_texto": "c31d40397e27f9898ba6df220ef6f9ead8722a11b95c3bf46b17792f5ff4a333",
+  "unidad": "ergon",
+  "nucleo_referencia": "n02",
+  "proposiciones": [
+    {
+      "id": "prop.ergon.p01",
+      "estado": "propuesto",
+      "voz": "nuestra",
+      "formulacion": "Resta cierta vida práctica de lo que tiene razón.",
+      "forma": {
+        "modalidad": "determinacion",
+        "polaridad": "afirmativa",
+        "alcance": "Tras descartar lo común: Resultado local de la criba; no demostración de que todo ser humano ejerza esa vida.",
+        "sujetoId": "sint.ergon.p01.sujeto",
+        "predicadoId": "sint.ergon.p01.predicado",
+        "orden": [
+          "predicado",
+          "sujeto"
+        ]
+      },
+      "origen": "contexto_documental",
+      "evidencias": [
+        {
+          "unidad": "ergon",
+          "subunidad": "1098a3-5",
+          "parrafo_local": 26,
+          "gr_ancla": "λείπεται δὴ πρακτική τις τοῦ λόγον ἔχοντος"
+        }
+      ],
+      "manifestaciones": [],
+      "limite": "La razón no debe restringirse aquí al pensamiento teórico. El pasaje distingue obedecer a la razón y poseerla y pensar. Esta proposición amplía el contexto del núcleo; no incorpora una manifestación nueva al catálogo.",
+      "alineaciones": [
+        {
+          "ocurrenciaId": "oc.ergon.p01.razon",
+          "lexemaGrId": "lex.grc.logos",
+          "formaGr": "λόγον",
+          "evidencia": 0
+        }
+      ]
+    },
+    {
+      "id": "prop.ergon.p02",
+      "estado": "propuesto",
+      "voz": "nuestra",
+      "formulacion": "La vida de lo que tiene razón debe tomarse en ejercicio.",
+      "forma": {
+        "modalidad": "determinacion_metodologica",
+        "polaridad": "afirmativa",
+        "alcance": "Prescripción para la investigación del érgon; no obligación moral universal ni afirmación de ejercicio efectivo.",
+        "sujetoId": "sint.ergon.p02.sujeto",
+        "predicadoId": "sint.ergon.p02.predicado",
+        "orden": [
+          "sujeto",
+          "predicado"
+        ]
+      },
+      "origen": "evidencia_n02",
+      "evidencias": [
+        {
+          "unidad": "ergon",
+          "subunidad": "1098a5-7",
+          "parrafo_local": 26,
+          "gr_ancla": "τὴν κατ᾽ ἐνέργειαν θετέον",
+          "indice_n02": 0
+        }
+      ],
+      "manifestaciones": [
+        "ejercicio"
+      ],
+      "limite": "Distinguir la vida en ejercicio de la mera posesión; la razón tiene las dos modalidades indicadas en el pasaje anterior.",
+      "alineaciones": [
+        {
+          "ocurrenciaId": "oc.ergon.p02.ejercicio",
+          "lexemaGrId": "lex.grc.energeia",
+          "formaGr": "ἐνέργειαν",
+          "evidencia": 0,
+          "manifestacionId": "ejercicio",
+          "tipoManifestacion": "reutilizacion_n02"
+        }
+      ]
+    },
+    {
+      "id": "prop.ergon.p03",
+      "estado": "propuesto",
+      "voz": "nuestra",
+      "formulacion": "La función humana es actividad del alma según razón o no sin razón.",
+      "forma": {
+        "modalidad": "antecedente_condicional",
+        "polaridad": "afirmativa",
+        "alcance": "Contenido del antecedente introducido por εἰ δ᾽ ἐστίν en EN I.7, 1098a7–8; no se afirma aquí independientemente de su condición ni se registra como conclusión demostrada.",
+        "sujetoId": "sint.ergon.p03.sujeto",
+        "predicadoId": "sint.ergon.p03.predicado",
+        "orden": [
+          "sujeto",
+          "predicado"
+        ]
+      },
+      "origen": "evidencia_n02",
+      "evidencias": [
+        {
+          "unidad": "ergon",
+          "subunidad": "1098a7-8",
+          "parrafo_local": 27,
+          "gr_ancla": "ἔργον ἀνθρώπου ψυχῆς ἐνέργεια κατὰ λόγον ἢ μὴ ἄνευ λόγου",
+          "indice_n02": 1,
+          "marcador_condicional_gr": "εἰ δ᾽ ἐστὶν ἔργον ἀνθρώπου"
+        }
+      ],
+      "manifestaciones": [
+        "funcion",
+        "ejercicio",
+        "razon"
+      ],
+      "limite": "Conservar las dos expresiones, según razón y no sin razón. El vínculo con ejercicio es reutilización del núcleo, no una nueva ocurrencia documental. No anticipar la conclusión sobre la virtud completa en una vida entera.",
+      "alineaciones": [
+        {
+          "ocurrenciaId": "oc.ergon.p03.funcion",
+          "lexemaGrId": "lex.grc.ergon",
+          "formaGr": "ἔργον",
+          "evidencia": 0,
+          "manifestacionId": "funcion",
+          "tipoManifestacion": "reutilizacion_n02"
+        },
+        {
+          "ocurrenciaId": "oc.ergon.p03.humana",
+          "lexemaGrId": "lex.grc.anthropos",
+          "formaGr": "ἀνθρώπου",
+          "evidencia": 0
+        },
+        {
+          "ocurrenciaId": "oc.ergon.p03.actividad",
+          "lexemaGrId": "lex.grc.energeia",
+          "formaGr": "ἐνέργεια",
+          "evidencia": 0,
+          "manifestacionId": "ejercicio",
+          "tipoManifestacion": "reutilizacion_n02"
+        },
+        {
+          "ocurrenciaId": "oc.ergon.p03.alma",
+          "lexemaGrId": "lex.grc.psyche",
+          "formaGr": "ψυχῆς",
+          "evidencia": 0
+        },
+        {
+          "ocurrenciaId": "oc.ergon.p03.razon_seg",
+          "lexemaGrId": "lex.grc.logos",
+          "formaGr": "λόγον",
+          "evidencia": 0,
+          "manifestacionId": "razon",
+          "tipoManifestacion": "reutilizacion_n02"
+        },
+        {
+          "ocurrenciaId": "oc.ergon.p03.razon_sin",
+          "lexemaGrId": "lex.grc.logos",
+          "formaGr": "λόγου",
+          "evidencia": 0
+        }
+      ]
+    }
+  ],
+  "lexico": [
+    {
+      "id": "lex.es.cierto",
+      "idioma": "es",
+      "lema": "cierto",
+      "categoria": "determinante"
+    },
+    {
+      "id": "lex.es.vida",
+      "idioma": "es",
+      "lema": "vida",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.es.practico.adj",
+      "idioma": "es",
+      "lema": "práctico",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.es.de",
+      "idioma": "es",
+      "lema": "de",
+      "categoria": "preposicion"
+    },
+    {
+      "id": "lex.es.articulo_definido",
+      "idioma": "es",
+      "lema": "el",
+      "categoria": "articulo"
+    },
+    {
+      "id": "lex.es.que.rel",
+      "idioma": "es",
+      "lema": "que",
+      "categoria": "relativo"
+    },
+    {
+      "id": "lex.es.tener",
+      "idioma": "es",
+      "lema": "tener",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.es.razon",
+      "idioma": "es",
+      "lema": "razón",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.es.restar",
+      "idioma": "es",
+      "lema": "restar",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.es.deber",
+      "idioma": "es",
+      "lema": "deber",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.es.tomar",
+      "idioma": "es",
+      "lema": "tomar",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.es.se",
+      "idioma": "es",
+      "lema": "se",
+      "categoria": "pronombre"
+    },
+    {
+      "id": "lex.es.en",
+      "idioma": "es",
+      "lema": "en",
+      "categoria": "preposicion"
+    },
+    {
+      "id": "lex.es.ejercicio",
+      "idioma": "es",
+      "lema": "ejercicio",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.es.funcion",
+      "idioma": "es",
+      "lema": "función",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.es.humano.adj",
+      "idioma": "es",
+      "lema": "humano",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.es.ser",
+      "idioma": "es",
+      "lema": "ser",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.es.actividad",
+      "idioma": "es",
+      "lema": "actividad",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.es.alma",
+      "idioma": "es",
+      "lema": "alma",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.es.segun",
+      "idioma": "es",
+      "lema": "según",
+      "categoria": "preposicion"
+    },
+    {
+      "id": "lex.es.o",
+      "idioma": "es",
+      "lema": "o",
+      "categoria": "conjuncion"
+    },
+    {
+      "id": "lex.es.no",
+      "idioma": "es",
+      "lema": "no",
+      "categoria": "adverbio"
+    },
+    {
+      "id": "lex.es.sin",
+      "idioma": "es",
+      "lema": "sin",
+      "categoria": "preposicion"
+    },
+    {
+      "id": "lex.grc.ergon",
+      "idioma": "grc",
+      "lema": "ἔργον",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.anthropos",
+      "idioma": "grc",
+      "lema": "ἄνθρωπος",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.energeia",
+      "idioma": "grc",
+      "lema": "ἐνέργεια",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.psyche",
+      "idioma": "grc",
+      "lema": "ψυχή",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.logos",
+      "idioma": "grc",
+      "lema": "λόγος",
+      "categoria": "sustantivo"
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "oc.ergon.p01.razon",
+      "lexemaId": "lex.es.razon",
+      "forma": "razón",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p01.tiene",
+      "lexemaId": "lex.es.tener",
+      "forma": "tiene",
+      "rasgos": {
+        "persona": 3,
+        "numero": "singular",
+        "modo": "indicativo",
+        "tiempo": "presente"
+      }
+    },
+    {
+      "id": "oc.ergon.p01.lo",
+      "lexemaId": "lex.es.articulo_definido",
+      "forma": "lo",
+      "rasgos": {
+        "genero": "neutro"
+      }
+    },
+    {
+      "id": "oc.ergon.p01.que",
+      "lexemaId": "lex.es.que.rel",
+      "forma": "que",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p01.de",
+      "lexemaId": "lex.es.de",
+      "forma": "de",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p01.cierta",
+      "lexemaId": "lex.es.cierto",
+      "forma": "cierta",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p01.vida",
+      "lexemaId": "lex.es.vida",
+      "forma": "vida",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p01.practica",
+      "lexemaId": "lex.es.practico.adj",
+      "forma": "práctica",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p01.resta",
+      "lexemaId": "lex.es.restar",
+      "forma": "Resta",
+      "rasgos": {
+        "persona": 3,
+        "numero": "singular",
+        "modo": "indicativo",
+        "tiempo": "presente"
+      }
+    },
+    {
+      "id": "oc.ergon.p02.razon",
+      "lexemaId": "lex.es.razon",
+      "forma": "razón",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p02.tiene",
+      "lexemaId": "lex.es.tener",
+      "forma": "tiene",
+      "rasgos": {
+        "persona": 3,
+        "numero": "singular",
+        "modo": "indicativo",
+        "tiempo": "presente"
+      }
+    },
+    {
+      "id": "oc.ergon.p02.lo",
+      "lexemaId": "lex.es.articulo_definido",
+      "forma": "lo",
+      "rasgos": {
+        "genero": "neutro"
+      }
+    },
+    {
+      "id": "oc.ergon.p02.que",
+      "lexemaId": "lex.es.que.rel",
+      "forma": "que",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p02.de",
+      "lexemaId": "lex.es.de",
+      "forma": "de",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p02.la",
+      "lexemaId": "lex.es.articulo_definido",
+      "forma": "La",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p02.vida",
+      "lexemaId": "lex.es.vida",
+      "forma": "vida",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p02.ejercicio",
+      "lexemaId": "lex.es.ejercicio",
+      "forma": "ejercicio",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p02.en",
+      "lexemaId": "lex.es.en",
+      "forma": "en",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p02.debe",
+      "lexemaId": "lex.es.deber",
+      "forma": "debe",
+      "rasgos": {
+        "persona": 3,
+        "numero": "singular",
+        "modo": "indicativo",
+        "tiempo": "presente"
+      }
+    },
+    {
+      "id": "oc.ergon.p02.tomar",
+      "lexemaId": "lex.es.tomar",
+      "forma": "tomar",
+      "rasgos": {
+        "modo": "infinitivo"
+      }
+    },
+    {
+      "id": "oc.ergon.p02.se",
+      "lexemaId": "lex.es.se",
+      "forma": "se",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.funcion",
+      "lexemaId": "lex.es.funcion",
+      "forma": "función",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p03.humana",
+      "lexemaId": "lex.es.humano.adj",
+      "forma": "humana",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p03.la",
+      "lexemaId": "lex.es.articulo_definido",
+      "forma": "La",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p03.alma",
+      "lexemaId": "lex.es.alma",
+      "forma": "alma",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p03.de",
+      "lexemaId": "lex.es.de",
+      "forma": "de",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.el",
+      "lexemaId": "lex.es.articulo_definido",
+      "forma": "el",
+      "rasgos": {
+        "genero": "femenino",
+        "numero": "singular"
+      }
+    },
+    {
+      "id": "oc.ergon.p03.actividad",
+      "lexemaId": "lex.es.actividad",
+      "forma": "actividad",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.razon_seg",
+      "lexemaId": "lex.es.razon",
+      "forma": "razón",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.razon_sin",
+      "lexemaId": "lex.es.razon",
+      "forma": "razón",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.segun",
+      "lexemaId": "lex.es.segun",
+      "forma": "según",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.sin",
+      "lexemaId": "lex.es.sin",
+      "forma": "sin",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.no",
+      "lexemaId": "lex.es.no",
+      "forma": "no",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.o",
+      "lexemaId": "lex.es.o",
+      "forma": "o",
+      "rasgos": {}
+    },
+    {
+      "id": "oc.ergon.p03.es",
+      "lexemaId": "lex.es.ser",
+      "forma": "es",
+      "rasgos": {
+        "persona": 3,
+        "numero": "singular",
+        "modo": "indicativo",
+        "tiempo": "presente"
+      }
+    }
+  ],
+  "sintagmas": [
+    {
+      "id": "sint.ergon.p01.razon_nom",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.razon"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p01.tiene_razon",
+      "tipo": "verbal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.tiene"
+        },
+        {
+          "rol": "complemento_directo",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p01.razon_nom"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p01.lo_que",
+      "tipo": "relativa_semilibre",
+      "componentes": [
+        {
+          "rol": "determinante",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.lo"
+        },
+        {
+          "rol": "relativo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.que"
+        },
+        {
+          "rol": "predicado",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p01.tiene_razon"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p01.de_lo_que",
+      "tipo": "preposicional",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.de"
+        },
+        {
+          "rol": "termino",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p01.lo_que"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p01.sujeto",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "determinante",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.cierta"
+        },
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.vida"
+        },
+        {
+          "rol": "modificador",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.practica"
+        },
+        {
+          "rol": "complemento_nombre",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p01.de_lo_que"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p01.predicado",
+      "tipo": "verbal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p01.resta"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.razon_nom",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.razon"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.tiene_razon",
+      "tipo": "verbal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.tiene"
+        },
+        {
+          "rol": "complemento_directo",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p02.razon_nom"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.lo_que",
+      "tipo": "relativa_semilibre",
+      "componentes": [
+        {
+          "rol": "determinante",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.lo"
+        },
+        {
+          "rol": "relativo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.que"
+        },
+        {
+          "rol": "predicado",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p02.tiene_razon"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.de_lo_que",
+      "tipo": "preposicional",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.de"
+        },
+        {
+          "rol": "termino",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p02.lo_que"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.sujeto",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "determinante",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.la"
+        },
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.vida"
+        },
+        {
+          "rol": "complemento_nombre",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p02.de_lo_que"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.ejercicio_nom",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.ejercicio"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.en_ejercicio",
+      "tipo": "preposicional",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.en"
+        },
+        {
+          "rol": "termino",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p02.ejercicio_nom"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p02.predicado",
+      "tipo": "verbal",
+      "componentes": [
+        {
+          "rol": "auxiliar",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.debe"
+        },
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.tomar"
+        },
+        {
+          "rol": "clitico",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p02.se"
+        },
+        {
+          "rol": "modificador",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p02.en_ejercicio"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.sujeto",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "determinante",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.la"
+        },
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.funcion"
+        },
+        {
+          "rol": "modificador",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.humana"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.alma_nom",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "determinante",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.el"
+        },
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.alma"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.del_alma",
+      "tipo": "preposicional",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.de"
+        },
+        {
+          "rol": "termino",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.alma_nom"
+        }
+      ],
+      "contraccion": "de_el"
+    },
+    {
+      "id": "sint.ergon.p03.razon_seg_nom",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.razon_seg"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.segun_razon",
+      "tipo": "preposicional",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.segun"
+        },
+        {
+          "rol": "termino",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.razon_seg_nom"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.razon_sin_nom",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.razon_sin"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.sin_razon",
+      "tipo": "preposicional",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.sin"
+        },
+        {
+          "rol": "termino",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.razon_sin_nom"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.no_sin_razon",
+      "tipo": "negacion",
+      "componentes": [
+        {
+          "rol": "negador",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.no"
+        },
+        {
+          "rol": "alcance",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.sin_razon"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.alternativas_razon",
+      "tipo": "coordinado",
+      "componentes": [
+        {
+          "rol": "alternativa",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.segun_razon"
+        },
+        {
+          "rol": "conector",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.o"
+        },
+        {
+          "rol": "alternativa",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.no_sin_razon"
+        }
+      ],
+      "operador": "disyuncion_no_especificada"
+    },
+    {
+      "id": "sint.ergon.p03.atributo",
+      "tipo": "nominal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.actividad"
+        },
+        {
+          "rol": "complemento_nombre",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.del_alma"
+        },
+        {
+          "rol": "modificador",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.alternativas_razon"
+        }
+      ]
+    },
+    {
+      "id": "sint.ergon.p03.predicado",
+      "tipo": "verbal",
+      "componentes": [
+        {
+          "rol": "nucleo",
+          "tipo": "ocurrencia",
+          "refId": "oc.ergon.p03.es"
+        },
+        {
+          "rol": "atributo",
+          "tipo": "sintagma",
+          "refId": "sint.ergon.p03.atributo"
+        }
+      ]
+    }
+  ],
+  "bibliografia": [
+    {
+      "id": "bib.gomez-lobo.1989",
+      "autor": "Alfonso Gómez-Lobo",
+      "titulo": "The Ergon Inference",
+      "publicacion": "Phronesis 34 (1989), 170–184",
+      "url": "https://www.jstor.org/stable/4182329",
+      "estado": "pendiente_reconstruccion"
+    },
+    {
+      "id": "bib.gomez-lobo.1999",
+      "autor": "Alfonso Gómez-Lobo",
+      "titulo": "La fundamentación de la ética aristotélica",
+      "publicacion": "Anuario Filosófico 32 (1999), 17–37",
+      "url": "https://doi.org/10.15581/009.32.29593",
+      "estado": "pendiente_reconstruccion"
+    },
+    {
+      "id": "bib.achtenberg.1989",
+      "autor": "Deborah Achtenberg",
+      "titulo": "The Role of the Ergon Argument in Aristotle’s Nicomachean Ethics",
+      "publicacion": "Ancient Philosophy 9 (1989), 37–47",
+      "url": "https://www.academia.edu/4425666/The_Role_of_the_Ergon_Argument_in_Aristotles_Nicomachean_Ethics_1989",
+      "estado": "pendiente_reconstruccion"
+    }
+  ]
+}

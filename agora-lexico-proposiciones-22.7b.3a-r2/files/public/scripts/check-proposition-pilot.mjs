@@ -1,0 +1,51 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildGrammar,subjectHead,predicateHead,attributeHead,propositionsByLexeme} from '../js/lab/propositionGrammar.js';
+import {buildPropositionPilot} from '../js/lab/propositionPilot.js';
+const pilot=JSON.parse(readFileSync(new URL('../lab/proposiciones-ergon-piloto.json',import.meta.url),'utf8'));
+// Fixture sintética: identificadores, anclas y adscripción de momentos tomados del catálogo
+// recuperado; no se presenta como instantánea completa de MariaDB ni valida la traducción.
+const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+function fixture(){
+ const p=structuredClone(pilot),revision=p.revision_catalogo,sha256=p.sha256_texto;
+ const evidencias=p.proposiciones.slice(1).map(x=>{const {indice_n02,...e}=x.evidencias[0];return {...e,obra:'EN',libro:1};});
+ const manifestaciones=[{id:'funcion',concepto:'estatico:ergon_funcion'},{id:'ejercicio',concepto:'estatico:energeia_actividad',sentido:'ejercicio'},{id:'razon',concepto:'estatico:logos',sentido:'razon'}];
+ const nucleus={id:'n02',unidad:'ergon',evidencias,manifestaciones};
+ const catalog={revision_catalogo:revision,texto:{sha256},nucleos:[nucleus]};
+ const subunidades=p.proposiciones.map(x=>({id:x.evidencias[0].subunidad}));
+ const momentos=[{id:'II',titulo:'La criba de lo propio',subs:subunidades.slice(0,2).map(s=>s.id)},{id:'III',titulo:'El argumento',subs:[subunidades[2].id]}];
+ const lectura={revision,sha256_texto:sha256,tags:{unidades:[{id:'ergon',subunidades,articulacion:{momentos}}]}};
+ const paragraphs=new Map([[26,{gr:p.proposiciones.slice(0,2).map(x=>x.evidencias[0].gr_ancla).join(' '),es:'Párrafo paralelo de prueba'}],[27,{gr:'εἰ δ᾽ ἐστὶν '+evidencias[1].gr_ancla,es:'Párrafo paralelo de prueba'}]]);
+ const check={nodes:new Map([['n02',nucleus]]),paragraphs,concepts:new Map(manifestaciones.map(m=>[m.concepto,{}])),issues:[],graph:{revision,issues:[]}};
+ const passages=new Map(p.proposiciones.map(x=>{const e=x.evidencias[0];return [e.subunidad,{es:'Pasaje de prueba',gr:e.gr_ancla,paragraphs:[e.parrafo_local]}];}));
+ return {pilot:p,catalog,lectura,check,passages,anchorMatches:(s,a)=>norm(s).includes(norm(a))};
+}
+test('tres proposiciones distintas y contexto de dos momentos sin duplicar el núcleo',()=>{const f=fixture(),m=buildPropositionPilot(f);assert.equal(m.records.length,3);assert.equal(m.nucleus,f.check.nodes.get('n02'));assert.deepEqual(m.records.map(x=>x.supports[0].moment.id),['II','II','III']);assert.equal(m.records[0].manifestations.length,0);assert.equal(m.records[2].manifestations.length,3);});
+test('la construcción no muta los datos editoriales',()=>{const f=fixture(),before=structuredClone(f.pilot),source=structuredClone(f.lectura);buildPropositionPilot(f);assert.deepEqual(f.pilot,before);assert.deepEqual(f.lectura,source);});
+test('revisión divergente bloquea el piloto',()=>{const f=fixture();f.lectura.revision='otra';assert.throws(()=>buildPropositionPilot(f),/Revisión incompatible/);});
+test('huella divergente y errores del catálogo bloquean',()=>{let f=fixture();f.lectura.sha256_texto='f'.repeat(64);assert.throws(()=>buildPropositionPilot(f),/Huella textual/);f=fixture();f.check.issues.push({id:'n02'});assert.throws(()=>buildPropositionPilot(f),/Incidencias/);f=fixture();f.contractIssues=[{}];assert.throws(()=>buildPropositionPilot(f),/Incidencias/);});
+test('no se admiten identidades repetidas',()=>{const f=fixture();f.pilot.proposiciones[1].id=f.pilot.proposiciones[0].id;assert.throws(()=>buildPropositionPilot(f),/Identidad/);});
+test('ancla debe resolverse tanto en el párrafo como en la subunidad',()=>{let f=fixture();f.passages.get('1098a3-5').gr='otro texto';assert.throws(()=>buildPropositionPilot(f),/Ancla no localizada/);f=fixture();f.check.paragraphs.get(26).gr='otro texto';assert.throws(()=>buildPropositionPilot(f),/Ancla no localizada/);f=fixture();f.passages.get('1098a3-5').paragraphs=[27];assert.throws(()=>buildPropositionPilot(f),/Ancla no localizada/);});
+test('no se inventan manifestaciones ni evidencias de n02',()=>{let f=fixture();f.pilot.proposiciones[2].manifestaciones.push('inventada');assert.throws(()=>buildPropositionPilot(f),/Manifestación no resuelta/);f=fixture();f.pilot.proposiciones[1].evidencias[0].indice_n02=1;assert.throws(()=>buildPropositionPilot(f),/Evidencia de n02 no coincide/);f=fixture();f.pilot.proposiciones[0].evidencias[0].indice_n02=0;assert.throws(()=>buildPropositionPilot(f),/contexto no debe/);});
+test('momentos no se solapan ni dejan subunidades huérfanas',()=>{let f=fixture();f.lectura.tags.unidades[0].articulacion.momentos[1].subs.push('1098a3-5');assert.throws(()=>buildPropositionPilot(f),/ajena o repetida/);f=fixture();f.lectura.tags.unidades[0].articulacion.momentos[0].subs.pop();assert.throws(()=>buildPropositionPilot(f),/no cubre/);});
+test('no se elimina la condición de 1098a7–8 ni su expresión negativa',()=>{let f=fixture();f.pilot.proposiciones[2].forma.modalidad='determinacion';assert.throws(()=>buildPropositionPilot(f),/carácter condicional/);f=fixture();f.pilot.proposiciones[2].forma.polaridad='negativa';assert.throws(()=>buildPropositionPilot(f),/carácter condicional/);});
+test('propuestas no se promueven a afirmaciones textuales o confirmadas',()=>{let f=fixture();f.pilot.proposiciones[0].voz='textual';assert.throws(()=>buildPropositionPilot(f),/Estado o formulación/);f=fixture();f.pilot.estado='confirmado';assert.throws(()=>buildPropositionPilot(f),/Contrato/);});
+
+test('el marcador condicional se comprueba en el contexto griego',()=>{const f=fixture();f.check.paragraphs.get(27).gr=f.pilot.proposiciones[2].evidencias[0].gr_ancla;assert.throws(()=>buildPropositionPilot(f),/Marcador condicional/);});
+
+const prop=(f,i)=>f.pilot.proposiciones[i];
+const phrase=(f,id)=>f.pilot.sintagmas.find(s=>s.id===id);
+const token=(f,id)=>f.pilot.ocurrencias.find(s=>s.id===id);
+test('léxico bilingüe único y formas flexionadas independientes',()=>{const f=fixture(),m=buildPropositionPilot(f),g=m.grammar;assert.equal(g.lex.size,28);assert.equal(g.occurrences.size,35);assert.equal(g.phrases.size,25);assert.equal(g.lex.get('lex.es.humano.adj').lema,'humano');assert.equal(g.occurrences.get('oc.ergon.p03.humana').forma,'humana');assert.equal(g.occurrences.get('oc.ergon.p03.humana').rasgos.genero,'femenino');assert.deepEqual(propositionsByLexeme(g,'lex.es.vida'),['prop.ergon.p01','prop.ergon.p02']);assert.deepEqual(propositionsByLexeme(g,'lex.grc.energeia'),['prop.ergon.p02','prop.ergon.p03']);});
+test('sujeto y atributo se recuperan mediante identidad, no etiquetas',()=>{const f=fixture(),g=buildGrammar(f.pilot);assert.equal(subjectHead(g,prop(f,2)),'lex.es.funcion');assert.equal(g.surface('sint.ergon.p03.atributo'),'actividad del alma según razón o no sin razón');assert.equal(g.surface('sint.ergon.p03.del_alma'),'del alma');assert.equal(g.surface('sint.ergon.p02.predicado'),'debe tomarse en ejercicio');assert.ok(g.byProp.get('prop.ergon.p03').tokens.some(t=>t.lexemaId==='lex.es.de'));assert.ok(g.byProp.get('prop.ergon.p03').tokens.some(t=>t.lexemaId==='lex.es.articulo_definido'&&t.forma==='el'));});
+test('identidad duplicada, lema inexistente y roles inválidos bloquean',()=>{let f=fixture();f.pilot.lexico.push({...f.pilot.lexico[0]});assert.throws(()=>buildGrammar(f.pilot),/Identidad léxica/);f=fixture();token(f,'oc.ergon.p03.funcion').lexemaId='lex.es.inexistente';assert.throws(()=>buildGrammar(f.pilot),/Ocurrencia sin lema/);f=fixture();phrase(f,'sint.ergon.p03.sujeto').componentes[1].rol='objeto';assert.throws(()=>buildGrammar(f.pilot),/Rol o tipo inválido/);});
+test('lema homónimo exige distinción y categoría de núcleo compatible',()=>{let f=fixture();f.pilot.lexico.push({...f.pilot.lexico[0],id:'lex.es.otro'});assert.throws(()=>buildGrammar(f.pilot),/Lema duplicado/);f=fixture();token(f,'oc.ergon.p03.funcion').lexemaId='lex.es.ser';assert.throws(()=>buildGrammar(f.pilot),/Categoría gramatical/);});
+test('ciclos y referencias huérfanas se rechazan',()=>{let f=fixture();phrase(f,'sint.ergon.p03.atributo').componentes.push({rol:'modificador',tipo:'sintagma',refId:'sint.ergon.p03.atributo'});assert.throws(()=>buildGrammar(f.pilot),/Ciclo sintáctico/);f=fixture();f.pilot.ocurrencias.push({...f.pilot.ocurrencias[0],id:'oc.ergon.huerfana'});assert.throws(()=>buildGrammar(f.pilot),/sin pertenencia/);});
+test('una ocurrencia no se reutiliza como si fuera la misma aparición',()=>{const f=fixture();phrase(f,'sint.ergon.p03.sujeto').componentes.push({rol:'modificador',tipo:'ocurrencia',refId:'oc.ergon.p03.humana'});assert.throws(()=>buildGrammar(f.pilot),/compartida indebidamente/);});
+test('la formulación se comprueba contra la realización de la estructura',()=>{const f=fixture();prop(f,2).formulacion='La función humana es actividad.';assert.throws(()=>buildGrammar(f.pilot),/Formulación no coincide/);});
+test('la negación tiene alcance local y la disyunción no se elimina',()=>{let f=fixture();const neg=phrase(f,'sint.ergon.p03.no_sin_razon');neg.componentes[0].refId='oc.ergon.p03.o';assert.throws(()=>buildGrammar(f.pilot),/Negador inválido/);f=fixture();phrase(f,'sint.ergon.p03.alternativas_razon').operador='conjuncion';assert.throws(()=>buildGrammar(f.pilot),/Coordinación inválida/);});
+test('las alineaciones griegas se comprueban en su propia evidencia',()=>{let f=fixture();prop(f,2).alineaciones[0].formaGr='ἀρετή';assert.throws(()=>buildPropositionPilot(f),/Alineación griega sin ancla/);f=fixture();prop(f,2).alineaciones[0].manifestacionId='inventada';assert.throws(()=>buildPropositionPilot(f),/Alineación con manifestación/);});
+test('bibliografía permanece pendiente, sin proposiciones atribuidas a intérpretes',()=>{let f=fixture();assert.equal(buildPropositionPilot(f).bibliography.length,3);f.pilot.bibliografia[0].estado='confirmado';assert.throws(()=>buildPropositionPilot(f),/Bibliografía no válida/);});
+
+test('los núcleos del predicado y atributo se consultan por lema',()=>{const f=fixture(),g=buildGrammar(f.pilot);assert.equal(predicateHead(g,prop(f,1)),'lex.es.tomar');assert.equal(predicateHead(g,prop(f,2)),'lex.es.ser');assert.equal(attributeHead(g,prop(f,2)),'lex.es.actividad');assert.equal(attributeHead(g,prop(f,0)),null);});
