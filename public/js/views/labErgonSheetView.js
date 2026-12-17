@@ -3,6 +3,7 @@ import {loadArgumentPilot} from './labArgumentView.js';
 import {phraseTree} from './labPropositionView.js';
 import {buildErgonSheet,projectErgonSheet,revealErgonNode,checkErgonAnswer,describeProposition} from '../lab/ergonComparativeSheet.js';
 import {mountSheetNetwork} from '../lab/educationSheetNetworkView.js';
+import {mountErgonCypher} from '../lab/ergonCypherView.js';
 const styles=[
  {selector:'node[kind = "articulacion"]',style:{'background-color':'#dceee4','border-color':'#477d69'}},
  {selector:'node[kind = "proposicion"]',style:{'background-color':'#f1e9d9','border-color':'#a48a57','font-size':11}},
@@ -20,7 +21,7 @@ const kindLabels={argumento:'Argumento propuesto',explicacion:'Explicación (no 
 function mount(panel,net){
  const m=net.argument,root=net.sheets.get(net.root),state={expanded:new Set([net.root]),selected:net.root,semantic:true},answers=new Map(),notes=new Map();
  const nav=add(panel,'nav',null,'tools');nav.setAttribute('aria-label','Secciones de la ficha');const body=add(panel,'div');
- let graph=null,disposed=false;const tabs=new Map();
+ let graph=null,playground=null,disposed=false;const tabs=new Map(),querySession={scope:'catalogo',history:[]};
  const source=id=>id==='fuente.en'?'Nuestra reconstrucción de EN I.7':m.sources.get(id)?.autor||'Nuestra comparación';
  function refs(parent,ids){const bar=add(parent,'div',null,'tools');for(const id of ids){const item=net.nodes.get(id);button(bar,'Ver '+(item.kind==='proposicion'?id:item.label),()=>show('red',id));}}
  function sheetBody(parent,f){add(parent,'h3',f.titulo);add(parent,'p',source(f.fuenteId),'small');if(f.fuenteId)add(parent,'p',m.sources.get(f.fuenteId).referencia,'small');add(parent,'p',f.interpretacion);add(parent,'p','Límite: '+f.limite,'pending');if(f.articulaciones.length||f.nucleos.length)refs(parent,[...f.articulaciones,...f.nucleos.map(id=>'nucleo:'+id)]);}
@@ -51,11 +52,11 @@ function mount(panel,net){
  function horizon(){add(body,'h2','Horizonte de interrogación');add(body,'p','Los interrogantes son propuestas abiertas, no respuestas certificadas. Sus referencias delimitan el suelo de la pregunta, no relaciones inferenciales adicionales.');
   for(const q of net.horizons){const box=add(body,'section',null,'panel');add(box,'p',q.tipo==='enigma_abierto'?'Enigma abierto':'Interrogante abierto','eyebrow');add(box,'h3',q.pregunta);add(box,'p',q.suelo);add(box,'p',q.limite,'pending');refs(box,q.referencias);const label=add(box,'label','Mi elaboración provisional (solo mientras permanezca montada la ficha)');const area=add(label,'textarea');area.value=notes.get(q.id)||'';area.addEventListener('input',()=>notes.set(q.id,area.value));}
  }
- function show(tab,target){if(disposed)return;graph?.destroy();graph=null;body.replaceChildren();for(const [id,b] of tabs)b.setAttribute('aria-current',String(id===tab));
-  if(tab==='ficha')reading();else if(tab==='examen')examination();else if(tab==='horizonte')horizon();else{if(target){revealErgonNode(net,state,target);if(net.branches.has(target))state.expanded.add(target);}graph=mountSheetNetwork(body,net,state,{inspect,project:projectErgonSheet,labels:{title:'Red de fichas · érgon humano',description:'Desplegá fichas y articulaciones. Una proposición compartida conserva su identidad. Los nexos se muestran como nodos intermedios; dos entradas conjuntas no son inferencias independientes.',expand:'Expandir subfichas',semantic:'Mostrar nexos dirigidos',canvas:'Grafo de fichas, articulaciones, proposiciones y nexos',legend:'Azul: ficha · verde: articulación · ocre: proposición · gris: núcleo existente · violeta: nexo. Discontinua: pertenencia o uso; continua: entrada y salida de un nexo. No se crean relaciones entre las voces ni inferencias para la reconstrucción abierta.'},extraStyles:styles});}
+ function show(tab,target){if(disposed)return;graph?.destroy();graph=null;playground?.destroy();playground=null;body.replaceChildren();for(const [id,b] of tabs)b.setAttribute('aria-current',String(id===tab));
+  if(tab==='ficha')reading();else if(tab==='examen')examination();else if(tab==='horizonte')horizon();else if(tab==='cypher')playground=mountErgonCypher(body,net,state,querySession,{reveal:id=>show('red',id)});else{if(target){revealErgonNode(net,state,target);if(net.branches.has(target))state.expanded.add(target);}button(body,'Cypher · consultar esta red',()=>show('cypher'));graph=mountSheetNetwork(body,net,state,{inspect,project:projectErgonSheet,labels:{title:'Red de fichas · érgon humano',description:'Desplegá fichas y articulaciones. Una proposición compartida conserva su identidad. Los nexos se muestran como nodos intermedios; dos entradas conjuntas no son inferencias independientes.',expand:'Expandir subfichas',semantic:'Mostrar nexos dirigidos',canvas:'Grafo de fichas, articulaciones, proposiciones y nexos',legend:'Azul: ficha · verde: articulación · ocre: proposición · gris: núcleo existente · violeta: nexo. Discontinua: pertenencia o uso; continua: entrada y salida de un nexo. No se crean relaciones entre las voces ni inferencias para la reconstrucción abierta.'},extraStyles:styles});}
  }
- for(const [id,label] of [['ficha','Ficha comparativa'],['red','Red de fichas'],['examen','Examinación'],['horizonte','Interrogantes']])tabs.set(id,button(nav,label,()=>show(id)));
- show('ficha');return {destroy(){disposed=true;graph?.destroy();graph=null;notes.clear();answers.clear();}};
+ for(const [id,label] of [['ficha','Ficha comparativa'],['red','Red de fichas'],['cypher','Cypher'],['examen','Examinación'],['horizonte','Interrogantes']])tabs.set(id,button(nav,label,()=>show(id)));
+ show('ficha');return {destroy(){disposed=true;graph?.destroy();graph=null;playground?.destroy();playground=null;notes.clear();answers.clear();querySession.history=[];}};
 }
 export function createLabErgonSheetView(){
  const el=document.createElement('div');el.className='view-lab scrollable has-scroll education-integrated';const content=add(el,'div',null,'ei-content');add(content,'p','22.7b.3c · propuesta editorial · solo lectura','eyebrow');add(content,'h1','Ficha comparativa · argumento del érgon');const status=add(content,'p','Comprobando catálogo y revisión…','status');status.setAttribute('role','status');const panel=add(content,'section');panel.hidden=true;
