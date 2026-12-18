@@ -1,3 +1,4 @@
+import {mountVisiblePlayground} from '../lab/visibleGraphCypher.js';
 import {esc} from '../ui.js';
 import {fetchLabJSON,loadLabCorpus} from '../lab/labCorpus.js';
 import {buildTagTrees} from '../lab/tagTreesGraph.js';
@@ -51,7 +52,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
  const el=document.createElement('div');el.className='view-lab scrollable has-scroll';
  const abort=new AbortController(),doubleTap=createGraphDoubleTap(),positions=new Map(),opened=new Set();
  let disposed=false,model,check,layer,items,cy,selected=new Set(),focus=null,visible,themeObserver;
- let pilot=null,pilotEnabled=false,mode='neutral',documentary=true,explanation=null,dialogue=null,archive=null,noteView=null,manual=null,cardsView=null,cypherView=null;
+ let pilot=null,pilotEnabled=false,mode='neutral',documentary=true,explanation=null,dialogue=null,archive=null,noteView=null,manual=null,cardsView=null,cypherView=null,playground=null;
  let records=[],parentVariant=null,collectionAvailable=true,importEpoch=0;
  const panels={left:true,right:true};
  let landmarks=[],landmarkRoles=new Map(),candidate=null,acceptedPaths=[];
@@ -111,6 +112,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
   clearAddition();candidate=null;acceptedPaths=retainedWorkspacePaths(model,selected,acceptedPaths);
   remember();for(const id of opened)if(!selected.has(id))opened.delete(id);
   visible=projectArticulation(visibleCompactFaqs(workspaceVisible(model,selected),layer,opened),items,pilot,{enabled:pilotEnabled,documentary});
+  playground?.refresh();
   cy.batch(()=>{cy.edges().filter(e=>!visible.edges.has(e.id())).remove();cy.nodes().filter(n=>!visible.nodes.has(n.id())).remove();
    for(const id of visible.nodes){if(cy.getElementById(id).length)continue;const n=items.get(id);cy.add({group:'nodes',data:{id,label:label(id)},classes:[n.kind,landmarkRoles.get(id)].filter(Boolean).join(' '),position:nextPosition(id)});}
    for(const id of visible.edges){if(cy.getElementById(id).length)continue;const e=items.get(id);cy.add({group:'edges',data:{id,source:e.source,target:e.target,label:e.label},classes:e.kind});}
@@ -199,7 +201,7 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
   else if(b.dataset.action==='seed'){pilotEnabled=false;selected=changeWorkspace(model,selected,'add',model.seed);focus=model.seed[0];sync();say('Hilo de enérgeia añadido, sin eliminar otros nodos.');}
   else if(b.dataset.action==='clear'){selected=workspaceSelection(model);focus=null;sync();say('Grafo vacío; catálogo y notas personales intactos.');}
   else if(b.dataset.action==='manual'){manual?.open();}
-   else if(b.dataset.action==='cypher'){cypherView?.open();}
+   else if(b.dataset.action==='cypher'){playground?.open();}
   else if(b.dataset.action==='export'){downloadJSON(capture(),'agora-trayecto-investigacion.json');say('Descarga solicitada. No se guarda en MariaDB.');}
  }catch(e){say(e.message);if(b.dataset.action==='save-variant'||b.hasAttribute('data-open-variant')||b.hasAttribute('data-delete-variant'))collectionStatus(e.message);}}
  function filter(e){if(!model||!cy)return;if(e.target.matches('[data-search], [data-kind]'))search();
@@ -223,7 +225,12 @@ export function createLabResearchWorkspaceView({load=cargarCytoscape}={}){
   model.seed.forEach((id,i)=>positions.set(id,{x:(i%3)*260,y:Math.floor(i/3)*180}));sync();cy.fit(undefined,32);noteView=mountResearchNotes($('[data-notes-panel]'),$('[data-note-overlay]'),{cy,getFocus:()=>focus,getVisible:()=>visible,items,label,onCard:n=>cardsView?.fromNote(n),onManual:n=>offerManual(()=>noteMaterial(n,model.identity,n.target===null?'Grafo entero':label(n.target))),onFocus(id){if(visible.nodes.has(id)||visible.edges.has(id)){focus=id;inspect();}}});try{records=readCollection(sessionStorage);}catch(e){collectionAvailable=false;collectionStatus('Colección no disponible: '+e.message+' · La importación y exportación JSON siguen disponibles.');}renderCollection();archive=mountResearchArchive($('[data-explanation]'),{capture,loadGraph:loadSnapshot,dialogue,explanation,verifyGraph(raw){const v=restoreWorkspace(raw,{model,items,layer,pilot,expand:visibleCompactFaqs});const projected=projectArticulation(visibleCompactFaqs(workspaceVisible(model,v.selected),layer,v.opened),items,pilot,{enabled:v.pilotEnabled,documentary:v.documentary});return {visible:projected,signature:graphSignature(projected,v.mode,v.pilotEnabled)};}});
   manual=mountPersonalManual($('[data-manual]'),{getMaterials(){const n=items.get(focus);return collectManualMaterials({args:{visible,items,identity:model.identity,mode,check,pilot,pilotEnabled},snapshot:capture(),focus,readings:n?.kind==='nucleo'?thematicReadings(check,n.focus):[],notes:noteView.getState().notes,explanation:explanation.getState(),dialogue:dialogue.getState(),label});}});say('Grafo listo. '+(model.sheetWarning?'FAQ no disponibles; ver detalle al pie.':'Elegí un nodo para investigar.'));
   cypherView=mountWorkspaceCypher($('[data-workspace-cypher]'),{data:{pilot:catalog,check,options:{revision:lectura.revision,textHash:lectura.sha256_texto,contractIssues:issues,graphIssues:graph.issues,transitionNotes:TRANSITION_NOTES}},model,getFocus:()=>focus,getSelected:()=>selected,items,label,project:s=>projectArticulation(visibleCompactFaqs(workspaceVisible(model,s),layer,opened),items,pilot,{enabled:pilotEnabled,documentary}),onAdd(plan){const before=visible;selected=plan.next;focus=plan.addedNodes[0];sync();if(plan.addedNodes.length===1)showAddition(before,focus);say('Consulta incorporada: '+plan.addedNodes.length+' nodos nuevos; solo relaciones registradas y proyecciones existentes.');}});
+  playground=mountVisiblePlayground($('[data-workspace-cypher] .rw-panel'),{
+   origin:'investigacion',items,identity:model.identity,load,
+   snapshot:()=>({visible}),selected:()=>focus,
+   reveal(id){if(visible.nodes.has(id)){focus=id;inspect();}}
+  });
   cardsView=mountPersonalCards($('[data-notes-panel]'),$('[data-note-overlay]').parentElement,{cy,getNotes:()=>noteView.getState().notes,getFocus:()=>focus,getVisible:()=>visible,label,identity:model.identity,onManual:m=>offerManual(()=>m)});
- }).catch(e=>{if(!disposed){cypherView?.destroy();cardsView?.destroy();manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;themeObserver?.disconnect();$('[data-work]').hidden=true;say('No se pudo abrir el espacio: '+e.message);}});
- return {el,destroy(){disposed=true;abort.abort();themeObserver?.disconnect();explanation?.destroy();dialogue?.destroy();archive?.destroy();cypherView?.destroy();cardsView?.destroy();manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;el.removeEventListener('click',click);el.removeEventListener('input',filter);el.removeEventListener('change',filter);}};
+ }).catch(e=>{if(!disposed){playground?.destroy();cypherView?.destroy();cardsView?.destroy();manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;themeObserver?.disconnect();$('[data-work]').hidden=true;say('No se pudo abrir el espacio: '+e.message);}});
+ return {el,destroy(){disposed=true;abort.abort();themeObserver?.disconnect();explanation?.destroy();dialogue?.destroy();archive?.destroy();playground?.destroy();cypherView?.destroy();cardsView?.destroy();manual?.destroy();noteView?.destroy();cy?.destroy();cy=null;el.removeEventListener('click',click);el.removeEventListener('input',filter);el.removeEventListener('change',filter);}};
 }

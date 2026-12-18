@@ -1,3 +1,4 @@
+import {mountVisiblePlayground} from './visibleGraphCypher.js';
 // Visor de cierre. El índice de botones funciona aun sin Cytoscape y con teclado.
 import {cargarCytoscape} from './cytoscapeLoader.js';
 import {branchEdges,sheetBranch,visiblePaseoExploration,fundamentalPath} from './paseoExploration.js';
@@ -44,6 +45,17 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
  const faqOpened=()=>curatedSelection?curatedFaqOpened:editorialFaqOpened;
  const baseElements=paseoGraphElements(graph),baseById=new Map(baseElements.map(e=>[e.data.id,e]));
  let visible={nodes:new Set(graph.nodes.map(n=>n.id)),edges:new Set(graph.edges.map(e=>e.id))};
+ const panel=root.querySelector('.paseo-cypher')??root.ownerDocument.createElement('details');
+ if(!queryPanel){
+  panel.className='paseo-cypher';
+  const summary=root.ownerDocument.createElement('summary');summary.textContent='Investigar con Cypher · solo lectura';
+  panel.append(summary);q('.paseo-graph-workspace').before(panel);
+ }
+ const playground=mountVisiblePlayground(panel,{
+  origin:'paseos',items,identity:graph,load,catalog:!!queryPanel,
+  snapshot:()=>({visible,perspective:perspective(),added:addedRelations}),
+  selected:()=>selected,reveal:select
+ });
  const e=x=>esc(String(x??'—'));
  const button=(id,group)=>{if(!exploration||curatedSelection)return '';const es=group==='fichas'?sheetBranch(exploration,id):branchEdges(exploration,id,group);if(!es.length)return '';const k=JSON.stringify([id,group]),active=opened.has(k);return `<button type="button" data-graph-branch="${e(group)}" data-branch-id="${e(id)}" aria-expanded="${active}">${active?'− Colapsar':'+ Desplegar'} ${group==='fichas'?'fichas relacionadas':'conceptos relacionados'} (${es.length} vínculos)</button>${active&&opened.get(k).length<es.length?`<button type="button" data-graph-more="${e(group)}" data-branch-id="${e(id)}">Mostrar más</button>`:''}`;};
  function extraControls(item){if(!exploration||!exploration.nodes.has(item.id))return '';return `<div class="paseo-branch-controls">${button(item.id,'fichas')}${button(item.id,'conceptos')}<button type="button" data-graph-horizon="phusis">Buscar camino hacia φύσις</button><button type="button" data-graph-horizon="theion">Buscar camino hacia τὸ θεῖον</button></div>`;}
@@ -51,7 +63,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
   if(!exploration)return;
   const underlying=curatedSelection?curatedVisibility(exploration,opened,curatedSelection):visiblePaseoExploration(exploration,opened);
   const enriched=enrichVisiblePaseo(exploration,underlying,enrichment[perspective()]);addedRelations=enriched.added;
-  const next=visibleCompactFaqs(enriched,faqLayer,faqOpened());visible=next;
+  const next=visibleCompactFaqs(enriched,faqLayer,faqOpened());visible=next;playground.refresh();
   if(enrichmentControl)enrichmentControl.checked=enrichment[perspective()];
   if(enrichmentStatus)enrichmentStatus.textContent=addedRelations.size+' relaciones adicionales registradas'+(curatedSelection?' · fuera de la selección original de IA':'');
   if(cy){
@@ -96,7 +108,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
   detail.insertAdjacentHTML('afterbegin',extraControls(item));
   detail.insertAdjacentHTML('afterbegin',compactFaqControls(item,faqLayer,faqOpened()));
   queryPanel?.selectItem(faqLayer.items.has(id)?null:item);
-  if(queryPanel&&!faqLayer.items.has(id)){const control=document.createElement('button');control.type='button';control.textContent='Preparar consulta Cypher';control.addEventListener('click',()=>queryPanel.prepareSelected());detail.prepend(control);}
+  if(queryPanel&&!faqLayer.items.has(id)){const control=document.createElement('button');control.type='button';control.textContent='Preparar consulta Cypher';control.addEventListener('click',()=>{playground.showCatalog();queryPanel.prepareSelected();});detail.prepend(control);}
  }
  function toggleFaq(id){
   if(!toggleCompactFaq(faqLayer,faqOpened(),id,visible))return false;
@@ -138,7 +150,7 @@ export function mountPaseoGraph(root,graph,renderTurn,{load=cargarCytoscape,expl
   q('[data-graph-fit]').disabled=false;
  }).catch(()=>{if(!closed){cy?.destroy();cy=null;canvas.hidden=true;status.textContent='Visor gráfico no disponible. El camino y sus relaciones siguen accesibles en la lista.';}});
  const cancel=event=>{event.preventDefault();onResume();};root.addEventListener('cancel',cancel);
- return {ready,manualSnapshot(){return {perspective:perspective(),nodes:[...visible.nodes].map(id=>{const n=items.get(id),v=cy?.getElementById(id),p=v?.length?v.position():null;return {id,label:compactGraphLabel(n),kind:n.kind,...(Number.isFinite(p?.x)&&Number.isFinite(p?.y)?{x:p.x,y:p.y}:{})};}),edges:[...visible.edges].map(id=>{const e=items.get(id);return {id,source:e.source,target:e.target,kind:e.kind,label:e.label??'',justification:e.justification,reference:e.reference};})};},reviewSnapshot(){return {perspective:perspective(),enrichment:enrichment[perspective()],nodes:[...visible.nodes].map(id=>({id,label:compactGraphLabel(items.get(id)),kind:items.get(id)?.kind})),edges:[...visible.edges].map(id=>{const v=items.get(id);return {id,source:v?.source,target:v?.target,label:v?.label,kind:v?.kind,added:addedRelations.has(id)};})};},destroy(){closed=true;curation?.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();enrichmentControl?.removeEventListener('change',changeEnrichment);root.removeEventListener('click',faqClick,true);root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
+ return {ready,manualSnapshot(){return {perspective:perspective(),nodes:[...visible.nodes].map(id=>{const n=items.get(id),v=cy?.getElementById(id),p=v?.length?v.position():null;return {id,label:compactGraphLabel(n),kind:n.kind,...(Number.isFinite(p?.x)&&Number.isFinite(p?.y)?{x:p.x,y:p.y}:{})};}),edges:[...visible.edges].map(id=>{const e=items.get(id);return {id,source:e.source,target:e.target,kind:e.kind,label:e.label??'',justification:e.justification,reference:e.reference};})};},reviewSnapshot(){return {perspective:perspective(),enrichment:enrichment[perspective()],nodes:[...visible.nodes].map(id=>({id,label:compactGraphLabel(items.get(id)),kind:items.get(id)?.kind})),edges:[...visible.edges].map(id=>{const v=items.get(id);return {id,source:v?.source,target:v?.target,label:v?.label,kind:v?.kind,added:addedRelations.has(id)};})};},destroy(){closed=true;curation?.destroy();playground.destroy();queryPanel?.destroy();doubleTap.reset();themeObserver?.disconnect();enrichmentControl?.removeEventListener('change',changeEnrichment);root.removeEventListener('click',faqClick,true);root.removeEventListener('click',click);root.removeEventListener('cancel',cancel);cy?.destroy();cy=null;}};
 }
 export function paseoGraphHtml(graph,exploration=null){
  return `<dialog class="paseo-graph paseo-graph-modal" data-paseo-graph aria-labelledby="paseo-graph-title"><header class="paseo-graph-header"><button type="button" data-resume>Cerrar y retomar paseo</button><button type="button" data-graph-collapse>Colapsar exploración</button></header><h2 id="paseo-graph-title" tabindex="-1" data-paseo-focus>El camino recorrido</h2><p>${graph.nodes.length} ${graph.nodes.length===1?'pregunta':'preguntas'} · ${graph.edges.filter(e=>e.kind==='guiado').length} continuaciones editoriales · ${graph.edges.filter(e=>e.kind==='libre').length} preguntas propias</p><p class="paseo-note">Arrastrá los nodos. Doble clic en un nodo: desplegar o colapsar fichas y conceptos relacionados. Un clic abre el inspector, que conserva los controles por separado y las búsquedas de fundamentos. Las líneas discontinuas de preguntas propias no son relaciones del catálogo. Las fichas y conceptos explorados no cuentan como pasos. La exploración editorial no genera contenido; la selección con IA es voluntaria.</p>${exploration?.sheetWarning?`<p role="alert">${esc(exploration.sheetWarning)} Podés explorar conceptos.</p>`:''}<p role="status" data-paseo-graph-status>Cargando el visor…</p><div class="paseo-graph-workspace"><div class="paseo-graph-visual"><div data-paseo-canvas class="paseo-canvas" aria-hidden="true"></div><button type="button" data-graph-fit disabled>Encuadrar grafo</button><div class="paseo-note"><label><input type="checkbox" data-graph-enrich checked> Relaciones registradas entre nodos visibles</label><p data-graph-enrich-status role="status"></p></div></div><aside class="paseo-graph-inspector"><details><summary>Preguntas y relaciones del recorrido</summary><div class="paseo-graph-index">${graph.nodes.map((n,i)=>`${i?`<button type="button" class="paseo-edge-choice" data-graph-item="${esc(graph.edges[i-1].id)}" aria-pressed="false">↓ ${esc(graph.edges[i-1].label)}</button>`:''}<button type="button" data-graph-item="${esc(n.id)}" aria-pressed="false">${esc(n.label)}</button>`).join('')}</div></details><details open><summary>Fichas y conceptos desplegados</summary><div data-graph-extras class="paseo-graph-index"></div></details><section data-paseo-detail aria-label="Detalle del paso o relación"></section></aside></div><p class="paseo-note">El grafo existe durante esta visita. Podés incorporar su copia visible al manual personal y generar una edición PDF; eso no guarda automáticamente el recorrido completo.</p><div class="paseo-actions"><button type="button" data-resume>Retomar este paseo</button><button type="button" data-restart>Elegir otro tema</button></div></dialog>`;

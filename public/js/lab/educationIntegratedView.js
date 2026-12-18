@@ -9,6 +9,7 @@ import {buildLibrary,passageText} from '../reader/text.js';
 import {LABELS} from './thematicRoutes.js';
 import {buildIntegratedEducation,SUMMARY} from './educationIntegrated.js';
 import {buildSheetNetwork,ROOT} from './educationSheetNetwork.js';
+import {mountEducationCypher} from './educationCypher.js';
 import {mountSheetNetwork} from './educationSheetNetworkView.js';
 import {createEducationView} from './educationIntegratedLifecycle.js';
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;return x;};
@@ -22,12 +23,18 @@ function nucleus(p,m,n){const d=detail(p,`${n.id} · ${LABELS[n.id]||n.id}`);add
  for(const v of n.manifestaciones){const c=m.check.concepts.get(v.concepto);const sub=detail(d,`${c.label} · ${v.id}`,'manifest');add(sub,'p',v.determinacion);add(sub,'p',`${v.concepto} · ${v.papel_local} · ${v.expreso?'expreso':'implícito'}`,'small');const sense=c.source?.sentidos?.find(s=>s.id===v.sentido);add(sub,'p',v.sentido?`Sentido registrado: ${sense?.label||v.sentido}${sense?.def?' — '+sense.def:''}`:v.sentido_candidato?`Sentido candidato, no confirmado: ${v.sentido_candidato}`:'Sin sentido individualizado');if(v.justificacion_implicito)add(sub,'p',v.justificacion_implicito);const a=add(sub,'p',v.ancla);a.lang='grc';const e=n.evidencias[v.evidencia];add(sub,'p',`Fundamento: ${e.subunidad} · §${e.parrafo_local}`,'small');}
  add(d,'h3','Aristas dirigidas registradas');for(const r of n.relaciones){const from=n.manifestaciones.find(v=>v.id===r.de),to=n.manifestaciones.find(v=>v.id===r.a);const edge=add(d,'div',null,'edge');add(edge,'strong',`${label(m,from.concepto)} (${from.id})`);add(edge,'span',`— ${r.rel} →`);add(edge,'strong',`${label(m,to.concepto)} (${to.id})`);add(d,'p',`${r.justificacion} · ${r.voz} / ${r.estado}`,'small');}
  add(d,'h3','Fundamentos documentales');for(const e of n.evidencias){const q=detail(d,`EN I · ${e.subunidad} · §${e.parrafo_local}`);const a=add(q,'p',`Ancla: ${e.gr_ancla}`);a.lang='grc';const para=m.check.paragraphs.get(e.parrafo_local);add(q,'p',para.es);add(q,'p',para.gr).lang='grc';add(q,'p','Párrafo completo de contexto, no una cita limitada al ancla.','small');}add(d,'p',`Límite: ${n.limite}`,'pending');return d;}
-function mount(app,{m,book,library}){const shell=add(app,'div',null,'grid');const nav=add(shell,'nav',null,'nav');nav.setAttribute('aria-label','Secciones de la ficha');const panel=add(shell,'article',null,'panel');let active='intro';const tabs=new Map();const drafts=new Map();const revealed=new Set();const network=buildSheetNetwork(m,LABELS),networkState={expanded:new Set([ROOT]),selected:ROOT,semantic:true};let networkView=null;
+function mount(app,{m,book,library}){const shell=add(app,'div',null,'grid');const nav=add(shell,'nav',null,'nav');nav.setAttribute('aria-label','Secciones de la ficha');const panel=add(shell,'article',null,'panel');let active='intro';const tabs=new Map();const drafts=new Map();const revealed=new Set();const network=buildSheetNetwork(m,LABELS),networkState={expanded:new Set([ROOT]),selected:ROOT,semantic:true};let networkView=null;const querySession={};
  function go(id){active=id;render();panel.focus();}panel.tabIndex=-1;
- tabs.set('intro',button(nav,'Ficha condensada',()=>go('intro')));for(const [i,s] of m.steps.entries())tabs.set(s.step.id,button(nav,`${i+1}. ${s.step.titulo}`,()=>go(s.step.id)));tabs.set('network',button(nav,'Red de fichas',()=>go('network')));tabs.set('axis',button(nav,'Eje · Formación humana',()=>go('axis')));tabs.set('horizon',button(nav,'Horizonte de interrogación',()=>go('horizon')));
+ tabs.set('intro',button(nav,'Ficha condensada',()=>go('intro')));for(const [i,s] of m.steps.entries())tabs.set(s.step.id,button(nav,`${i+1}. ${s.step.titulo}`,()=>go(s.step.id)));tabs.set('network',button(nav,'Red de fichas',()=>go('network')));tabs.set('cypher',button(nav,'Cypher',()=>go('cypher')));tabs.set('axis',button(nav,'Eje · Formación humana',()=>go('axis')));tabs.set('horizon',button(nav,'Horizonte de interrogación',()=>go('horizon')));
  function question(p,h){add(p,'p',h.pregunta);add(p,'p',`${h.id} · ${h.desde} · ${h.referencias.join('; ')} · pendiente`,'small');}
  function render(){networkView?.destroy();networkView=null;panel.replaceChildren();for(const [id,b] of tabs)b.setAttribute('aria-current',String(active===id));
- if(active==='network'){networkView=mountSheetNetwork(panel,network,networkState,{inspect(parent,n){
+ if(active==='cypher'){
+  networkView=mountEducationCypher(panel,network,m,networkState,querySession,()=>go('network'));
+  return;
+ }
+ if(active==='network'){
+  button(panel,'Cypher · consultar esta red',()=>{querySession.scope='visible';go('cypher');});
+  networkView=mountSheetNetwork(panel,network,networkState,{inspect(parent,n){
  if(n.kind==='ficha'){add(parent,'p',n.root?'Ficha integrada · propuesta editorial':'Subficha reutilizable · propuesta editorial local','small');add(parent,'p',n.interpretation);add(parent,'p',n.id,'small');for(const id of n.steps){const s=network.steps.get(id);button(add(parent,'p'),`Leer paso · ${s.step.titulo}`,()=>go(id));}}
  else if(n.kind==='nucleo'){nucleus(parent,m,n.record).open=true;}
  else{const v=n.record,c=n.concept;add(parent,'p',v.determinacion);add(parent,'p',`${v.concepto} · ${v.papel_local} · ${v.expreso?'expreso':'implícito'}`,'small');const sense=c.source?.sentidos?.find(s=>s.id===v.sentido);add(parent,'p',v.sentido?`Sentido registrado: ${sense?.label||v.sentido}${sense?.def?' — '+sense.def:''}`:v.sentido_candidato?`Sentido candidato: ${v.sentido_candidato}`:'Sin sentido individualizado');if(v.justificacion_implicito)add(parent,'p',v.justificacion_implicito);const e=n.nucleus.evidencias[v.evidencia];add(parent,'p',`Ancla: ${v.ancla} · ${e.subunidad} · §${e.parrafo_local}`);nucleus(parent,m,n.nucleus);}
