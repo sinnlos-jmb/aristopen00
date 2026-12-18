@@ -84,7 +84,7 @@ export function mountVisiblePlayground(panel,{origin,items,identity,snapshot,sel
  }
  switchMode(true);
  const view=mountGraphPlayground(container,{},{
-  name:origin==='paseos'?'Paseos':'Investigación',schema:schemaFor(origin),examples:visibleExamples(origin),
+  collection:'visible',name:origin==='paseos'?'Paseos':'Investigación',schema:schemaFor(origin),examples:visibleExamples(origin),
   scopes:[{id:'visible',title:'Grafo visible',note:'La consulta incluye las ramas desplegadas y los filtros activos. Las conexiones visuales y documentales conservan su clase.'}],
   build:()=>buildVisibleQueryGraph({origin,items,identity,...snapshot()}),selected,reveal,load
  });

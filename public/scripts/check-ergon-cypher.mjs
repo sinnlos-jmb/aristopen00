@@ -57,3 +57,11 @@ const uiState=()=>({expanded:new Set([ROOT]),selected:ROOT,semantic:true,viewpor
 test('solapa ejecuta, cambia ámbito y conserva consultas en memoria local',()=>{const root=dom(),state=uiState(),session={};const m=mountErgonCypher(root,build(),state,session);click(root,'Ejecutar consulta');assert.ok(first(root,x=>x.tag==='table'));assert.equal(session.history.length,1);const select=first(root,x=>x.tag==='select');select.value='visible';select.events.change();assert.ok(!first(root,x=>x.tag==='table'));click(root,'Ejecutar consulta');assert.ok(first(root,x=>x.textContent?.startsWith('Sin coincidencias')));assert.equal(session.history.length,2);m.destroy();});
 test('resultado vuelve a una identidad original únicamente mediante acción explícita',()=>{const root=dom(),state=uiState(),session={query:ERGON_EXAMPLES[2].query};let selected;const m=mountErgonCypher(root,build(),state,session,{reveal:id=>{selected=id;}});click(root,'Ejecutar consulta');assert.equal(selected,undefined);const buttons=all(root,x=>x.tag==='button'&&x.textContent==='Ver en red');assert.ok(buttons.length);buttons[0].events.click();assert.ok(selected);assert.deepEqual(state.viewport,{zoom:.7,pan:{x:1,y:2}});m.destroy();});
 test('desmontaje invalida la carga tardía del grafo de resultados',async()=>{const root=dom(),state=uiState();let resolve,calls=0;const m=mountErgonCypher(root,build(),state,{},{load:()=>new Promise(r=>resolve=r)});click(root,'Ejecutar consulta');click(root,'Dibujar resultado');await tick();m.destroy();resolve(()=>{calls++;return {destroy(){}};});await tick();assert.equal(calls,0);});
+
+import {networkExamples} from '../js/lab/graphExamples.js';
+test('galería de érgon · premisas, lecturas y usos del lema recuperan redes conectadas',()=>{
+ const sizes=networkExamples.ergon.map(ex=>{
+  const r=query(ex.query);return [r.nodes.length,r.edges.length];
+ });
+ assert.deepEqual(sizes,[[4,3],[9,8],[7,6]]);
+});

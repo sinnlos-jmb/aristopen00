@@ -62,3 +62,18 @@
 .agora-cypher th,.agora-cypher td{text-align:left;vertical-align:top;border-bottom:1px solid #8885;min-width:6rem;padding:.45rem}
 .agora-cypher .sheet-network-canvas{height:clamp(280px,45vh,530px);width:100%;border:1px solid #8886;box-sizing:border-box;touch-action:none}
 .agora-cypher :focus-visible,.cypher-modes :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Grafos obtenidos desde el Playground. */
+.agora-cypher .result-gallery{border-left:3px solid #54867c;background:#54867c12;padding:.65rem .85rem;margin-block:.8rem}
+.agora-cypher .result-gallery p{margin:.3rem 0}
+.agora-cypher .result-view{margin-block:1rem;padding:.8rem;min-width:0}
+.agora-cypher .result-view summary,.agora-cypher .result-stats{font-weight:600}
+.agora-cypher .result-view p{margin:.4rem 0}
+.agora-cypher .result-canvas{display:block;box-sizing:border-box;position:relative;width:100%;height:clamp(350px,54vh,660px);overflow:hidden;border:1px solid #8886;border-radius:8px;touch-action:none;background:#f5f7f4}
+:root[data-theme=dark] .agora-cypher .result-canvas{background:#253637}
+@media(prefers-color-scheme:dark){.ei-legacy .agora-cypher .result-canvas{background:#253637}}
+.agora-cypher .result-view select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.agora-cypher .result-view [hidden]{display:none!important}
+.agora-cypher .result-inspector{padding:.6rem .8rem;border:1px solid #8885;border-radius:7px;margin:.3rem 0}
+.agora-cypher .result-inspector details{margin:0;padding:0;border:0}
+.agora-cypher .result-inspector pre{max-height:18rem;overflow:auto}

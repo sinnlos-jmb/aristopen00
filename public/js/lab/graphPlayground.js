@@ -1,10 +1,10 @@
+import {mountResultGraph} from './graphResult.js';
+import {networkExamples} from './graphExamples.js';
 import {runGraphQuery} from './graphQuery.js';
 import {cargarCytoscape} from './cytoscapeLoader.js';
 const add=(p,tag,text,cls)=>{const n=p.ownerDocument.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;p.append(n);return n;};
 const button=(p,label,fn)=>{const b=add(p,'button',label);b.type='button';b.addEventListener('click',fn);return b;};
 const display=x=>x==null?'—':typeof x==='object'?JSON.stringify(x,null,2):String(x);
-const title=n=>n.props.lema||n.props.titulo||n.props.formulacion||n.props.texto||n.props.forma||n.props.id;
-
 function literal(id){
  return "'"+String(id).replaceAll('\\','\\\\').replaceAll("'","\\'")+"'";
 }
@@ -18,10 +18,10 @@ export function selectionQuery(graph,id){
 }
 
 // Una instancia por visor. El proveedor proyecta el estado actual al ejecutar.
-export function mountGraphPlayground(host,session,{name,scopes,examples,schema,build,selected,reveal,load=cargarCytoscape}){
+export function mountGraphPlayground(host,session,{name,scopes,examples,collection,schema,build,selected,reveal,load=cargarCytoscape}){
  const root=add(host,'section',null,'agora-cypher');
- let disposed=false,cy=null,epoch=0;
- function resetPreview(){epoch++;cy?.destroy();cy=null;}
+ let disposed=false,preview=null;
+ function resetPreview(){preview?.destroy();preview=null;}
  add(root,'h2','Cypher Playground · '+name);
  add(root,'p','Subconjunto local de Cypher de solo lectura. Las consultas recorren vínculos existentes y se ejecutan en este navegador.');
  const controls=add(root,'div',null,'tools');
@@ -35,6 +35,20 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
   scopeNote.textContent=scopes.find(x=>x.id===scope.value).note;
  }
  describeScope();
+ const gallery=add(root,'div',null,'result-gallery');
+ add(gallery,'strong','Grafos para explorar');
+ add(gallery,'p',scopes.length>1?'Estos ejemplos abren la ficha completa. Elegí uno para ejecutar la consulta y ver el grafo.':'Estos ejemplos recorren las aristas del grafo visible.','small');
+ const choices=add(gallery,'div',null,'tools');
+ const guidance=add(gallery,'p','','small');
+ for(const example of networkExamples[collection]||networkExamples.visible){
+  const b=button(choices,example.title,()=>{
+   scope.value=scopes[0].id;describeScope();prepare(example.query);
+   tutorials.open=false;guidance.textContent=example.guide;
+   execute();
+   output.scrollIntoView?.({block:'start'});
+  });
+  b.title=example.guide;
+ }
  const tutorials=add(root,'details');
  add(tutorials,'summary','Tutorial interactivo · '+examples.length+' consultas');
  tutorials.open=scopes.length>1;
@@ -52,7 +66,7 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
  const area=add(add(root,'label','Consulta editable'),'textarea');
  area.rows=4;area.maxLength=2500;area.spellcheck=false;
  area.value=session.query??examples[0].query;
- area.addEventListener('input',()=>{session.query=area.value;refresh('Consulta modificada. Volvé a ejecutarla.');});
+ area.addEventListener('input',()=>{guidance.textContent='';session.query=area.value;refresh('Consulta modificada. Volvé a ejecutarla.');});
  const bar=add(root,'div',null,'tools');
  button(bar,'Ejecutar consulta',execute);
  button(bar,scopes.length===1?'Consultar selección':'Consultar nodo seleccionado',()=>{
@@ -66,7 +80,7 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
  const status=add(root,'p','Elegí un ejemplo o escribí tu consulta.','status');
  status.setAttribute('role','status');
  const output=add(root,'section');
- scope.addEventListener('change',()=>{describeScope();refresh('Ámbito cambiado. Ejecutá nuevamente la consulta.');});
+ scope.addEventListener('change',()=>{guidance.textContent='';describeScope();refresh('Ámbito cambiado. Ejecutá nuevamente la consulta.');});
  const history=add(root,'details');
  add(history,'summary','Últimas diez consultas de este visor');
  const historyItems=add(history,'div');
@@ -80,7 +94,7 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
  }
  renderHistory();
  function prepare(query){
-  area.value=session.query=query;
+  guidance.textContent='';area.value=session.query=query;
   refresh(query?'Consulta preparada. Revisala y ejecutala.':'Consulta vacía.');
   area.focus();
  }
@@ -95,19 +109,19 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
    const graph=build(scope.value),result=runGraphQuery(area.value,graph,schema);
    status.textContent=result.rows.length+' de '+result.total+' filas · '+graph.nodes.size+' nodos y '+graph.edges.size+' relaciones consultables'+(result.truncated?' · limitado por LIMIT':'')+'.';
    session.history=[{query:area.value,scope:scope.value},...(session.history??[]).filter(h=>h.query!==area.value||h.scope!==scope.value)].slice(0,10);
-   renderHistory();renderResult(result);
+   renderHistory();renderResult(result,graph);
   }catch(error){refresh('Consulta no ejecutada. '+error.message);}
  }
- function renderResult(r){
+ function renderResult(r,graph){
   add(output,'h3','Resultados');
   add(output,'p',[name,r.scope,r.perspective,'Revisión '+(r.revision??'sin identificar')].filter(Boolean).join(' · '),'small');
   if(!r.rows.length){add(output,'p','Sin coincidencias en este ámbito. Revisá los filtros y las ramas desplegadas.');return;}
+  if(!graph.edges.size)add(output,'p','Este ámbito no tiene vínculos. Desplegá más ramas en la red o elegí la ficha completa si está disponible.','small');
+  preview=mountResultGraph(output,r,graph,{load,reveal,auto:true});
   const wrap=add(output,'div');wrap.style.overflowX='auto';const table=add(wrap,'table');const head=add(add(table,'thead'),'tr');for(const c of r.columns)add(head,'th',c);const tb=add(table,'tbody');for(const row of r.rows){const tr=add(tb,'tr');for(const c of r.columns){const td=add(tr,'td');const v=row[c];if(v&&typeof v==='object'){const d=add(td,'details');add(d,'summary',v.id??v.type??'Ver datos');add(d,'pre',display(v));}else add(td,'span',display(v));}}
   const paths=add(output,'details');add(paths,'summary','Caminos recuperados (solo coincidencias devueltas)');const ns=new Map(r.nodes.map(n=>[n.key,n])),es=new Map(r.edges.map(e=>[e.key,e]));for(const path of r.paths){const line=path.nodes.map((key,i)=>{if(!i)return ns.get(key).props.id;const e=es.get(path.edges[i-1]),forward=e.from===path.nodes[i-1];return (forward?' —['+e.type+']→ ':' ←['+e.type+']— ')+ns.get(key).props.id;}).join('');add(paths,'p',line);}
   for(const n of r.nodes.filter(n=>n.label==='Nexo')){const box=add(output,'div',null,'panel');add(box,'strong','Nexo completo · '+n.props.id);add(box,'p','Todas las entradas requeridas: '+n.props.desde.join(' + '));add(box,'p','Destino: '+n.props.hacia+' · '+n.props.tipo);add(box,'p','Una entrada aislada no basta para justificar la inferencia.');}
   const refs=add(output,'details');add(refs,'summary','Identidades recuperadas · abrir en la red original');for(const n of r.nodes){const row=add(refs,'div',null,'tools');add(row,'span',n.label+' · '+n.props.id);if(n.graphId&&reveal)button(row,'Ver en red',()=>reveal(n.graphId));}
-  const graphPanel=add(output,'details');add(graphPanel,'summary','Visualizar grafo de resultados');add(graphPanel,'p','Solo nodos y relaciones de los caminos devueltos. No añade ni reemplaza elementos del grafo original.');const canvas=add(graphPanel,'div',null,'sheet-network-canvas');const graphStatus=add(graphPanel,'p','Abrí la visualización mediante el botón.','small');const fit=button(graphPanel,'Centrar resultado',()=>cy?.fit(undefined,30));fit.disabled=true;
-  button(graphPanel,'Dibujar resultado',()=>{if(disposed)return;resetPreview();const ticket=epoch;fit.disabled=true;graphStatus.textContent='Cargando visor…';Promise.resolve().then(load).then(factory=>{if(disposed||ticket!==epoch)return;const elements=[...r.nodes.map(n=>({data:{id:'node:'+n.key,label:String(title(n)).slice(0,110),kind:n.label}})),...r.edges.map(e=>({data:{id:'edge:'+e.key,source:'node:'+e.from,target:'node:'+e.to,label:e.type}}))];cy=factory({container:canvas,elements,layout:{name:'breadthfirst',directed:true,fit:true,padding:30},style:[{selector:'node',style:{label:'data(label)','text-wrap':'wrap','text-max-width':135,width:150,height:54,shape:'round-rectangle','font-size':11,'background-color':'#dce7f5',color:'#17212a','border-width':1,'border-color':'#7194c0'}},{selector:'node[kind = "Nexo"]',style:{'background-color':'#ece1f3','border-color':'#9971c5'}},{selector:'edge',style:{label:'data(label)','font-size':9,'curve-style':'bezier','target-arrow-shape':'triangle','line-color':'#888','target-arrow-color':'#888','text-background-color':'#fff','text-background-opacity':.9,color:'#222'}}]});fit.disabled=false;graphStatus.textContent='Resultado local. Arrastrá, desplazá o acercá. El grafo original no cambia.';}).catch(e=>{if(!disposed&&ticket===epoch){cy?.destroy();cy=null;graphStatus.textContent='Visor no disponible: '+e.message;}});});
   const json=add(output,'details');add(json,'summary','JSON del resultado y procedencia');add(json,'pre',JSON.stringify(r,null,2));
  }
  return {refresh,destroy(){disposed=true;resetPreview();}};

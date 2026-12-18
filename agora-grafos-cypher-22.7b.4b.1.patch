@@ -1,0 +1,543 @@
+diff --git a/public/js/lab/educationCypher.js b/public/js/lab/educationCypher.js
+index 65d363b789f8e777a2cace9d595fcd0fb8d6dd75..794dcb5e9622f8df5a71ded056dadd8d796615dc 100644
+--- a/public/js/lab/educationCypher.js
++++ b/public/js/lab/educationCypher.js
+@@ -100,7 +100,7 @@ export function revealEducationNode(net,state,id){
+ 
+ export function mountEducationCypher(root,net,m,state,session,back){
+  return mountGraphPlayground(root,session,{
+-  name:'Educación',schema,examples:EDUCATION_EXAMPLES,
++  name:'Educación',collection:'educacion',schema,examples:EDUCATION_EXAMPLES,
+   scopes:[
+    {id:'catalogo',title:'Ficha completa de Educación',note:'Incluye pasos, núcleos, manifestaciones, conceptos, evidencias y apoyos textuales de esta ficha.'},
+    {id:'visible',title:'Grafo actualmente desplegado',note:'Solo se consultan las ramas y aristas que dejaste visibles en Red de fichas.'}
+diff --git a/public/js/lab/ergonCypherView.js b/public/js/lab/ergonCypherView.js
+index ff9ea8d6729724a7fe093edc956219681aacaf26..0c120b72161cf19d100003affbe2dee3dbe58379 100644
+--- a/public/js/lab/ergonCypherView.js
++++ b/public/js/lab/ergonCypherView.js
+@@ -4,7 +4,7 @@ import {mountGraphPlayground} from './graphPlayground.js';
+ 
+ export function mountErgonCypher(root,net,state,session,options={}){
+  return mountGraphPlayground(root,session,{
+-  name:'érgon',examples:ERGON_EXAMPLES,schema:ERGON_SCHEMA,
++  name:'érgon',collection:'ergon',examples:ERGON_EXAMPLES,schema:ERGON_SCHEMA,
+   scopes:[
+    {id:'catalogo',title:'Catálogo completo del érgon',note:'Incluye la ficha, el léxico, la sintaxis, las fuentes, las evidencias y las referencias semánticas del érgon.'},
+    {id:'visible',title:'Grafo actualmente desplegado',note:'Solo ramas visibles al salir de Red de fichas, con el ajuste de nexos aplicado.'}
+diff --git a/public/js/lab/graphExamples.js b/public/js/lab/graphExamples.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5f04bb076df9c2b421c767a2f35b48082e34a5b
+--- /dev/null
++++ b/public/js/lab/graphExamples.js
+@@ -0,0 +1,27 @@
++// Las fichas usan el catálogo completo. En un visor se respeta su proyección activa.
++export const networkExamples={
++ educacion:[
++  {title:'La red del oyente',guide:'Seguí las dos ramas que convergen en Formación del oyente. Desplegá esa ficha para llegar a su paso y sus núcleos.',
++   query:'MATCH (f:Ficha)-[:SUBFICHA]->(s:Ficha)\nRETURN f.titulo, s.titulo'},
++  {title:'De la ciudad a lo divino',guide:'Buscá las dos entradas de n15 y las tres manifestaciones que se abren desde él. Explorá la de θειότερον para ver su evidencia.',
++   query:"MATCH (p:Paso)-[r:REMITE_A_NUCLEO]->(n:Nucleo)\n-[:CONTIENE_MANIFESTACION]->(m:Manifestacion)\nWHERE n.id = 'n15'\nRETURN p.titulo, r.rol, n.id, m.ancla, m.sentido"},
++  {title:'Cuatro fundamentos de n15',guide:'Cada extremo corresponde a una evidencia del núcleo. Al desplegarlo podés recuperar la subunidad y las manifestaciones que citan ese fundamento.',
++   query:"MATCH (n:Nucleo)-[:FUNDAMENTADO_EN]->(e:Evidencia)\nWHERE n.id = 'n15'\nRETURN n.id, e.subunidad, e.ancla"},
++  {title:'Mapa de los cinco pasos',guide:'Seguí cada paso desde su subficha hasta los núcleos. Los pasos 1 y 5 comparten n15.',
++   query:'MATCH (f:Ficha)-[:CONTIENE_PASO]->(p:Paso)\n-[r:REMITE_A_NUCLEO]->(n:Nucleo)\nRETURN f.titulo, p.id, r.rol, n.id'}
++ ],
++ ergon:[
++  {title:'Dos premisas y un nexo',guide:'Inspeccioná el nexo propuesto. Las dos premisas se requieren juntas. Desplegalo para encontrar la articulación que lo contiene.',
++   query:"MATCH (p:Proposicion)-[:ENTRADA]->(x:Nexo)\n-[:SALIDA]->(c:Proposicion)\nWHERE x.id = 'nexo:art.ach89.silogismo:a1'\nRETURN p.id, x.tipo, c.id"},
++  {title:'Tres lecturas del érgon',guide:'Compará la lectura textual y las dos interpretaciones. Abrí una articulación para llegar a las proposiciones.',
++   query:'MATCH (f:Ficha)-[:SUBFICHA]->(s:Ficha)\n-[:USA_ARTICULACION]->(a:Articulacion)\nRETURN s.titulo, a.titulo'},
++  {title:'Seis usos de función',guide:'Los usos del lema convergen en una misma identidad léxica. Explorá una proposición para seguir hacia el sujeto y el predicado.',
++   query:"MATCH (p:Proposicion)-[:USA_LEXEMA]->(l:Lexema)\nWHERE l.id = 'lex.es.funcion'\nRETURN p.id, p.formulacion, l.lema"}
++ ],
++ visible:[
++  {title:'Conexiones visibles',guide:'Recuperá hasta 30 conexiones de la vista actual. Si faltan vínculos, desplegá ramas en la red de origen.',
++   query:'MATCH (a)-[r]->(b)\nRETURN a.titulo, r.clase, b.titulo LIMIT 30'},
++  {title:'Recorridos de dos enlaces',guide:'Buscá nodos intermedios con una entrada y una salida. Requiere dos vínculos consecutivos en la vista.',
++   query:'MATCH (a)-[r]->(b)-[s]->(c)\nRETURN a.titulo, r.clase, b.titulo, s.clase, c.titulo LIMIT 15'}
++ ]
++};
+diff --git a/public/js/lab/graphPlayground.js b/public/js/lab/graphPlayground.js
+index 21166770f34b93eee7d1ba8c3aed55cdbe20519e..f18289dc0af9ea27bc7e1ca121929bcfafa37ef7 100644
+--- a/public/js/lab/graphPlayground.js
++++ b/public/js/lab/graphPlayground.js
+@@ -1,10 +1,10 @@
++import {mountResultGraph} from './graphResult.js';
++import {networkExamples} from './graphExamples.js';
+ import {runGraphQuery} from './graphQuery.js';
+ import {cargarCytoscape} from './cytoscapeLoader.js';
+ const add=(p,tag,text,cls)=>{const n=p.ownerDocument.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;p.append(n);return n;};
+ const button=(p,label,fn)=>{const b=add(p,'button',label);b.type='button';b.addEventListener('click',fn);return b;};
+ const display=x=>x==null?'—':typeof x==='object'?JSON.stringify(x,null,2):String(x);
+-const title=n=>n.props.lema||n.props.titulo||n.props.formulacion||n.props.texto||n.props.forma||n.props.id;
+-
+ function literal(id){
+  return "'"+String(id).replaceAll('\\','\\\\').replaceAll("'","\\'")+"'";
+ }
+@@ -18,10 +18,10 @@ export function selectionQuery(graph,id){
+ }
+ 
+ // Una instancia por visor. El proveedor proyecta el estado actual al ejecutar.
+-export function mountGraphPlayground(host,session,{name,scopes,examples,schema,build,selected,reveal,load=cargarCytoscape}){
++export function mountGraphPlayground(host,session,{name,scopes,examples,collection,schema,build,selected,reveal,load=cargarCytoscape}){
+  const root=add(host,'section',null,'agora-cypher');
+- let disposed=false,cy=null,epoch=0;
+- function resetPreview(){epoch++;cy?.destroy();cy=null;}
++ let disposed=false,preview=null;
++ function resetPreview(){preview?.destroy();preview=null;}
+  add(root,'h2','Cypher Playground · '+name);
+  add(root,'p','Subconjunto local de Cypher de solo lectura. Las consultas recorren vínculos existentes y se ejecutan en este navegador.');
+  const controls=add(root,'div',null,'tools');
+@@ -35,6 +35,20 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
+   scopeNote.textContent=scopes.find(x=>x.id===scope.value).note;
+  }
+  describeScope();
++ const gallery=add(root,'div',null,'result-gallery');
++ add(gallery,'strong','Grafos para explorar');
++ add(gallery,'p',scopes.length>1?'Estos ejemplos abren la ficha completa. Elegí uno para ejecutar la consulta y ver el grafo.':'Estos ejemplos recorren las aristas del grafo visible.','small');
++ const choices=add(gallery,'div',null,'tools');
++ const guidance=add(gallery,'p','','small');
++ for(const example of networkExamples[collection]||networkExamples.visible){
++  const b=button(choices,example.title,()=>{
++   scope.value=scopes[0].id;describeScope();prepare(example.query);
++   tutorials.open=false;guidance.textContent=example.guide;
++   execute();
++   output.scrollIntoView?.({block:'start'});
++  });
++  b.title=example.guide;
++ }
+  const tutorials=add(root,'details');
+  add(tutorials,'summary','Tutorial interactivo · '+examples.length+' consultas');
+  tutorials.open=scopes.length>1;
+@@ -52,7 +66,7 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
+  const area=add(add(root,'label','Consulta editable'),'textarea');
+  area.rows=4;area.maxLength=2500;area.spellcheck=false;
+  area.value=session.query??examples[0].query;
+- area.addEventListener('input',()=>{session.query=area.value;refresh('Consulta modificada. Volvé a ejecutarla.');});
++ area.addEventListener('input',()=>{guidance.textContent='';session.query=area.value;refresh('Consulta modificada. Volvé a ejecutarla.');});
+  const bar=add(root,'div',null,'tools');
+  button(bar,'Ejecutar consulta',execute);
+  button(bar,scopes.length===1?'Consultar selección':'Consultar nodo seleccionado',()=>{
+@@ -66,7 +80,7 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
+  const status=add(root,'p','Elegí un ejemplo o escribí tu consulta.','status');
+  status.setAttribute('role','status');
+  const output=add(root,'section');
+- scope.addEventListener('change',()=>{describeScope();refresh('Ámbito cambiado. Ejecutá nuevamente la consulta.');});
++ scope.addEventListener('change',()=>{guidance.textContent='';describeScope();refresh('Ámbito cambiado. Ejecutá nuevamente la consulta.');});
+  const history=add(root,'details');
+  add(history,'summary','Últimas diez consultas de este visor');
+  const historyItems=add(history,'div');
+@@ -80,7 +94,7 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
+  }
+  renderHistory();
+  function prepare(query){
+-  area.value=session.query=query;
++  guidance.textContent='';area.value=session.query=query;
+   refresh(query?'Consulta preparada. Revisala y ejecutala.':'Consulta vacía.');
+   area.focus();
+  }
+@@ -95,19 +109,19 @@ export function mountGraphPlayground(host,session,{name,scopes,examples,schema,b
+    const graph=build(scope.value),result=runGraphQuery(area.value,graph,schema);
+    status.textContent=result.rows.length+' de '+result.total+' filas · '+graph.nodes.size+' nodos y '+graph.edges.size+' relaciones consultables'+(result.truncated?' · limitado por LIMIT':'')+'.';
+    session.history=[{query:area.value,scope:scope.value},...(session.history??[]).filter(h=>h.query!==area.value||h.scope!==scope.value)].slice(0,10);
+-   renderHistory();renderResult(result);
++   renderHistory();renderResult(result,graph);
+   }catch(error){refresh('Consulta no ejecutada. '+error.message);}
+  }
+- function renderResult(r){
++ function renderResult(r,graph){
+   add(output,'h3','Resultados');
+   add(output,'p',[name,r.scope,r.perspective,'Revisión '+(r.revision??'sin identificar')].filter(Boolean).join(' · '),'small');
+   if(!r.rows.length){add(output,'p','Sin coincidencias en este ámbito. Revisá los filtros y las ramas desplegadas.');return;}
++  if(!graph.edges.size)add(output,'p','Este ámbito no tiene vínculos. Desplegá más ramas en la red o elegí la ficha completa si está disponible.','small');
++  preview=mountResultGraph(output,r,graph,{load,reveal,auto:true});
+   const wrap=add(output,'div');wrap.style.overflowX='auto';const table=add(wrap,'table');const head=add(add(table,'thead'),'tr');for(const c of r.columns)add(head,'th',c);const tb=add(table,'tbody');for(const row of r.rows){const tr=add(tb,'tr');for(const c of r.columns){const td=add(tr,'td');const v=row[c];if(v&&typeof v==='object'){const d=add(td,'details');add(d,'summary',v.id??v.type??'Ver datos');add(d,'pre',display(v));}else add(td,'span',display(v));}}
+   const paths=add(output,'details');add(paths,'summary','Caminos recuperados (solo coincidencias devueltas)');const ns=new Map(r.nodes.map(n=>[n.key,n])),es=new Map(r.edges.map(e=>[e.key,e]));for(const path of r.paths){const line=path.nodes.map((key,i)=>{if(!i)return ns.get(key).props.id;const e=es.get(path.edges[i-1]),forward=e.from===path.nodes[i-1];return (forward?' —['+e.type+']→ ':' ←['+e.type+']— ')+ns.get(key).props.id;}).join('');add(paths,'p',line);}
+   for(const n of r.nodes.filter(n=>n.label==='Nexo')){const box=add(output,'div',null,'panel');add(box,'strong','Nexo completo · '+n.props.id);add(box,'p','Todas las entradas requeridas: '+n.props.desde.join(' + '));add(box,'p','Destino: '+n.props.hacia+' · '+n.props.tipo);add(box,'p','Una entrada aislada no basta para justificar la inferencia.');}
+   const refs=add(output,'details');add(refs,'summary','Identidades recuperadas · abrir en la red original');for(const n of r.nodes){const row=add(refs,'div',null,'tools');add(row,'span',n.label+' · '+n.props.id);if(n.graphId&&reveal)button(row,'Ver en red',()=>reveal(n.graphId));}
+-  const graphPanel=add(output,'details');add(graphPanel,'summary','Visualizar grafo de resultados');add(graphPanel,'p','Solo nodos y relaciones de los caminos devueltos. No añade ni reemplaza elementos del grafo original.');const canvas=add(graphPanel,'div',null,'sheet-network-canvas');const graphStatus=add(graphPanel,'p','Abrí la visualización mediante el botón.','small');const fit=button(graphPanel,'Centrar resultado',()=>cy?.fit(undefined,30));fit.disabled=true;
+-  button(graphPanel,'Dibujar resultado',()=>{if(disposed)return;resetPreview();const ticket=epoch;fit.disabled=true;graphStatus.textContent='Cargando visor…';Promise.resolve().then(load).then(factory=>{if(disposed||ticket!==epoch)return;const elements=[...r.nodes.map(n=>({data:{id:'node:'+n.key,label:String(title(n)).slice(0,110),kind:n.label}})),...r.edges.map(e=>({data:{id:'edge:'+e.key,source:'node:'+e.from,target:'node:'+e.to,label:e.type}}))];cy=factory({container:canvas,elements,layout:{name:'breadthfirst',directed:true,fit:true,padding:30},style:[{selector:'node',style:{label:'data(label)','text-wrap':'wrap','text-max-width':135,width:150,height:54,shape:'round-rectangle','font-size':11,'background-color':'#dce7f5',color:'#17212a','border-width':1,'border-color':'#7194c0'}},{selector:'node[kind = "Nexo"]',style:{'background-color':'#ece1f3','border-color':'#9971c5'}},{selector:'edge',style:{label:'data(label)','font-size':9,'curve-style':'bezier','target-arrow-shape':'triangle','line-color':'#888','target-arrow-color':'#888','text-background-color':'#fff','text-background-opacity':.9,color:'#222'}}]});fit.disabled=false;graphStatus.textContent='Resultado local. Arrastrá, desplazá o acercá. El grafo original no cambia.';}).catch(e=>{if(!disposed&&ticket===epoch){cy?.destroy();cy=null;graphStatus.textContent='Visor no disponible: '+e.message;}});});
+   const json=add(output,'details');add(json,'summary','JSON del resultado y procedencia');add(json,'pre',JSON.stringify(r,null,2));
+  }
+  return {refresh,destroy(){disposed=true;resetPreview();}};
+diff --git a/public/js/lab/graphResult.js b/public/js/lab/graphResult.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..ec75823359d8d36d6fd6f7aef5d53e3c9bae8931
+--- /dev/null
++++ b/public/js/lab/graphResult.js
+@@ -0,0 +1,246 @@
++// Proyección transitoria. El resultado de la consulta y la red fuente permanecen intactos.
++const nodeId=k=>'node:'+k, edgeId=k=>'edge:'+k;
++const labels={
++ SUBFICHA:'contiene',CONTIENE_PASO:'incluye',CONTIENE_MANIFESTACION:'manifiesta',
++ FUNDAMENTADO_EN:'fundamento',USA_ARTICULACION:'articula',USA_LEXEMA:'usa',
++ ENTRADA:'entrada',SALIDA:'salida',LOCALIZADO_EN:'ubicación'
++};
++function caption(n){
++ const p=n.props;
++ if(n.label==='Manifestacion'&&p.ancla)return p.ancla;
++ if(n.label==='Evidencia'&&p.subunidad)return p.subunidad;
++ if(n.label==='Proposicion')return p.formulacion||p.id;
++ if(n.label==='Nucleo')return p.id+(p.titulo&&p.titulo!==p.id?' · '+p.titulo:'');
++ return p.lema||p.titulo||p.texto||p.forma||p.id;
++}
++const short=(s,n)=>String(s).length>n?String(s).slice(0,n-1)+'…':String(s);
++const colors={Ficha:'#cce9de',Nucleo:'#ffe5ab',Nexo:'#ead8f9',Manifestacion:'#f6d7bc',Evidencia:'#f1dfc2',Lexema:'#f6d7bc',Articulacion:'#ead8f9'};
++export function resultExplorer(graph,result){
++ const baseNodes=new Set(result.nodes.map(n=>n.key)),baseEdges=new Set(result.edges.map(e=>e.key));
++ const adjacency=new Map(),open=new Set();
++ for(const e of graph.edges.values()){
++  if(baseEdges.has(e.key))continue;
++  for(const k of new Set([e.from,e.to])){
++   if(!adjacency.has(k))adjacency.set(k,[]);
++   adjacency.get(k).push(e);
++  }
++ }
++ function project(){
++  const nodes=new Set(baseNodes),edges=new Set(baseEdges);
++  // Set se itera en orden de inserción y visita también las nuevas identidades alcanzables.
++  for(const k of nodes){
++   if(!open.has(k))continue;
++   for(const e of adjacency.get(k)||[]){edges.add(e.key);nodes.add(e.from);nodes.add(e.to);}
++  }
++  for(const k of open)if(!nodes.has(k))open.delete(k);
++  return {nodes,edges};
++ }
++ return {baseNodes,baseEdges,project,open,
++  count:k=>adjacency.get(k)?.length||0,
++  toggle(k){
++   if(adjacency.has(k)&&project().nodes.has(k)){
++    if(open.has(k))open.delete(k);else open.add(k);
++   }
++   return project();
++  },
++  reset(){open.clear();return project();}
++ };
++}
++
++// Capas por distancia desde las raíces. Las componentes cíclicas y los nodos
++// aislados también reciben coordenadas distintas.
++export function resultPositions(result){
++ const children=new Map(),targets=new Set(),levels=new Map(),positions=new Map();
++ for(const e of result.edges){
++  targets.add(e.to);
++  if(!children.has(e.from))children.set(e.from,[]);
++  children.get(e.from).push(e.to);
++ }
++ function visit(roots){
++  const queue=roots.map(n=>[n.key,0]);
++  for(const [k,d] of queue){
++   if(positions.has(k))continue;
++   positions.set(k,null);
++   if(!levels.has(d))levels.set(d,[]);
++   levels.get(d).push(k);
++   for(const child of children.get(k)||[])queue.push([child,d+1]);
++  }
++ }
++ visit(result.nodes.filter(n=>!targets.has(n.key)));
++ for(const n of result.nodes)if(!positions.has(n.key))visit([n]);
++ if(levels.size===1){
++  const cols=Math.ceil(Math.sqrt(result.nodes.length));
++  result.nodes.forEach((n,i)=>positions.set(n.key,{x:(i%cols)*214,y:Math.floor(i/cols)*114}));
++ }else{
++  for(const [depth,keys] of levels)keys.forEach((k,i)=>positions.set(k,{x:depth*315,y:(i-(keys.length-1)/2)*122}));
++ }
++ return positions;
++}
++function placeNeighbor(center,occupied){
++ for(let ring=1;;ring++){
++  for(let i=0;i<8*ring;i++){
++   const a=i*Math.PI/(4*ring),x=center.x+ring*272*Math.cos(a),y=center.y+ring*156*Math.sin(a);
++   if(!occupied.some(p=>Math.abs(x-p.x)<192&&Math.abs(y-p.y)<96))return {x,y};
++  }
++ }
++}
++const styles=[
++ {selector:'node',style:{shape:'round-rectangle',width:174,height:76,label:'data(label)','text-wrap':'wrap',
++  'text-max-width':158,'text-valign':'center','text-halign':'center','font-size':12,'font-weight':'normal',
++  'background-color':'data(color)',color:'#183833','border-width':1.5,'border-color':'#648982'}},
++ {selector:'edge',style:{label:'data(label)','font-size':10,width:1.8,'curve-style':'bezier',
++  'target-arrow-shape':'triangle','line-color':'#66817d','target-arrow-color':'#66817d',
++  'text-background-color':'#fffef9','text-background-opacity':.94,'text-background-padding':2,color:'#24403e'}},
++ {selector:'node.context',style:{'border-style':'dashed','border-width':2.5,'border-color':'#a56132'}},
++ {selector:'edge.context',style:{'line-style':'dashed','line-color':'#bc7948','target-arrow-color':'#bc7948'}},
++ {selector:'node.active',style:{'border-color':'#2360a3','border-width':4}},
++ {selector:'edge.active',style:{'line-color':'#2360a3','target-arrow-color':'#2360a3',width:4}}
++];
++function element(graph,model,key,isNode,positions){
++ if(isNode){
++  const n=graph.nodes.get(key);
++  return {group:'nodes',position:positions.get(key),classes:model.baseNodes.has(key)?'':'context',
++   data:{id:nodeId(key),key,label:n.label+'\n'+short(caption(n),40),color:colors[n.label]||'#dae9fa'}};
++ }
++ const e=graph.edges.get(key);
++ const name=e.props.rol||labels[e.type]||e.props.titulo||e.type.toLowerCase().replaceAll('_',' ');
++ return {group:'edges',classes:model.baseEdges.has(key)?'':'context',
++  data:{id:edgeId(key),key,source:nodeId(e.from),target:nodeId(e.to),label:short(name,19)}};
++}
++
++export function mountResultGraph(host,result,graph,{load,reveal,auto=false}){
++ function add(parent,tag,text,cls){
++  const el=host.ownerDocument.createElement(tag);
++  if(text!=null)el.textContent=text;
++  if(cls)el.className=cls;
++  parent.append(el);return el;
++ }
++ function button(parent,text,fn){
++  const b=add(parent,'button',text);b.type='button';b.addEventListener('click',fn);return b;
++ }
++ const model=resultExplorer(graph,result),positions=resultPositions(result);
++ let current=model.project(),cy=null,disposed=false,loading=false,observer=null,initialFit=false,last=null,focus=null;
++ const panel=add(host,'details',null,'result-view');
++ add(panel,'summary','Visualizar grafo de resultados');
++ const numbers=add(panel,'p',null,'result-stats');
++ const hint=result.edges.length?'Línea continua · resultado de MATCH. Línea discontinua · contexto agregado al explorar.':
++  'El patrón devolvió nodos sin relaciones. Desplegá vecinos o probá MATCH (a)-[r]->(b) RETURN a, r, b LIMIT 15.';
++ add(panel,'p',hint,'small');
++ add(panel,'p','Clic para inspeccionar. Doble clic para desplegar o retraer vecinos. Arrastrá los nodos y usá la rueda para acercarte.','small');
++ const tools=add(panel,'div',null,'tools');
++ const fit=button(tools,'Centrar resultado',()=>{cy?.resize?.();cy?.fit(undefined,32);});
++ fit.disabled=true;
++ const reset=button(tools,'Solo coincidencias',()=>update(model.reset()));
++ const draw=button(tools,'Dibujar resultado',start);
++ const status=add(panel,'p','','small');status.setAttribute('role','status');
++ const canvas=add(panel,'div',null,'result-canvas');
++ canvas.setAttribute('aria-label','Grafo interactivo de la consulta');
++ const controls=add(panel,'div',null,'tools');
++ const picker=add(controls,'select');picker.setAttribute('aria-label','Inspeccionar nodo o relación');
++ const toggle=button(controls,'Desplegar vecinos',()=>expand());
++ const locate=button(controls,'Localizar en red',()=>{if(focus?.node&&focus.item.graphId)reveal?.(focus.item.graphId);});
++ const inspector=add(panel,'div',null,'result-inspector');
++ const entries=new Map();
++ picker.addEventListener('change',()=>inspect(picker.value));
++ function inspect(id){
++  focus=entries.get(id);if(!focus)return;
++  picker.value=id;
++  const {item,node}=focus;
++  const canExpand=node&&model.count(item.key)>0;
++  toggle.disabled=!canExpand;
++  toggle.textContent=node&&model.open.has(item.key)?'Retraer vecinos':'Desplegar vecinos';
++  locate.hidden=!(node&&reveal&&item.graphId);
++  inspector.replaceChildren();
++  const context=!(node?model.baseNodes:model.baseEdges).has(item.key);
++  add(inspector,'strong',(context?'Contexto · ':'Coincidencia · ')+(node?item.label:item.type));
++  add(inspector,'p',node?caption(item):caption(graph.nodes.get(item.from))+' → '+caption(graph.nodes.get(item.to)));
++  if(node&&!canExpand)add(inspector,'p','Sin otros vínculos en este ámbito.','small');
++  if(node&&item.label==='Nexo')add(inspector,'p','Entradas requeridas en conjunto · '+item.props.desde.join(' + '));
++  const props=add(inspector,'details');add(props,'summary','Propiedades');add(props,'pre',JSON.stringify(item.props,null,2));
++  cy?.elements?.().removeClass('active');cy?.getElementById?.(id).addClass('active');
++ }
++ function refreshList(){
++  numbers.textContent='Consulta · '+model.baseNodes.size+' nodos y '+model.baseEdges.size+' vínculos. Contexto · '+
++   (current.nodes.size-model.baseNodes.size)+' nodos y '+(current.edges.size-model.baseEdges.size)+' vínculos.';
++  reset.disabled=!model.open.size;
++  entries.clear();picker.replaceChildren();
++  for(const k of current.nodes){
++   const item=graph.nodes.get(k),id=nodeId(k);
++   entries.set(id,{item,node:true});add(picker,'option',item.label+' · '+short(caption(item),62)).value=id;
++  }
++  for(const k of current.edges){
++   const item=graph.edges.get(k),id=edgeId(k);
++   entries.set(id,{item,node:false});
++   add(picker,'option',item.type+' · '+short(caption(graph.nodes.get(item.from)),25)+' → '+short(caption(graph.nodes.get(item.to)),25)).value=id;
++  }
++  const preferred=result.nodes.find(n=>n.label==='Nucleo'&&model.count(n.key))||result.nodes.find(n=>model.count(n.key))||result.nodes[0];
++  const previous=focus&&(focus.node?nodeId(focus.item.key):edgeId(focus.item.key));
++  inspect(entries.has(previous)?previous:nodeId(preferred.key));
++ }
++ function remember(){
++  cy?.nodes?.().forEach(n=>positions.set(n.data('key'),{...n.position()}));
++ }
++ function update(next){
++  remember();
++  const occupied=[...next.nodes].filter(k=>current.nodes.has(k)).map(k=>positions.get(k));
++  const extra=[];
++  for(const k of next.nodes)if(!current.nodes.has(k)){
++   if(!positions.has(k))positions.set(k,placeNeighbor(positions.get(focus.item.key),occupied));
++   occupied.push(positions.get(k));extra.push(element(graph,model,k,true,positions));
++  }
++  for(const k of next.edges)if(!current.edges.has(k))extra.push(element(graph,model,k,false,positions));
++  cy?.batch?.(()=>{
++   for(const k of current.edges)if(!next.edges.has(k))cy.getElementById(edgeId(k)).remove();
++   for(const k of current.nodes)if(!next.nodes.has(k))cy.getElementById(nodeId(k)).remove();
++   if(extra.length)cy.add(extra);
++  });
++  current=next;refreshList();
++  if(cy)status.textContent=extra.length?'Se conservó el encuadre. Usá Centrar resultado para ver todas las ramas.':'Se conservó el encuadre.';
++ }
++ function expand(){
++  if(!disposed&&focus?.node&&model.count(focus.item.key))update(model.toggle(focus.item.key));
++ }
++ function resize(){
++  if(disposed||!cy||!panel.open||canvas.clientWidth===0||canvas.clientHeight===0)return;
++  cy.resize?.();
++  if(!initialFit){
++   cy.fit?.(undefined,32);
++   // Reservar lugar para el primer despliegue, especialmente al partir de un nodo.
++   if(cy.zoom&&cy.center){
++    const cap=result.nodes.length===1?Math.min(1,canvas.clientWidth/780,canvas.clientHeight/426):1.25;
++    if(Number.isFinite(cap)&&cy.zoom()>cap){cy.zoom(cap);cy.center();}
++   }
++   initialFit=true;
++  }
++ }
++ function start(){
++  if(disposed||loading)return;
++  if(cy){resize();return;}
++  loading=true;status.textContent='Cargando visor…';
++  Promise.resolve().then(load).then(factory=>{
++   if(disposed)return;
++   const elements=[...[...current.nodes].map(k=>element(graph,model,k,true,positions)),
++    ...[...current.edges].map(k=>element(graph,model,k,false,positions))];
++   cy=factory({container:canvas,elements,layout:{name:'preset',fit:false},style:styles,boxSelectionEnabled:false,
++    autounselectify:true,minZoom:.035,maxZoom:3});
++   cy.on?.('tap','node, edge',event=>{
++    const target=event.target,id=target.id(),now=Date.now();
++    inspect(id);
++    if(target.isNode()&&last?.id===id&&now-last.time<360){last=null;expand();}
++    else last={id,time:now};
++   });
++   cy.on?.('drag pan zoom',()=>{last=null;});
++   fit.disabled=false;draw.hidden=true;status.textContent='';
++   refreshList();resize();
++   if(typeof ResizeObserver!=='undefined'){observer=new ResizeObserver(resize);observer.observe(canvas);}
++  }).catch(e=>{
++   if(disposed)return;
++   observer?.disconnect();cy?.destroy();cy=null;draw.hidden=false;fit.disabled=true;
++   status.textContent='Visor no disponible. '+e.message+' Podés usar el selector de nodos y relaciones.';
++  }).finally(()=>{loading=false;});
++ }
++ refreshList();
++ panel.addEventListener('toggle',()=>{if(panel.open)start();});
++ if(auto){panel.open=true;start();}
++ return {destroy(){disposed=true;observer?.disconnect();cy?.destroy();cy=null;}};
++}
+diff --git a/public/js/lab/visibleGraphCypher.js b/public/js/lab/visibleGraphCypher.js
+index 405528cc94c1ff643b1db5677207720991dbd3d4..fc3822ee11e9a048baa15e1501ce42a48d2fb1aa 100644
+--- a/public/js/lab/visibleGraphCypher.js
++++ b/public/js/lab/visibleGraphCypher.js
+@@ -84,7 +84,7 @@ export function mountVisiblePlayground(panel,{origin,items,identity,snapshot,sel
+  }
+  switchMode(true);
+  const view=mountGraphPlayground(container,{},{
+-  name:origin==='paseos'?'Paseos':'Investigación',schema:schemaFor(origin),examples:visibleExamples(origin),
++  collection:'visible',name:origin==='paseos'?'Paseos':'Investigación',schema:schemaFor(origin),examples:visibleExamples(origin),
+   scopes:[{id:'visible',title:'Grafo visible',note:'La consulta incluye las ramas desplegadas y los filtros activos. Las conexiones visuales y documentales conservan su clase.'}],
+   build:()=>buildVisibleQueryGraph({origin,items,identity,...snapshot()}),selected,reveal,load
+  });
+diff --git a/public/labo/ficha-educacion.css b/public/labo/ficha-educacion.css
+index 6432288b9b60563124920333ad879741d0a58c99..2b34e48177b439776109fc4b2357bdfefa28fcc2 100644
+--- a/public/labo/ficha-educacion.css
++++ b/public/labo/ficha-educacion.css
+@@ -62,3 +62,18 @@
+ .agora-cypher th,.agora-cypher td{text-align:left;vertical-align:top;border-bottom:1px solid #8885;min-width:6rem;padding:.45rem}
+ .agora-cypher .sheet-network-canvas{height:clamp(280px,45vh,530px);width:100%;border:1px solid #8886;box-sizing:border-box;touch-action:none}
+ .agora-cypher :focus-visible,.cypher-modes :focus-visible{outline:2px solid currentColor;outline-offset:2px}
++
++/* Grafos obtenidos desde el Playground. */
++.agora-cypher .result-gallery{border-left:3px solid #54867c;background:#54867c12;padding:.65rem .85rem;margin-block:.8rem}
++.agora-cypher .result-gallery p{margin:.3rem 0}
++.agora-cypher .result-view{margin-block:1rem;padding:.8rem;min-width:0}
++.agora-cypher .result-view summary,.agora-cypher .result-stats{font-weight:600}
++.agora-cypher .result-view p{margin:.4rem 0}
++.agora-cypher .result-canvas{display:block;box-sizing:border-box;position:relative;width:100%;height:clamp(350px,54vh,660px);overflow:hidden;border:1px solid #8886;border-radius:8px;touch-action:none;background:#f5f7f4}
++:root[data-theme=dark] .agora-cypher .result-canvas{background:#253637}
++@media(prefers-color-scheme:dark){.ei-legacy .agora-cypher .result-canvas{background:#253637}}
++.agora-cypher .result-view select{min-width:0;max-width:100%;text-overflow:ellipsis}
++.agora-cypher .result-view [hidden]{display:none!important}
++.agora-cypher .result-inspector{padding:.6rem .8rem;border:1px solid #8885;border-radius:7px;margin:.3rem 0}
++.agora-cypher .result-inspector details{margin:0;padding:0;border:0}
++.agora-cypher .result-inspector pre{max-height:18rem;overflow:auto}
+diff --git a/public/scripts/check-ergon-cypher.mjs b/public/scripts/check-ergon-cypher.mjs
+index 8dfb4ef44dd4e239e3f6306e1e49188245260479..c7712bc75c01b8b5054d133d172a17ba56e5b184 100644
+--- a/public/scripts/check-ergon-cypher.mjs
++++ b/public/scripts/check-ergon-cypher.mjs
+@@ -57,3 +57,11 @@ const uiState=()=>({expanded:new Set([ROOT]),selected:ROOT,semantic:true,viewpor
+ test('solapa ejecuta, cambia ámbito y conserva consultas en memoria local',()=>{const root=dom(),state=uiState(),session={};const m=mountErgonCypher(root,build(),state,session);click(root,'Ejecutar consulta');assert.ok(first(root,x=>x.tag==='table'));assert.equal(session.history.length,1);const select=first(root,x=>x.tag==='select');select.value='visible';select.events.change();assert.ok(!first(root,x=>x.tag==='table'));click(root,'Ejecutar consulta');assert.ok(first(root,x=>x.textContent?.startsWith('Sin coincidencias')));assert.equal(session.history.length,2);m.destroy();});
+ test('resultado vuelve a una identidad original únicamente mediante acción explícita',()=>{const root=dom(),state=uiState(),session={query:ERGON_EXAMPLES[2].query};let selected;const m=mountErgonCypher(root,build(),state,session,{reveal:id=>{selected=id;}});click(root,'Ejecutar consulta');assert.equal(selected,undefined);const buttons=all(root,x=>x.tag==='button'&&x.textContent==='Ver en red');assert.ok(buttons.length);buttons[0].events.click();assert.ok(selected);assert.deepEqual(state.viewport,{zoom:.7,pan:{x:1,y:2}});m.destroy();});
+ test('desmontaje invalida la carga tardía del grafo de resultados',async()=>{const root=dom(),state=uiState();let resolve,calls=0;const m=mountErgonCypher(root,build(),state,{},{load:()=>new Promise(r=>resolve=r)});click(root,'Ejecutar consulta');click(root,'Dibujar resultado');await tick();m.destroy();resolve(()=>{calls++;return {destroy(){}};});await tick();assert.equal(calls,0);});
++
++import {networkExamples} from '../js/lab/graphExamples.js';
++test('galería de érgon · premisas, lecturas y usos del lema recuperan redes conectadas',()=>{
++ const sizes=networkExamples.ergon.map(ex=>{
++  const r=query(ex.query);return [r.nodes.length,r.edges.length];
++ });
++ assert.deepEqual(sizes,[[4,3],[9,8],[7,6]]);
++});
+diff --git a/public/scripts/check-graph-playground.mjs b/public/scripts/check-graph-playground.mjs
+index 45bf6ace0edee785f9015f87972844aed577dea3..4b04e92b1324d52d3683952042e4ceb397aae2c0 100644
+--- a/public/scripts/check-graph-playground.mjs
++++ b/public/scripts/check-graph-playground.mjs
+@@ -155,3 +155,72 @@ test('n13 y n15 incluyen también los fundamentos sin manifestación asociada',(
+   assert.equal(r.total,4);
+  }
+ });
++
++import {networkExamples} from '../js/lab/graphExamples.js';
++import {mountResultGraph,resultExplorer,resultPositions} from '../js/lab/graphResult.js';
++test('galería de Educación · cada ejemplo recupera una red y separa posiciones',()=>{
++ const sizes=networkExamples.educacion.map(ex=>{
++  const r=query(ex.query),positions=resultPositions(r);
++  assert.equal(new Set([...positions.values()].map(p=>JSON.stringify(p))).size,r.nodes.length);
++  return [r.nodes.length,r.edges.length];
++ });
++ assert.deepEqual(sizes,[[5,5],[6,5],[5,4],[17,14]]);
++});
++test('desplegar n15 conserva su fila y permite retraer la exploración',()=>{
++ const r=query("MATCH (n:Nucleo) WHERE n.id = 'n15' RETURN n");
++ const model=resultExplorer(full,r),key=r.nodes[0].key;
++ const before=JSON.stringify(r),base=model.project(),expanded=model.toggle(key);
++ assert.equal(base.nodes.size,1);assert.equal(base.edges.size,0);
++ assert.equal(expanded.nodes.size,11);
++ for(const k of expanded.edges){
++  const e=full.edges.get(k);
++  assert.ok(expanded.nodes.has(e.from)&&expanded.nodes.has(e.to));
++ }
++ assert.deepEqual(model.toggle(key),base);assert.equal(JSON.stringify(r),before);
++});
++test('conserva vecinos compartidos y descarta ramas inaccesibles',()=>{
++ const r=query("MATCH (p:Paso)-[r:REMITE_A_NUCLEO]->(n:Nucleo) WHERE n.id = 'n15' RETURN p.id");
++ const model=resultExplorer(full,r),first='paso:p1',second='paso:p5';
++ model.toggle(first);model.toggle(second);
++ assert.ok(model.toggle(first).nodes.has(law));
++ assert.ok(!model.toggle(second).nodes.has(law));
++ const next=model.toggle('nucleo:n15');
++ const child=[...next.nodes].find(k=>full.nodes.get(k).label==='Manifestacion');
++ model.toggle(child);model.toggle('nucleo:n15');
++ assert.ok(!model.open.has(child));assert.equal(model.project().nodes.size,3);
++});
++test('la exploración respeta la proyección visible incluso con una sola raíz',()=>{
++ const g=active({expanded:new Set(),semantic:false}),r=query('MATCH (f:Ficha) RETURN f',g);
++ assert.equal(resultExplorer(g,r).toggle(ROOT).nodes.size,1);
++});
++test('la galería compartida recorre las conexiones disponibles de Paseos e Investigación',()=>{
++ for(const origin of ['paseos','investigacion']){
++  const f=fixture(origin);
++  f.items.set('segundo',{id:'segundo',kind:'documental',source:'b',target:'c'});
++  f.visible.edges.add('segundo');
++  const g=buildVisibleQueryGraph(f);
++  for(const example of networkExamples.visible)assert.ok(query(example.query,g).edges.length>=2);
++ }
++});
++test('el dibujo automático reacciona al tamaño disponible y no se vuelve a encuadrar al expandir',async()=>{
++ const {panel,click}=panelFixture(),r=query(networkExamples.educacion[1].query);
++ let fit=0,draws=0,canvas,added,events={};
++ const view=mountResultGraph(panel,r,full,{auto:true,load:async()=>opts=>{
++  draws++;canvas=opts.container;canvas.clientWidth=0;canvas.clientHeight=400;
++  return {on:(ev,...args)=>events[ev]=args.at(-1),fit(){fit++;},batch:fn=>fn(),add:els=>added=els,destroy(){}};
++ }});
++ await tick();assert.equal(draws,1);assert.equal(fit,0);
++ canvas.clientWidth=680;
++ const details=panel.find(n=>n.className==='result-view');details.events.toggle();
++ assert.equal(fit,1);
++ click('Desplegar vecinos');assert.ok(added.length>0);assert.ok(added.every(el=>el.classes==='context'));
++ assert.equal(fit,1);assert.equal(draws,1);view.destroy();
++});
++test('un error del visor deja disponible el inspector de relaciones',async()=>{
++ const {panel,click}=panelFixture();
++ const view=mountResultGraph(panel,query(networkExamples.educacion[0].query),full,{auto:true,load:()=>Promise.reject(Error('offline'))});
++ await tick();assert.ok(panel.find(n=>n.textContent?.includes('offline')));
++ const picker=panel.querySelector('select'),n=picker.children.length;
++ click('Desplegar vecinos');assert.ok(picker.children.length>n);
++ view.destroy();
++});

@@ -155,3 +155,72 @@ test('n13 y n15 incluyen también los fundamentos sin manifestación asociada',(
   assert.equal(r.total,4);
  }
 });
+
+import {networkExamples} from '../js/lab/graphExamples.js';
+import {mountResultGraph,resultExplorer,resultPositions} from '../js/lab/graphResult.js';
+test('galería de Educación · cada ejemplo recupera una red y separa posiciones',()=>{
+ const sizes=networkExamples.educacion.map(ex=>{
+  const r=query(ex.query),positions=resultPositions(r);
+  assert.equal(new Set([...positions.values()].map(p=>JSON.stringify(p))).size,r.nodes.length);
+  return [r.nodes.length,r.edges.length];
+ });
+ assert.deepEqual(sizes,[[5,5],[6,5],[5,4],[17,14]]);
+});
+test('desplegar n15 conserva su fila y permite retraer la exploración',()=>{
+ const r=query("MATCH (n:Nucleo) WHERE n.id = 'n15' RETURN n");
+ const model=resultExplorer(full,r),key=r.nodes[0].key;
+ const before=JSON.stringify(r),base=model.project(),expanded=model.toggle(key);
+ assert.equal(base.nodes.size,1);assert.equal(base.edges.size,0);
+ assert.equal(expanded.nodes.size,11);
+ for(const k of expanded.edges){
+  const e=full.edges.get(k);
+  assert.ok(expanded.nodes.has(e.from)&&expanded.nodes.has(e.to));
+ }
+ assert.deepEqual(model.toggle(key),base);assert.equal(JSON.stringify(r),before);
+});
+test('conserva vecinos compartidos y descarta ramas inaccesibles',()=>{
+ const r=query("MATCH (p:Paso)-[r:REMITE_A_NUCLEO]->(n:Nucleo) WHERE n.id = 'n15' RETURN p.id");
+ const model=resultExplorer(full,r),first='paso:p1',second='paso:p5';
+ model.toggle(first);model.toggle(second);
+ assert.ok(model.toggle(first).nodes.has(law));
+ assert.ok(!model.toggle(second).nodes.has(law));
+ const next=model.toggle('nucleo:n15');
+ const child=[...next.nodes].find(k=>full.nodes.get(k).label==='Manifestacion');
+ model.toggle(child);model.toggle('nucleo:n15');
+ assert.ok(!model.open.has(child));assert.equal(model.project().nodes.size,3);
+});
+test('la exploración respeta la proyección visible incluso con una sola raíz',()=>{
+ const g=active({expanded:new Set(),semantic:false}),r=query('MATCH (f:Ficha) RETURN f',g);
+ assert.equal(resultExplorer(g,r).toggle(ROOT).nodes.size,1);
+});
+test('la galería compartida recorre las conexiones disponibles de Paseos e Investigación',()=>{
+ for(const origin of ['paseos','investigacion']){
+  const f=fixture(origin);
+  f.items.set('segundo',{id:'segundo',kind:'documental',source:'b',target:'c'});
+  f.visible.edges.add('segundo');
+  const g=buildVisibleQueryGraph(f);
+  for(const example of networkExamples.visible)assert.ok(query(example.query,g).edges.length>=2);
+ }
+});
+test('el dibujo automático reacciona al tamaño disponible y no se vuelve a encuadrar al expandir',async()=>{
+ const {panel,click}=panelFixture(),r=query(networkExamples.educacion[1].query);
+ let fit=0,draws=0,canvas,added,events={};
+ const view=mountResultGraph(panel,r,full,{auto:true,load:async()=>opts=>{
+  draws++;canvas=opts.container;canvas.clientWidth=0;canvas.clientHeight=400;
+  return {on:(ev,...args)=>events[ev]=args.at(-1),fit(){fit++;},batch:fn=>fn(),add:els=>added=els,destroy(){}};
+ }});
+ await tick();assert.equal(draws,1);assert.equal(fit,0);
+ canvas.clientWidth=680;
+ const details=panel.find(n=>n.className==='result-view');details.events.toggle();
+ assert.equal(fit,1);
+ click('Desplegar vecinos');assert.ok(added.length>0);assert.ok(added.every(el=>el.classes==='context'));
+ assert.equal(fit,1);assert.equal(draws,1);view.destroy();
+});
+test('un error del visor deja disponible el inspector de relaciones',async()=>{
+ const {panel,click}=panelFixture();
+ const view=mountResultGraph(panel,query(networkExamples.educacion[0].query),full,{auto:true,load:()=>Promise.reject(Error('offline'))});
+ await tick();assert.ok(panel.find(n=>n.textContent?.includes('offline')));
+ const picker=panel.querySelector('select'),n=picker.children.length;
+ click('Desplegar vecinos');assert.ok(picker.children.length>n);
+ view.destroy();
+});

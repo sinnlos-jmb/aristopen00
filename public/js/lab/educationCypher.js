@@ -100,7 +100,7 @@ export function revealEducationNode(net,state,id){
 
 export function mountEducationCypher(root,net,m,state,session,back){
  return mountGraphPlayground(root,session,{
-  name:'Educación',schema,examples:EDUCATION_EXAMPLES,
+  name:'Educación',collection:'educacion',schema,examples:EDUCATION_EXAMPLES,
   scopes:[
    {id:'catalogo',title:'Ficha completa de Educación',note:'Incluye pasos, núcleos, manifestaciones, conceptos, evidencias y apoyos textuales de esta ficha.'},
    {id:'visible',title:'Grafo actualmente desplegado',note:'Solo se consultan las ramas y aristas que dejaste visibles en Red de fichas.'}

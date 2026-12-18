@@ -4,7 +4,7 @@ import {mountGraphPlayground} from './graphPlayground.js';
 
 export function mountErgonCypher(root,net,state,session,options={}){
  return mountGraphPlayground(root,session,{
-  name:'érgon',examples:ERGON_EXAMPLES,schema:ERGON_SCHEMA,
+  name:'érgon',collection:'ergon',examples:ERGON_EXAMPLES,schema:ERGON_SCHEMA,
   scopes:[
    {id:'catalogo',title:'Catálogo completo del érgon',note:'Incluye la ficha, el léxico, la sintaxis, las fuentes, las evidencias y las referencias semánticas del érgon.'},
    {id:'visible',title:'Grafo actualmente desplegado',note:'Solo ramas visibles al salir de Red de fichas, con el ajuste de nexos aplicado.'}
