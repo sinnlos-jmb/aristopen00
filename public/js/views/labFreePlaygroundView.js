@@ -6,9 +6,11 @@ import {EDUCATION_PILOT} from '../bot/educationPilotData.js';
 import {buildErgonSheet} from '../lab/ergonComparativeSheet.js';
 import {editions,documents,loadMaps} from '../lab/freeSources.js';
 import {buildFreeGraph} from '../lab/freeGraph.js';
-import {mountGraphPlayground,selectionQuery} from '../lab/graphPlayground.js';
+import {runGraphQuery} from '../lab/graphQuery.js';
+import {mountResultGraph} from '../lab/graphResult.js';
+import {cargarCytoscape} from '../lab/cytoscapeLoader.js';
 import {mountFreeDialogue} from '../lab/freeDialogue.js';
-import {networkExamples,owensExample} from '../lab/graphExamples.js';
+import {fundamentals,models,readCommand,initialPath,bookInventory} from '../lab/firstQueries.js';
 
 export async function loadFreeGraph(store,signal){
  const [{m,base},data,entries,readings]=await Promise.all([
@@ -34,69 +36,160 @@ function add(p,tag,text,cls){
 function button(p,text,fn){
  const el=add(p,'button',text);el.type='button';el.addEventListener('click',fn);return el;
 }
-const normalize=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
-
-export function mountFreeGraph(host,graph,signal,options={}){
- const info=add(host,'details',null,'agora-cypher');
- add(info,'summary','Buscar en el catálogo · '+graph.nodes.size+' nodos · '+graph.edges.size+' aristas');
- add(info,'p','Elegí un tipo o buscá por palabra, ancla o identificador. Podés comenzar por un solo nodo y abrirlo con doble clic.');
- const tools=add(info,'div',null,'tools');
- const type=add(tools,'select');type.setAttribute('aria-label','Tipo de nodo');
- add(type,'option','Todos los tipos').value='';
- for(const k of graph.schema.labels)add(type,'option',k+' · '+graph.counts.get(k)).value=k;
- const search=add(tools,'input');search.type='search';search.placeholder='Ej. función, θειότερον, n15…';search.setAttribute('aria-label','Buscar en la base');
- const hits=add(tools,'select');hits.setAttribute('aria-label','Resultados de búsqueda');
- const count=add(info,'p',null,'small');
- const index=[...graph.nodes.values()].map(n=>[n,normalize(JSON.stringify(n.props))]);
- function find(){
-  const term=normalize(search.value.trim());
-  const results=index.filter(([n,t])=>(!type.value||n.label===type.value)&&t.includes(term));
-  hits.replaceChildren();
-  for(const [n] of results.slice(0,100)){
-   const p=n.props;
-   add(hits,'option',n.label+' · '+String(p.titulo||p.lema||p.texto||p.forma||p.id).slice(0,80)+' · '+p.id).value=n.key;
-  }
-  count.textContent=results.length+' coincidencias'+(results.length>100?' · primeras 100. Refiná la búsqueda.':'');
-  start.disabled=!results.length;
- }
- const start=button(tools,'Explorar nodo',()=>{
-  const q=selectionQuery(graph,hits.value);
-  if(q){pg.prepare(q);pg.execute();}
- });
- type.addEventListener('change',find);search.addEventListener('input',find);find();
+function inventory(host,graph,info){
+ const box=add(host,'details',null,'first-menu');
+ add(box,'summary','Cómo se organiza la obra');
+ const {groups,books,complete}=info;
+ add(box,'p',groups.length
+  ? 'En la base cargada hay '+groups.length+' superunidades que agrupan '+books+' libros. El texto bilingüe disponible corresponde al Libro I.'
+  : 'Esta lectura no trajo superunidades. Podés explorar el Libro I y los sentidos.');
+ if(groups.length&&!complete)add(box,'p','La distribución recibida difiere del mapa de seis grupos y diez libros. Revisá los libros listados.');
+ const items=add(box,'ul');
+ for(const s of groups)add(items,'li',s.id+' · '+s.title+' ('+s.books.join(', ')+')');
+ const total=k=>graph.counts.get(k)||0;
+ add(box,'p','En el Libro I, las '+total('Macrounidad')+' macrounidades propuestas agrupan '+total('Unidad')+
+  ' unidades. Sus '+total('Momento')+' momentos organizan '+total('Subunidad')+' subunidades o pasajes.');
+ add(box,'p','Una palabra puede tener varios sentidos. Cada uso concreto en el texto se llama manifestación. Al abrir un uso podés seguirlo hasta su pasaje.');
+ add(box,'p','Revisión de lectura · '+graph.revision.slice(0,12),'small');
  if(graph.issues.length){
-  const warnings=add(info,'details');add(warnings,'summary','Referencias o lecturas sin resolver · '+graph.issues.length);
-  add(warnings,'pre',JSON.stringify(graph.issues,null,2));
+  const issues=add(box,'details');add(issues,'summary','Fuentes o referencias por revisar ('+graph.issues.length+')');
+  add(issues,'pre',JSON.stringify(graph.issues,null,2));
  }
- let selected=null;
- const dialogue=host.ownerDocument.createElement('div');
- const chat=mountFreeDialogue(dialogue,graph,{signal,request:options.request});
- const galleryExamples=[...networkExamples.libre];
- if(graph.nodes.has('mapa:owens-5:a_ergon'))galleryExamples.push(owensExample);
- const pg=mountGraphPlayground(host,{},{
-  name:'base de conocimiento',collection:'libre',galleryExamples,examples:[...galleryExamples,structureExample],
-  schema:graph.schema,build:()=>graph,selected:()=>selected,load:options.load,
-  scopes:[{id:'catalogo',title:'Catálogo global',note:'La consulta parte de toda la base cargada. La pregunta al modelo parte de la red que dejes desplegada.'}],
-  dialogue,onFocus:key=>{selected=key;},onProjection:view=>{if(!view)selected=null;chat.update(view);}
- });
- pg.execute();
- return pg;
 }
-
+function rowsView(host,result){
+ const box=add(host,'details',null,'first-menu');
+ add(box,'summary','Ver tabla de resultados ('+result.rows.length+')');
+ const wrap=add(box,'div',null,'first-scroll');
+ const table=add(wrap,'table'),head=add(add(table,'thead'),'tr'),body=add(table,'tbody');
+ for(const col of result.columns)add(head,'th',col);
+ for(const row of result.rows){
+  const tr=add(body,'tr');
+  for(const col of result.columns){
+   const v=row[col],td=add(tr,'td');
+   if(v&&typeof v==='object'){
+    const d=add(td,'details');add(d,'summary',v.titulo||v.id||'Ver datos');add(d,'pre',JSON.stringify(v,null,2));
+   }else td.textContent=String(v??'—');
+  }
+ }
+}
+export function mountFreeGraph(host,graph,signal,options={}){
+ const root=add(host,'div',null,'agora-cypher first-queries');
+ const catalog=bookInventory(graph);
+ let view=null,closed=false,lastQuery='',lastGuide='';
+ const gallery=add(root,'div',null,'first-gallery');
+ add(gallery,'h2','Grafos para explorar');
+ const links=add(gallery,'div',null,'tools');
+ const buttons=new Map();
+ for(const model of fundamentals){
+  const btn=button(links,model.title,()=>run(model.query,model.guide));
+  if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;
+  buttons.set(model,btn);
+ }
+ const form=add(root,'div',null,'first-editor');
+ const label=add(form,'label','Consulta Cypher');
+ const area=add(label,'textarea');
+ area.rows=2;area.maxLength=2500;area.spellcheck=false;area.placeholder='Escribí una consulta, ? o ejemplos';
+ function fitEditor(){
+  if(!area.clientWidth)return;
+  area.style.height='auto';
+  area.style.height=(area.scrollHeight+3)+'px';
+ }
+ const win=host.ownerDocument?.defaultView;
+ win?.addEventListener('agora:reading-size',fitEditor);
+ const go=button(form,'Ejecutar',()=>execute());
+ go.className='first-run';
+ const helper=add(root,'div',null,'first-hint');
+ add(helper,'span','Escribí');
+ button(helper,'?',()=>run('?'));
+ add(helper,'span','para aprender Cypher o');
+ button(helper,'ejemplos',()=>run('ejemplos'));
+ add(helper,'span','para probar consultas.');
+ const feedback=add(root,'p','','first-feedback');feedback.setAttribute('role','status');
+ const output=add(root,'section');
+ const rows=add(root,'div');
+ const talk=add(root,'details',null,'first-menu');
+ add(talk,'summary','Preguntar a la IA sobre este grafo');
+ const chat=mountFreeDialogue(talk,graph,{signal,request:options.request});
+ inventory(root,graph,catalog);
+ function reset(){
+  view?.destroy();view=null;chat.update(null);
+  talk.hidden=true;output.replaceChildren();rows.replaceChildren();feedback.textContent='';
+  for(const b of buttons.values())b.setAttribute('aria-pressed','false');
+ }
+ function prepare(query){
+  if(closed)return;
+  reset();area.value=query;fitEditor();area.focus();
+ }
+ function run(query,guide=''){
+  if(closed)return;
+  area.value=query;fitEditor();execute(guide);
+ }
+ function explain(command){
+  const box=add(output,'section',null,'first-help');
+  if(command==='?'){
+   add(box,'h2','Cómo leer una consulta');
+   add(box,'p','Un nodo representa algo que podés abrir, como una palabra o un sentido. Una flecha muestra la relación entre dos nodos.');
+   add(box,'pre',fundamentals[0].query);
+   const steps=add(box,'ol');
+   for(const line of [
+    'MATCH busca un patrón. (c:Concepto) llama c a un concepto. (s:Sentido) llama s a un sentido.',
+    'La flecha -[:REGISTRA_SENTIDO]-> va del concepto al sentido que tiene registrado.',
+    "WHERE elige el concepto por su identificador. Cambiá 'estatico:logos' por 'estatico:arete' para probar con virtud.",
+    'RETURN indica qué columnas leer en la tabla. El grafo muestra los nodos y las flechas de cada camino encontrado.',
+    'LIMIT 5 al final permite ver hasta cinco filas. Se muestran 20 por defecto y hasta 50 si lo pedís.'
+   ])add(steps,'li',line);
+   add(box,'p','Respetá las mayúsculas de las etiquetas y usá comillas simples para el texto. Podés recorrer una flecha al revés con <-[:REGISTRA_SENTIDO]-. Las consultas son de solo lectura.');
+   button(box,'Probar con lógos',()=>run(fundamentals[0].query,fundamentals[0].guide));
+   button(box,'Ver ejemplos',()=>run('ejemplos'));
+  }else{
+   add(box,'h2','Ejemplos para adaptar');
+   for(const m of models){
+    if(m===fundamentals[2]&&!catalog.groups.length)continue;
+    const item=add(box,'article');add(item,'h3',m.title);add(item,'p',m.guide);
+    add(item,'pre',m.query);button(item,'Probar y editar',()=>{run(m.query,m.guide);area.focus();});
+   }
+  }
+  if(lastQuery)button(box,'Volver a la última consulta',()=>run(lastQuery,lastGuide));
+ }
+ function execute(guide=''){
+  if(closed)return;
+  const q=area.value.trim();reset();
+  const command=readCommand(q);
+  if(command!=='query'){explain(command);return;}
+  if(!q){feedback.textContent='Elegí un grafo o escribí ejemplos para empezar.';return;}
+  try{
+   const r=runGraphQuery(q,graph);
+   if(!r.rows.length){feedback.textContent='Sin resultados. Revisá el identificador y las mayúsculas o probá otro ejemplo.';return;}
+   const match=fundamentals.find(m=>m.query===q);
+   if(match)buttons.get(match).setAttribute('aria-pressed','true');
+   lastQuery=q;lastGuide=typeof guide==='string'&&guide?guide:match?.guide||'';
+   feedback.textContent=(r.truncated?'Se muestran '+r.rows.length+' de '+r.total+' filas. ':'')+
+    (lastGuide||'Clic para leer. Doble clic para abrir o cerrar conexiones.');
+   view=mountResultGraph(output,r,graph,{auto:true,beginner:true,expandAlong:initialPath(graph,r),
+    load:options.load||cargarCytoscape,onProjection:snapshot=>chat.update(snapshot)});
+   rowsView(rows,r);talk.hidden=false;
+  }catch(e){reset();feedback.textContent='No se pudo ejecutar. '+e.message+' Escribí ? para ver la ayuda.';}
+ }
+ area.addEventListener('input',()=>{fitEditor();reset();feedback.textContent='Ejecutá para ver el resultado.';});
+ area.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&(e.ctrlKey||e.metaKey||readCommand(area.value)!=='query')){
+   e.preventDefault();execute();
+  }
+ });
+ run(fundamentals[0].query);
+ return {prepare,execute,destroy(){if(!closed){closed=true;win?.removeEventListener('agora:reading-size',fitEditor);reset();}}};
+}
 export function createLabFreePlaygroundView(App){
  const el=document.createElement('div');el.className='view-lab scrollable has-scroll education-integrated';
  const content=add(el,'div',null,'ei-content free-playground');
- add(content,'p','Laboratorio · Grafos y conceptos · 22.7b.4b.2','eyebrow');
  add(content,'h1','Playground libre');
- add(content,'p','Consultá el Libro I y las fuentes vinculadas. Las macrounidades son una propuesta editorial. Los momentos conservan su origen registrado o propuesto.');
- const legacy=add(content,'a','Abrir el Visor universal');legacy.href='#/lab/visor-grafos';
  const status=add(content,'p','Comprobando las fuentes…','status');status.setAttribute('role','status');
  const panel=add(content,'section'),controller=new AbortController(),{signal}=controller;
  let mounted=null;
  const ready=loadFreeGraph(App.S,signal).then(graph=>{
   if(signal.aborted)return;
   mounted=mountFreeGraph(panel,graph,signal);
-  status.textContent='Revisión '+graph.revision.slice(0,12)+' · '+graph.counts.get('Macrounidad')+' macrounidades · '+graph.counts.get('Unidad')+' unidades · '+graph.counts.get('Subunidad')+' subunidades · '+graph.counts.get('Nucleo')+' núcleos'+(graph.issues.length?' · Revisá las incidencias en el catálogo.':'');
+  status.hidden=true;
  }).catch(e=>{
   if(signal.aborted)return;
   panel.replaceChildren();status.textContent='No se pudo abrir el catálogo. '+e.message;status.setAttribute('role','alert');

@@ -150,12 +150,12 @@ test('UI · solo envía con confirmación explícita y conserva la vista enviada
  };
  const pg=mountFreeGraph(panel,g,controller.signal,{request,load:async()=>{throw Error('Sin lienzo');}});
  const button=t=>panel.find(x=>x.tag==='button'&&x.textContent===t);
- const question=panel.find(x=>x.tag==='textarea'&&x.placeholder);
+ const question=panel.find(x=>x.tag==='textarea'&&x.placeholder?.startsWith('¿'));
  question.value='¿Qué evidencia tenemos?';question.events.input();
  assert.equal(calls.length,0);
  assert.equal(button('Enviar pregunta').disabled,true);
  await click('Consultar modelos y cupo');
- click('Bien común y texto');click('Desplegar vecinos');
+ click('Sentidos de lógos');click('Abrir rama');
  const cb=panel.find(x=>x.type==='checkbox'&&x.value==='faqs');
  cb.checked=true;cb.events.change();
  const pending=click('Enviar pregunta');
@@ -164,7 +164,7 @@ test('UI · solo envía con confirmación explícita y conserva la vista enviada
  assert.equal(body.bibliography,false);assert.equal(body.access,'libre');
  assert.match(body.prompt,/Preguntas frecuentes/);assert.doesNotMatch(body.prompt,/Comentaristas/);
  assert.ok(received.nodos.some(n=>n[2]==='E'));assert.ok(received.aristas.some(e=>e[4]==='E'));
- click('Solo coincidencias');answer();await pending;
+ click('Volver al inicio');answer();await pending;
  assert.ok(panel.find(x=>x.textContent?.includes('vista anterior')));
  assert.equal(button('Enviar pregunta').disabled,true);
  pg.prepare('');assert.ok(panel.find(x=>x.textContent?.includes('Primero ejecutá')));
@@ -192,4 +192,88 @@ test('mapas compartidos con el banco, autoría y referencias a otras obras',asyn
  assert.match(p.context,/lectura_propia/);
  assert.match(p.prompt,/referencia editorial, sin cotejo literal/);
  assert.match(p.prompt,/DA II/);
+});
+
+import {fundamentals,models,bookInventory,initialPath} from '../js/lab/firstQueries.js';
+import {resultPositions} from '../js/lab/graphResult.js';
+import {bindReadingSize} from '../js/shell.js';
+import {labNavigationContext} from '../js/lab/labNavigation.js';
+
+function withMap(){
+ const data=fixture();
+ const parts=[['I'],['II','III','IV','V'],['VI'],['VII'],['VIII','IX'],['X']];
+ data.corpus.lectura.tags.mapa={super_unidades:parts.map((ids,i)=>({
+  id:'S'+(i+1),titulo:'Tramo '+(i+1),libros:ids.map(n=>({n,titulo:'Libro '+n}))
+ }))};
+ return buildFreeGraph(data);
+}
+
+test('los grupos de libros y las macrounidades se comprueban sobre la lectura recibida',()=>{
+ const all=withMap(),info=bookInventory(all);
+ assert.equal(info.complete,true);assert.equal(info.books,10);assert.equal(info.groups.length,6);
+ assert.equal(bookInventory(g).groups.length,0);
+ assert.equal(bookInventory(g).complete,false);
+ const r=runGraphQuery('MATCH (s:Superunidad)-[:INCLUYE_LIBRO]->(l:Libro)-[:CONTIENE_MACROUNIDAD]->(m:Macrounidad) RETURN s.id, l.id, m.id',all);
+ assert.equal(r.total,4);
+ assert.ok(r.rows.every(row=>row['s.id']==='S1'&&row['l.id']==='EN.I'));
+ for(const ex of models){
+  const result=runGraphQuery(ex.query,all);
+  assert.ok(result.rows.length,ex.title);
+  if(fundamentals.includes(ex))assert.ok(result.edges.length>0);
+  assert.equal(resultPositions(result).size,result.nodes.length);
+ }
+});
+test('una palabra abre sentidos, usos, fundamentos y texto sin desplegar otras capas',()=>{
+ const r=query(fundamentals[0].query);
+ const m=resultExplorer(g,r,initialPath(g,r));
+ const opened=m.toggle('sentido:estatico:logos:argumento');
+ const uses=[...opened.nodes].filter(k=>g.nodes.get(k).label==='Manifestacion');
+ assert.equal(uses.length,2);
+ const next=m.toggle(uses[0]);
+ const evidence=[...next.nodes].find(k=>g.nodes.get(k).label==='Evidencia');
+ assert.ok(evidence);
+ const end=m.toggle(evidence);
+ assert.ok([...end.nodes].some(k=>g.nodes.get(k).label==='Subunidad'));
+ assert.equal(m.toggle('sentido:estatico:logos:argumento').nodes.size,r.nodes.length);
+ // Se conserva el acceso directo con Cypher a los tipos fuera del recorrido inicial.
+ const advanced=query("MATCH (a:Articulacion)-[:CONTIENE_PROPOSICION]->(p:Proposicion) RETURN p.id");
+ assert.equal(initialPath(g,advanced),undefined);assert.ok(advanced.rows.length);
+});
+test('la pantalla inicial ofrece cuatro grafos y permite escribir ?, ejemplos y consultas editables',()=>{
+ const {panel,click}=panelFixture(),ac=new AbortController();
+ const pg=mountFreeGraph(panel,withMap(),ac.signal,{load:async()=>{throw Error('Sin visor');},request:()=>assert.fail('El uso local no requiere un modelo')});
+ const find=text=>panel.find(x=>x.textContent===text);
+ for(const t of ['Explorar nodo','Consultar selección','Buscar en el catálogo','Esquema y sintaxis admitidos'])assert.ok(!find(t));
+ for(const f of fundamentals){click(f.title);assert.ok(panel.find(x=>x.className==='result-canvas'));}
+ const area=panel.find(x=>x.maxLength===2500);
+ function write(text){area.value=text;area.events.input();}
+ write('  ? ');area.events.keydown({key:'Enter',preventDefault(){}});
+ assert.ok(find('Cómo leer una consulta'));assert.ok(!panel.find(x=>x.className==='result-canvas'));
+ click('Volver a la última consulta');assert.equal(area.value,fundamentals[3].query);
+ write(' EJEMPLOS ');click('Ejecutar');assert.ok(find('Ejemplos para adaptar'));
+ click('Probar y editar');assert.equal(area.value,models[0].query);
+ write(area.value.replace('logos','arete'));click('Ejecutar');
+ assert.ok(panel.find(x=>x.textContent==='1 nodo · 0 conexiones'));
+ write('DELETE n');click('Ejecutar');assert.ok(panel.find(x=>x.textContent?.startsWith('No se pudo ejecutar')));
+ assert.equal(labNavigationContext('/lab/playground-libre').items.length,0);
+ assert.ok(labNavigationContext('/lab/visor-grafos').items.length>0);
+ ac.abort();pg.destroy();
+});
+test('el tamaño se recuerda entre páginas y sigue funcionando si se bloquea el almacenamiento',()=>{
+ const key='aristoteles.readingSize',doc={documentElement:{dataset:{readingSize:'20'},style:{setProperty(k,v){this[k]=v;}}}};
+ const control={addEventListener(k,f){this[k]=f;}};
+ doc.getElementById=id=>id==='readingSize'?control:null;
+ let changes=0,stored=null;
+ const original=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ try{
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{setItem(k,v){if(k===key)stored=v;}}});
+  bindReadingSize(doc,{dispatchEvent(e){if(e.type==='agora:reading-size')changes++;}});
+  assert.equal(control.value,'20');control.value='24';control.change();
+  assert.equal(stored,'24');assert.equal(doc.documentElement.style['--agora-size'],'24px');
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('no permitido');}});
+  control.value='16';control.change();assert.equal(doc.documentElement.dataset.readingSize,'16');assert.equal(changes,2);
+ }finally{
+  if(original)Object.defineProperty(globalThis,'localStorage',original);
+  else delete globalThis.localStorage;
+ }
 });

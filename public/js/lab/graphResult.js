@@ -1,6 +1,7 @@
 // Proyección transitoria. El resultado de la consulta y la red fuente permanecen intactos.
 const nodeId=k=>'node:'+k, edgeId=k=>'edge:'+k;
 const labels={
+ TAG_SENTIDO:'sentido',INCLUYE_LIBRO:'incluye',REGISTRA_SENTIDO:'sentido',TIENE_SENTIDO:'uso',EN_PARRAFO:'texto',
  CONTIENE_MACROUNIDAD:'tramo',CONTIENE_UNIDAD:'unidad',CONTIENE_MOMENTO:'momento',CONTIENE_SUBUNIDAD:'pasaje',
  SUBFICHA:'contiene',CONTIENE_PASO:'incluye',CONTIENE_MANIFESTACION:'manifiesta',
  FUNDAMENTADO_EN:'fundamento',USA_ARTICULACION:'articula',USA_LEXEMA:'usa',
@@ -8,6 +9,8 @@ const labels={
 };
 function caption(n){
  const p=n.props;
+ if(n.label==='Libro')return 'Libro '+String(p.id).replace(/^EN\./,'')+' · '+p.titulo;
+ if(n.label==='Concepto'&&p.id==='estatico:logos')return 'Lógos · '+p.titulo;
  if(n.label==='Macrounidad')return n.props.capitulos+' · '+p.titulo;
  if(n.label==='Manifestacion'&&p.ancla)return p.ancla;
  if(n.label==='Evidencia'&&p.subunidad)return p.subunidad;
@@ -16,13 +19,14 @@ function caption(n){
  return p.lema||p.titulo||p.texto||p.forma||p.id;
 }
 const short=(s,n)=>String(s).length>n?String(s).slice(0,n-1)+'…':String(s);
-const colors={Macrounidad:'#acd8e9',Unidad:'#cae9f4',Subunidad:'#f8e2b5',Concepto:'#b9e5d1',FAQ:'#edd3ef',Fuente:'#e0d5fb',Ficha:'#cce9de',Nucleo:'#ffe5ab',Nexo:'#ead8f9',Manifestacion:'#f6d7bc',Evidencia:'#f1dfc2',Lexema:'#f6d7bc',Articulacion:'#ead8f9'};
-export function resultExplorer(graph,result){
+const colors={Sentido:'#ffe2a8',Superunidad:'#dfd5f7',Libro:'#cde1f5',Macrounidad:'#acd8e9',Unidad:'#cae9f4',Subunidad:'#f8e2b5',Concepto:'#b9e5d1',FAQ:'#edd3ef',Fuente:'#e0d5fb',Ficha:'#cce9de',Nucleo:'#ffe5ab',Nexo:'#ead8f9',Manifestacion:'#f6d7bc',Evidencia:'#f1dfc2',Lexema:'#f6d7bc',Articulacion:'#ead8f9'};
+export function resultExplorer(graph,result,expandAlong){
  const baseNodes=new Set(result.nodes.map(n=>n.key)),baseEdges=new Set(result.edges.map(e=>e.key));
  const adjacency=new Map(),open=new Set();
  for(const e of graph.edges.values()){
   if(baseEdges.has(e.key))continue;
   for(const k of new Set([e.from,e.to])){
+   if(expandAlong&&!expandAlong(k,e))continue;
    if(!adjacency.has(k))adjacency.set(k,[]);
    adjacency.get(k).push(e);
   }
@@ -57,6 +61,30 @@ export function resultPositions(result){
   targets.add(e.to);
   if(!children.has(e.from))children.set(e.from,[]);
   children.get(e.from).push(e.to);
+ }
+ // Una palabra con varios sentidos se lee mejor entre dos columnas.
+ if(result.origin==='libre'&&children.size===1&&result.nodes.length>=5&&
+    result.edges.every(e=>['REGISTRA_SENTIDO','CONTIENE_MACROUNIDAD'].includes(e.type))){
+  const [[root,ids]]=children;
+  const mid=Math.ceil(ids.length/2);
+  positions.set(root,{x:0,y:0});
+  for(const [side,column] of [[-1,ids.slice(0,mid)],[1,ids.slice(mid)]])
+   column.forEach((id,i)=>positions.set(id,{x:side*335,y:(i-(column.length-1)/2)*115}));
+  return positions;
+ }
+ // Las superunidades son seis grupos independientes. Ordenarlos por libro
+ // permite leerlos sin agregar aristas ni crear una raíz ficticia.
+ if(result.edges.length===10&&result.edges.every(e=>e.type==='INCLUYE_LIBRO')&&children.size===6){
+  let row=0;
+  for(const [group,ids] of children){
+   const side=row<5?0:1;
+   const y=(row-(side?5:0))*112;
+   positions.set(group,{x:side*605,y:y+(ids.length-1)*56});
+   ids.forEach((key,i)=>positions.set(key,{x:side*605+307,y:y+i*112}));
+   row+=ids.length;
+  }
+  if(positions.size===result.nodes.length&&result.nodes.every(n=>positions.has(n.key)))return positions;
+  positions.clear();
  }
  // En el mapa inicial, disponer dos tramos a cada lado evita una columna
  // de trece unidades que obligaría a alejar demasiado el zoom.
@@ -114,11 +142,25 @@ const styles=[
  {selector:'node.active',style:{'border-color':'#2360a3','border-width':4}},
  {selector:'edge.active',style:{'line-color':'#2360a3','target-arrow-color':'#2360a3',width:4}}
 ];
-function element(graph,model,key,isNode,positions){
+const names={Manifestacion:'Uso en el texto',Nucleo:'Núcleo',Concepto:'Concepto',Parrafo:'Párrafo',Evidencia:'Fundamento'};
+function readingStyles(doc){
+ const size=Number(doc?.documentElement?.dataset?.readingSize)||18;
+ return styles.map(rule=>{
+  if(!['node','edge'].includes(rule.selector))return rule;
+  const node=rule.selector==='node';
+  return {...rule,style:{...rule.style,'font-family':'JetBrains Mono,Consolas,monospace',
+   'font-size':node?size-2:size-4,...(node?{width:198,height:94,'text-max-width':187,'text-overflow-wrap':'anywhere'}:{})}};
+ });
+}
+function element(graph,model,key,isNode,positions,beginner=false){
  if(isNode){
   const n=graph.nodes.get(key);
+  let title=caption(n);
+  if(n.label==='Libro')title='Libro '+String(n.props.id).replace(/^EN\./,'');
+  if(n.label==='Sentido')title=title.split(' (')[0];
+  const label=beginner?short(title,32):n.label+'\n'+short(caption(n),40);
   return {group:'nodes',position:positions.get(key),classes:model.baseNodes.has(key)?'':'context',
-   data:{id:nodeId(key),key,label:n.label+'\n'+short(caption(n),40),color:colors[n.label]||'#dae9fa'}};
+   data:{id:nodeId(key),key,label,color:colors[n.label]||'#dae9fa'}};
  }
  const e=graph.edges.get(key);
  const name=e.props.rol||labels[e.type]||e.props.titulo||e.type.toLowerCase().replaceAll('_',' ');
@@ -126,7 +168,7 @@ function element(graph,model,key,isNode,positions){
   data:{id:edgeId(key),key,source:nodeId(e.from),target:nodeId(e.to),label:short(name,19)}};
 }
 
-export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onProjection,onFocus}){
+export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onProjection,onFocus,beginner=false,expandAlong}){
  function add(parent,tag,text,cls){
   const el=host.ownerDocument.createElement(tag);
   if(text!=null)el.textContent=text;
@@ -136,15 +178,15 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
  function button(parent,text,fn){
   const b=add(parent,'button',text);b.type='button';b.addEventListener('click',fn);return b;
  }
- const model=resultExplorer(graph,result),positions=resultPositions(result);
+ const model=resultExplorer(graph,result,expandAlong),positions=resultPositions(result);
  let current=model.project(),cy=null,disposed=false,loading=false,observer=null,initialFit=false,last=null,focus=null;
- const panel=add(host,'details',null,'result-view');
- add(panel,'summary','Visualizar grafo de resultados');
+ const panel=add(host,beginner?'section':'details',null,'result-view');
+ if(!beginner)add(panel,'summary','Visualizar grafo de resultados');
  const numbers=add(panel,'p',null,'result-stats');
  const hint=result.edges.length?'Línea continua · resultado de MATCH. Línea discontinua · contexto agregado al explorar.':
   'El patrón devolvió nodos sin relaciones. Desplegá vecinos o probá MATCH (a)-[r]->(b) RETURN a, r, b LIMIT 15.';
- add(panel,'p',hint,'small');
- add(panel,'p','Clic para inspeccionar. Doble clic para desplegar o retraer vecinos. Arrastrá los nodos y usá la rueda para acercarte.','small');
+ if(!beginner)add(panel,'p',hint,'small');
+ if(!beginner)add(panel,'p','Clic para inspeccionar. Doble clic para desplegar o retraer vecinos. Arrastrá los nodos y usá la rueda para acercarte.','small');
  const tools=add(panel,'div',null,'tools');
  const fit=button(tools,'Centrar resultado',()=>{cy?.resize?.();cy?.fit(undefined,32);});
  fit.disabled=true;
@@ -153,6 +195,12 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
  const status=add(panel,'p','','small');status.setAttribute('role','status');
  const canvas=add(panel,'div',null,'result-canvas');
  canvas.setAttribute('aria-label','Grafo interactivo de la consulta');
+ if(beginner){
+  panel.prepend(canvas);
+  tools.prepend(numbers);
+  reset.textContent='Volver al inicio';
+  fit.textContent='Centrar grafo';
+ }
  const controls=add(panel,'div',null,'tools');
  const picker=add(controls,'select');picker.setAttribute('aria-label','Inspeccionar nodo o relación');
  const toggle=button(controls,'Desplegar vecinos',()=>expand());
@@ -166,12 +214,30 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
   const {item,node}=focus;onFocus?.(item.key);
   const canExpand=node&&model.count(item.key)>0;
   toggle.disabled=!canExpand;
-  toggle.textContent=node&&model.open.has(item.key)?'Retraer vecinos':'Desplegar vecinos';
+  const expanded=node&&model.open.has(item.key);
+  toggle.textContent=beginner?(expanded?'Cerrar rama':'Abrir rama'):(expanded?'Retraer vecinos':'Desplegar vecinos');
+  toggle.hidden=beginner&&!canExpand;
   locate.hidden=!(node&&reveal&&item.graphId);
   inspector.replaceChildren();
   const context=!(node?model.baseNodes:model.baseEdges).has(item.key);
+  if(beginner){
+   const p=item.props;
+   add(inspector,'strong',node?(names[item.label]||item.label)+' · '+caption(item):
+    caption(graph.nodes.get(item.from))+' → '+(labels[item.type]||item.type)+' → '+caption(graph.nodes.get(item.to)));
+   const detail=p.def||p.determinacion||p.resumen||p.problema||p.formulacion||p.interpretacion||p.justificacion||p.texto||p.t;
+   if(typeof detail==='string'&&(!node||detail!==caption(item))&&!['Subunidad','Parrafo','Comentario','NodoInterprete'].includes(item.label))add(inspector,'p',detail);
+   if(node&&item.label==='Sentido'){
+    if(p.ref)add(inspector,'p',p.ref);
+    if(!canExpand&&!result.edges.some(e=>e.type==='TIENE_SENTIDO'&&e.to===item.key))add(inspector,'p','El catálogo registra este sentido sin usos vinculados en esta vista.');
+   }
+   if(node&&item.label==='Manifestacion'&&p.sentido)add(inspector,'p','Sentido registrado · '+p.sentido);
+   if(p.estado==='solo índice')add(inspector,'p','Este libro figura en el índice. Su texto todavía no está cargado.');
+   if(item.label==='Momento')add(inspector,'p','Momento '+p.origen+'.');
+   if(p.gr_ancla&&typeof p.gr_ancla==='string')add(inspector,'p',p.gr_ancla).lang='grc';
+  }else{
   add(inspector,'strong',(context?'Contexto · ':'Coincidencia · ')+(node?item.label:item.type));
   add(inspector,'p',node?caption(item):caption(graph.nodes.get(item.from))+' → '+caption(graph.nodes.get(item.to)));
+  }
   if(node&&item.props.contexto)add(inspector,'p','Contexto estructural · '+item.props.contexto,'small');
   if(node&&item.label==='NodoInterprete'&&/^\/grafos\/textos\/grafo-(berti|owens)-[1-5]\.html#/.test(item.props.url)){
    const a=add(inspector,'a','Abrir mapa de origen');a.href=item.props.url;a.target='_blank';a.rel='noopener';
@@ -185,9 +251,9 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
    if(text)add(inspector,'p',text);
    if(item.props.gr)add(inspector,'p',item.props.gr).lang='grc';
   }
-  if(node&&!canExpand)add(inspector,'p','Sin otros vínculos en este ámbito.','small');
+  if(!beginner&&node&&!canExpand)add(inspector,'p','Sin otros vínculos en este ámbito.','small');
   if(node&&item.label==='Nexo')add(inspector,'p','Entradas requeridas en conjunto · '+item.props.desde.join(' + '));
-  const props=add(inspector,'details');add(props,'summary','Propiedades');add(props,'pre',JSON.stringify(item.props,null,2));
+  if(!beginner){const props=add(inspector,'details');add(props,'summary','Propiedades');add(props,'pre',JSON.stringify(item.props,null,2));}
   cy?.elements?.().removeClass('active');cy?.getElementById?.(id).addClass('active');
  }
  function refreshList(){
@@ -195,18 +261,20 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
    edges:[...current.edges].map(k=>graph.edges.get(k)),baseNodes:model.baseNodes,baseEdges:model.baseEdges});
   numbers.textContent='Consulta · '+model.baseNodes.size+' nodos y '+model.baseEdges.size+' vínculos. Contexto · '+
    (current.nodes.size-model.baseNodes.size)+' nodos y '+(current.edges.size-model.baseEdges.size)+' vínculos.';
+  if(beginner)numbers.textContent=current.nodes.size+(current.nodes.size===1?' nodo · ':' nodos · ')+current.edges.size+(current.edges.size===1?' conexión':' conexiones');
   reset.disabled=!model.open.size;
+  reset.hidden=beginner&&reset.disabled;
   entries.clear();picker.replaceChildren();
   for(const k of current.nodes){
    const item=graph.nodes.get(k),id=nodeId(k);
-   entries.set(id,{item,node:true});add(picker,'option',item.label+' · '+short(caption(item),62)).value=id;
+   entries.set(id,{item,node:true});add(picker,'option',(beginner?names[item.label]||item.label:item.label)+' · '+short(caption(item),62)).value=id;
   }
   for(const k of current.edges){
    const item=graph.edges.get(k),id=edgeId(k);
    entries.set(id,{item,node:false});
-   add(picker,'option',item.type+' · '+short(caption(graph.nodes.get(item.from)),25)+' → '+short(caption(graph.nodes.get(item.to)),25)).value=id;
+   add(picker,'option',(beginner?labels[item.type]||'Relación':item.type)+' · '+short(caption(graph.nodes.get(item.from)),25)+' → '+short(caption(graph.nodes.get(item.to)),25)).value=id;
   }
-  const preferred=result.nodes.find(n=>n.label==='Nucleo'&&model.count(n.key))||result.nodes.find(n=>model.count(n.key))||result.nodes[0];
+  const preferred=(beginner&&result.nodes.find(n=>n.label==='Sentido'&&model.count(n.key)))||result.nodes.find(n=>n.label==='Nucleo'&&model.count(n.key))||result.nodes.find(n=>model.count(n.key))||result.nodes[0];
   const previous=focus&&(focus.node?nodeId(focus.item.key):edgeId(focus.item.key));
   inspect(entries.has(previous)?previous:nodeId(preferred.key));
  }
@@ -219,22 +287,22 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
   const extra=[];
   for(const k of next.nodes)if(!current.nodes.has(k)){
    if(!positions.has(k))positions.set(k,placeNeighbor(positions.get(focus.item.key),occupied));
-   occupied.push(positions.get(k));extra.push(element(graph,model,k,true,positions));
+   occupied.push(positions.get(k));extra.push(element(graph,model,k,true,positions,beginner));
   }
-  for(const k of next.edges)if(!current.edges.has(k))extra.push(element(graph,model,k,false,positions));
+  for(const k of next.edges)if(!current.edges.has(k))extra.push(element(graph,model,k,false,positions,beginner));
   cy?.batch?.(()=>{
    for(const k of current.edges)if(!next.edges.has(k))cy.getElementById(edgeId(k)).remove();
    for(const k of current.nodes)if(!next.nodes.has(k))cy.getElementById(nodeId(k)).remove();
    if(extra.length)cy.add(extra);
   });
   current=next;refreshList();
-  if(cy)status.textContent=extra.length?'Se conservó el encuadre. Usá Centrar resultado para ver todas las ramas.':'Se conservó el encuadre.';
+  if(cy)status.textContent=beginner?(extra.length?'Si la rama queda fuera de la vista, usá Centrar grafo.':''):extra.length?'Se conservó el encuadre. Usá Centrar resultado para ver todas las ramas.':'Se conservó el encuadre.';
  }
  function expand(){
   if(!disposed&&focus?.node&&model.count(focus.item.key))update(model.toggle(focus.item.key));
  }
  function resize(){
-  if(disposed||!cy||!panel.open||canvas.clientWidth===0||canvas.clientHeight===0)return;
+  if(disposed||!cy||(!beginner&&!panel.open)||canvas.clientWidth===0||canvas.clientHeight===0)return;
   cy.resize?.();
   if(!initialFit){
    cy.fit?.(undefined,32);
@@ -252,9 +320,9 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
   loading=true;status.textContent='Cargando visor…';
   Promise.resolve().then(load).then(factory=>{
    if(disposed)return;
-   const elements=[...[...current.nodes].map(k=>element(graph,model,k,true,positions)),
-    ...[...current.edges].map(k=>element(graph,model,k,false,positions))];
-   cy=factory({container:canvas,elements,layout:{name:'preset',fit:false},style:styles,boxSelectionEnabled:false,
+   const elements=[...[...current.nodes].map(k=>element(graph,model,k,true,positions,beginner)),
+    ...[...current.edges].map(k=>element(graph,model,k,false,positions,beginner))];
+   cy=factory({container:canvas,elements,layout:{name:'preset',fit:false},style:beginner?readingStyles(host.ownerDocument):styles,boxSelectionEnabled:false,
     autounselectify:true,minZoom:.035,maxZoom:3});
    cy.on?.('tap','node, edge',event=>{
     const target=event.target,id=target.id(),now=Date.now();
@@ -273,7 +341,10 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
   }).finally(()=>{loading=false;});
  }
  refreshList();
- panel.addEventListener('toggle',()=>{if(panel.open)start();});
- if(auto){panel.open=true;start();}
- return {destroy(){disposed=true;observer?.disconnect();cy?.destroy();cy=null;}};
+ const win=host.ownerDocument?.defaultView;
+ const changeSize=()=>{if(cy&&!disposed)cy.style?.(readingStyles(host.ownerDocument));};
+ if(beginner)win?.addEventListener('agora:reading-size',changeSize);
+ else panel.addEventListener('toggle',()=>{if(panel.open)start();});
+ if(auto){if(!beginner)panel.open=true;start();}
+ return {destroy(){disposed=true;if(beginner)win?.removeEventListener('agora:reading-size',changeSize);observer?.disconnect();cy?.destroy();cy=null;}};
 }

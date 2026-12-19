@@ -11,7 +11,7 @@ export function labNavigationContext(path) {
   const group = LAB_GROUPS.find(g => g.items.some(([key]) => key === active));
   if (!group) return null;
   // Taller ya tiene pestañas internas con estado local: no duplicarlas.
-  const items = group.id === 'taller' || group.items.length === 1 ? [] : group.items;
+  const items = active === 'playground-libre' || group.id === 'taller' || group.items.length === 1 ? [] : group.items;
   return { group, active, items };
 }
 
@@ -45,7 +45,7 @@ export function createLabNavigation(app, esc) {
       bar.setAttribute('aria-label', 'Secciones del Laboratorio');
       app.before(bar);
     }
-    if (previous?.group.id !== context.group.id) bar.innerHTML = renderLabNavigation(context, esc);
+    if (previous?.group.id !== context.group.id || previous.items.length !== context.items.length) bar.innerHTML = renderLabNavigation(context, esc);
     for (const a of bar.querySelectorAll('[data-lab-route]')) {
       if (a.dataset.labRoute === context.active) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');

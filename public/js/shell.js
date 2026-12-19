@@ -16,7 +16,22 @@ const safeGet = (k) => { try { return localStorage.getItem(k); } catch (_) { ret
 const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
 const isMobile = () => window.matchMedia(MOBILE_MQ).matches;
 
+export function bindReadingSize(doc,win){
+  const html=doc.documentElement,control=doc.getElementById('readingSize');
+  if(!control)return;
+  const allowed=['16','18','20','22','24'];
+  control.value=allowed.includes(html.dataset.readingSize)?html.dataset.readingSize:'18';
+  control.addEventListener('change',()=>{
+    const size=allowed.includes(control.value)?control.value:'18';
+    html.dataset.readingSize=size;
+    html.style.setProperty('--agora-size',size+'px');
+    safeSet('aristoteles.readingSize',size);
+    win.dispatchEvent(new Event('agora:reading-size'));
+  });
+}
+
 export function initShell() {
+  bindReadingSize(document,window);
   const html = document.documentElement;
   const sidebar = document.getElementById('sidebar');
   const brand = document.getElementById('sidebarBrand');

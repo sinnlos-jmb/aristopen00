@@ -9,6 +9,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   
+  <!-- La preferencia se aplica incluso si el almacenamiento está restringido. -->
+  <script>
+    (function () {
+      var size = 18;
+      try {
+        var saved = Number(localStorage.getItem('aristoteles.readingSize'));
+        if ([16,18,20,22,24].includes(saved)) size = saved;
+      } catch (_) {}
+      document.documentElement.dataset.readingSize = String(size);
+      document.documentElement.style.setProperty('--agora-size', size + 'px');
+    })();
+  </script>
   <!-- Tema y sidebar antes del primer pintado (evita el parpadeo claro/oscuro) -->
   <script>
     (function () {
@@ -28,6 +40,8 @@
   <link rel="stylesheet" href="/css/reader-n1u14.css" />
   <link rel="stylesheet" href="/css/lab-dialogue-n1u20.css" />
   <link rel="stylesheet" href="/labo/ficha-educacion.css" />
+
+  <link rel="stylesheet" href="/css/lectura-agora.css" />
 
   <!-- main.js importa shell.js: sidebar, tema, breadcrumbs y scroll dinámico -->
   <script type="module" src="/js/main.js"></script>
@@ -102,6 +116,16 @@
         </nav>
       </div>
       <div class="header__right">
+        <label class="reading-size" title="Tamaño de letra en toda la aplicación">
+          <span aria-hidden="true">Aa</span>
+          <select id="readingSize" aria-label="Tamaño de letra en píxeles">
+            <option value="16">16 px</option>
+            <option value="18" selected>18 px</option>
+            <option value="20">20 px</option>
+            <option value="22">22 px</option>
+            <option value="24">24 px</option>
+          </select>
+        </label>
         <button type="button" class="header__action header__theme-toggle" id="themeToggle" aria-label="Cambiar a tema oscuro" title="Tema actual: claro"></button>
         <div class="header__avatar" aria-hidden="true">A</div>
       </div>
