@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ágora · Árboles y argumentos · Ética nicomáquea</title>
+<link rel="stylesheet" href="/css/arboles-lectura.css"></head>
+<body>
+<header><div class="wrap">
+<div class="row"><div class="brand"><span class="logo" data-ico="temple"></span><strong>ÁGORA</strong><span class="name">Ética nicomáquea</span></div>
+<div class="rail"><button class="tool" id="search"><span data-ico="search"></span>Buscar</button><label class="size">Aa<select id="size" aria-label="Tamaño de letra"><option>16</option><option selected>17</option><option>18</option><option>20</option><option>22</option><option>24</option></select></label></div></div>
+<nav class="tabs" aria-label="Secciones del mapa" id="tabs"></nav>
+</div></header>
+<main class="wrap">
+<section id="forest" hidden aria-label="Árboles de conceptos">
+ <div class="fbar">
+  <div id="fsearch">
+   <div class="rail"><span data-ico="search"></span><input type="search" id="fq" autocomplete="off" aria-label="Buscar en los dos árboles" placeholder="Buscar un concepto…"></div>
+   <div id="fhits" hidden></div>
+  </div>
+  <div class="segs" id="fmodes"><button id="fs">Estáticos</button><button id="ff">Funcionales</button></div>
+  <label class="ftop">Raíz <select id="froot" aria-label="Raíz del árbol"></select></label>
+  <label class="fcheck"><input type="checkbox" id="fonly"> Solo especies</label>
+ </div>
+ <div class="flayout">
+  <section class="fmap" aria-label="Grafo jerárquico">
+   <div class="ftools">
+    <button id="fback" title="Atrás" aria-label="Atrás" data-ico="back"></button>
+    <nav id="ftrail" aria-label="Ubicación en el árbol"></nav>
+    <div class="fzoom"><button id="fminus" aria-label="Alejar">−</button><button id="fratio" title="Restaurar tamaño">100%</button><button id="fplus" aria-label="Acercar">+</button></div>
+   </div>
+   <div id="fview" tabindex="0" aria-label="Árbol interactivo. Abrí los sentidos desde cada concepto. Doble clic o Enter en una manifestación para leer la Ética.">
+    <div id="fworld"><div id="fstage"><svg id="flines" aria-hidden="true"></svg><div id="fnodes"></div></div></div>
+   </div>
+   <div class="fbase"><span id="fcount"></span><button id="fcollapse">Plegar</button><button id="fexpand">Abrir jerarquía</button></div>
+  </section>
+  <aside id="fdetail" aria-label="Concepto seleccionado"></aside>
+ </div>
+ <p class="fhint" id="fhint"></p>
+</section>
+<section id="conceptBar" hidden aria-label="Conceptos y lenguaje">
+<div id="wordSearch">
+<div class="rail"><span data-ico="search"></span><input id="lookup" type="search" autocomplete="off" aria-label="Buscar en conceptos y lenguaje" aria-controls="suggest" aria-expanded="false" placeholder="Concepto, palabra, relación o referencia…"><button id="lookupGo" class="button primary">Buscar</button></div>
+<div id="suggest" aria-label="Coincidencias" hidden></div>
+</div>
+<div id="starters" aria-label="Cinco puntos de partida"></div>
+</section>
+<div class="head" id="normalHead"><div class="rail"><button class="square" id="back" title="Atrás" aria-label="Atrás" data-ico="back"></button><nav class="walk" id="path" aria-label="Ubicación"></nav></div><div id="ctrl" class="ctrl"></div></div>
+<section id="normalCanvas" class="canvas" aria-label="Grafo exploratorio">
+<div class="notice"><span data-ico="pointer"></span><div id="guide"></div></div>
+<div id="board"><svg id="wire" aria-hidden="true"></svg><div class="col" id="source"></div><div class="col" id="middle"></div><div class="col" id="right"></div></div>
+<div class="bottom" id="detail" aria-live="polite"></div>
+</section>
+<div class="foot"><span>Catálogo activo · Libro I · 13 unidades · 66 momentos · 175 subunidades</span><button id="about">Acerca de esta versión</button></div>
+</main>
+<dialog id="read" aria-labelledby="readTitle">
+<div class="modalhead"><div><p class="eyebrow" id="locator"></p><h2 id="readTitle"></h2></div><button class="square" data-ico="close" aria-label="Cerrar lectura" data-dismiss></button></div>
+<div class="langs"><div class="segs" id="langs"></div><label><input type="checkbox" id="context"> Mostrar párrafo completo</label></div>
+<div id="passages" aria-label="Destacar una subunidad"></div>
+<div class="scroll" id="text" tabindex="0"></div>
+<div class="readerFoot"><button id="prev" class="button"><span data-ico="back"></span>Anterior</button><span id="position"></span><button id="next" class="button">Siguiente<span data-ico="next"></span></button></div>
+</dialog>
+<dialog id="find" aria-labelledby="findTitle"><div class="modalhead"><h2 id="findTitle">Buscar en el mapa de lectura</h2><button class="square" data-ico="close" data-dismiss aria-label="Cerrar"></button></div>
+<div class="scroll"><input id="term" type="search" aria-label="Buscar por título o referencia" placeholder="Érgon, felicidad, 1098a16…" autocomplete="off"><div id="results"></div></div>
+</dialog>
+<dialog id="info" aria-labelledby="infoTitle"><div class="modalhead"><h2 id="infoTitle"></h2><button class="square" data-ico="close" aria-label="Cerrar" data-dismiss></button></div><div class="scroll" id="infoBody"></div></dialog>
+</body></html>

@@ -1,5 +1,5 @@
 import {loadStructure} from '../lab/bookContext.js';
-import {fetchLabJSON} from '../lab/labCorpus.js';
+import {fetchLabJSON} from '../lab/revisionI0727.js';
 import {loadArgumentPilot} from './labArgumentView.js';
 import {phraseTree} from './labPropositionView.js';
 import {buildErgonSheet,projectErgonSheet,revealErgonNode,checkErgonAnswer,describeProposition} from '../lab/ergonComparativeSheet.js';

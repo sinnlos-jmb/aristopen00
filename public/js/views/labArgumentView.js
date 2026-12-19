@@ -1,4 +1,4 @@
-import {fetchLabJSON} from '../lab/labCorpus.js';
+import {fetchLabJSON} from '../lab/revisionI0727.js';
 import {containsAnchor} from '../lab/semanticNuclei.js';
 import {buildArgumentPilot} from '../lab/argumentPilot.js';
 import {propositionsByLexeme} from '../lab/propositionGrammar.js';

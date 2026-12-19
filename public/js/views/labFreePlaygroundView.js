@@ -1,5 +1,5 @@
 import {loadArgumentPilot} from './labArgumentView.js';
-import {fetchLabJSON} from '../lab/labCorpus.js';
+import {fetchLabJSON} from '../lab/revisionI0727.js';
 import {loadStructure,structureExample} from '../lab/bookContext.js';
 import {buildIntegratedEducation} from '../lab/educationIntegrated.js';
 import {EDUCATION_PILOT} from '../bot/educationPilotData.js';

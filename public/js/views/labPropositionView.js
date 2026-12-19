@@ -1,4 +1,4 @@
-import {fetchLabJSON,loadLabCorpus} from '../lab/labCorpus.js';
+import {fetchLabJSON,loadLabCorpus} from '../lab/revisionI0727.js';
 import {buildTagTrees} from '../lab/tagTreesGraph.js';
 import {inspectNuclei,containsAnchor} from '../lab/semanticNuclei.js';
 import {inspectSemanticContract,inspectProposedSenses} from '../lab/semanticContract.js';

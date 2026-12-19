@@ -26,6 +26,7 @@ import { openTrayectoEditor } from './labTrayectoEditor.js';
 
 // Catálogo de experimentos para la maqueta grid
 export const EXPERIMENTS = Object.freeze({
+  'arboles-lectura': {id:'arboles-lectura',tab:6,title:'Árboles y argumentos',desc:'Explorá conceptos, proposiciones y núcleos. Abrí sus fichas y leé la Ética en ambas lenguas.',tag:'22.7b.5b',icon:'🌳',featured:false},
   'playground-libre': {id:'playground-libre',tab:6,title:'Playground libre · Primeros pasos',desc:'Explorá palabras, sentidos y libros con ejemplos de Cypher.',tag:'22.7b.4b.3',icon:'🕸️',featured:false},
   'ficha-ergon': {id:'ficha-ergon',tab:1,title:'Ficha comparativa · argumento del érgon',desc:'Tres lecturas, red de fichas, articulaciones, examinación e interrogantes.',tag:'22.7b.3c · Propuesta',icon:'📖',featured:false},
   'argumentos-ergon': {id:'argumentos-ergon',tab:1,title:'Argumentos y explicaciones · érgon',desc:'Articulaciones proposicionales, nexos y comparación de lecturas del érgon.',tag:'22.7b.3b · Propuesta',icon:'🧩',featured:false},
@@ -178,6 +179,7 @@ const EXAMPLES = [
 ];
 
 export function createLabView(App, opts = {}) {
+  if (opts.exp === 'arboles-lectura') return import('./labArgumentTreeView.js').then(m=>m.createLabArgumentTreeView(App));
   if (opts.exp === 'playground-libre') return import('./labFreePlaygroundView.js').then(m=>m.createLabFreePlaygroundView(App));
   if (opts.exp === 'ficha-ergon') return import('./labErgonSheetView.js').then(m=>m.createLabErgonSheetView());
   if (opts.exp === 'argumentos-ergon') return import('./labArgumentView.js').then(m=>m.createLabArgumentView());
