@@ -1,9 +1,10 @@
 // 22.7b.4a · Proyección consultable de un catálogo ya verificado. Sin escrituras.
+import {addBookContext} from './bookContext.js';
 import {projectErgonSheet} from './ergonComparativeSheet.js';
 const labels={ficha:'Ficha',articulacion:'Articulacion',proposicion:'Proposicion',nucleo:'Nucleo',nexo:'Nexo'};
 const componentTypes={nucleo:'NUCLEO_GRAMATICAL',atributo:'ATRIBUTO',complemento_nombre:'COMPLEMENTO_NOMBRE',determinante:'DETERMINANTE',modificador:'MODIFICADOR',termino:'TERMINO',predicado:'PREDICADO',auxiliar:'AUXILIAR',clitico:'CLITICO',relativo:'RELATIVO',complemento_directo:'COMPLEMENTO_DIRECTO',alternativa:'ALTERNATIVA',conector:'CONECTOR',negador:'NEGADOR',alcance:'ALCANCE'};
-export const NODE_LABELS=['Ficha','Articulacion','Proposicion','Nucleo','Nexo','Lexema','Sintagma','Ocurrencia','Fuente','Evidencia','Subunidad','Momento','Unidad','Manifestacion','Concepto','Sentido'];
-export const REL_TYPES=['SUBFICHA','USA_ARTICULACION','REMITE_A_NUCLEO','CONTIENE_PROPOSICION','CONTIENE_NEXO','ENTRADA','SALIDA','SUJETO','PREDICADO','USA_LEXEMA','TIENE_LEXEMA','ALINEADO_CON','FUNDAMENTADO_EN','PROCEDE_DE','LOCALIZADO_EN','CONTIENE_MOMENTO','CONTIENE_SUBUNIDAD','CONTIENE_MANIFESTACION','MANIFIESTA','TIENE_SENTIDO','RELACION_CONTEXTUAL','REUTILIZA_MANIFESTACION',...new Set(Object.values(componentTypes))];
+export const NODE_LABELS=['Libro','Macrounidad','Ficha','Articulacion','Proposicion','Nucleo','Nexo','Lexema','Sintagma','Ocurrencia','Fuente','Evidencia','Subunidad','Momento','Unidad','Manifestacion','Concepto','Sentido'];
+export const REL_TYPES=['CONTIENE_MACROUNIDAD','CONTIENE_UNIDAD','SUBFICHA','USA_ARTICULACION','REMITE_A_NUCLEO','CONTIENE_PROPOSICION','CONTIENE_NEXO','ENTRADA','SALIDA','SUJETO','PREDICADO','USA_LEXEMA','TIENE_LEXEMA','ALINEADO_CON','FUNDAMENTADO_EN','PROCEDE_DE','LOCALIZADO_EN','CONTIENE_MOMENTO','CONTIENE_SUBUNIDAD','CONTIENE_MANIFESTACION','MANIFIESTA','TIENE_SENTIDO','RELACION_CONTEXTUAL','REUTILIZA_MANIFESTACION',...new Set(Object.values(componentTypes))];
 const identity=(...parts)=>JSON.stringify(parts);
 export function buildErgonQueryGraph(net,{scope='catalogo',state}={}){
  if(!['catalogo','visible'].includes(scope))throw Error('Ámbito desconocido.');
@@ -60,5 +61,6 @@ export function buildErgonQueryGraph(net,{scope='catalogo',state}={}){
   }
   for(const [id,r] of m.props)if(r.original)for(const mid of r.p.manifestaciones||[])edge(id,'manifestacion:n02:'+mid,'REUTILIZA_MANIFESTACION');
  }
- return {nodes,edges,scope,revision:m.revision,textHash:m.textHash};
+ const graph={nodes,edges,scope,revision:m.revision,textHash:m.textHash};
+ return projection?graph:addBookContext(graph,net.base.structure,net.base.documentary.check.nodes?.values()||[],'ergon');
 }

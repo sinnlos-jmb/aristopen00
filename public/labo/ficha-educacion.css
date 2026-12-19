@@ -77,3 +77,14 @@
 .agora-cypher .result-inspector{padding:.6rem .8rem;border:1px solid #8885;border-radius:7px;margin:.3rem 0}
 .agora-cypher .result-inspector details{margin:0;padding:0;border:0}
 .agora-cypher .result-inspector pre{max-height:18rem;overflow:auto}
+
+/* Playground libre */
+.free-playground .free-dialogue{border:1px solid #668b8480;border-radius:.65rem;padding:1rem;margin:1rem 0}
+.free-playground .free-dialogue textarea{font-family:inherit;min-height:5.75rem}
+.free-playground fieldset{border:1px solid #8886;border-radius:.5rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin:.6rem 0;min-width:0}
+.free-playground fieldset label{display:flex;align-items:center;gap:.35rem;margin:0;font-weight:normal}
+.free-playground fieldset input[type=checkbox]{accent-color:#377867;width:1.05rem;height:1.05rem;margin:0}
+.free-playground .tools :is(select,input){max-width:100%;min-width:0}
+.free-playground .free-dialogue pre{max-height:23rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.free-playground .free-dialogue article{overflow-wrap:anywhere;margin:.65rem 0}
+.free-playground .result-canvas{height:clamp(440px,69vh,800px)}

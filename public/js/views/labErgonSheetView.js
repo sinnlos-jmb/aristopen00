@@ -1,3 +1,4 @@
+import {loadStructure} from '../lab/bookContext.js';
 import {fetchLabJSON} from '../lab/labCorpus.js';
 import {loadArgumentPilot} from './labArgumentView.js';
 import {phraseTree} from './labPropositionView.js';
@@ -61,6 +62,9 @@ function mount(panel,net){
 export function createLabErgonSheetView(){
  const el=document.createElement('div');el.className='view-lab scrollable has-scroll education-integrated';const content=add(el,'div',null,'ei-content');add(content,'p','22.7b.3c · propuesta editorial · solo lectura','eyebrow');add(content,'h1','Ficha comparativa · argumento del érgon');const status=add(content,'p','Comprobando catálogo y revisión…','status');status.setAttribute('role','status');const panel=add(content,'section');panel.hidden=true;
  const controller=new AbortController();const live=()=>!controller.signal.aborted;let mounted=null;
- const ready=Promise.resolve().then(async()=>{if(!live())return;const [{m,base},data]=await Promise.all([loadArgumentPilot(controller.signal),fetchLabJSON('/lab/ficha-ergon-comparativa.json',controller.signal)]);if(!live())return;const net=buildErgonSheet({data,argument:m,base});mounted=mount(panel,net);panel.hidden=false;status.textContent=`Revisión comprobada: ${m.revision} · sin escrituras`;}).catch(error=>{if(!live())return;mounted?.destroy();mounted=null;panel.replaceChildren();panel.hidden=true;status.textContent='Ficha bloqueada: '+error.message;status.setAttribute('role','alert');});
+ const ready=Promise.resolve().then(async()=>{if(!live())return;const [{m,base},data]=await Promise.all([loadArgumentPilot(controller.signal),fetchLabJSON('/lab/ficha-ergon-comparativa.json',controller.signal)]);if(!live())return;try{base.structure=await loadStructure(base.corpus.lectura,controller.signal);}
+ catch(e){if(!live())return;base.structureError=e.message;}
+ if(!live())return;
+ const net=buildErgonSheet({data,argument:m,base});mounted=mount(panel,net);panel.hidden=false;status.textContent=`Revisión comprobada: ${m.revision} · sin escrituras`;}).catch(error=>{if(!live())return;mounted?.destroy();mounted=null;panel.replaceChildren();panel.hidden=true;status.textContent='Ficha bloqueada: '+error.message;status.setAttribute('role','alert');});
  return {el,ready,destroy(){if(!live())return;controller.abort();mounted?.destroy();mounted=null;panel.replaceChildren();}};
 }

@@ -1,12 +1,14 @@
 // Proyección transitoria. El resultado de la consulta y la red fuente permanecen intactos.
 const nodeId=k=>'node:'+k, edgeId=k=>'edge:'+k;
 const labels={
+ CONTIENE_MACROUNIDAD:'tramo',CONTIENE_UNIDAD:'unidad',CONTIENE_MOMENTO:'momento',CONTIENE_SUBUNIDAD:'pasaje',
  SUBFICHA:'contiene',CONTIENE_PASO:'incluye',CONTIENE_MANIFESTACION:'manifiesta',
  FUNDAMENTADO_EN:'fundamento',USA_ARTICULACION:'articula',USA_LEXEMA:'usa',
  ENTRADA:'entrada',SALIDA:'salida',LOCALIZADO_EN:'ubicación'
 };
 function caption(n){
  const p=n.props;
+ if(n.label==='Macrounidad')return n.props.capitulos+' · '+p.titulo;
  if(n.label==='Manifestacion'&&p.ancla)return p.ancla;
  if(n.label==='Evidencia'&&p.subunidad)return p.subunidad;
  if(n.label==='Proposicion')return p.formulacion||p.id;
@@ -14,7 +16,7 @@ function caption(n){
  return p.lema||p.titulo||p.texto||p.forma||p.id;
 }
 const short=(s,n)=>String(s).length>n?String(s).slice(0,n-1)+'…':String(s);
-const colors={Ficha:'#cce9de',Nucleo:'#ffe5ab',Nexo:'#ead8f9',Manifestacion:'#f6d7bc',Evidencia:'#f1dfc2',Lexema:'#f6d7bc',Articulacion:'#ead8f9'};
+const colors={Macrounidad:'#acd8e9',Unidad:'#cae9f4',Subunidad:'#f8e2b5',Concepto:'#b9e5d1',FAQ:'#edd3ef',Fuente:'#e0d5fb',Ficha:'#cce9de',Nucleo:'#ffe5ab',Nexo:'#ead8f9',Manifestacion:'#f6d7bc',Evidencia:'#f1dfc2',Lexema:'#f6d7bc',Articulacion:'#ead8f9'};
 export function resultExplorer(graph,result){
  const baseNodes=new Set(result.nodes.map(n=>n.key)),baseEdges=new Set(result.edges.map(e=>e.key));
  const adjacency=new Map(),open=new Set();
@@ -55,6 +57,22 @@ export function resultPositions(result){
   targets.add(e.to);
   if(!children.has(e.from))children.set(e.from,[]);
   children.get(e.from).push(e.to);
+ }
+ // En el mapa inicial, disponer dos tramos a cada lado evita una columna
+ // de trece unidades que obligaría a alejar demasiado el zoom.
+ const book=result.nodes.find(n=>n.label==='Libro');
+ const branches=children.get(book?.key);
+ if(result.origin==='libre'&&branches?.length===4&&result.nodes.length===18&&
+    result.edges.length===17&&result.edges.every(e=>['CONTIENE_MACROUNIDAD','CONTIENE_UNIDAD'].includes(e.type))){
+  positions.set(book.key,{x:0,y:0});
+  branches.forEach((k,i)=>{
+   const side=i<2?-1:1,cy=i%2===0?-208:208;
+   positions.set(k,{x:side*215,y:cy});
+   const units=children.get(k)||[];
+   units.forEach((u,j)=>positions.set(u,{x:side*498,y:cy+100*(j-(units.length-1)/2)}));
+  });
+  if(positions.size===result.nodes.length)return positions;
+  positions.clear();
  }
  function visit(roots){
   const queue=roots.map(n=>[n.key,0]);
@@ -108,7 +126,7 @@ function element(graph,model,key,isNode,positions){
   data:{id:edgeId(key),key,source:nodeId(e.from),target:nodeId(e.to),label:short(name,19)}};
 }
 
-export function mountResultGraph(host,result,graph,{load,reveal,auto=false}){
+export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onProjection,onFocus}){
  function add(parent,tag,text,cls){
   const el=host.ownerDocument.createElement(tag);
   if(text!=null)el.textContent=text;
@@ -145,7 +163,7 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false}){
  function inspect(id){
   focus=entries.get(id);if(!focus)return;
   picker.value=id;
-  const {item,node}=focus;
+  const {item,node}=focus;onFocus?.(item.key);
   const canExpand=node&&model.count(item.key)>0;
   toggle.disabled=!canExpand;
   toggle.textContent=node&&model.open.has(item.key)?'Retraer vecinos':'Desplegar vecinos';
@@ -154,12 +172,27 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false}){
   const context=!(node?model.baseNodes:model.baseEdges).has(item.key);
   add(inspector,'strong',(context?'Contexto · ':'Coincidencia · ')+(node?item.label:item.type));
   add(inspector,'p',node?caption(item):caption(graph.nodes.get(item.from))+' → '+caption(graph.nodes.get(item.to)));
+  if(node&&item.props.contexto)add(inspector,'p','Contexto estructural · '+item.props.contexto,'small');
+  if(node&&item.label==='NodoInterprete'&&/^\/grafos\/textos\/grafo-(berti|owens)-[1-5]\.html#/.test(item.props.url)){
+   const a=add(inspector,'a','Abrir mapa de origen');a.href=item.props.url;a.target='_blank';a.rel='noopener';
+  }
+  if(node&&item.label==='Comentario'&&/^owens-[a-z]+$/.test(item.props.fuenteId)&&Number.isInteger(item.props.parrafo)){
+   const a=add(inspector,'a','Leer en contexto · abrir en otra pestaña');
+   a.href='/grafos/textos/lectura.html?t='+item.props.fuenteId+'#p'+item.props.parrafo;a.target='_blank';a.rel='noopener';
+  }
+  if(node&&(item.label==='NodoInterprete'||item.label==='Comentario'||item.label==='Subunidad'||item.label==='Parrafo')){
+   const text=item.props.es||item.props.texto;
+   if(text)add(inspector,'p',text);
+   if(item.props.gr)add(inspector,'p',item.props.gr).lang='grc';
+  }
   if(node&&!canExpand)add(inspector,'p','Sin otros vínculos en este ámbito.','small');
   if(node&&item.label==='Nexo')add(inspector,'p','Entradas requeridas en conjunto · '+item.props.desde.join(' + '));
   const props=add(inspector,'details');add(props,'summary','Propiedades');add(props,'pre',JSON.stringify(item.props,null,2));
   cy?.elements?.().removeClass('active');cy?.getElementById?.(id).addClass('active');
  }
  function refreshList(){
+  onProjection?.({projection:current,nodes:[...current.nodes].map(k=>graph.nodes.get(k)),
+   edges:[...current.edges].map(k=>graph.edges.get(k)),baseNodes:model.baseNodes,baseEdges:model.baseEdges});
   numbers.textContent='Consulta · '+model.baseNodes.size+' nodos y '+model.baseEdges.size+' vínculos. Contexto · '+
    (current.nodes.size-model.baseNodes.size)+' nodos y '+(current.edges.size-model.baseEdges.size)+' vínculos.';
   reset.disabled=!model.open.size;

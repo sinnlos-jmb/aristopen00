@@ -1,5 +1,26 @@
 // Las fichas usan el catálogo completo. En un visor se respeta su proyección activa.
+export const owensExample={
+ title:'Órgano y érgon · Owens',
+ guide:'Seguí cinco conexiones hasta «Órgano y ergon». La ficha de ese nodo está marcada como lectura propia. Contrastala con los párrafos de Owens antes de atribuirle una tesis.',
+ query:"MATCH (a:NodoInterprete)-[r:RELACION_INTERPRETE]->(b:NodoInterprete)\nWHERE b.mapa = 'owens-5' AND b.id = 'a_ergon'\nRETURN a.titulo, r.rol, b.titulo, b.voz, b.reference"
+};
 export const networkExamples={
+ libre:[
+  {title:'Mapa del Libro I',guide:'Abrí una unidad para desplegar sus momentos, núcleos y párrafos. Los cuatro grandes tramos son una propuesta editorial.',
+   query:'MATCH (l:Libro)-[:CONTIENE_MACROUNIDAD]->(m:Macrounidad)\n-[:CONTIENE_UNIDAD]->(u:Unidad)\nRETURN m.capitulos, m.titulo, u.titulo'},
+  {title:'Educación a través del libro',guide:'¿Cómo se distribuyen los cinco pasos de Educación entre las cuatro macrounidades? Explorá los dos usos de n15.',
+   query:'MATCH (f:Ficha)-[:CONTIENE_PASO]->(p:Paso)-[:REMITE_A_NUCLEO]->(n:Nucleo)\n-[:LOCALIZADO_EN]->(u:Unidad)<-[:CONTIENE_UNIDAD]-(m:Macrounidad)\nRETURN f.titulo, p.id, n.id, u.titulo, m.capitulos'},
+  {title:'Bien común y texto',guide:'Compará las anclas de n15. Desplegá una subunidad para llegar a sus párrafos y al momento que la contiene.',
+   query:"MATCH (n:Nucleo)-[:CONTIENE_MANIFESTACION]->(v:Manifestacion)\n-[:FUNDAMENTADO_EN]->(e:Evidencia)-[:LOCALIZADO_EN]->(s:Subunidad)\nWHERE n.id = 'n15' RETURN v.ancla, v.sentido, s.id, s.es"},
+  {title:'Voces del érgon',guide:'Inspeccioná qué proposiciones se atribuyen a cada fuente y cuáles son reconstrucciones.',
+   query:'MATCH (f:Ficha)-[:USA_ARTICULACION]->(a:Articulacion)\n-[:CONTIENE_PROPOSICION]->(p:Proposicion)-[:PROCEDE_DE]->(s:Fuente)\nRETURN f.titulo, a.titulo, p.formulacion, s.autor LIMIT 30'},
+  {title:'FAQ y arquitectura',guide:'Seguí las fichas explicativas hasta sus contextos editoriales. Una misma ficha puede cruzar varios tramos.',
+   query:'MATCH (q:FAQ)-[:EXPLICADA_POR]->(f:Ficha)-[:CONTEXTO_EDITORIAL]->(m:Macrounidad)\nRETURN q.titulo, f.titulo, m.capitulos LIMIT 30'},
+  {title:'Biblioteca y comentaristas',guide:'Seguí las fuentes disponibles. En una lectura desplegá una sección para llegar a los párrafos. En las reconstrucciones del érgon encontrarás proposiciones y articulaciones.',
+   query:'MATCH (b:Biblioteca)-[:REUNE_FUENTE]->(s:Fuente)\nRETURN s.autor, s.titulo, s.tipo'},
+  {title:'Caminos e interrogantes',guide:'Seguí las preguntas que quedan abiertas al final de una transición semántica.',
+   query:'MATCH (a:Nucleo)-[r:CONTINUA_CON]->(b:Nucleo)-[:ABRE_PREGUNTA]->(h:Interrogante)\nRETURN a.id, r.tipo, b.id, h.pregunta'}
+ ],
  educacion:[
   {title:'La red del oyente',guide:'Seguí las dos ramas que convergen en Formación del oyente. Desplegá esa ficha para llegar a su paso y sus núcleos.',
    query:'MATCH (f:Ficha)-[:SUBFICHA]->(s:Ficha)\nRETURN f.titulo, s.titulo'},

@@ -1,3 +1,4 @@
+import {loadStructure} from './bookContext.js';
 import {EDUCATION_PILOT} from '../bot/educationPilotData.js';
 import {fetchLabJSON,loadLabCorpus} from './labCorpus.js';
 import {buildTagTrees} from './tagTreesGraph.js';
@@ -52,6 +53,8 @@ async function loadEducation(signal){
  const hashError=semanticHashStatus({pilot:catalog,options:{textHash:lectura.sha256_texto}});
  const m=buildIntegratedEducation({data:EDUCATION_PILOT,catalog,lectura,check,contractIssues,hashError});
  const library=buildLibrary([book],{repo:{libroTagueado:()=>book.id},SUB:Object.fromEntries(m.steps.flatMap(s=>s.supports.map(x=>[x.sub.id,x.sub])))});
+ try{m.structure=await loadStructure(lectura,signal);}
+ catch(e){signal?.throwIfAborted();m.structureError=e.message;}
  return {m,book,library};
 }
 export function createEducationIntegratedView(){return createEducationView({load:loadEducation,render:mount});}

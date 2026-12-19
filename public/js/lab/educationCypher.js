@@ -1,3 +1,4 @@
+import {addBookContext,structureExample,structureLabels,structureRelations} from './bookContext.js';
 import {projectSheetNetwork,nucleusId} from './educationSheetNetwork.js';
 import {mountGraphPlayground} from './graphPlayground.js';
 
@@ -7,8 +8,8 @@ const types={
  relacion:'RELACION_CONTEXTUAL',transicion:'CONTINUA_CON'
 };
 const schema={
- labels:[...Object.values(labels),'Paso','Concepto','Evidencia','Subunidad'],
- relations:[...Object.values(types),'CONTIENE_PASO','MANIFIESTA','FUNDAMENTADO_EN','LOCALIZADO_EN','SE_APOYA_EN']
+ labels:[...Object.values(labels),'Paso','Concepto','Evidencia',...structureLabels],
+ relations:[...Object.values(types),'CONTIENE_PASO','MANIFIESTA','FUNDAMENTADO_EN',...structureRelations,'SE_APOYA_EN']
 };
 export const EDUCATION_EXAMPLES=[
  {title:'1 · Subfichas compartidas',guide:'Buscá los dos caminos que llegan a Formación del oyente en la ficha completa.',
@@ -77,7 +78,8 @@ export function buildEducationQueryGraph(net,m,{scope='catalogo',state}={}){
    link(n.id,evidenceId(n.nucleus.id,v.evidencia),'FUNDAMENTADO_EN');
   }
  }
- return {nodes,edges,schema,scope,origin:'educacion',revision:m.revision,textHash:m.textHash};
+ const graph={nodes,edges,schema,scope,origin:'educacion',revision:m.revision,textHash:m.textHash};
+ return projection?graph:addBookContext(graph,m.structure,m.check.nodes.values(),'educacion');
 }
 
 // Comenzar por todos los nodos visibles evita abrir otra rama de una ficha compartida.
@@ -100,9 +102,9 @@ export function revealEducationNode(net,state,id){
 
 export function mountEducationCypher(root,net,m,state,session,back){
  return mountGraphPlayground(root,session,{
-  name:'Educación',collection:'educacion',schema,examples:EDUCATION_EXAMPLES,
+  name:'Educación',collection:'educacion',schema,examples:m.structure?[...EDUCATION_EXAMPLES,structureExample]:EDUCATION_EXAMPLES,
   scopes:[
-   {id:'catalogo',title:'Ficha completa de Educación',note:'Incluye pasos, núcleos, manifestaciones, conceptos, evidencias y apoyos textuales de esta ficha.'},
+   {id:'catalogo',title:'Ficha completa de Educación',note:'Incluye pasos, núcleos, manifestaciones, conceptos, evidencias y apoyos textuales de esta ficha. '+(m.structure?'Incluye su contexto estructural.':'Arquitectura no disponible. '+(m.structureError||''))},
    {id:'visible',title:'Grafo actualmente desplegado',note:'Solo se consultan las ramas y aristas que dejaste visibles en Red de fichas.'}
   ],
   build:scope=>buildEducationQueryGraph(net,m,{scope,state}),

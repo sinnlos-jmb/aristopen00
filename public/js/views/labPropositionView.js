@@ -18,7 +18,7 @@ export async function load(signal){
  const selected=units.filter(u=>u.id===pilot.unidad).flatMap(u=>u.subunidades);
  const library=buildLibrary([book],{repo:{libroTagueado:()=>book.id},SUB:Object.fromEntries(selected.map(s=>[s.id,s]))});
  const passages=new Map(Object.entries(library.passages).map(([id,p])=>[id,{es:passageText(book,p,'es'),gr:passageText(book,p,'gr'),paragraphs:p.gr.map(r=>r.paragraph)}]));
- return {...buildPropositionPilot({pilot,catalog,lectura,check,contractIssues,hashError,anchorMatches:containsAnchor,passages}),documentary:{check,passages}};
+ return {...buildPropositionPilot({pilot,catalog,lectura,check,contractIssues,hashError,anchorMatches:containsAnchor,passages}),corpus:{lectura,book,catalog},documentary:{check,passages}};
 }
 const labels={determinacion:'Determinación',determinacion_metodologica:'Determinación metodológica',antecedente_condicional:'Antecedente condicional'};
 function node(tag,value,cls){const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;}
