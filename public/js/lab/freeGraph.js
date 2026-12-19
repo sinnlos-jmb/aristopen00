@@ -1,3 +1,4 @@
+import {agregarDuracion} from './duracionI0727.js';
 import {addBookContext} from './bookContext.js';
 import {buildLibrary,passageText} from '../reader/text.js';
 import {buildErgonQueryGraph} from './ergonQueryGraph.js';
@@ -151,6 +152,7 @@ export function buildFreeGraph({corpus,check,structure,education,ergon,editorial
  addTags(b,lectura,store);
  addEditorial(b,editorial);
  addPilots(b,education,ergon);
+ if(lectura.edicion_lectura?.id==='EN.I.7.27.r01')agregarDuracion(b);
  addReadings(b,readings);addMaps(b,maps);
  const library=node('biblioteca','Biblioteca',{titulo:'Fuentes textuales y comentarios'});
  for(const n of graph.nodes.values())if(n.label==='Fuente')link(library,n.key,'REUNE_FUENTE');

@@ -25,7 +25,9 @@ export function renderLabGroups(experiments, esc) {
     const exp = byId.get(id);
     if (!exp && !Object.hasOwn(LEGACY_LAB,id)) return '';
     used.add(id);
-    return `<li><a href="${esc(labExperimentHref(id))}"><span>${esc(label)}</span><span aria-hidden="true">→</span></a></li>`;
+    const destacado = id==='playground-libre' || id==='arboles-lectura';
+    const marca = destacado ? ' style="text-decoration:underline;text-decoration-thickness:0.1em;text-underline-offset:0.22em"' : '';
+    return `<li><a href="${esc(labExperimentHref(id))}"><span${marca}>${esc(label)}</span><span aria-hidden="true">→</span></a></li>`;
   };
   const renderGroup = group => {
     const links = group.items.map(renderLink).join('');

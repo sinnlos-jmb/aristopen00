@@ -1,3 +1,4 @@
+import {ejemploTiempo} from '../lab/duracionI0727.js';
 import {loadArgumentPilot} from './labArgumentView.js';
 import {fetchLabJSON} from '../lab/revisionI0727.js';
 import {loadStructure,structureExample} from '../lab/bookContext.js';
@@ -80,7 +81,8 @@ export function mountFreeGraph(host,graph,signal,options={}){
  add(gallery,'h2','Grafos para explorar');
  const links=add(gallery,'div',null,'tools');
  const buttons=new Map();
- for(const model of fundamentals){
+ const galleryItems=graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
+ for(const model of galleryItems){
   const btn=button(links,model.title,()=>run(model.query,model.guide));
   if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;
   buttons.set(model,btn);
@@ -160,7 +162,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
   try{
    const r=runGraphQuery(q,graph);
    if(!r.rows.length){feedback.textContent='Sin resultados. Revisá el identificador y las mayúsculas o probá otro ejemplo.';return;}
-   const match=fundamentals.find(m=>m.query===q);
+   const match=galleryItems.find(m=>m.query===q);
    if(match)buttons.get(match).setAttribute('aria-pressed','true');
    lastQuery=q;lastGuide=typeof guide==='string'&&guide?guide:match?.guide||'';
    feedback.textContent=(r.truncated?'Se muestran '+r.rows.length+' de '+r.total+' filas. ':'')+

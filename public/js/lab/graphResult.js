@@ -1,6 +1,7 @@
 // Proyección transitoria. El resultado de la consulta y la red fuente permanecen intactos.
 const nodeId=k=>'node:'+k, edgeId=k=>'edge:'+k;
 const labels={
+ REMITE_A_NUCLEO:'núcleo',REMITE_A_PROPOSICION:'proposición',ABRE_PREGUNTA:'abre',EXAMINA:'examina',SE_APOYA_EN:'apoyo',
  TAG_SENTIDO:'sentido',INCLUYE_LIBRO:'incluye',REGISTRA_SENTIDO:'sentido',TIENE_SENTIDO:'uso',EN_PARRAFO:'texto',
  CONTIENE_MACROUNIDAD:'tramo',CONTIENE_UNIDAD:'unidad',CONTIENE_MOMENTO:'momento',CONTIENE_SUBUNIDAD:'pasaje',
  SUBFICHA:'contiene',CONTIENE_PASO:'incluye',CONTIENE_MANIFESTACION:'manifiesta',
@@ -226,6 +227,7 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
     caption(graph.nodes.get(item.from))+' → '+(labels[item.type]||item.type)+' → '+caption(graph.nodes.get(item.to)));
    const detail=p.def||p.determinacion||p.resumen||p.problema||p.formulacion||p.interpretacion||p.justificacion||p.texto||p.t;
    if(typeof detail==='string'&&(!node||detail!==caption(item))&&!['Subunidad','Parrafo','Comentario','NodoInterprete'].includes(item.label))add(inspector,'p',detail);
+   if(node&&p.tipo==='enigma_abierto'&&p.pregunta&&p.pregunta!==caption(item))add(inspector,'p',p.pregunta);
    if(node&&item.label==='Sentido'){
     if(p.ref)add(inspector,'p',p.ref);
     if(!canExpand&&!result.edges.some(e=>e.type==='TIENE_SENTIDO'&&e.to===item.key))add(inspector,'p','El catálogo registra este sentido sin usos vinculados en esta vista.');

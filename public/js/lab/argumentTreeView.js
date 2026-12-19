@@ -42,7 +42,7 @@ function action(p,text,fn,symbol,cls='button'){
 function flag(b,value){b.setAttribute('aria-pressed',String(value))}
 const limit=(s,n)=>s.length<=n?s:s.slice(0,n).replace(/\s+\S*$/,'')+'…';
 const names=['Unidades','Fichas y núcleos','FAQ y paseos','Ejes transversales','Conceptos y lenguaje','Árboles'];
-const sectionsByTab=[['Obra'],['Fichas','Núcleos'],['Paseos','FAQ'],['Formación humana'],['Conceptos'],['Árboles']];
+const sectionsByTab=[['Obra'],['Fichas','Núcleos'],['Paseos','FAQ'],(sections['Felicidad y tiempo']?['Formación humana','Felicidad y tiempo']:['Formación humana']),['Conceptos'],['Árboles']];
 const modeOf=g=>sectionsByTab.findIndex(arr=>arr.includes(g));
 const sectionOf=Object.fromEntries(Object.entries(sections).flatMap(([g,keys])=>keys.map(k=>[k,g])));
 const meta={
@@ -51,6 +51,7 @@ const meta={
  'Núcleos':['Núcleos','16 puntos del argumento','cards'],
  'FAQ':['Preguntas frecuentes','36 entradas','ask'],
  'Paseos':['Paseos','4 puntos de partida','ask'],
+ 'Felicidad y tiempo':['Felicidad y tiempo','En construcción · Libro I','axis'],
  'Formación humana':['Formación humana','Eje piloto · 5 pasos','axis']
 };
 const tabMemory=[],historyStack=[];
@@ -110,16 +111,17 @@ function resetControls(){
   }
   choose.value='';choose.onchange=()=>{if(choose.value)visit(choose.value)};
  }else{
-  crumb(t===3?'Formación humana · eje piloto':names[t]);
-  if(t!==3){
+  crumb(t===3?(group==='Formación humana'?'Formación humana · eje piloto':'Felicidad y tiempo · en construcción'):names[t]);
+  if(t!==3||sectionsByTab[t].length>1){
    const bar=el(ctrl,'div','segs');
-   for(const g of sectionsByTab[t])flag(btn(bar,g+' ('+sections[g].length+')',()=>go(preset(g))),g===group);
+   for(const g of sectionsByTab[t])flag(btn(bar,t===3?g:g+' ('+sections[g].length+')',()=>go(preset(g))),g===group);
   }
  }
  const guide=$('guide');
  guide.textContent=t===0?(D[root]?.kind==='Unidad'?'Un clic muestra las subunidades. Doble clic en un momento para leer la Ética.':'Elegí una rama y seguí sus conexiones. El texto está disponible en el Libro I.'):
   t===1?'Elegí una ficha o un núcleo. Seguí una conexión o hacé doble clic en un momento para leerlo.':
   t===2?(group==='Paseos'?'Elegí un paseo y seguí su pregunta hasta un núcleo. Recorrido local, sin IA.':'Elegí una pregunta y explorá las fichas o momentos que la fundamentan.'):
+  group==='Felicidad y tiempo'?'Elegí una pregunta y abrí sus pasajes. La examinación tiene una respuesta. El enigma queda abierto.':
   'Seguí la formación humana desde el bien de la ciudad hasta la tarea del legislador.';
 }
 function columns(id,caption,page,total,onPage){
@@ -137,14 +139,14 @@ function columns(id,caption,page,total,onPage){
  return el(p,'div','stack');
 }
 function centerLabel(){
- if(!state.root)return {Obra:'Superunidades',Fichas:'Fichas',Núcleos:'Núcleos',FAQ:'Preguntas',Paseos:'Temas','Formación humana':'Pasos del eje'}[state.group];
+ if(!state.root)return {Obra:'Superunidades',Fichas:'Fichas',Núcleos:'Núcleos',FAQ:'Preguntas',Paseos:'Temas','Formación humana':'Pasos del eje','Felicidad y tiempo':'Preguntas'}[state.group];
  return {Superunidad:'Macrounidades',Macrounidad:'Unidades',Unidad:'Momentos'}[D[state.root].kind];
 }
 function drawSource(){
  const root=D[state.root],col=columns('source',root?root.kind:'Origen');
  const n=el(col,'div','origin'),r=el(n,'div','rail');
  const [title,info,symbol]=meta[state.group];
- el(r,'span','eyebrow',root?(root.kind==='Superunidad'?'Libro I':root.meta):state.group==='Formación humana'?'Eje transversal':'Ágora');
+ el(r,'span','eyebrow',root?(root.kind==='Superunidad'?'Libro I':root.meta):modeOf(state.group)===3?'Eje transversal':'Ágora');
  icon(r,root?'layers':symbol,22);
  el(n,'h1','',root?.title||title);
  let note=info;
@@ -162,6 +164,8 @@ function nodeButton(stack,key,isMiddle){
    historyStack.push({...state});if(historyStack.length>120)historyStack.shift();
    state.choice=key;state.extra='';state.rp=0;$('back').disabled=false;
    refreshRight();
+  }else if(n.kind==='Subunidad'&&state.group==='Felicidad y tiempo'){
+   readMoment(parent[key],key);
   }else if(moment||n.kind==='Subunidad'){
    state.extra=key;refreshFlags();renderDetail();draw();
   }else visit(key);
@@ -178,6 +182,7 @@ function nodeButton(stack,key,isMiddle){
   else if(n.kind==='Núcleo'&&D[state.choice].kind==='Núcleo')tag='Continúa en';
   else tag=[n.kind,n.kind==='Ficha'?'':n.meta].filter(Boolean).join(' · ');
  }else if(['Macrounidad','Unidad','Superunidad','Formación humana'].includes(n.kind))tag=n.meta;
+ else if(state.group==='Felicidad y tiempo')tag=n.kind+' · '+n.meta;
  else if(n.kind==='FAQ')tag=n.meta;
  else if(n.kind==='Paseo')tag='Paseo';
  if(tag)el(c,'small','',tag);
@@ -193,6 +198,26 @@ function refreshFlags(){
   if(['Subunidad','Momento'].includes(b.dataset.kind))flag(b,b.dataset.key===state.extra);
  }
 }
+function lecturaTiempo(k){
+ const n=D[k],box=$('infoBody');
+ modal(n.title,n.opciones?n.desc:detailText(k));
+ if(n.opciones){
+  const opciones=el(box,'div','actions'),resultado=el(box,'p');
+  resultado.setAttribute('role','status');
+  for(const o of n.opciones){
+   const b=btn(opciones,o.texto,()=>{
+    each(opciones,x=>{flag(x,x===b);x.style.background=x===b?'var(--mint)':''});
+    resultado.textContent=(o.correcta?'Correcto. ':'Volvé al pasaje. ')+o.explicacion;
+   },'fread');
+   flag(b,false);
+  }
+ }
+ el(box,'h3','','Volver al texto');
+ for(const ref of n.links.filter(k=>D[k].kind==='Subunidad')){
+  const s=D[ref];
+  btn(box,'§'+s.p+' · '+s.title,()=>{$('info').close();readMoment(parent[ref],ref)},'fread');
+ }
+}
 function renderDetail(){
  const extra=state.extra,k=extra||state.choice,n=D[k],p=$('detail');p.replaceChildren();
  const txt=el(p,'div'),actionBar=el(p,'div','actions');
@@ -206,6 +231,11 @@ function renderDetail(){
   if(extra&&isMoment)action(actionBar,'Ver en la obra',()=>visit(k),'layers');
  }else if(['Superunidad','Macrounidad','Unidad'].includes(n.kind)&&n.links.length){
   action(actionBar,({Superunidad:'Explorar Libro I',Macrounidad:'Ver unidades',Unidad:'Ver momentos'})[n.kind],()=>visit(k),'next','button primary');
+ }
+ if(n.proposicion)action(actionBar,'Abrir proposición',()=>focusItem(n.proposicion),'branch');
+ if(n.opciones||n.kind==='Enigma'){
+  action(actionBar,n.opciones?'Responder':'Pensar el enigma',()=>lecturaTiempo(k),'ask','button primary');
+  return;
  }
  if(n.kind==='Ficha'&&args.cards[k])action(actionBar,'Leer ficha',()=>readCard(k),'book','button primary');
  else if(n.more||desc?.length>245||['Ficha','Núcleo','Formación humana'].includes(n.kind)||(!n.links.length&&!isSub))
@@ -372,7 +402,7 @@ function initialize(){
  'Búsqueda\nProbá psuche, ψυχῆς, alma, logos, ordena, según razón o 1098a16. Los resultados se agrupan por tipo. Un pasaje etiquetado no equivale a una manifestación analizada. La referencia de una relación lleva al inicio del pasaje correspondiente, cuando se puede localizar en EN I.',
  'Fichas y núcleos\nLas conexiones a momentos reúnen los pasajes de apoyo. Una ficha puede relacionarse con otra. Un núcleo puede conducir a otro por una transición editorial.',
  'FAQ y paseos\nLas preguntas conservan sus apoyos disponibles. Los cuatro paseos parten de las preguntas de la aplicación. Seguí el núcleo de inicio y sus continuaciones. No se simulan respuestas de inteligencia artificial ni se accede a sesiones personales.',
- 'Ejes transversales\nFormación humana es el eje piloto de Educación. Cada paso permite examinar una pregunta y seguir sus fundamentos.',
+ 'Ejes transversales\nFormación humana es el eje piloto de Educación. Cada paso permite examinar una pregunta y seguir sus fundamentos. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
  'Fuentes\nTexto EN_libro1_v8 de la revisión activa, etiquetas v7.0, catálogos y pilotos del Laboratorio. Esta es una selección de la base completa.'
  ].join('\n\n'));
  $('back').onclick=()=>{if(historyStack.length)go(historyStack.pop(),false)};
@@ -535,6 +565,8 @@ function termDetail(k){
  const sub=refOf(k);
  if(sub)action(bar,'Leer '+X[sub].meta,()=>readMoment(X[sub].mid,sub),'book','button primary');
  else if(x.mid)action(bar,'Leer momento',()=>readMoment(x.mid),'book','button primary');
+ if((k==='prop.ergon.p04'||state.key==='prop.ergon.p04')&&D['ergon:h.ergon.vida'])
+  action(bar,'Felicidad y tiempo',()=>visit('ergon:h.ergon.vida'),'ask');
  if(x.sub)action(bar,'Ver en la obra',()=>visit(k),'layers');
  if(x.kind==='Núcleo')action(bar,'Abrir núcleo',()=>visit(k),'next','button primary');
  else if(x.links.length&&!x.mid&&k!==state.key&&x.kind!=='Relación')
@@ -986,7 +1018,14 @@ function argSwitch(host,k,which){
 function readCard(id){
  const f=args.cards[id];
  const blocks=f.steps.map((v,i)=>[String(i+1)+'. '+(v.title||'Paso')+(v.ref?' · '+v.ref:''),v.body].filter(Boolean).join('\n'));
- modal(f.title,[f.desc,...blocks,D[id].more].filter(Boolean).join('\n\n'))
+ modal(f.title,[f.desc,...blocks,D[id].more].filter(Boolean).join('\n\n'));
+ if(id==='editorial:faq.lab.felicidad'&&D['ergon:h.ergon.vida']){
+  const box=$('infoBody');el(box,'h3','','Paso 6 · Pasajes');
+  for(const ref of ['subunidad:1098a18-20','subunidad:1100a3-5']){
+   btn(box,'§'+D[ref].p+' · '+D[ref].title,()=>{$('info').close();readMoment(parent[ref],ref)},'fread');
+  }
+  btn(box,'Felicidad y tiempo',()=>{$('info').close();visit('ergon:h.ergon.vida')},'button');
+ }
 }
 function argumentLabel(b,k){
  const node=readingNodes.get(k),x=X[node.id];
@@ -1010,6 +1049,8 @@ function argumentPanel(box,k){
   btn(el(box,'div','frow'),'Ver en Fichas y núcleos',()=>visit(id),'button')
  }
  if(x.desc)el(box,'p','',x.desc);
+ if((id==='nucleo:n04'||id==='prop.ergon.p04')&&D['ergon:h.ergon.vida'])
+  action(box,'¿Qué añade una vida entera?',()=>visit('ergon:h.ergon.vida'),'ask');
  if(core&&D[id].more)el(box,'p','fref',D[id].more);
  if(prop&&!prop.refs.length)el(box,'p','fproposal','Reconstrucción de un comentarista. La ficha identifica su procedencia.');
  if(node.kids.length){

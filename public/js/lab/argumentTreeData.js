@@ -1,5 +1,6 @@
 // Proyección de lectura. Una coincidencia de subunidad nunca se convierte
 // en una remisión explícita de la ficha ni en una inferencia argumentativa.
+import {proyectarDuracion} from './duracionI0727.js';
 export function projectArguments(graph) {
  const nodes=graph.nodes,adj=new Map();
  for(const {from,to,type} of graph.edges.values()){
@@ -20,7 +21,7 @@ export function projectArguments(graph) {
   const steps=out(k,'CONTIENE_PASO'),all=[k,...steps],v=props(k);
   cards[k]={
    title:v.titulo,desc:v.interpretacion||v.adaptacion||v.introduccion?.join('\n\n')||'',
-   steps:steps.map(id=>{const p=props(id);return {title:p.titulo,body:p.comentario||p.texto,ref:p.sub_id}}),
+   steps:steps.map(id=>{const p=props(id);return {title:p.titulo,body:p.comentario||p.texto,ref:p.sub_ids?.join(' · ')||p.sub_id}}),
    refs:unique(all.flatMap(t=>out(t,'SE_APOYA_EN'))),
    links:unique(all.flatMap(t=>out(t,'REMITE_A_NUCLEO'))),
    props:unique(out(k,'USA_ARTICULACION').flatMap(t=>out(t,'CONTIENE_PROPOSICION')))
@@ -66,6 +67,7 @@ export function prepareTreeData(graph,model) {
  for(const [id,v] of Object.entries(data.D))if(v.kind==='Subunidad'&&!graph.nodes.has(id))
   throw Error('Falta el pasaje '+v.meta+' en el catálogo activo.');
  const args=projectArguments(graph);
+ proyectarDuracion(graph,data);
  for(const key of [...Object.keys(terms.H),...data.sections['Núcleos'],...data.sections.Fichas,...Object.keys(terms.X).filter(k=>terms.X[k].kind==='Proposición')]){
   if(!graph.nodes.has(key))throw Error('El catálogo activo no contiene '+key+'.');
  }
