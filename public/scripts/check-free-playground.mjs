@@ -142,7 +142,7 @@ test('UI · solo envía con confirmación explícita y conserva la vista enviada
  const calls=[];let answer;
  const request=async(url,options)=>{
   calls.push(options);
-  assert.equal(url,'/api/llm/bots');
+  assert.equal(url,options.method?'/api/llm/bots/stream':'/api/llm/bots');
   const schema='agora.bot-lab.v1';
   if(!options.method)return {ok:true,json:async()=>({schema,profiles:[{id:'demo',label:'Prueba',model:'local'}],remaining:1})};
   return new Promise(resolve=>{answer=()=>resolve({ok:true,json:async()=>({schema,requestId:JSON.parse(options.body).requestId,
@@ -275,5 +275,63 @@ test('el tamaño se recuerda entre páginas y sigue funcionando si se bloquea el
  }finally{
   if(original)Object.defineProperty(globalThis,'localStorage',original);
   else delete globalThis.localStorage;
+ }
+});
+
+test('UI · cinco intercambios, vista nueva, fragmento fallido y reinicio conservando cupo',async()=>{
+ const {panel,click}=panelFixture(),controller=new AbortController();
+ const schema='agora.bot-lab.v1',calls=[];
+ const get=t=>panel.find(x=>x.textContent===t);
+ let finish;
+ const request=async(url,params)=>{
+  if(!params.method)return Response.json({schema,profiles:[{id:'demo',model:'local'}],remaining:8});
+  const body=JSON.parse(params.body);calls.push(body);
+  const result={schema,requestId:body.requestId,format:'texto',status:'valid',raw:'λόγος completo',remaining:8-calls.length};
+  return new Response(new ReadableStream({start(c){
+   const push=e=>c.enqueue(new TextEncoder().encode(JSON.stringify(e)+'\n'));
+   push({type:'delta',text:'λόγος'});
+   finish=ok=>{if(ok)push({type:'done',result});c.close();};
+  }}),{headers:{'Content-Type':'application/x-ndjson'}});
+ };
+ const pg=mountFreeGraph(panel,g,controller.signal,{request,load:async()=>{throw Error('Sin lienzo');}});
+ const area=panel.find(x=>x.tag==='textarea'&&x.placeholder?.startsWith('¿'));
+ const model=panel.find(x=>x.attrs['aria-label']==='Modelo');
+ const ask=async(n,ok=true)=>{
+  area.value='Duda '+n;area.events.input();
+  const pending=click('Enviar pregunta');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(get('λόγος'));assert.ok(get('Enviar pregunta').disabled);
+  finish(ok);await pending;
+ };
+ await click('Consultar modelos y cupo');
+ await ask(1);
+ assert.ok(model.disabled);
+ click('Abrir rama');
+ await ask(2,false);
+ assert.equal(area.value,'Duda 2');assert.ok(get('Diálogo · 1 de 5 turnos'));
+ assert.notEqual(calls[0].context,calls[1].context);
+ for(let n=2;n<=5;n++){
+  await ask(n);
+  assert.equal(calls[n].previousId,calls[n===2?0:n-1].requestId);
+ }
+ assert.ok(get('Diálogo · 5 de 5 turnos'));assert.ok(area.disabled);
+ area.value='Otra';area.events.input();await click('Enviar pregunta');
+ assert.equal(calls.length,6);
+ click('Nuevo diálogo');assert.ok(get('Diálogo · 0 de 5 turnos'));
+ assert.ok(!model.disabled&&!area.disabled);assert.ok(get('Cupo disponible · 2'));
+ assert.ok(!get('λόγος completo'));
+ await ask(1);assert.ok(!calls.at(-1).previousId);
+ controller.abort();pg.destroy();
+});
+
+test('Ejemplos de dimensiones transversales devuelven redes explorables',()=>{
+ for(const [query,count] of [
+  ['MATCH (a)-[:ABRE_PREGUNTA]->(i:Interrogante) RETURN a, i',7],
+  ['MATCH (a)-[:EXAMINA]->(e:Examen) RETURN a, e',8],
+  ["MATCH (a)-[:ABRE_PREGUNTA]->(i:Interrogante) WHERE i.tipo = 'enigma_abierto' RETURN a, i",1]
+ ]){
+  const r=runGraphQuery(query,g);
+  assert.equal(r.edges.length,count);
+  assert.ok(r.nodes.length>=2);
  }
 });

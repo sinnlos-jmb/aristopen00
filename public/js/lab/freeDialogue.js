@@ -1,4 +1,5 @@
-import {BOT_LAB_VERSION,validateBotRequest} from './botLabContract.js';
+import {readDialogue} from './playgroundStream.js';
+import {PLAYGROUND_GUIDANCE,PLAYGROUND_TURNS,BOT_LAB_VERSION,validateBotRequest} from './botLabContract.js';
 
 export const preferences={
  comentaristas:'Comentaristas',etica:'Citas textuales de la Ética nicomáquea',
@@ -78,7 +79,7 @@ export function prepareFreeQuestion(graph,view,question,choices){
  const snapshot=describeGraph(graph,view);
  const extras=supporting(graph,view,chosen,question);
  const prompt=['Pregunta del lector sobre el grafo visible',question.trim(),
-  'Elegí con libertad el enfoque y la extensión. Distinguí las paráfrasis de las citas verificables. Evitá inventar citas o atribuciones.',
+  PLAYGROUND_GUIDANCE,
   ...(chosen.length?['Si enriquece la respuesta, me interesan estas perspectivas opcionales. Podés omitir cualquiera. No hace falta dedicarles apartados ni cubrirlas todas.',
    'Anexo de consulta separado del grafo visible. Los extractos con … están abreviados.',JSON.stringify(extras)]:[])].join('\n\n');
  if(prompt.length>12000)throw Error('Acortá la pregunta para dejar lugar a los apoyos seleccionados.');
@@ -90,28 +91,38 @@ export function mountFreeDialogue(host,graph,{signal,request=globalThis.fetch}){
   const el=host.ownerDocument.createElement(tag);if(text!=null)el.textContent=text;parent.append(el);return el;
  };
  const panel=add(host,'section');panel.className='agora-cypher free-dialogue';
- add(panel,'h2','Preguntar sobre la red desplegada');
+ const counter=add(panel,'h2');counter.setAttribute('aria-live','polite');
+ add(panel,'p','Podés seguir preguntando y cambiar de rama. Cada turno usa el grafo que ves al enviar y recuerda las preguntas y respuestas anteriores.');
  const summary=add(panel,'p');summary.setAttribute('role','status');
  const question=add(add(panel,'label','Tu pregunta'),'textarea');
  question.rows=3;question.maxLength=3500;question.placeholder='¿Qué cambia en la función de este núcleo al seguir las dos ramas?';
- const choices=add(panel,'fieldset');add(choices,'legend','Preferencias opcionales');
+ const extra=add(panel,'details');add(extra,'summary','Preferencias opcionales');
+ const choices=add(extra,'fieldset');add(choices,'legend','Qué te gustaría incluir en esta respuesta');
  const inputs=Object.entries(preferences).map(([id,label])=>{
   const row=add(choices,'label'),cb=add(row,'input');cb.type='checkbox';cb.value=id;add(row,'span',label);return cb;
  });
- add(panel,'p','Cada consulta es independiente. Las casillas sugieren apoyos y permiten adjuntar extractos locales. Para otras obras se ofrecen referencias cuando están disponibles. El modelo puede omitirlas.').className='small';
+ add(extra,'p','Las casillas sugieren apoyos y permiten adjuntar extractos locales. Para otras obras se ofrecen referencias cuando están disponibles. El modelo puede omitirlas.').className='small';
  const preview=add(panel,'details');add(preview,'summary','Revisar grafo, pregunta y anexos antes de enviar');
  const packet=add(preview,'pre');
- add(panel,'p','Solo al enviar se comparte este material con el modelo elegido. Puede consumir cupo o créditos. Las respuestas no tienen validación editorial.').className='small';
+ add(panel,'p','Al enviar, compartís esta vista y el historial del diálogo con el modelo elegido. Puede consumir cupo o créditos. Las respuestas no tienen validación editorial.').className='small';
  const bar=add(panel,'div');bar.className='tools';
  const load=add(bar,'button','Consultar modelos y cupo'),select=add(bar,'select'),send=add(bar,'button','Enviar pregunta');
- send.type=load.type='button';select.setAttribute('aria-label','Modelo');
+ const reset=add(bar,'button','Nuevo diálogo');
+ reset.type=send.type=load.type='button';select.setAttribute('aria-label','Modelo');
  const quota=add(bar,'span'),status=add(panel,'p'),log=add(panel,'section');
  status.setAttribute('role','status');
+ log.setAttribute('aria-label','Diálogo, turno más reciente primero');
+ let turns=0,previousId=null;
  let view=null,profiles=[],remaining=null,busy=false,built=null,version=0,lastSent=null;
  const endpoint='/api/llm/bots';
  function controls(){
-  load.disabled=busy;select.disabled=busy||!profiles.length;
-  send.disabled=busy||!built||!question.value.trim()||remaining===0||!profiles.some(p=>p.id===select.value);
+  const full=turns>=PLAYGROUND_TURNS;
+  counter.textContent='Diálogo · '+turns+' de '+PLAYGROUND_TURNS+' turnos';
+  load.disabled=busy;select.disabled=busy||!!previousId||!profiles.length;
+  reset.hidden=!turns;reset.disabled=busy;
+  question.disabled=busy||full;
+  for(const cb of inputs)cb.disabled=busy||full;
+  send.disabled=busy||full||!built||!question.value.trim()||remaining===0||!profiles.some(p=>p.id===select.value);
   quota.textContent=remaining==null?'':'Cupo disponible · '+remaining;
  }
  function refresh(){
@@ -130,6 +141,7 @@ export function mountFreeDialogue(host,graph,{signal,request=globalThis.fetch}){
   if(signal.aborted||busy)return;
   if(asking&&send.disabled)return;
   const at=version,submitted=question.value;
+  let turn,reply,caption;
   busy=true;controls();status.textContent=asking?'Consultando al modelo…':'Consultando disponibilidad…';
   try{
    const params={credentials:'same-origin',signal};
@@ -137,10 +149,21 @@ export function mountFreeDialogue(host,graph,{signal,request=globalThis.fetch}){
    if(asking){
     const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
     body=validateBotRequest({requestId,profile:select.value,role:'investigador',format:'texto',length:'libre',
-     context:built.context,prompt:built.prompt,access:'libre',bibliography:false});
+     ...(previousId?{previousId}:{}),context:built.context,prompt:built.prompt,access:'libre',bibliography:false});
+    turn=add(log,'article');turn.className='panel';log.prepend(turn);
+    add(turn,'strong','Turno '+(turns+1)+' · '+submitted);
+    caption=add(turn,'p','Esperando el primer fragmento…');
+    reply=add(turn,'p','');reply.style.whiteSpace='pre-wrap';reply.style.overflowWrap='anywhere';
+    reply.setAttribute('aria-busy','true');
+    turn.scrollIntoView?.({block:'nearest'});
     Object.assign(params,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    }
-   const res=await request(endpoint,params),data=await res.json();
+   const res=await request(asking?endpoint+'/stream':endpoint,params);
+   const data=asking?await readDialogue(res,text=>{
+    if(signal.aborted)return;
+    if(!reply.textContent){caption.textContent='Respondiendo…';status.textContent='Recibiendo respuesta…';}
+    if(reply.appendChild)reply.append(text);else reply.textContent+=text;
+   }):await res.json();
    if(signal.aborted)return;
    if(Number.isInteger(data.remaining))remaining=data.remaining;
    if(!res.ok||data.schema!==BOT_LAB_VERSION)throw Error(data.error||'El banco de bots no está disponible.');
@@ -150,26 +173,45 @@ export function mountFreeDialogue(host,graph,{signal,request=globalThis.fetch}){
     const previous=select.value;
     select.replaceChildren();
     for(const p of profiles)add(select,'option',p.label+' · '+p.model).value=p.id;
-    select.value=[previous,data.defaultProfile,profiles[0]?.id].find(id=>profiles.some(p=>p.id===id))||'';
-    status.textContent=profiles.length?'Cupo compartido con el banco de bots.':'No hay modelos habilitados.';
+    select.value=previousId?previous:[previous,data.defaultProfile,profiles[0]?.id].find(id=>profiles.some(p=>p.id===id))||'';
+    status.textContent=previousId&&!profiles.some(p=>p.id===previous)?'El modelo anterior ya no está disponible. Elegí Nuevo diálogo.':profiles.length?'Cupo compartido con el banco de bots.':'No hay modelos habilitados.';
    }else{
     if(data.requestId!==body.requestId||data.format!=='texto'||!['valid','incomplete'].includes(data.status)||typeof data.raw!=='string'||!data.raw.trim())throw Error('Respuesta incompatible con la pregunta enviada.');
-    const turn=add(log,'article');turn.className='panel';log.prepend(turn);
-    add(turn,'strong',submitted);add(turn,'p',data.reportedModel||data.requestedModel||body.profile);
-    if(data.status==='incomplete')add(turn,'p','Respuesta incompleta.');
-    add(turn,'p',data.raw).style.whiteSpace='pre-wrap';
-    const sent=add(turn,'details');add(sent,'summary','Material enviado en esta consulta');
+    turns++;previousId=data.requestId;
+    reply.textContent=data.raw;
+    caption.textContent=(data.reportedModel||data.requestedModel||body.profile)+
+     (data.status==='incomplete'?' · Respuesta incompleta.':'')+
+     (data.transport==='json'?' · El proveedor respondió en un solo envío.':'');
+    const sent=add(turn,'details');add(sent,'summary','Grafo, pregunta y apoyos de este turno');
     add(sent,'pre',body.context+'\n'+body.prompt);
-    lastSent=at;status.textContent=at===version?'Respuesta recibida.':'La respuesta corresponde a una vista anterior.';
+    lastSent=at;question.value='';refresh();
+    status.textContent=(at===version?'':'La respuesta corresponde a una vista anterior. ')+
+     (turns===PLAYGROUND_TURNS?'Completaste los cinco turnos. Nuevo diálogo conserva el grafo y el cupo restante.':
+      remaining===0?'Se agotó el cupo de la sesión.':'Podés hacer otra pregunta sobre esta respuesta.');
+    question.placeholder='¿Qué pasaje sostiene esa interpretación?';
    }
-  }catch(e){if(!signal.aborted)status.textContent=e.message+(asking?' No se reintentó el envío.':'');}
-  finally{busy=false;if(!signal.aborted)controls();}
+  }catch(e){
+   if(signal.aborted)return;
+   if(reply?.textContent)caption.textContent='Respuesta interrumpida. Este fragmento queda fuera del diálogo.';
+   else turn?.remove();
+   status.textContent=e.message+(asking?' No se reintentó el envío.':'');
+  }finally{
+   busy=false;
+   if(!signal.aborted){reply?.setAttribute('aria-busy','false');controls();}
+  }
  }
+ reset.addEventListener('click',()=>{
+  if(busy||signal.aborted)return;
+  previousId=null;lastSent=null;turns=0;log.replaceChildren();question.value='';
+  question.placeholder='¿Qué te gustaría entender de este grafo?';
+  status.textContent='Nuevo diálogo. Conservás el grafo y el cupo restante.';
+  refresh();question.focus();
+ });
  load.addEventListener('click',()=>run(false));send.addEventListener('click',()=>run(true));
  refresh();
  return {update(next){
   if(view?.projection===next?.projection&&view!=null)return;
   view=next;version++;refresh();
-  if(lastSent!=null&&!busy)status.textContent='Cambió el grafo. Las respuestas anteriores conservan su propia vista.';
+  if(lastSent!=null&&!busy&&turns<PLAYGROUND_TURNS&&remaining!==0)status.textContent='Cambió el grafo. Las respuestas anteriores conservan su propia vista.';
  }};
 }

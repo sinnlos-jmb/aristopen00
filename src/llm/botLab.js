@@ -1,7 +1,8 @@
 // Banco aislado: una llamada, perfiles cerrados, sin herramientas ni archivo editorial.
+import {openDialogueStream,readBotStream,streamOptions} from './botStream.js';
 import {createHash} from 'node:crypto';
 import {openAIProfiles} from './openaiResponses.js';
-import {BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,BOT_MAX_FOLLOWUPS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
+import {PLAYGROUND_GUIDANCE,PLAYGROUND_TURNS,BOT_LAB_VERSION,BOT_CONTEXTS,BOT_LENGTHS,BOT_MAX_FOLLOWUPS,validateBotRequest,parseBotOutput} from '../../public/js/lab/botLabContract.js';
 import {investigateBot,researchContext,inspectResearchReferences} from './botResearch.js';
 import {loadInterpreterBackend,investigateInterpreters,interpreterContext} from './botInterpreters.js';
 import {DIGITAL_BIBLIOGRAPHY} from './paseoBibliography.js';
@@ -42,17 +43,38 @@ export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,a
  const cache=new WeakMap(),pending=new WeakMap();
  function open(req,res){if(!allowedRequest(req))throw fail(403,'Origen de solicitud no permitido.');if(!enabled)throw fail(503,'Banco de bots deshabilitado.');const s=sessions.open(req,res);if(!s)throw fail(503,'Demasiadas sesiones activas.');return s;}
  function botStatus(req,res){try{const s=open(req,res);return json(res,200,{schema:BOT_LAB_VERSION,profiles:providers.list().map(botProfileCapabilities),defaultProfile:providers.defaultId,contexts:BOT_CONTEXTS,researchAvailable:typeof loadResearch==='function',interpretersAvailable:typeof loadResearch==='function'&&typeof loadInterpreters==='function',bibliography:bibliography().map(({id,title,section,url})=>({id,title,section,url})),...sessions.summary(s)});}catch(e){return json(res,e.status||503,{error:e.status?e.message:'Banco de bots no disponible.'});}}
- async function botRun(req,res){let s,id,own=false,timer,providerCalls=0;
+ async function botRun(req,res,{playground=false}={}){
+  let s,id,own=false,timer,providerCalls=0,emit,previous,transport;
+  let active;
+  const disconnect=()=>active?.abort();
   try{
    s=open(req,res);const body=validateBotRequest(req.body);requireRate(req);
-   const base=providers.select(body.profile),profile=resolveBotProfile(base,body),config=settings(body,profile),fingerprint=hash([body,config]);
+   const base=providers.select(body.profile),profile=resolveBotProfile(base,body),config=settings(body,profile),fingerprint=hash([body,config,playground]);
+   if(playground&&(body.role!=='investigador'||body.format!=='texto'||body.length!=='libre'||config.access!=='libre'||config.bibliography))
+    throw fail(400,'El diálogo requiere el formato de texto del Playground.');
+   // El grafo puede cambiar entre turnos. El perfil y el resto de ajustes se conservan.
+   const configHash=hash(playground?{...config,context:null,playground}:config);
    let records=cache.get(s);if(!records){records=new Map();cache.set(s,records);}
    let locks=pending.get(s);if(!locks){locks=new Set();pending.set(s,locks);}
    id='bot-'+body.requestId;
    const old=records.get(id);if(old){if(old.fingerprint!==fingerprint)throw fail(409,'La solicitud anterior tiene otra configuración.');return json(res,200,{...old.result,replay:true,...sessions.summary(s)});}
    if(locks.has(id))throw fail(409,'La solicitud está en curso.');
-   let history=[],previous=null;
-   if(body.previousId){previous=records.get('bot-'+body.previousId);if(!previous||previous.configHash!==hash(config)||previous.result.status!=='valid')throw fail(409,'El antecedente no está disponible o cambió la configuración. Iniciá una conversación nueva.');if(previous.history.length>=BOT_MAX_FOLLOWUPS)throw fail(409,'Ya realizaste las dos repreguntas de esta conversación. Iniciá una nueva prueba.');history=[...previous.history,{prompt:previous.prompt,answer:previous.result.raw}];if(history.reduce((n,x)=>n+x.prompt.length+x.answer.length,0)>36000)throw fail(400,'Historial demasiado largo; iniciá una nueva conversación.');}
+   let history=[];
+   if(body.previousId){
+    previous=records.get('bot-'+body.previousId);
+    if(!previous||previous.configHash!==configHash||!(previous.result.status==='valid'||(playground&&previous.result.status==='incomplete')))
+     throw fail(409,'El antecedente no está disponible o cambió la configuración. Iniciá una conversación nueva.');
+    if(playground&&previous.nextId)throw fail(409,'Ese turno ya tiene una continuación.');
+    if(previous.history.length>=(playground?PLAYGROUND_TURNS-1:BOT_MAX_FOLLOWUPS))
+     throw fail(409,playground?'Completaste los cinco turnos. Elegí Nuevo diálogo.':'Ya realizaste las dos repreguntas de esta conversación. Iniciá una nueva prueba.');
+    const answer=previous.result.raw+(previous.result.status==='incomplete'?'\n[Respuesta incompleta]':'');
+    history=[...previous.history,{prompt:previous.prompt,answer}];
+    if(history.reduce((n,x)=>n+x.prompt.length+x.answer.length,0)>36000){
+     if(!playground)throw fail(400,'Historial demasiado largo; iniciá una nueva conversación.');
+     const clip=(text,limit)=>text.length<=limit?text:text.slice(0,limit-20)+'… [abreviado]';
+     history=history.map(x=>({prompt:clip(x.prompt,4000),answer:clip(x.answer,5000)}));
+    }
+   }
    let backend=null,interpreters=null;
    if(config.access!=='libre'){
     if(typeof loadResearch!=='function')throw fail(503,'Investigación mediante grafos no disponible.');
@@ -67,14 +89,30 @@ export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,a
    // El ID se genera en el navegador y está acotado; el marcador no se convierte en turno de Paseos.
    const reservation=sessions.reserve(s,id);if(reservation.status!=='ok')throw fail(reservation.status==='exhausted'?429:409,'No hay cupo disponible o la solicitud ya fue utilizada.');
    own=true;locks.add(id);
+   if(playground){
+    if(previous)previous.nextId=id;
+    res.once('close',disconnect);
+    emit=openDialogueStream(res);
+   }
    const started=Date.now();
    async function call(messages){
-    const ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),profile.timeoutMs);
+    const ctrl=new AbortController();active=ctrl;timer=setTimeout(()=>ctrl.abort(),profile.timeoutMs);
     try{
      providerCalls++;
-     let response;try{response=await fetchImpl(profile.url,options(profile,messages,ctrl.signal,providerEnv));}catch(e){throw fail(e.name==='AbortError'?504:502,e.name==='AbortError'?'Se agotó el tiempo del proveedor.':'No se pudo consultar al proveedor.');}
+     const opts=options(profile,messages,ctrl.signal,providerEnv);
+     let response;try{response=await fetchImpl(profile.url,playground?streamOptions(opts):opts);}catch(e){throw fail(e.name==='AbortError'?504:502,e.name==='AbortError'?'Se agotó el tiempo del proveedor.':'No se pudo consultar al proveedor.');}
      if(!response.ok)throw fail(502,`El proveedor no completó la solicitud (HTTP ${response.status}).`);
-     let payload=await response.json();if(profile.provider==='openai')payload=normalize(payload);
+     const streaming=playground&&/text\/event-stream/i.test(response.headers?.get('content-type')||'');
+     transport=streaming?'stream':'json';
+     let payload;
+     try{
+      payload=streaming?await readBotStream(response,profile.provider,emit):await response.json();
+     }catch(err){
+      if(!playground)throw err;
+      throw fail(ctrl.signal.aborted?504:502,ctrl.signal.aborted?'Se agotó el tiempo del proveedor.':'No se recibió el final de la respuesta.');
+     }
+     if(playground&&(ctrl.signal.aborted||res.destroyed))throw fail(502,'Transmisión interrumpida.');
+     if(profile.provider==='openai')payload=normalize(payload);
      const choice=payload?.choices?.[0];if(payload?.error||!choice||!['stop','length'].includes(choice.finish_reason))throw fail(502,'El proveedor no devolvió una salida utilizable.');
      const content=choice.message?.content;
      const raw=typeof content==='string'?content:Array.isArray(content)?content.filter(x=>['text','output_text'].includes(x?.type)&&typeof x.text==='string').map(x=>x.text).join('\n'):'';
@@ -84,16 +122,31 @@ export function createBotLabHandlers({sessions,providers,providerEnv,fetchImpl,a
    }
    let research=null;
    if(backend){const plan=async messages=>{if(providerCalls)requireRate(req);return call(messages);};research=await investigateBot({body,history,backend,plan});if(interpreters){research.interpreters=await investigateInterpreters({body,history,research,backend:interpreters,plan});research.planning.push(research.interpreters.planning);}if(providerCalls)requireRate(req);}
-   const final=await call(botMessages(body,history,research)),{raw}=final;
+   const messages=botMessages(body,history,research);
+   if(playground&&history.length)messages[0].content+='\nEl grafo suministrado corresponde al turno actual. Las preguntas previas pueden referirse a otras vistas. Usá el historial para mantener el hilo y las preferencias del último mensaje para elegir los apoyos.';
+   const final=await call(messages),{raw}=final;
    const incomplete=final.finishReason==='length'||raw.length>48000,visible=raw.slice(0,48000),output=parseBotOutput(body.format,visible,incomplete);
    const usage=final.usage;
-   const result={schema:BOT_LAB_VERSION,requestId:body.requestId,format:body.format,role:body.role,raw:visible,...output,provider:profile.provider,requestedModel:profile.model,reportedModel:final.reportedModel,settings:{length:body.length,access:config.access,bibliography:config.bibliography,temperature:config.temperature,maxTokens:profile.maxTokens,reasoningEffort:config.reasoningEffort},historyTurns:history.length,latencyMs:Date.now()-started,usage,providerCalls,...(research?{research:{...research,references:inspectResearchReferences(visible,research)},researchUsage:research.planning.map(p=>p.usage)}:{})};
+   const result={...(playground?{transport}:{}),schema:BOT_LAB_VERSION,requestId:body.requestId,format:body.format,role:body.role,raw:visible,...output,provider:profile.provider,requestedModel:profile.model,reportedModel:final.reportedModel,settings:{length:body.length,access:config.access,bibliography:config.bibliography,temperature:config.temperature,maxTokens:profile.maxTokens,reasoningEffort:config.reasoningEffort},historyTurns:history.length,latencyMs:Date.now()-started,usage,providerCalls,...(research?{research:{...research,references:inspectResearchReferences(visible,research)},researchUsage:research.planning.map(p=>p.usage)}:{})};
    // Incluso una respuesta con formato incorrecto ha consumido una generación real.
    sessions.finish(s,id,{botLab:true});s.turns.delete(id);own=false;locks.delete(id);
-   records.set(id,{fingerprint,configHash:hash(config),result,prompt:body.prompt,history});while(records.size>12)records.delete(records.keys().next().value);
-   return json(res,200,{...result,...sessions.summary(s)});
-  }catch(e){if(own){sessions.finish(s,id,null);pending.get(s)?.delete(id);}return json(res,e.status||502,{error:(e.status?e.message:'No se pudo completar la generación experimental.')+(providerCalls&&['grafo','interpretes'].includes(req.body?.access)?' La investigación pudo haber generado cargos de API.':''),...(s?sessions.summary(s):{})});}
-  finally{clearTimeout(timer);}
+   // Guardar solo la pregunta. Los anexos opcionales pertenecen a su turno.
+   const boundary=playground?body.prompt.lastIndexOf('\n\n'+PLAYGROUND_GUIDANCE):-1;
+   const prompt=boundary<0?body.prompt:body.prompt.slice(0,boundary);
+   records.set(id,{fingerprint,configHash,result,prompt,history});
+   while(records.size>12)records.delete(records.keys().next().value);
+   const data={...result,...sessions.summary(s)};
+   if(emit)return emit({type:'done',result:data});
+   return json(res,200,data);
+  }catch(e){
+   if(own){
+    sessions.finish(s,id,null);pending.get(s)?.delete(id);
+    if(playground&&previous?.nextId===id)delete previous.nextId;
+   }
+   const data={error:(e.status?e.message:'No se pudo completar la generación experimental.')+(providerCalls&&['grafo','interpretes'].includes(req.body?.access)?' La investigación pudo haber generado cargos de API.':''),...(s?sessions.summary(s):{})};
+   if(emit)return emit({type:'error',...data});
+   return json(res,e.status||502,data);
+  }finally{clearTimeout(timer);if(playground)res.off('close',disconnect);}
  }
  return {botStatus,botRun};
 }

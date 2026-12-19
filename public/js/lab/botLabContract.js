@@ -5,6 +5,8 @@ export const BOT_CONTEXTS=Object.freeze({
  investigador:'Investigá la cuestión propuesta. Distinguí el texto de Aristóteles, la interpretación editorial y las hipótesis. Identificá conceptos, relaciones y fuentes pertinentes. No afirmes haber consultado grafos o documentos que no recibiste.'
 });
 export const BOT_MAX_FOLLOWUPS=2;
+export const PLAYGROUND_TURNS=5;
+export const PLAYGROUND_GUIDANCE='Elegí con libertad el enfoque y la extensión. Distinguí las paráfrasis de las citas verificables. Evitá inventar citas o atribuciones.';
 export const BOT_FORMATS=Object.freeze(['texto','json','cytoscape']);
 export const BOT_LENGTHS=Object.freeze({libre:'Elegí libremente la extensión.',breve:'Preferí una respuesta breve.',media:'Desarrollá una respuesta de extensión media.',larga:'Desarrollá la cuestión con amplitud.'});
 const bad=message=>{throw Object.assign(new Error(message),{status:400});};
