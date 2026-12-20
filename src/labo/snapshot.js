@@ -50,19 +50,29 @@ export function validarFuentes({tags, estatico, funcional, textRaw, refsIndex, g
   if (!Array.isArray(editorial?.constructor?.intents) || !Array.isArray(editorial?.constructor?.classifications) || !editorial?.constructor?.relations || !Array.isArray(editorial?.bot?.topics) || !Array.isArray(editorial?.fase?.topics))
     throw new HttpError(503, 'Faltan las fuentes editoriales del Labo en la base.');
 }
+export const M1_KEY = 'labo.edicion.EN.I.7.27.v1';
+// El migrador debe validar la misma instantánea antes de confirmar su transacción.
+export async function snapshotEnConexion(conn, loadBundle = buildBundle) {
+    const bundle = await loadBundle(conn);
+    const rows = await conn.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?)', [TEXTO_KEY, GRAFOS_KEY, EDITORIAL_KEY, M1_KEY]);
+    const docs = Object.fromEntries(rows.map(r => [r.clave, parseJson(r.contenido)]));
+    const g = docs[GRAFOS_KEY] || {};
+    const snapshot = {tags:bundle.tags, estatico:bundle.estatico, funcional:bundle.funcional,
+      textRaw:docs[TEXTO_KEY], refsIndex:g.refsIndex, graphIndex:g.graphIndex, graphs:g.graphs, editorial:docs[EDITORIAL_KEY]};
+    if (Object.hasOwn(docs, M1_KEY)) {
+      if (docs[M1_KEY]?.id !== 'EN.I.7.27.M1') throw new HttpError(503, 'Documento M1 inválido.');
+      snapshot.m1 = docs[M1_KEY];
+    }
+    validarFuentes(snapshot);
+    return snapshot;
+}
 export async function leerSnapshot(db = getPool(), {loadBundle = buildBundle} = {}) {
   const conn = await db.getConnection();
   let started = false;
   try {
     await conn.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
     await conn.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY'); started = true;
-    const bundle = await loadBundle(conn);
-    const rows = await conn.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?)', [TEXTO_KEY, GRAFOS_KEY, EDITORIAL_KEY]);
-    const docs = Object.fromEntries(rows.map(r => [r.clave, parseJson(r.contenido)]));
-    const g = docs[GRAFOS_KEY] || {};
-    const snapshot = {tags:bundle.tags, estatico:bundle.estatico, funcional:bundle.funcional,
-      textRaw:docs[TEXTO_KEY], refsIndex:g.refsIndex, graphIndex:g.graphIndex, graphs:g.graphs, editorial:docs[EDITORIAL_KEY]};
-    validarFuentes(snapshot);
+    const snapshot = await snapshotEnConexion(conn, loadBundle);
     await conn.commit(); started = false;
     return snapshot;
   } catch (err) {

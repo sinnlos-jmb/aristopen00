@@ -1,3 +1,5 @@
+import { servicioCorpus } from './labo/instancia.js';
+import { instalarEdicion } from './labo/edicion-m1.js';
 import express from 'express';
 import path from 'node:path';
 import { config } from './config.js';
@@ -14,6 +16,7 @@ export function createApp({ servicioLabo } = {}) {
   // N1-U.17: antes del router general, cuyo final responde 404 para rutas desconocidas.
   app.use('/api/llm', crearLLMRouter({ servicio: servicioLabo }));
   app.use('/api', servicioLabo ? crearApiRouter({ servicio: servicioLabo }) : apiRouter);
+  instalarEdicion(app, servicioLabo ?? servicioCorpus, config.publicDir);
   app.use(express.static(config.publicDir));
   // Fallback de la SPA compatible con Express 4 y 5.
   app.use((req, res, next) => (req.method === 'GET' || req.method === 'HEAD')

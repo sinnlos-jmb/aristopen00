@@ -152,7 +152,16 @@ export function buildFreeGraph({corpus,check,structure,education,ergon,editorial
  addTags(b,lectura,store);
  addEditorial(b,editorial);
  addPilots(b,education,ergon);
- if(lectura.edicion_lectura?.id==='EN.I.7.27.r01')agregarDuracion(b);
+ if(lectura.edicion_lectura?.id==='EN.I.7.27.M1'){
+  const {atributos,nodos,aristas}=lectura.red_editorial;
+  for(const {id,props} of atributos){
+   const item=graph.nodes.get(id);
+   if(!item)throw Error('Falta el destino editorial '+id);
+   Object.assign(item.props,structuredClone(props));
+  }
+  for(const {id,tipo,props} of nodos)node(id,tipo,structuredClone(props));
+  for(const {de,a,rel,props} of aristas)link(de,a,rel,props);
+ }else if(lectura.edicion_lectura?.id==='EN.I.7.27.r01')agregarDuracion(b);
  addReadings(b,readings);addMaps(b,maps);
  const library=node('biblioteca','Biblioteca',{titulo:'Fuentes textuales y comentarios'});
  for(const n of graph.nodes.values())if(n.label==='Fuente')link(library,n.key,'REUNE_FUENTE');

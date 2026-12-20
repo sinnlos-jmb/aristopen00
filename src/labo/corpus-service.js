@@ -38,7 +38,11 @@ export function crearServicioCorpus({leer = leerSnapshot, motor, maxAgeMs = 5000
         // juntas y sin mutaciones desde la misma lectura transaccional que el Labo.
         const lectura = {txt:snapshot.textRaw,tags:snapshot.tags,estatico:snapshot.estatico,
           funcional:snapshot.funcional,refs:snapshot.refsIndex,graphIndex:snapshot.graphIndex};
-        const result = {corpus, constructor, bot, fase, lectura, grafos:snapshot.graphs, avisos, compatibles:compatibilidades(snapshot.editorial), sourceHash, vence: Date.now() + maxAgeMs};
+        if (snapshot.m1) {
+          lectura.edicion_lectura = {id:snapshot.m1.id, origen:'MariaDB'};
+          lectura.red_editorial = snapshot.m1.red;
+        }
+        const result = {corpus, constructor, bot, fase, lectura, ...(snapshot.m1 ? {m1:snapshot.m1,baseM1:crypto.createHash('sha256').update(JSON.stringify({...snapshot,m1:undefined})).digest('hex')} : {}), grafos:snapshot.graphs, avisos, compatibles:compatibilidades(snapshot.editorial), sourceHash, vence: Date.now() + maxAgeMs};
         if (generation === startGeneration) cache = result;
         return result;
       })();
