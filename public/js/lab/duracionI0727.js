@@ -1,3 +1,4 @@
+import {vincularTeleios,preguntaDeFondo} from './teleiosI0727.js';
 // EN I.7, §27. El enigma es una pregunta nuestra. El eje queda en construcción.
 const paso='editorial:faq.lab.felicidad:p6', ficha='editorial:faq.lab.felicidad';
 const pregunta='ergon:h.ergon.vida', examen='examen:vida.entera', enigma='enigma:duracion.bondad';
@@ -49,6 +50,7 @@ export function agregarDuracion(b){
  for(const [ref,rol] of [['1096b3-5','lo blanco'],['1098a18-20','la golondrina'],['1100b11-15','la firmeza'],['1101a13-16','la vida entera']])
   link(enigma,'subunidad:'+ref,'SE_APOYA_EN',{rol,voz:'nuestra'});
  link(enigma,'nucleo:n09','REMITE_A_NUCLEO',{rol:'vida mortal'});
+ vincularTeleios(b);
 }
 
 // Una sola fuente para la pantalla y la copia autónoma.
@@ -65,7 +67,7 @@ export function proyectarDuracion(graph,data){
  D[pregunta]={kind:'Interrogante',title:q.pregunta,meta:'Pregunta del érgon',desc:q.texto,
   links:[bien,golondrina,examen,enigma],proposicion:argumento};
  D[examen]={kind:'Examinación',title:e.titulo,meta:'Comprensión',desc:e.texto,opciones:e.opciones,links:destinos(examen)};
- D[enigma]={kind:'Enigma',title:a.titulo,meta:'Abierto',desc:a.pregunta,more:[a.texto,...a.desarrollo].join('\n\n'),links:destinos(enigma)};
+ D[enigma]={kind:'Enigma',title:a.titulo,meta:'Abierto',desc:a.pregunta,more:[a.texto,...a.desarrollo,preguntaDeFondo(graph)].join('\n\n'),links:destinos(enigma).filter(k=>graph.nodes.get(k)?.label!=='Interrogante')};
  D[bien].links=[...new Set([pregunta,...D[bien].links])];
  for(const k of claves)for(const id of D[k].links)if(!D[id])throw Error('Destino pendiente en la lectura de §27 · '+id);
 }

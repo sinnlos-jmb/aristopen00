@@ -1,3 +1,4 @@
+import {registrarTeleios,proyectarTeleios} from './teleiosI0727.js';
 // Edición de lectura de EN I.7 §27. Se aplica a la instantánea recién recibida,
 // antes de construir los índices. La revisión de MariaDB sigue identificando la base.
 const revision='3e94a2a6f73eca6b2772a3cd97e3b046b2c2db52a8d4713b4472e14abb2d02a8';
@@ -41,6 +42,7 @@ async function editarLectura(r){
  Object.assign(trad,{es:proverbio,lectura,nota});
  f.alias_editoriales=[...new Set([...(f.alias_editoriales||[]),f.pregunta,'Una golondrina no hace verano'])];
  f.pregunta=pregunta;
+ registrarTeleios(r.estatico.raices);
  r.txt=txt;
 }
 function editarNucleo(c){
@@ -51,6 +53,7 @@ function editarNucleo(c){
 }
 function editarArbol(m){
  const {D,P}=m.data,{X}=m.terms,ev='evidencia:n04:2',core='nucleo:n04';
+ proyectarTeleios(X);
  exigir(D[pasaje].p===27&&P[27].esLength===D[pasaje].es[1]&&P[27].esLength===1205&&!X[ev]);
  P[27].esLength+=despues.length-antes.length;
  D[pasaje].es[1]=P[27].esLength;

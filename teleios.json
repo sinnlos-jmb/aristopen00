@@ -1,0 +1,266 @@
+{
+  "fecha": "2026-12-19",
+  "revision_base": "3e94a2a6f73eca6b2772a3cd97e3b046b2c2db52a8d4713b4472e14abb2d02a8",
+  "sha256_texto": "aed308d1396fcf6ab75ae7c82d5ca82b8e4a9f3ed6dd669bc17d5c42166f0e93",
+  "alcance": "Edición de lectura del Laboratorio. Cambios respecto de I.7 §27 r2.",
+  "concepto": {
+    "id": "estatico:teleios",
+    "padre_id": "agathon",
+    "orden": "7",
+    "label": "Lo completo",
+    "gr": "τέλειον",
+    "rel": "agrupacion",
+    "voz": "nuestra",
+    "ref": "EN I.7, 1097a25–b6",
+    "def": "Marca formal del fin último.",
+    "sentidos": [
+      {
+        "id": "absoluto",
+        "label": "absolutamente completo (ἁπλῶς)",
+        "ref": "EN I.7, 1097a33–34"
+      },
+      {
+        "id": "integro",
+        "label": "entero: la vida entera (βίος τέλειος)",
+        "ref": "EN I.7, 1098a18; I.10, 1101a12–13",
+        "en": "bios#completa"
+      },
+      {
+        "id": "relativo",
+        "label": "comparativo / relativo",
+        "ref": "EN I.5, 1095b31–32; I.7, 1097a28–30"
+      },
+      {
+        "id": "excelencia",
+        "label": "plenitud de la excelencia propia",
+        "def": "Aquello a lo que nada falta respecto de la excelencia que le es propia.",
+        "ref": "Metafísica Δ.16, 1021b12–1022a3",
+        "voz": "nuestra"
+      },
+      {
+        "id": "cumplimiento",
+        "label": "cumplimiento del fin propio",
+        "def": "Aquello que ha alcanzado su fin, cuando ese fin es bueno.",
+        "ref": "Metafísica Δ.16, 1021b12–1022a3",
+        "voz": "nuestra"
+      }
+    ],
+    "titulo": "Lo completo",
+    "arbol": "estatico",
+    "tipo": "concepto_estatico",
+    "uid": "concepto:estatico:teleios"
+  },
+  "sentidos_nuevos": [
+    "excelencia",
+    "cumplimiento"
+  ],
+  "enigma": {
+    "id": "vida.actividad.divina",
+    "tipo": "enigma_abierto",
+    "estado": "abierto",
+    "voz": "nuestra",
+    "titulo": "La vida entera y la actividad divina",
+    "pregunta": "¿Es necesaria una vida entera para que el alma llegue a realizar, siquiera durante un breve tiempo, aquello que lo divino realiza eternamente?",
+    "texto": "¿Es necesaria una vida entera para que el alma llegue a realizar, siquiera durante un breve tiempo, aquello que lo divino realiza eternamente? En I.7 un breve tiempo es insuficiente para llamar feliz a alguien. En Λ.7 se compara la actividad divina con la mejor que alcanzamos por breve tiempo.",
+    "eje_candidato": "Felicidad y tiempo",
+    "estado_eje": "en construcción",
+    "referencias": [
+      "EN I.7, 1098a16–20",
+      "EN I.10, 1101a13–21",
+      "EN X.7, 1177b24–1178a8",
+      "Metafísica Λ.7, 1072b3–16"
+    ],
+    "nota_editorial": "Explorar la tensión entre la contemplación y la realización práctica en la pólis. Retomar más adelante a Ackrill y Kraut, sin asignar una respuesta a cada autor.",
+    "limite": "Conservar la extensión temporal de la vida entera. La plenitud en el ejercicio de la función humana es una hipótesis de lectura. Queda abierta su relación con lo divino.",
+    "uid": "enigma:vida.actividad.divina"
+  },
+  "aristas": [
+    {
+      "from": "concepto:estatico:teleios",
+      "to": "sentido:estatico:teleios:excelencia",
+      "type": "REGISTRA_SENTIDO",
+      "props": {}
+    },
+    {
+      "from": "concepto:estatico:teleios",
+      "to": "sentido:estatico:teleios:cumplimiento",
+      "type": "REGISTRA_SENTIDO",
+      "props": {}
+    },
+    {
+      "from": "nucleo:n04",
+      "to": "horizonte:h_actividad_divina",
+      "type": "ABRE_PREGUNTA",
+      "props": {
+        "rol": "actividad humana y divina",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "nucleo:n09",
+      "to": "horizonte:h_actividad_divina",
+      "type": "ABRE_PREGUNTA",
+      "props": {
+        "rol": "actividad humana y divina",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:duracion.bondad",
+      "to": "horizonte:h_actividad_divina",
+      "type": "ABRE_PREGUNTA",
+      "props": {
+        "rol": "actividad humana y divina",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "horizonte:h_actividad_divina",
+      "to": "enigma:vida.actividad.divina",
+      "type": "ABRE_PREGUNTA",
+      "props": {
+        "rol": "enigma abierto",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:duracion.bondad",
+      "to": "enigma:vida.actividad.divina",
+      "type": "ABRE_PREGUNTA",
+      "props": {
+        "rol": "vida entera y actividad divina",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "pilares:eudaimonia_def",
+      "type": "USA_PILAR",
+      "props": {
+        "rol": "horizonte de lectura",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "pilares:arete_nexo",
+      "type": "USA_PILAR",
+      "props": {
+        "rol": "horizonte de lectura",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "concepto:estatico:phusis",
+      "type": "REMITE_A_CONCEPTO",
+      "props": {
+        "rol": "punto de partida",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "concepto:estatico:theion",
+      "type": "REMITE_A_CONCEPTO",
+      "props": {
+        "rol": "horizonte",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "concepto:estatico:ergon_funcion",
+      "type": "REMITE_A_CONCEPTO",
+      "props": {
+        "rol": "función propia",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "sentido:estatico:bios:completa",
+      "type": "REMITE_A",
+      "props": {
+        "rol": "vida entera",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "sentido:estatico:teleios:integro",
+      "type": "REMITE_A",
+      "props": {
+        "rol": "extensión temporal",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "sentido:estatico:teleios:excelencia",
+      "type": "REMITE_A",
+      "props": {
+        "rol": "excelencia propia",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "sentido:estatico:teleios:cumplimiento",
+      "type": "REMITE_A",
+      "props": {
+        "rol": "fin realizado",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "sentido:estatico:teleios:excelencia",
+      "to": "concepto:estatico:ergon_funcion",
+      "type": "REMITE_A_CONCEPTO",
+      "props": {
+        "rol": "ejercicio excelente",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "sentido:estatico:teleios:cumplimiento",
+      "to": "concepto:estatico:telos",
+      "type": "REMITE_A_CONCEPTO",
+      "props": {
+        "rol": "fin propio",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    },
+    {
+      "from": "enigma:vida.actividad.divina",
+      "to": "subunidad:1098a18-20",
+      "type": "SE_APOYA_EN",
+      "props": {
+        "rol": "punto de partida",
+        "voz": "nuestra",
+        "alcance": "interpretativo"
+      }
+    }
+  ],
+  "consultas": [
+    "MATCH (c:Concepto)-[:REGISTRA_SENTIDO]->(s:Sentido) WHERE c.id = 'estatico:teleios' RETURN c.titulo, s.titulo",
+    "MATCH (n:Nucleo)-[:ABRE_PREGUNTA]->(h:Interrogante)-[:ABRE_PREGUNTA]->(e:Interrogante) WHERE e.id = 'vida.actividad.divina' RETURN n.id, h.titulo, e.pregunta",
+    "MATCH (a:Interrogante)-[:ABRE_PREGUNTA]->(b:Interrogante)-[:USA_PILAR]->(p:Pilar) WHERE a.id = 'duracion.bondad' AND b.id = 'vida.actividad.divina' RETURN a.titulo, b.titulo, p.titulo"
+  ]
+}
