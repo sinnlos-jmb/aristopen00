@@ -1,3 +1,4 @@
+import {conSentidos, protegerImportacion} from './sentidos.repository.mjs';
 // Grafo estático (estatico_v1.json): árbol de conceptos y catálogos de relaciones y destinos.
 // El resto del archivo (reglas, niveles, voces…) queda en el documento `estatico.meta`, con
 // marcadores { "$tabla": … } en el lugar de las secciones que viven en tablas, para que al
@@ -20,6 +21,7 @@ const arbolTabulable = nodes => tabulable(nodes) && nodes.every(n => n.hijos ===
 
 export async function insertEstatico(db, estatico) {
   if (!estatico) return;
+  await protegerImportacion(db);
   const meta = { ...estatico };
   if (arbolTabulable(estatico.raices)) {
     meta.raices = { $tabla: 'conceptos' };
@@ -42,7 +44,7 @@ export async function insertEstatico(db, estatico) {
 }
 
 export async function listConceptos(db) {
-  const rows = await db.query('SELECT * FROM conceptos ORDER BY orden');
+  const rows = await conSentidos(db,await db.query('SELECT * FROM conceptos ORDER BY orden'));
   const hijos = new Map();
   for (const r of rows) hijos.set(r.padre_id, [...(hijos.get(r.padre_id) || []), r]);
   const build = r => {
@@ -74,6 +76,7 @@ export async function conceptoIds(db) {
 }
 
 export async function deleteAll(db) {
+  await protegerImportacion(db);
   await db.query('DELETE FROM conceptos WHERE padre_id IS NULL'); // los hijos caen en cascada
   await db.query('DELETE FROM relacion_tipos');
   await db.query('DELETE FROM destino_tipos');
