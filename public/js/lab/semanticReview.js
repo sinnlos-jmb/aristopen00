@@ -17,8 +17,8 @@ export const REVIEW_CASES=Object.freeze([
  ['n12','1098a3-5','Poseer razón y obedecerla: no reducir la vida racional a argumentar.'],
  ['n13','1095b4-8','El hecho como principio: no identificarlo con una mera certeza del interlocutor.'],
  ['n14','1102a2-4','Felicidad como principio y causa: no identificar sin examen causas formal y final.'],
- ['n15','1094b10-11','Lo más divino del bien común: no identificar el calificativo con el dios.'],
- ['n16','1102b31-33','Palabra y deseo: la persuasión no garantiza virtud; lenguaje sigue candidato.']
+ ['n15','1094b7-10','Lo más divino del bien común: no identificar el calificativo con el dios.'],
+ ['n16','1102b33-1103a1','Palabra y deseo: la persuasión no garantiza virtud; lenguaje sigue candidato.']
 ]);
 export const TRANSITION_NOTES=Object.freeze({
  'n05/n03':{movimiento:'Retorno a una distinción',nota:'Preguntar qué hace excelente la función, antes de concluir que basta con ejercerla.'},
@@ -50,7 +50,11 @@ export function reviewSnapshot(pilot,check){
  const issues=[];const nodes=new Map(arr(pilot?.nucleos).map(n=>[n.id,n]));
  const active=check?.concepts??new Map();const graph=check?.graph;
  const cases=REVIEW_CASES.map(([id,subunidad,criterio])=>{
-  const n=nodes.get(id);const evidence=arr(n?.evidencias).find(e=>e.subunidad===subunidad);
+  const n=nodes.get(id);
+  // Una misma subunidad contiene dos citas en cada uno de estos casos.
+  const uso=({n15:'divino',n16:'palabra'})[id];
+  const indice=uso&&arr(n?.manifestaciones).find(m=>m.id===uso)?.evidencia;
+  const evidence=arr(n?.evidencias).find((e,i)=>e.subunidad===subunidad&&(!uso||indice===i));
   if(!evidence)issues.push(`Caso sin evidencia: ${id}/${subunidad}`);
   let key=null;if(evidence)try{key=paragraphKey(evidence);}catch{issues.push(`Identidad inválida: ${id}/${subunidad}`);}
   return {id,subunidad,criterio,evidence,key,incidencias:arr(check?.issues).filter(x=>x.id===id).length};
