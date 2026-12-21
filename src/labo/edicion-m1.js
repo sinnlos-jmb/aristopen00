@@ -59,6 +59,27 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     c.links.unshift({k,v:'Uso sin sentido asignado'});
     c.uses++;
   }
+  // M2.2b · Las referencias de Árboles siguen el catálogo activo de MariaDB.
+  for(const nucleo of catalog.nucleos){
+    for(const [indice,e] of nucleo.evidencias.entries()){
+      const clave='evidencia:'+nucleo.id+':'+indice;
+      const ficha=X[clave];
+      const destinos=ficha?.links.filter(l=>l.k.startsWith('subunidad:'));
+      const pasaje='subunidad:'+e.subunidad;
+      verificar(ficha && destinos.length===1 && D[pasaje],clave);
+      if(ficha.ref!==e.subunidad || !ficha.desc.startsWith(e.gr_ancla+'\n')){
+        ficha.ref=e.subunidad;
+        ficha.title='EN I · '+e.subunidad;
+        ficha.desc=e.gr_ancla+'\n\nLibro I · §'+e.parrafo_local;
+        destinos[0].k=pasaje;
+      }
+    }
+    for(const uso of nucleo.manifestaciones){
+      const ficha=X['manifestacion:'+nucleo.id+':'+uso.id];
+      verificar(ficha,'manifestación '+uso.id);
+      ficha.ref=nucleo.evidencias[uso.evidencia].subunidad;
+    }
+  }
 }
 export async function recursoM1(nombre, datos, dir) {
   const {m1,lectura,sourceHash}=datos;
