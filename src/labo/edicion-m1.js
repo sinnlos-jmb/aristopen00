@@ -37,6 +37,20 @@ async function proyectarArbol(m, lectura, catalog, dir) {
   }
   const {parseBook}=await import(pathToFileURL(join(dir,'js/reader/text.js')).href);
   const p=parseBook(lectura.txt).chapters.flatMap(c=>c.paragraphs).find(p=>p.number===27);
+  // M2.3c.1 · Solo al leer el nuevo §27. El archivo sirve también durante la reversión.
+  if(catalog.nucleos.find(n=>n.id==='n04').manifestaciones.find(u=>u.id==='actividad').sentido===null){
+    const id='1098a16-18',clave='subunidad:'+id;
+    const bien=tags.unidades.flatMap(u=>u.subunidades).find(s=>s.id===id);
+    const inicio=p.es.indexOf(bien.es_ancla.inicio),corte=p.es.indexOf(unidad.es_ancla.inicio);
+    verificar(inicio===D[clave].es[0]&&corte>inicio&&p.es.slice(inicio,corte).trimEnd().endsWith(bien.es_ancla.fin),'conclusión de I.7');
+    D[clave].es[1]=D[pasaje].es[0]=corte;
+    D[clave].desc=X[clave].desc=bien.intro;
+    const uso='manifestacion:n04:actividad',concepto=X[uso].base,fin='sentido:estatico:energeia_actividad:fin';
+    X[uso].links=X[uso].links.filter(l=>l.k!==fin);
+    X[fin].links=X[fin].links.filter(l=>l.k!==uso);
+    X[fin].tags=X[fin].tags.filter(l=>l.k!=='parrafo:27');
+    if(!X[concepto].links.some(l=>l.k===uso))X[concepto].links.unshift({k:uso,v:'Uso sin sentido asignado'});
+  }
   verificar(p?.es.endsWith(unidad.es_ancla.fin)&&p.es.indexOf(unidad.es_ancla.inicio)===D[pasaje].es[0]&&D[pasaje].p===27,'anclaje castellano');
   D[pasaje].es[1]=P[27].esLength=p.es.length;
   for(const d of [D[pasaje],X[pasaje]])Object.assign(d,{title:unidad.titulo,desc:unidad.intro+'\n\n'+trad.nota});

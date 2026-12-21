@@ -1,0 +1,5 @@
+export const POST='86b5e1e9c3322fcc3b5941b4a0c6455abccc5b61edac1b7b7db3449afb9cb4b4';
+export const TEXTO='99f9ec954f91c19296373a6ac0a886f53d8daacd5f1a0f8af2783a46e5d82b5c';
+export const BRUTO='f839d00dd4c94a30d4fa010aa4f129159009e52b5bea7d4ead85dd108776e9e9';
+export const FILAS='9a7121cd458a9e170de5eb8e731fab11c561ab2dca2d40d0e98dfd2239eb9486';
+export const FIRMA='3db22546ec6038772479e6348dce7d637a7296700f603c21efd1ca57390109e1';
