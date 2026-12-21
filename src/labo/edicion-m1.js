@@ -78,6 +78,7 @@ async function proyectarArbol(m, lectura, catalog, dir) {
       const ficha=X['manifestacion:'+nucleo.id+':'+uso.id];
       verificar(ficha,'manifestación '+uso.id);
       ficha.ref=nucleo.evidencias[uso.evidencia].subunidad;
+      ficha.title=uso.ancla; // M2.3a · Usar el ancla del catálogo activo.
     }
   }
 }
