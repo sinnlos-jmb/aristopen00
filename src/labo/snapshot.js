@@ -61,7 +61,9 @@ export async function snapshotEnConexion(conn, loadBundle = buildBundle) {
       textRaw:docs[TEXTO_KEY], refsIndex:g.refsIndex, graphIndex:g.graphIndex, graphs:g.graphs, editorial:docs[EDITORIAL_KEY]};
     if (Object.hasOwn(docs, M1_KEY)) {
       if (docs[M1_KEY]?.id !== 'EN.I.7.27.M1') throw new HttpError(503, 'Documento M1 inválido.');
-      snapshot.m1 = docs[M1_KEY];
+      // M2.2c · Lectura transaccional desde las tablas de evidencias.
+      const {reconstruir}=await import('../repositories/evidencias.repository.mjs');
+      snapshot.m1 = await reconstruir(conn,docs[M1_KEY],bundle.tags.unidades);
     }
     validarFuentes(snapshot);
     return snapshot;
