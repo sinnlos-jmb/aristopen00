@@ -253,6 +253,48 @@ export function prepareTreeData(graph,model) {
   }
   for(const {key} of preguntas)for(const e of edges)if(e.from===key&&D[e.to])unir(key,e.to);
  }
+ // M2.3j · Amistad y verdad. La conexión educativa queda abierta.
+ if(graph.nodes.has('sint.grc.amphoin_philoin')){
+  const {D,sections}=data,{X}=terms,eje='Formación humana';
+  const sint='sint.grc.amphoin_philoin',sub='subunidad:1096a13-17',philos='lex.grc.philos';
+  const nodos=[...graph.nodes.values()].filter(n=>n.props.ambito==='amistad_verdad');
+  const preguntas=nodos.filter(n=>n.label==='Interrogante');
+  const entradas=nodos.filter(n=>n.label!=='Interrogante');
+  const nuevos=new Set(entradas.map(n=>n.key));
+  const unir=(a,b)=>{if(!D[a].links.includes(b))D[a].links.push(b)};
+  const conectar=(a,k,v)=>{if(!X[a].links.some(t=>t.k===k))X[a].links.push({k,v})};
+  const par=(a,b,v,w)=>{conectar(a,b,v);conectar(b,a,w)};
+  D[sub].desc=X[sub].desc=graph.nodes.get(sub).props.intro;
+  D[sub].amistad=sint;
+  for(const {key,label,props:p} of entradas){
+   const o=label==='Ocurrencia';
+   X[key]={amistad:true,mode:2,kind:label,title:p.titulo,alias:p.alias||p.glosa,
+    meta:o?'§'+p.parrafo+' · '+p.glosa:p.glosa,desc:o?p.analisis:p.descripcion,links:[],
+    ...(o?{pasaje:'subunidad:'+p.subunidad,context:p.contexto}:{})};
+  }
+  const tipos={
+   CONTIENE_OCURRENCIA:['Ocurrencia','Sintagma'],TIENE_LEXEMA:['Lexema','Ocurrencia'],
+   LOCALIZADO_EN:['Pasaje','Ocurrencia'],FUNDAMENTADO_EN:['Evidencia','Ocurrencia'],
+   USA_LEXEMA:['Lexema','Sintagma']
+  };
+  for(const {from:a,to:b,type:t,props:p} of graph.edges.values()){
+   if(!nuevos.has(a)||!X[b])continue;
+   if(tipos[t])par(a,b,...tipos[t]);
+   if(t==='REMITE_A')par(a,b,p.rol,p.rol==='Familia léxica'?p.rol:'Lectura relacionada');
+  }
+  const punto={h_amigos_verdad:sint,h_piedad_filosofo:'lex.grc.hosios',h_dignidad_honor:'lex.grc.protimao',h_preservar_verdad:'lex.grc.soteria',h_escucha_critica:philos};
+  for(const {key,props:p} of preguntas){
+   const n='nucleo:'+p.desde;
+   D[key]={kind:'Interrogante',title:p.titulo_breve,desc:p.pregunta,meta:'Amistad y verdad · Abierto',links:[],
+    amistad:punto[p.id],more:[p.hipotesis?'Hipótesis abierta · '+p.hipotesis:'',p.limite,p.referencias.join(' · ')].filter(Boolean).join('\n\n')};
+   if(!sections[eje].includes(key))sections[eje].push(key);
+   unir(key,n);unir(n,key);
+  }
+  for(const {key} of preguntas)for(const e of graph.edges.values())if(e.from===key&&D[e.to])unir(key,e.to);
+  const escucha='horizonte:h_escucha_critica';
+  for(const k of ['horizonte:h_phusis_deseo','horizonte:h_razon_participacion','nucleo:n16'])unir(k,escucha);
+  unir('horizonte:h_preservar_bien','horizonte:h_preservar_verdad');
+ }
  Object.assign(terms,{args});
  return {data,terms};
 }
