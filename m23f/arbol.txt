@@ -1,0 +1,33 @@
+ // M2.3f · De las cosas apreciadas en I.5 a los motivos de elección en I.7.
+ if(graph.nodes.has('horizonte:h_apreciar_fin')){
+  const {D}=data,{X}=terms,n='nucleo:n06',a='subunidad:1096a5-10',b='subunidad:1097a34-b6';
+  const props=k=>graph.nodes.get(k).props;
+  const h=props('horizonte:h_apreciar_fin'),reto=props('horizonte:h_doble_eleccion');
+  D[a].desc=X[a].desc=props(a).intro;
+  D[n].reto=reto;
+  D[n].proposicion??='prop.n06.aprecio';
+  D[n].links=[...new Set([...D[n].links,a,b])];
+  if(!D[n].more?.includes(h.pregunta))
+    D[n].more=[D[n].more,props(n).antecedente,h.pregunta,h.limite,reto.pregunta,reto.limite].filter(Boolean).join('\n\n');
+  const lemas=[...graph.nodes.values()].filter(v=>v.props.ambito==='n06');
+  for(const {key,label,props:p} of lemas){
+   const item={n06:true,links:[],title:p.titulo,mode:2};
+   if(label==='Lexema'){
+    X[key]={...item,kind:'Lexema',meta:p.glosa,desc:p.rasgos,alias:p.glosa};
+   }else if(['Proposicion','Ocurrencia'].includes(label)){
+    const pasaje='subunidad:'+p.subunidad;
+    const meta='EN I · §'+p.parrafo+' · '+p.subunidad;
+    X[key]=label==='Ocurrencia'
+     ?{...item,kind:'Ocurrencia',meta,pasaje,context:p.contexto,lex:p.lexemaId,prop:p.proposicionId}
+     :{...item,kind:'Proposición',mode:2,meta,pasaje,desc:[p.sujeto,p.verbo,p.objeto,p.complemento].filter(Boolean).join(' · ')};
+   }
+  }
+  const tipos={TIENE_LEXEMA:['Lema','Ocurrencia'],PREDICADO:['Predicado','En la proposición'],
+    REMITE_A_PROPOSICION:['Proposición','Núcleo'],FUNDAMENTADO_EN:['Evidencia','Atestigua'],USA_LEXEMA:['Lema','En la proposición']};
+  function agregar(x,k,v){if(!x.links.some(e=>e.k===k))x.links.push({k,v})}
+  for(const {from,to,type} of graph.edges.values()){
+   const x=X[from],y=X[to],par=tipos[type];
+   if(!par||!x||!y||!(x.n06||y.n06))continue;
+   agregar(x,to,par[0]);agregar(y,from,par[1]);
+  }
+ }

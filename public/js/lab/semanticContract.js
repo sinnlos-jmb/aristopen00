@@ -16,7 +16,7 @@ export function inspectSemanticContract(pilot){
  for(const n of arr(pilot?.nucleos)){
   need(n.id,n,['id','unidad','formulacion','funcion_argumentativa','limite','pregunta_continuacion']);editorial(n.id,n);
   for(const k of ['evidencias','manifestaciones','relaciones'])if(!Array.isArray(n[k])||!n[k].length)err(n.id,`Lista no vacía requerida: ${k}`);
-  for(const e of arr(n.evidencias)){need(n.id,e,['obra','unidad','subunidad','gr_ancla']);if(e.obra!=='EN'||e.libro!==1||!Number.isInteger(e.parrafo_local)||e.parrafo_local<1||(e.unidad!==n.unidad&&!['n04/confirmacion/1098b12-16','n04/confirmacion/1098b16-20','n04/adquisicion/1099b25-27','n02/alma_virtudes/1102a32-1102b2','n05/alma_virtudes/1102b3-11'].includes(n.id+'/'+e.unidad+'/'+e.subunidad)))err(n.id,'Identidad documental inválida para el piloto EN I');}
+  for(const e of arr(n.evidencias)){need(n.id,e,['obra','unidad','subunidad','gr_ancla']);if(e.obra!=='EN'||e.libro!==1||!Number.isInteger(e.parrafo_local)||e.parrafo_local<1||(e.unidad!==n.unidad&&!['n04/confirmacion/1098b12-16','n04/confirmacion/1098b16-20','n04/adquisicion/1099b25-27','n02/alma_virtudes/1102a32-1102b2','n05/alma_virtudes/1102b3-11','n06/modos_vida/1096a5-10'].includes(n.id+'/'+e.unidad+'/'+e.subunidad)))err(n.id,'Identidad documental inválida para el piloto EN I');}
   for(const m of arr(n.manifestaciones)){
    need(n.id,m,['id','concepto','papel_local','determinacion','ancla']);
    if(!/^(estatico|funcional):.+$/.test(m.concepto||''))err(n.id,'Identidad conceptual sin espacio de nombres');

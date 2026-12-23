@@ -1,0 +1,27 @@
+{
+  "subunidad": "1096a5-10",
+  "castellano": "En cuanto a la vida dedicada a ganar dinero (χρηματιστὴς), es, en cierto modo, forzada (βίαιός), y es evidente (δῆλον) que la riqueza (πλοῦτος) no es el bien (ἀγαθόν) que buscamos, pues es útil (χρήσιμον) y en vista de otra cosa (ἄλλου χάριν). Por eso, con mayor razón se tomarían como fines (τέλη) las cosas antes mencionadas, ya que son apreciadas por sí mismas (δι᾽ αὑτὰ). Pero parece (φαίνεται) que tampoco son [el fin que buscamos], aunque se hayan aducido muchas razones en su favor (πολλοὶ λόγοι πρὸς αὐτὰ καταβέβληνται). Dejemos, pues, estas cuestiones.",
+  "intro": "Es evidente que la riqueza se busca en vista de otra cosa. Los bienes antes mencionados son apreciados por sí mismos, pero parece que tampoco son el fin que buscamos.",
+  "notaTexto": "La vida dedicada a ganar dinero es en cierto modo forzada. Es evidente que la riqueza no es el bien buscado, pues es útil y en vista de otra cosa. Las cosas antes mencionadas son apreciadas por sí mismas. Parece que tampoco son [el fin que buscamos], aunque se hayan aducido muchas razones en su favor.",
+  "notaTraduccion": "δῆλον se traduce por «es evidente» y φαίνεται por «parece». Los corchetes en «[el fin que buscamos]» explicitan nuestra lectura de la elipsis. «Estas cuestiones» recoge ταῦτα. En 1096a9 conservamos καίτοι y la lectura concesiva «aunque … en su favor». Terence Irwin, en su nota a EN I.5, 1096a9, adopta καί en lugar del καίτοι de la edición de Oxford y entiende los argumentos como presentados en contra. La variante afecta a la conjunción. El sentido de πρὸς αὐτά depende de la interpretación del pasaje.",
+  "condicion": "Apreciados por sí mismos (δι᾽ αὑτά). Parece que tampoco son [el fin que buscamos].",
+  "distincion": "En I.5 §12 se dice que las cosas antes mencionadas son apreciadas por sí mismas (ἀγαπᾶται). En I.7 §23 se pregunta en vista de qué las elegimos (αἱρούμεθα). El segundo pasaje permite distinguir elegir algo por sí mismo de elegirlo siempre por sí mismo y nunca por otra cosa.",
+  "citas": [
+    "ὁ πλοῦτος δῆλον ὅτι οὐ τὸ ζητούμενον ἀγαθόν· χρήσιμον γὰρ καὶ ἄλλου χάριν",
+    "διὸ μᾶλλον τὰ πρότερον λεχθέντα τέλη τις ἂν ὑπολάβοι· δι᾽ αὑτὰ γὰρ ἀγαπᾶται. φαίνεται δ᾽ οὐδ᾽ ἐκεῖνα"
+  ],
+  "lexemas": [
+    {"id":"lex.gr.agapao","lema":"ἀγαπάω","glosa":"apreciar","forma":"ἀγαπᾶται","rasgos":"Presente de indicativo, tercera persona singular. Aquí tiene valor pasivo y concuerda con un sujeto neutro plural."},
+    {"id":"lex.gr.haireo","lema":"αἱρέω","glosa":"elegir","forma":"αἱρούμεθα","rasgos":"Presente de indicativo, primera persona plural de la voz media (αἱρέομαι)."}
+  ],
+  "proposiciones": [
+    {"id":"aprecio","indice":4,"lex":0,"sujeto":"Las cosas antes mencionadas","verbo":"son apreciadas","complemento":"por sí mismas","formulacion":"Las cosas antes mencionadas son apreciadas por sí mismas."},
+    {"id":"felicidad","indice":0,"lex":1,"sujeto":"Nosotros","verbo":"elegimos","objeto":"la felicidad","complemento":"siempre por sí misma y nunca por otra cosa","formulacion":"Elegimos la felicidad siempre por sí misma y nunca por otra cosa."},
+    {"id":"por_si","indice":1,"lex":1,"sujeto":"Nosotros","verbo":"elegimos","objeto":"el honor, el placer, el entendimiento y toda virtud","complemento":"también por sí mismos","formulacion":"Elegimos el honor, el placer, el entendimiento y toda virtud también por sí mismos."},
+    {"id":"por_felicidad","indice":2,"lex":1,"sujeto":"Nosotros","verbo":"elegimos","objeto":"esos mismos bienes","complemento":"también por la felicidad","formulacion":"Elegimos esos mismos bienes también por la felicidad."}
+  ],
+  "interrogantes": [
+    {"id":"h_apreciar_fin","tipo":"investigacion","pregunta":"¿Por qué ser querido por sí mismo no basta para ser el bien supremo?","limite":"¿Qué diferencia hay entre apreciar algo por sí mismo y elegirlo siempre por sí mismo y nunca por otra cosa?","vinculos":["subunidad:1096a5-10","subunidad:1097a34-b6","evidencia:n06:3","evidencia:n06:4","prop.n06.aprecio","prop.n06.felicidad","horizonte:h_doble_eleccion"]},
+    {"id":"h_doble_eleccion","tipo":"mini_enigma","pregunta":"¿Puede algo ser querido por sí mismo y, al mismo tiempo, ser querido en vista de otra cosa?","limite":"Volvé a leer I.7 §23 y compará los motivos por los que elegimos la virtud con los motivos por los que elegimos la felicidad.","respuesta":"Sí. Según I.7 §23, elegimos la virtud por sí misma y también por la felicidad. La felicidad, en cambio, nunca se elige por otra cosa.","vinculos":["subunidad:1096a5-10","subunidad:1097a34-b6","prop.n06.por_si","prop.n06.por_felicidad","manifestacion:n06:elegible"]}
+  ]
+}
