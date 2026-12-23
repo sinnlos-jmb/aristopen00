@@ -1,0 +1,392 @@
+{
+  "cambios": [
+    {
+      "id": "1095b16-17",
+      "antes": "no parece infundado afirmar que la mayoría (οἱ πολλοὶ), por demás vulgar (φορτικώτατοι), identifica el bien (ἀγαθὸν) y la felicidad (εὐδαιμονίαν) con el placer (ἡδονήν), y por eso ama la vida (βίον) dedicada al disfrute (ἀπολαυστικόν).",
+      "es": "no parece infundado afirmar que la mayoría (οἱ πολλοὶ), la gente más vulgar (φορτικώτατοι), identifica el bien (ἀγαθὸν) y la felicidad (εὐδαιμονίαν) con el placer (ἡδονήν), y por eso ama la vida (βίον) dedicada al disfrute (ἀπολαυστικόν).",
+      "inicio": "no parece infundado afirmar",
+      "fin": "dedicada al disfrute (ἀπολαυστικόν).",
+      "intro": "La mayoría, la gente más vulgar, identifica el bien y la felicidad con el placer. Por eso ama la vida dedicada al disfrute."
+    },
+    {
+      "id": "1095b17-19",
+      "antes": "Pues son tres los principales modos de vida: el que acabamos de mencionar, la política (πολιτικὸς) y en tercer lugar la contemplativa (θεωρητικός).",
+      "es": "Pues son tres los principales modos de vida: el que acabamos de mencionar, el político (πολιτικὸς) y, en tercer lugar, el contemplativo (θεωρητικός).",
+      "inicio": "Pues son tres los principales",
+      "fin": "el contemplativo (θεωρητικός).",
+      "intro": "Los tres modos de vida que sobresalen son el de disfrute, el político y el contemplativo."
+    },
+    {
+      "id": "1095b19-22",
+      "antes": "La mayoría (οἱ πολλοὶ), en efecto, se muestra completamente servil (ἀνδραποδώδεις) al preferir (προαιρούμενοι) una vida de bestias (βοσκημάτων βίον), pero se la toma en cuenta (τυγχάνουσι λόγου) porque muchos de los que están en el poder (ἐν ταῖς ἐξουσίαις) tienen las mismas pasiones que Sardanápalo (ὁμοιοπαθεῖν Σαρδαναπάλλῳ).",
+      "es": "La mayoría (οἱ πολλοὶ), en efecto, parece completamente servil (ἀνδραποδώδεις φαίνονται) al elegir (προαιρούμενοι) una vida de bestias (βοσκημάτων βίον), pero hay una razón en su favor (τυγχάνουσι λόγου) porque muchos de los que están en el poder (ἐν ταῖς ἐξουσίαις) tienen las mismas pasiones que Sardanápalo (ὁμοιοπαθεῖν Σαρδαναπάλλῳ).",
+      "inicio": "La mayoría (οἱ πολλοὶ), en efecto, parece",
+      "fin": "que Sardanápalo (ὁμοιοπαθεῖν Σαρδαναπάλλῳ).",
+      "intro": "Al elegir una vida de bestias, la mayoría parece completamente servil. Hay una razón en su favor. Muchos de quienes ejercen el poder comparten las pasiones de Sardanápalo."
+    }
+  ],
+  "nota": "Si queremos acercar a los muchos a la virtud, importa conocer su manera de ser. ¿Qué aman, qué eligen, cómo viven? La formación del carácter ha de comenzar en la niñez (EN II.1, 1103b23–25). Cuando los hábitos viciosos ya han arraigado, la virtud puede quedar muy lejos. El vicio puede nublar la razón práctica hasta hacernos perder de vista el fin por el que conviene actuar. Ese extravío es compatible con el acierto en un juicio teórico. Quien se equivoca sobre cómo vivir puede seguir haciendo bien una suma. El ejemplo aritmético es nuestro. En VI.5, 1140b11–20, Aristóteles distingue el juicio sobre lo que conviene hacer, que el placer y el dolor pueden corromper, del juicio sobre la suma de los ángulos de un triángulo. En VI.12, 1144a23–36, explica cómo el vicio nos engaña acerca de los principios de la acción. Conjeturamos que, aun cuando el avance hacia la virtud parezca remoto, conocer a la mayoría podría ayudar a la ciudad a evitar males mayores, como las revoluciones.",
+  "traduccion": "φορτικώτατοι es un superlativo en nominativo masculino plural. «La gente más vulgar» caracteriza a los muchos (οἱ πολλοί). En castellano el verbo concuerda en singular con «la mayoría». Conservamos «ama» para ἀγαπῶσι y distinguimos este verbo de «elegir» (προαιρούμενοι).",
+  "lectura": "«Parece» recoge φαίνονται y «al elegir» recoge προαιρούμενοι. Los muchos (οἱ πολλοί) siguen siendo el sujeto de τυγχάνουσι. Siguiendo la interpretación de Irwin, traducimos τυγχάνουσι δὲ λόγου por «pero hay una razón en su favor». «Su» remite a la mayoría. Otra lectura posible es «pero la mayoría merece consideración». El acusativo πολλούς introduce el sujeto del infinitivo ὁμοιοπαθεῖν en la explicación que sigue. Son muchos de quienes ejercen el poder los que comparten las pasiones de Sardanápalo.",
+  "candidato": {
+    "concepto": "estatico:logos",
+    "id": "consideracion",
+    "label": "Consideración",
+    "referencia": "EN I.5, 1095b19–22",
+    "fuente": "Texto griego de Ágora, EN I, §10",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "alcance": "Queda por determinar si el matiz pertenece a λόγος o a la expresión completa.",
+    "def": "En τυγχάνειν λόγου cabe entender que alguien merece consideración. Es una alternativa a la lectura «hay una razón en su favor»."
+  },
+  "terminos": [
+    {
+      "id": "sint.grc.tynchanein_logou",
+      "titulo": "τυγχάνειν λόγου",
+      "glosa": "haber una razón en favor de alguien",
+      "descripcion": "La traducción sigue a Irwin. El griego mantiene a los muchos como sujeto. «Merecer consideración» sigue como lectura alternativa."
+    },
+    {
+      "id": "lex.grc.polys",
+      "titulo": "πολύς",
+      "glosa": "mucho",
+      "descripcion": "El plural sustantivado designa a los muchos. El acusativo de la explicación final delimita otro grupo.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.grc.phortikos",
+      "titulo": "φορτικός",
+      "glosa": "vulgar",
+      "descripcion": "El superlativo califica aquí a la mayoría.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.grc.hypolambano",
+      "titulo": "ὑπολαμβάνω",
+      "glosa": "entender, considerar",
+      "descripcion": "Aquí expresa la opinión sobre el bien que se advierte a partir del modo de vida.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.phainomai",
+      "titulo": "φαίνομαι",
+      "glosa": "parecer",
+      "descripcion": "Introduce la apreciación que suscita la elección de una vida.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.proaireomai",
+      "titulo": "προαιρέομαι",
+      "glosa": "elegir",
+      "descripcion": "Conviene investigar en qué medida esta elección anticipa el análisis de la προαίρεσις en EN III.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.tynchano",
+      "titulo": "τυγχάνω",
+      "glosa": "obtener, alcanzar",
+      "descripcion": "Su complemento en genitivo forma aquí una expresión cuya lectura se discute.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.homoiopatheo",
+      "titulo": "ὁμοιοπαθέω",
+      "glosa": "tener las mismas pasiones que alguien",
+      "descripcion": "El dativo designa a aquel con quien se comparten las pasiones.",
+      "categoria": "verbo"
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "mayoria",
+      "t": 1,
+      "s": "1095b16-17",
+      "p": 10,
+      "forma": "οἱ μὲν πολλοὶ",
+      "contexto": "οἱ μὲν πολλοὶ",
+      "glosa": "la mayoría",
+      "analisis": "Nominativo plural. Sujeto de ἐοίκασιν y de ἀγαπῶσι. Se sobreentiende también como sujeto del infinitivo ὑπολαμβάνειν."
+    },
+    {
+      "id": "vulgar",
+      "t": 2,
+      "s": "1095b16-17",
+      "p": 10,
+      "forma": "φορτικώτατοι",
+      "contexto": "φορτικώτατοι",
+      "glosa": "la gente más vulgar",
+      "analisis": "Superlativo masculino plural en nominativo, coordinado con πολλοί. Leemos un solo grupo."
+    },
+    {
+      "id": "entender",
+      "t": 3,
+      "s": "1095b16-17",
+      "p": 10,
+      "forma": "ὑπολαμβάνειν",
+      "contexto": "ὑπολαμβάνειν",
+      "glosa": "identifica",
+      "analisis": "Infinitivo presente activo dependiente de ἐοίκασιν. El bien y la felicidad se identifican con el placer."
+    },
+    {
+      "id": "amar",
+      "t": "lex.gr.agapao",
+      "s": "1095b16-17",
+      "p": 10,
+      "forma": "ἀγαπῶσι",
+      "contexto": "ἀγαπῶσι",
+      "glosa": "ama",
+      "analisis": "Presente activo, tercera persona plural. διό introduce una consecuencia."
+    },
+    {
+      "id": "muchos",
+      "t": 1,
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "οἱ μὲν οὖν πολλοὶ",
+      "contexto": "οἱ μὲν οὖν πολλοὶ",
+      "glosa": "la mayoría",
+      "analisis": "Nominativo plural. Sujeto de φαίνονται y de τυγχάνουσι. El participio προαιρούμενοι concuerda con él."
+    },
+    {
+      "id": "parecer",
+      "t": 4,
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "φαίνονται",
+      "contexto": "φαίνονται",
+      "glosa": "parece",
+      "analisis": "Presente medio, tercera persona plural, con ἀνδραποδώδεις como predicativo."
+    },
+    {
+      "id": "elegir",
+      "t": 5,
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "προαιρούμενοι",
+      "contexto": "προαιρούμενοι",
+      "glosa": "al elegir",
+      "analisis": "Participio presente medio, nominativo masculino plural. La elección recae sobre una vida de bestias."
+    },
+    {
+      "id": "obtener",
+      "t": 6,
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "τυγχάνουσι",
+      "contexto": "τυγχάνουσι",
+      "glosa": "hay … en su favor",
+      "analisis": "Presente activo, tercera persona plural. El castellano impersonal conserva en «su» la referencia a la mayoría."
+    },
+    {
+      "id": "logos",
+      "t": "lex.grc.logos",
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "λόγου",
+      "contexto": "λόγου",
+      "glosa": "una razón",
+      "analisis": "Genitivo singular regido por τυγχάνουσι. La glosa corresponde a la lectura elegida."
+    },
+    {
+      "id": "favor",
+      "t": 0,
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "τυγχάνουσι δὲ λόγου",
+      "contexto": "τυγχάνουσι δὲ λόγου",
+      "glosa": "pero hay una razón en su favor",
+      "analisis": "«Parece» recoge φαίνονται y «al elegir» recoge προαιρούμενοι. Los muchos (οἱ πολλοί) siguen siendo el sujeto de τυγχάνουσι. Siguiendo la interpretación de Irwin, traducimos τυγχάνουσι δὲ λόγου por «pero hay una razón en su favor». «Su» remite a la mayoría. Otra lectura posible es «pero la mayoría merece consideración». El acusativo πολλούς introduce el sujeto del infinitivo ὁμοιοπαθεῖν en la explicación que sigue. Son muchos de quienes ejercen el poder los que comparten las pasiones de Sardanápalo."
+    },
+    {
+      "id": "poder",
+      "t": 1,
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "πολλοὺς",
+      "contexto": "πολλοὺς τῶν ἐν ταῖς ἐξουσίαις",
+      "glosa": "muchos de los que están en el poder",
+      "analisis": "πολλούς es acusativo masculino plural con genitivo partitivo. Es sujeto de ὁμοιοπαθεῖν en la construcción causal διὰ τό con infinitivo."
+    },
+    {
+      "id": "pasiones",
+      "t": 7,
+      "s": "1095b19-22",
+      "p": 10,
+      "forma": "ὁμοιοπαθεῖν",
+      "contexto": "ὁμοιοπαθεῖν",
+      "glosa": "tienen las mismas pasiones",
+      "analisis": "Infinitivo presente activo. Su sujeto está en acusativo y Σαρδαναπάλλῳ está en dativo."
+    }
+  ],
+  "proposiciones": [
+    {
+      "id": "entender",
+      "sujetoId": "mayoria",
+      "sujeto": "La mayoría",
+      "verbo": "identifica",
+      "objeto": "el bien y la felicidad con el placer",
+      "formulacion": "La mayoría identifica el bien y la felicidad con el placer."
+    },
+    {
+      "id": "amar",
+      "sujetoId": "mayoria",
+      "sujeto": "La mayoría",
+      "verbo": "ama",
+      "objeto": "la vida dedicada al disfrute",
+      "formulacion": "La mayoría ama la vida dedicada al disfrute."
+    },
+    {
+      "id": "elegir",
+      "sujetoId": "muchos",
+      "sujeto": "La mayoría",
+      "verbo": "elige",
+      "objeto": "una vida de bestias",
+      "formulacion": "La mayoría elige una vida de bestias."
+    },
+    {
+      "id": "parecer",
+      "sujetoId": "muchos",
+      "sujeto": "La mayoría",
+      "verbo": "parece",
+      "objeto": "completamente servil",
+      "formulacion": "La mayoría parece completamente servil."
+    },
+    {
+      "id": "obtener",
+      "sujetoId": "muchos",
+      "sujeto": "La mayoría",
+      "verbo": "tiene",
+      "objeto": "una razón en su favor",
+      "formulacion": "La mayoría tiene una razón en su favor."
+    },
+    {
+      "id": "pasiones",
+      "sujetoId": "poder",
+      "sujeto": "Muchos de los que están en el poder",
+      "verbo": "tienen",
+      "objeto": "las mismas pasiones que Sardanápalo",
+      "formulacion": "Muchos de los que están en el poder tienen las mismas pasiones que Sardanápalo."
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_vidas_felicidad",
+      "desde": "n13",
+      "titulo_breve": "Lo que revelan las vidas",
+      "pregunta": "¿Hasta qué punto podemos conocer lo que alguien entiende por felicidad observando la forma de vida que elige?",
+      "entrada": "prop.muchos.entender",
+      "limite": "¿Qué ocurre si lo que alguien hace difiere de lo que querría hacer?",
+      "referencias": [
+        "EN I.5, 1095b14–22",
+        "EN I.4, 1095a30–b8"
+      ],
+      "vinculos": [
+        "prop.muchos.entender",
+        "subunidad:1095b16-17",
+        "subunidad:1095b14-16",
+        "subunidad:1095b17-19",
+        "prop.muchos.elegir",
+        "horizonte:h_amar_elegir"
+      ]
+    },
+    {
+      "id": "h_favor_mayoria",
+      "desde": "n15",
+      "titulo_breve": "Una razón en favor de la mayoría",
+      "pregunta": "¿Por qué cuenta en favor de la mayoría que muchos de quienes ejercen el poder compartan las pasiones de Sardanápalo?",
+      "entrada": "prop.muchos.obtener",
+      "limite": "El alcance educativo y político de conocer a los muchos es una conjetura nuestra. Cabe compararla con el análisis de la conservación de los regímenes en Política V.8.",
+      "referencias": [
+        "EN I.5, 1095b14–22",
+        "EN II.1, 1103b23–25",
+        "EN VI.5, 1140b11–20",
+        "EN VI.12, 1144a23–36",
+        "Política V.8"
+      ],
+      "vinculos": [
+        "prop.muchos.obtener",
+        "subunidad:1095b19-22",
+        "prop.muchos.pasiones",
+        "oc.muchos.favor",
+        "horizonte:h_preservar_bien",
+        "horizonte:h_phusis_deseo",
+        "horizonte:h_vidas_felicidad",
+        "horizonte:h_capacidad_excelencia"
+      ],
+      "hipotesis": "Conocer el carácter de los muchos podría ayudar a educarlos y, aun cuando la virtud quede lejos, a prevenir conflictos políticos graves.",
+      "estado_hipotesis": "abierta"
+    },
+    {
+      "id": "h_amar_elegir",
+      "desde": "n06",
+      "titulo_breve": "Amar y elegir una vida",
+      "pregunta": "¿Qué relación existe entre amar una forma de vida y elegirla?",
+      "entrada": "prop.muchos.amar",
+      "limite": "En I.5 aparecen ἀγαπῶσι y προαιρούμενοι. Queda abierto el alcance técnico de este último participio.",
+      "referencias": [
+        "EN I.5, 1095b14–22",
+        "EN I.5 §12",
+        "EN III.2"
+      ],
+      "vinculos": [
+        "prop.muchos.amar",
+        "subunidad:1095b16-17",
+        "subunidad:1095b19-22",
+        "prop.muchos.elegir",
+        "horizonte:h_apreciar_fin",
+        "horizonte:h_vida_bestias"
+      ]
+    },
+    {
+      "id": "h_vida_bestias",
+      "desde": "n02",
+      "titulo_breve": "Elegir una vida de bestias",
+      "pregunta": "¿Cómo puede el ser humano servirse de una capacidad específicamente humana para elegir una vida de bestias?",
+      "entrada": "prop.muchos.elegir",
+      "limite": "En I.7 se busca lo propio del hombre. ¿Basta con ejercer esa capacidad para ejercerla bien?",
+      "referencias": [
+        "EN I.5, 1095b14–22",
+        "EN I.7 §§26–27",
+        "EN III.2"
+      ],
+      "vinculos": [
+        "prop.muchos.elegir",
+        "subunidad:1095b19-22",
+        "nucleo:n12",
+        "nucleo:n03",
+        "prop.muchos.parecer",
+        "horizonte:h_capacidad_excelencia",
+        "horizonte:h_ejercicio_escucha"
+      ]
+    },
+    {
+      "id": "h_capacidad_excelencia",
+      "desde": "n10",
+      "titulo_breve": "Capacidad racional y excelencia",
+      "pregunta": "¿Puede el ejercicio de una capacidad racional apartarnos de la excelencia hacia la que acaso estemos naturalmente orientados?",
+      "entrada": "prop.muchos.elegir",
+      "limite": "En VI.9, Aristóteles observa que alguien puede calcular bien cómo alcanzar lo que se propone y procurarse así un gran mal. En VI.12 la habilidad (δεινότης) permite dar con los medios para alcanzar el fin propuesto. Queda por investigar su relación con la prudencia (φρόνησις) y con la educación del deseo.",
+      "referencias": [
+        "EN I.5, 1095b14–22",
+        "EN I.7 §§26–27",
+        "EN I.9 §36",
+        "EN I.13 §51",
+        "EN VI.5, 1140b11–20",
+        "EN VI.9, 1142b",
+        "EN VI.12, 1144a23–36"
+      ],
+      "vinculos": [
+        "prop.muchos.elegir",
+        "subunidad:1095b19-22",
+        "nucleo:n04",
+        "nucleo:n16",
+        "concepto:estatico:dunamis",
+        "concepto:estatico:energeia_actividad",
+        "propuesta:estatico:phusis:orientacion_excelencia",
+        "horizonte:h_phusis_deseo"
+      ],
+      "hipotesis": "Si los hábitos viciosos oscurecen el fin práctico, la habilidad para encontrar medios eficaces podría alejarnos de la excelencia.",
+      "estado_hipotesis": "abierta"
+    }
+  ]
+}

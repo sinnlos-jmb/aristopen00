@@ -295,6 +295,51 @@ export function prepareTreeData(graph,model) {
   for(const k of ['horizonte:h_phusis_deseo','horizonte:h_razon_participacion','nucleo:n16'])unir(k,escucha);
   unir('horizonte:h_preservar_bien','horizonte:h_preservar_verdad');
  }
+ // M2.3k · I.5 §10 · Los muchos y el placer
+ if(graph.nodes.has('sint.grc.tynchanein_logou')){
+  const {D,sections}=data,{X}=terms,eje='Formación humana';
+  const items=[...graph.nodes.values()].filter(n=>n.props.ambito==='muchos_placer');
+  const preguntas=items.filter(n=>n.label==='Interrogante');
+  const nuevos=new Set(),edges=[...graph.edges.values()];
+  const unir=(a,b)=>{if(D[a]&&D[b]&&!D[a].links.includes(b))D[a].links.push(b)};
+  const agregar=(a,k,v)=>{if(!X[a].links.some(e=>e.k===k))X[a].links.push({k,v})};
+  const cand='propuesta:estatico:logos:consideracion',p=graph.nodes.get(cand).props;
+  X[cand]={kind:'Sentido propuesto',title:p.label,desc:p.def+' '+p.alcance,meta:'λόγος · I.5 · En estudio',base:'concepto:estatico:logos',mode:0,links:[],tags:[]};
+  nuevos.add(cand);
+  for(const [id,k] of [['1095b16-17','oc.muchos.vulgar'],['1095b17-19',null],['1095b19-22','sint.grc.tynchanein_logou']]){
+   const s='subunidad:'+id;
+   D[s].desc=X[s].desc=graph.nodes.get(s).props.intro;
+   if(k)D[s].muchos=k;
+  }
+  for(const {key,label,props:p} of items){
+   if(label==='Interrogante')continue;
+   nuevos.add(key);
+   const prop=label==='Proposicion',pasaje=p.subunidad?'subunidad:'+p.subunidad:null;
+   X[key]={kind:prop?'Proposición':label,mode:2,muchos:true,links:[],title:p.titulo,
+    meta:'I.5 §10 · '+(p.glosa||'Los muchos y el placer'),alias:p.glosa||'',pasaje,
+    desc:prop?[p.sujeto,p.verbo,p.objeto].join(' · '):p.analisis||p.descripcion,context:p.contexto};
+  }
+  const tipos={CONTIENE_OCURRENCIA:['Ocurrencia','Sintagma'],TIENE_LEXEMA:['Lexema','Ocurrencia'],
+   LOCALIZADO_EN:['Pasaje','Ocurrencia'],FUNDAMENTADO_EN:['Apoyo textual','Proposición'],USA_LEXEMA:['Lexema','Aparece en'],
+   PREDICADO:['Predicado','Predicado de'],SUJETO:['Sujeto griego','Sujeto de'],EXPLICA:['Explica','Se explica por'],
+   REMITE_A_PROPOSICION:['Proposición','Núcleo'],PROPONE_SENTIDO:['Sentido propuesto','Concepto']};
+  for(const {from:a,to:b,type:t,props:p} of edges){
+   if((!nuevos.has(a)&&!nuevos.has(b))||!X[a]||!X[b])continue;
+   const labels=tipos[t]||(t==='REMITE_A'?[p.rol,'Lectura relacionada']:null);
+   if(labels){agregar(a,b,labels[0]);agregar(b,a,labels[1])}
+  }
+  for(const {key,props:p} of preguntas){
+   const nota=edges.find(e=>e.from===key&&e.to.startsWith('nota:parrafo:10:'));
+   D[key]={kind:'Interrogante',title:p.titulo_breve,desc:p.pregunta,meta:'Los muchos y el placer · Abierto',muchos:p.entrada,links:[],
+    more:[nota?'Nota nuestra · '+graph.nodes.get(nota.to).props.texto:p.hipotesis?'Hipótesis abierta · '+p.hipotesis:'',p.limite,p.referencias.join(' · ')].filter(Boolean).join('\n\n')};
+   if(!sections[eje].includes(key))sections[eje].push(key);
+  }
+  for(const {key,props:p} of preguntas){
+   const n='nucleo:'+p.desde;
+   unir(key,n);unir(n,key);
+   for(const e of edges)if(e.from===key&&D[e.to]){unir(key,e.to);unir(e.to,key)}
+  }
+ }
  Object.assign(terms,{args});
  return {data,terms};
 }
