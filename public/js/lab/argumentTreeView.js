@@ -42,7 +42,7 @@ function action(p,text,fn,symbol,cls='button'){
 function flag(b,value){b.setAttribute('aria-pressed',String(value))}
 const limit=(s,n)=>s.length<=n?s:s.slice(0,n).replace(/\s+\S*$/,'')+'…';
 const names=['Unidades','Fichas y núcleos','FAQ y paseos','Ejes transversales','Conceptos y lenguaje','Árboles'];
-const sectionsByTab=[['Obra'],['Fichas','Núcleos'],['Paseos','FAQ'],(sections['Felicidad y tiempo']?['Formación humana','Felicidad y tiempo']:['Formación humana']),['Conceptos'],['Árboles']];
+const sectionsByTab=[['Obra'],['Fichas','Núcleos'],['Paseos','FAQ'],['Formación humana','Felicidad y tiempo','Caminos del argumento'].filter(g=>sections[g]),['Conceptos'],['Árboles']];
 const modeOf=g=>sectionsByTab.findIndex(arr=>arr.includes(g));
 const sectionOf=Object.fromEntries(Object.entries(sections).flatMap(([g,keys])=>keys.map(k=>[k,g])));
 const meta={
@@ -51,6 +51,7 @@ const meta={
  'Núcleos':['Núcleos',sections['Núcleos'].length+' puntos del argumento','cards'],
  'FAQ':['Preguntas frecuentes','36 entradas','ask'],
  'Paseos':['Paseos','4 puntos de partida','ask'],
+ 'Caminos del argumento':['Caminos del argumento','4 preguntas abiertas · I.7 §22','axis'],
  'Felicidad y tiempo':['Felicidad y tiempo','En construcción · Libro I','axis'],
  'Formación humana':['Formación humana','5 pasos y 14 preguntas abiertas','axis']
 };
@@ -111,7 +112,7 @@ function resetControls(){
   }
   choose.value='';choose.onchange=()=>{if(choose.value)visit(choose.value)};
  }else{
-  crumb(t===3?(group==='Formación humana'?'Formación humana · eje piloto':'Felicidad y tiempo · en construcción'):names[t]);
+  crumb(t===3?(group==='Formación humana'?'Formación humana · eje piloto':group==='Caminos del argumento'?'Caminos del argumento · I.7':'Felicidad y tiempo · en construcción'):names[t]);
   if(t!==3||sectionsByTab[t].length>1){
    const bar=el(ctrl,'div','segs');
    for(const g of sectionsByTab[t])flag(btn(bar,t===3?g:g+' ('+sections[g].length+')',()=>go(preset(g))),g===group);
@@ -121,6 +122,7 @@ function resetControls(){
  guide.textContent=t===0?(D[root]?.kind==='Unidad'?'Un clic muestra las subunidades. Doble clic en un momento para leer la Ética.':'Elegí una rama y seguí sus conexiones. El texto está disponible en el Libro I.'):
   t===1?'Elegí una ficha o un núcleo. Seguí una conexión o hacé doble clic en un momento para leerlo.':
   t===2?(group==='Paseos'?'Elegí un paseo y seguí su pregunta hasta un núcleo. Recorrido local, sin IA.':'Elegí una pregunta y explorá las fichas o momentos que la fundamentan.'):
+  group==='Caminos del argumento'?'Compará los pasajes de cada pregunta. Abrí Ver detalle para leer las hipótesis y las referencias.':
   group==='Felicidad y tiempo'?'Elegí una pregunta y abrí sus pasajes. La examinación tiene una respuesta. El enigma queda abierto.':
   'Seguí la formación humana desde el bien de la ciudad hasta la tarea del legislador.';
 }
@@ -139,7 +141,7 @@ function columns(id,caption,page,total,onPage){
  return el(p,'div','stack');
 }
 function centerLabel(){
- if(!state.root)return {Obra:'Superunidades',Fichas:'Fichas',Núcleos:'Núcleos',FAQ:'Preguntas',Paseos:'Temas','Formación humana':'Pasos y preguntas','Felicidad y tiempo':'Preguntas'}[state.group];
+ if(!state.root)return {Obra:'Superunidades',Fichas:'Fichas',Núcleos:'Núcleos',FAQ:'Preguntas',Paseos:'Temas','Formación humana':'Pasos y preguntas','Felicidad y tiempo':'Preguntas','Caminos del argumento':'Preguntas'}[state.group];
  return {Superunidad:'Macrounidades',Macrounidad:'Unidades',Unidad:'Momentos'}[D[state.root].kind];
 }
 function drawSource(){
@@ -164,7 +166,7 @@ function nodeButton(stack,key,isMiddle){
    historyStack.push({...state});if(historyStack.length>120)historyStack.shift();
    state.choice=key;state.extra='';state.rp=0;$('back').disabled=false;
    refreshRight();
-  }else if(n.kind==='Subunidad'&&state.group==='Felicidad y tiempo'){
+  }else if(n.kind==='Subunidad'&&['Felicidad y tiempo','Caminos del argumento'].includes(state.group)){
    readMoment(parent[key],key);
   }else if(moment||n.kind==='Subunidad'){
    state.extra=key;refreshFlags();renderDetail();draw();
@@ -237,6 +239,7 @@ function renderDetail(){
   action(actionBar,n.opciones?'Responder':'Pensar el enigma',()=>lecturaTiempo(k),'ask','button primary');
   return;
  }
+ if(n.camino)action(actionBar,X[n.camino].title,()=>focusItem(n.camino),'branch');
  if(n.muchos)action(actionBar,X[n.muchos].title,()=>focusItem(n.muchos),'branch');
  if(n.amistad)action(actionBar,X[n.amistad].title,()=>focusItem(n.amistad),'branch');
  if(n.tenerLogos)action(actionBar,'λόγον ἔχειν',()=>focusItem(n.tenerLogos),'branch');
@@ -408,7 +411,7 @@ function initialize(){
  'Búsqueda\nProbá psuche, ψυχῆς, alma, logos, ordena, según razón o 1098a16. Los resultados se agrupan por tipo. Un pasaje etiquetado no equivale a una manifestación analizada. La referencia de una relación lleva al inicio del pasaje correspondiente, cuando se puede localizar en EN I.',
  'Fichas y núcleos\nLas conexiones a momentos reúnen los pasajes de apoyo. Una ficha puede relacionarse con otra. Un núcleo puede conducir a otro por una transición editorial.',
  'FAQ y paseos\nLas preguntas conservan sus apoyos disponibles. Los cuatro paseos parten de las preguntas de la aplicación. Seguí el núcleo de inicio y sus continuaciones. No se simulan respuestas de inteligencia artificial ni se accede a sesiones personales.',
- 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar catorce preguntas abiertas sobre la razón, el deseo, la amistad, la verdad y la elección de una vida. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
+ 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar catorce preguntas abiertas sobre la razón, el deseo, la amistad, la verdad y la elección de una vida. Caminos del argumento reúne cuatro preguntas sobre los fines y el método de investigación. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
  'Fuentes\nTexto EN_libro1_v8 de la revisión activa, etiquetas v7.0, catálogos y pilotos del Laboratorio. Esta es una selección de la base completa.'
  ].join('\n\n'));
  $('back').onclick=()=>{if(historyStack.length)go(historyStack.pop(),false)};
@@ -466,7 +469,7 @@ function describeItem(k){
  if(x.desc)a.push(x.desc);
  if(x.kind==='Relación'&&!x.links.some(r=>X[r.k].sub))a.push('Sin localización disponible en el Libro I.');
  if(x.kind==='Ocurrencia')a.push('Expresión · '+x.context);
- if(x.kind==='Lexema'&&!x.n06&&!x.n08&&!x.modoLogos&&!x.amistad&&!x.muchos)a.push('El inventario pertenece al análisis de las proposiciones del érgon. Cada ocurrencia corresponde a su formulación.');
+ if(x.kind==='Lexema'&&!x.n06&&!x.n08&&!x.modoLogos&&!x.amistad&&!x.muchos&&!x.camino)a.push('El inventario pertenece al análisis de las proposiciones del érgon. Cada ocurrencia corresponde a su formulación.');
  if(x.kind==='Sentido'&&!x.links.length&&!x.tags?.length)a.push('No hay un uso analizado ni un pasaje vinculado en esta edición.');
  if(x.draft&&x.kind!=='Evidencia')a.push('Propuesta editorial del piloto.');
  if(x.kind==='Sentido propuesto')a.push('Propuesta pendiente de revisión.');
@@ -550,7 +553,7 @@ function textOnBranch(k){
  return x.title;
 }
 function refOf(k){
- const x=X[k];if((x.n06||x.n08||x.n09||x.modoLogos||x.amistad||x.muchos)&&x.pasaje)return x.pasaje;if(x.sub)return k;
+ const x=X[k];if((x.n06||x.n08||x.n09||x.modoLogos||x.amistad||x.muchos||x.camino)&&x.pasaje)return x.pasaje;if(x.sub)return k;
  if(x.kind==='Evidencia'||x.kind==='Relación'||x.kind==='Sentido')return x.links.find(e=>X[e.k].sub)?.k;
  if(x.kind==='Manifestación'||x.kind==='Proposición'){
   const evidence=x.links.find(e=>X[e.k].kind==='Evidencia');
@@ -831,7 +834,7 @@ for(const k of hKeys){
  for(const rule of rules){
   const [slug,filter]=Array.isArray(rule)?rule:[rule];
   const lex='lex.'+(slug.startsWith('grc.')?'':'es.')+slug;
-  const occ=X[lex].links.map(e=>e.k).filter(id=>X[id].kind==='Ocurrencia'&&!X[id].muchos&&(!filter||filter.test(id)));
+  const occ=X[lex].links.map(e=>e.k).filter(id=>X[id].kind==='Ocurrencia'&&!X[id].muchos&&!X[id].camino&&(!filter||filter.test(id)));
   if(!occ.length)continue;
   const key=lexNode(k,k,lex),phrases=new Map();
   roots.push(key);

@@ -340,6 +340,44 @@ export function prepareTreeData(graph,model) {
    for(const e of edges)if(e.from===key&&D[e.to]){unir(key,e.to);unir(e.to,key)}
   }
  }
+ // M2.3l · I.7 §22. Las preguntas quedan abiertas.
+ if(graph.nodes.has('sint.grc.eis_tauton_aphiktai')){
+  const {D,sections}=data,{X}=terms,eje='Caminos del argumento';
+  const items=[...graph.nodes.values()].filter(n=>n.props.ambito==='caminos_argumento');
+  const preguntas=items.filter(n=>n.label==='Interrogante');
+  const nuevos=new Set(),edges=[...graph.edges.values()];
+  const unir=(a,b)=>{if(D[a]&&D[b]&&!D[a].links.includes(b))D[a].links.push(b)};
+  const agregar=(a,k,v)=>{if(!X[a].links.some(e=>e.k===k))X[a].links.push({k,v})};
+  for(const [id,k] of [['1097a18-22','oc.camino.arte'],['1097a24-30','sint.grc.eis_tauton_aphiktai']]){
+   const s='subunidad:'+id;
+   D[s].desc=X[s].desc=graph.nodes.get(s).props.intro;
+   D[s].camino=k;
+  }
+  for(const {key,label,props:p} of items){
+   if(label==='Interrogante')continue;
+   nuevos.add(key);
+   X[key]={kind:label,mode:2,camino:true,links:[],title:p.titulo,
+    meta:'I.7 §22 · '+p.glosa,alias:p.glosa,desc:p.analisis||p.descripcion,
+    ...(p.subunidad?{pasaje:'subunidad:'+p.subunidad,context:p.contexto}:{})};
+  }
+  const tipos={CONTIENE_OCURRENCIA:['Ocurrencia','Sintagma'],TIENE_LEXEMA:['Lexema','Ocurrencia'],
+   LOCALIZADO_EN:['Pasaje','Ocurrencia'],TIENE_SENTIDO:['Sentido','Ocurrencia'],SUJETO:['Sujeto','Predicado']};
+  for(const {from:a,to:b,type:t,props:p} of edges){
+   if((!nuevos.has(a)&&!nuevos.has(b))||!X[a]||!X[b])continue;
+   const labels=tipos[t]||(t==='REMITE_A'?[p.rol,'Lectura relacionada']:null);
+   if(labels){agregar(a,b,labels[0]);agregar(b,a,labels[1])}
+  }
+  sections[eje]=preguntas.map(x=>x.key);
+  for(const {key,props:p} of preguntas){
+   D[key]={kind:'Interrogante',title:p.titulo_breve,desc:p.pregunta,meta:'I.7 §22 · Abierto',camino:p.entrada,links:[],
+    more:[p.hipotesis?'Hipótesis abierta · '+p.hipotesis:'',p.limite,p.referencias.join(' · ')].filter(Boolean).join('\n\n')};
+  }
+  for(const {key,props:p} of preguntas){
+   for(const e of edges)if(e.from===key&&D[e.to])unir(key,e.to);
+   const n='nucleo:'+p.desde;
+   unir(key,n);unir(n,key);
+  }
+ }
  Object.assign(terms,{args});
  return {data,terms};
 }

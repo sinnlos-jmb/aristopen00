@@ -1,0 +1,199 @@
+{
+  "cambios": [
+    {
+      "id": "1097a18-22",
+      "antes": "Pero ¿qué es el bien de cada una (ἑκάστης τἀγαθόν)? ¿No es aquello en vista de lo cual se hacen las demás cosas? En la medicina es la salud; en la estrategia, la victoria (νίκη); en la arquitectura, la casa; en otros casos otras cosas, y en toda acción (πράξει) y decisión (προαιρέσει) es el fin (τέλος), pues todos hacen las demás cosas en vista de él.",
+      "es": "Pero ¿qué es el bien de cada una (ἑκάστης τἀγαθόν)? ¿No es aquello en vista de lo cual se hacen las demás cosas? En la medicina es la salud, en la estrategia, la victoria (νίκη), en el arte de construir (οἰκοδομικῇ), la casa (οἰκία), en otros casos otras cosas, y en toda acción (πράξει) y decisión (προαιρέσει) es el fin (τέλος), pues todos hacen las demás cosas en vista de él.",
+      "inicio": "Pero ¿qué es el bien de cada una",
+      "fin": "en vista de él.",
+      "intro": "El bien de cada arte es aquello en vista de lo cual se hace lo demás. En la medicina es la salud, en la estrategia, la victoria, y en el arte de construir, la casa."
+    },
+    {
+      "id": "1097a24-30",
+      "antes": "El argumento, avanzando, ha llegado al mismo punto; pero intentemos aclarar más esto. Puesto que parece que los fines (τέλη) son varios y algunos de éstos los elegimos (αἱρούμεθά) por otros, como la riqueza (πλοῦτον), las flautas y en general los instrumentos (ὄργανα), es evidente que no todos son completos (τέλεια), pero lo mejor (ἄριστον) parece ser algo completo (τέλειόν); de suerte que si sólo hay un bien completo (μόνον τέλειον), ése será el que buscamos, y si hay varios, el más completo (τελειότατον) de ellos.",
+      "es": "El argumento (ὁ λόγος) ha llegado, pues, por otro camino (μεταβαίνων), al mismo punto (εἰς ταὐτὸν ἀφῖκται). Pero intentemos aclarar esto aún más. Puesto que parece que los fines (τέλη) son varios y algunos de éstos los elegimos (αἱρούμεθά) por otros, como la riqueza (πλοῦτον), las flautas y en general los instrumentos (ὄργανα), es evidente que no todos son completos (τέλεια), pero lo mejor (ἄριστον) parece ser algo completo (τέλειόν); de suerte que si sólo hay un bien completo (μόνον τέλειον), ése será el que buscamos, y si hay varios, el más completo (τελειότατον) de ellos.",
+      "inicio": "El argumento (ὁ λόγος) ha llegado",
+      "fin": "el más completo (τελειότατον) de ellos.",
+      "intro": "El argumento llega por otro camino al mismo punto. Para aclararlo, Aristóteles distingue los fines que elegimos por otros, como la riqueza y los instrumentos. Si hay varios bienes completos, buscamos el más completo."
+    }
+  ],
+  "construccion": "En οἰκοδομικῇ se sobreentiende τέχνῃ. Traducimos «en el arte de construir» para conservar la relación con la casa (οἰκία). En I.1 §2 e I.2 §4, «arquitectónica» expresa la función de dirigir otras artes o ciencias.",
+  "traduccion": "En Μεταβαίνων δὴ ὁ λόγος εἰς ταὐτὸν ἀφῖκται, traducimos el participio μεταβαίνων por «por otro camino». Es una interpretación del cambio de recorrido. El sujeto es ὁ λόγος, «el argumento». El perfecto ἀφῖκται indica que ya ha llegado al mismo punto. Conservamos «completo» para τέλειον y «el más completo» para τελειότατον.",
+  "textual": "El argumento ha llegado al mismo punto. Aristóteles acaba de admitir la posibilidad de varios fines de todo lo realizable. Ahora pregunta cuáles de los fines son completos y, si hay varios completos, cuál es el más completo.",
+  "nota": "En I.2 se pregunta por un fin que queramos por sí mismo y por el cual queramos lo demás. Aquí se parte del bien propio de cada arte. ¿Se llega a la misma conclusión o se vuelve a la misma pregunta con un criterio nuevo? La posibilidad de varios fines sigue abierta cuando comienza el examen de lo completo.",
+  "clave": "Hipótesis de lectura. ¿Podrían llamarse bienes las distintas cosas por contribuir todas a un mismo fin (πρὸς ἓν ἅπαντα συντελεῖν)? I.6 plantea esa posibilidad junto a otras, entre ellas la analogía. Queda por investigar si en I.7 la referencia a uno pasa a ser un criterio para reconocer el bien realizable. Compárese con I.12, donde la felicidad se presenta como principio y causa de los bienes.",
+  "local": "Si hay un fin de todo lo realizable, ese será el bien realizable. El texto admite también que haya varios. Queda abierta la hipótesis de que el πρὸς ἕν de I.6 (1096b27–28) sirva aquí de criterio.",
+  "terminos": [
+    {
+      "id": "sint.grc.eis_tauton_aphiktai",
+      "titulo": "εἰς ταὐτὸν ἀφῖκται",
+      "glosa": "ha llegado al mismo punto",
+      "descripcion": "El argumento alcanza un punto ya reconocido. Queda por aclarar en qué consiste la coincidencia con I.2."
+    },
+    {
+      "id": "lex.grc.oikodomike",
+      "titulo": "οἰκοδομική",
+      "glosa": "arte de construir",
+      "descripcion": "En οἰκοδομικῇ se sobreentiende τέχνῃ. Traducimos «en el arte de construir» para conservar la relación con la casa (οἰκία). En I.1 §2 e I.2 §4, «arquitectónica» expresa la función de dirigir otras artes o ciencias.",
+      "categoria": "adjetivo sustantivado"
+    },
+    {
+      "id": "lex.grc.oikia",
+      "titulo": "οἰκία",
+      "glosa": "casa",
+      "descripcion": "La casa es el fin en vista del cual se construye. Compárese con la distinción de I.1 entre la actividad y la obra que queda aparte de ella.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.metabaino",
+      "titulo": "μεταβαίνω",
+      "glosa": "pasar de una cosa a otra",
+      "descripcion": "El participio describe el recorrido del argumento. «Por otro camino» explicita la lectura elegida para este pasaje.",
+      "categoria": "verbo"
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "arte",
+      "t": 1,
+      "s": "1097a18-22",
+      "p": 22,
+      "forma": "οἰκοδομικῇ",
+      "contexto": "ἐν οἰκοδομικῇ δ᾽ οἰκία",
+      "glosa": "en el arte de construir",
+      "analisis": "Dativo femenino singular regido por ἐν. El ejemplo responde a la pregunta por el bien de cada arte."
+    },
+    {
+      "id": "casa",
+      "t": 2,
+      "s": "1097a18-22",
+      "p": 22,
+      "forma": "οἰκία",
+      "contexto": "ἐν οἰκοδομικῇ δ᾽ οἰκία",
+      "glosa": "la casa",
+      "analisis": "Nominativo singular. La casa ocupa el mismo lugar en la serie de ejemplos que la salud y la victoria."
+    },
+    {
+      "id": "paso",
+      "t": 3,
+      "s": "1097a24-30",
+      "p": 22,
+      "forma": "Μεταβαίνων",
+      "contexto": "Μεταβαίνων δὴ ὁ λόγος εἰς ταὐτὸν ἀφῖκται",
+      "glosa": "por otro camino",
+      "analisis": "Participio presente activo, nominativo masculino singular. Concuerda con ὁ λόγος."
+    },
+    {
+      "id": "logos",
+      "t": "lex.grc.logos",
+      "s": "1097a24-30",
+      "p": 22,
+      "forma": "λόγος",
+      "contexto": "Μεταβαίνων δὴ ὁ λόγος εἰς ταὐτὸν ἀφῖκται",
+      "glosa": "el argumento",
+      "analisis": "Nominativo masculino singular. Es el sujeto de ἀφῖκται y el referente del participio Μεταβαίνων."
+    },
+    {
+      "id": "llegada",
+      "t": 0,
+      "s": "1097a24-30",
+      "p": 22,
+      "forma": "εἰς ταὐτὸν ἀφῖκται",
+      "contexto": "Μεταβαίνων δὴ ὁ λόγος εἰς ταὐτὸν ἀφῖκται",
+      "glosa": "ha llegado al mismo punto",
+      "analisis": "ταὐτόν resulta de la crasis de τὸ αὐτό. ἀφῖκται es la tercera persona singular del perfecto de indicativo medio de ἀφικνέομαι."
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_mismo_punto",
+      "desde": "n13",
+      "titulo_breve": "El mismo punto por otro camino",
+      "pregunta": "¿En qué sentido llega el argumento al mismo punto después de haber recorrido otro camino?",
+      "entrada": "oc.camino.llegada",
+      "limite": "En I.2 se pregunta por un fin que queramos por sí mismo y por el cual queramos lo demás. Aquí se parte del bien propio de cada arte. ¿Se llega a la misma conclusión o se vuelve a la misma pregunta con un criterio nuevo? La posibilidad de varios fines sigue abierta cuando comienza el examen de lo completo.",
+      "referencias": [
+        "EN I.2, 1094a18–22",
+        "EN I.7, 1097a15–25"
+      ],
+      "vinculos": [
+        "subunidad:1094a18-22",
+        "subunidad:1097a22-24",
+        "subunidad:1097a24-30",
+        "oc.camino.llegada",
+        "horizonte:h_criterio_completo",
+        "horizonte:h_caminos_principios"
+      ]
+    },
+    {
+      "id": "h_criterio_completo",
+      "desde": "n13",
+      "titulo_breve": "El criterio de lo completo",
+      "pregunta": "¿Qué aporta la consideración de lo completo a la investigación del bien iniciada en I.1–2?",
+      "entrada": "oc.camino.paso",
+      "limite": "Compará la subordinación de los fines con la distinción entre lo que se elige por sí mismo y lo que se elige por otra cosa.",
+      "referencias": [
+        "EN I.1, 1094a9–16",
+        "EN I.2, 1094a18–22",
+        "EN I.7, 1097a24–b6"
+      ],
+      "vinculos": [
+        "subunidad:1094a9-16",
+        "subunidad:1094a18-22",
+        "subunidad:1097a24-30",
+        "subunidad:1097a30-34",
+        "subunidad:1097a34-b6",
+        "oc.camino.paso",
+        "nucleo:n06",
+        "horizonte:h_pluralidad_bien"
+      ]
+    },
+    {
+      "id": "h_pluralidad_bien",
+      "desde": "n13",
+      "titulo_breve": "Muchos bienes y un bien humano",
+      "pregunta": "¿Cómo se pasa de la pluralidad de bienes propios de las distintas actividades a la determinación del bien humano?",
+      "entrada": "oc.camino.arte",
+      "limite": "¿Es la misma cuestión preguntar cómo se dice «bien» y preguntar en vista de qué actuamos? En I.6 también se considera la analogía. En I.7 la fórmula πρὸς ἕν queda implícita en nuestra lectura.",
+      "referencias": [
+        "EN I.6, 1096b26–31",
+        "EN I.7, 1097a15–24",
+        "EN I.12, 1102a2–4"
+      ],
+      "vinculos": [
+        "subunidad:1096b26-31",
+        "subunidad:1097a18-22",
+        "subunidad:1097a22-24",
+        "subunidad:1102a2-4",
+        "oc.camino.arte",
+        "claves:pros_hen",
+        "nucleo:n14",
+        "horizonte:h_mismo_punto"
+      ],
+      "hipotesis": "La posibilidad de que todos los bienes contribuyan a uno solo (πρὸς ἕν) podría orientar la búsqueda del bien realizable en I.7.",
+      "estado_hipotesis": "abierta"
+    },
+    {
+      "id": "h_caminos_principios",
+      "desde": "n13",
+      "titulo_breve": "Desde los principios o hacia ellos",
+      "pregunta": "¿Qué relación existe entre los diferentes caminos de investigación del bien y la distinción entre los razonamientos que parten de los principios y los que se encaminan hacia ellos?",
+      "entrada": "oc.camino.logos",
+      "limite": "¿Qué se toma como punto de partida en cada recorrido? Queda por determinar si los caminos de I.2 e I.7 corresponden a las dos direcciones distinguidas en I.4.",
+      "referencias": [
+        "EN I.2, 1094a18–22",
+        "EN I.4, 1095a30–b8",
+        "EN I.7, 1097a15–25"
+      ],
+      "vinculos": [
+        "subunidad:1095a30-b4",
+        "subunidad:1095b4-8",
+        "subunidad:1094a18-22",
+        "subunidad:1097a24-30",
+        "oc.camino.logos",
+        "sentido:estatico:logos:argumento",
+        "horizonte:h_mismo_punto"
+      ]
+    }
+  ]
+}
