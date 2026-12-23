@@ -1,0 +1,21 @@
+ // M2.3e · Los interrogantes se leen de la revisión activa.
+ const preservar='horizonte:h_preservar_bien';
+ if(graph.nodes.has(preservar)){
+  const eje='Felicidad y tiempo',pasaje='subunidad:1094b7-10',nuc='nucleo:n15';
+  const {D,sections}=data, {X}=terms;
+  const props=k=>graph.nodes.get(k)?.props;
+  const h=props(preservar);
+  const relacionados=[...graph.edges.values()].filter(a=>a.from===preservar&&D[a.to]&&['Subunidad','Enigma'].includes(D[a.to].kind)).map(a=>a.to);
+  if(!sections[eje]||!relacionados.includes(pasaje)||!D[nuc]||!props(pasaje)?.intro)throw Error('No se resuelve el eje temporal en I.2 §4.');
+  const preguntas=[...graph.nodes.values()].filter(v=>v.label==='Interrogante'&&v.props.desde==='n15'&&v.props.voz==='nuestra').map(v=>v.props);
+  D[preservar]={kind:'Interrogante',title:h.titulo_breve,meta:'I.2 · §4 · Abierto',desc:h.pregunta,
+    more:[h.texto,h.limite].join('\n\n'),links:[...new Set(relacionados)]};
+  sections[eje]=[...new Set([...sections[eje],preservar])];
+  for(const k of [nuc,'enigma:duracion.bondad']){
+   if(!D[k].links.includes(preservar))D[k].links.push(preservar);
+  }
+  const nota=preguntas.map(p=>p.pregunta+'\n'+p.limite).join('\n\n');
+  if(!D[nuc].more?.includes(h.pregunta))D[nuc].more=[D[nuc].more,nota].filter(Boolean).join('\n\n');
+  D[pasaje].desc=props(pasaje).intro;
+  if(X[pasaje])X[pasaje].desc=props(pasaje).intro;
+ }

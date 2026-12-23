@@ -1,0 +1,43 @@
+{
+  "subunidad": "1094b7-10",
+  "castellano": "pues aunque el bien del individuo y el de la ciudad sean el mismo, parece (φαίνεται) más grande y más completo (μεῖζόν γε καὶ τελειότερον) alcanzar y preservar (λαβεῖν καὶ σῴζειν) el de la ciudad. Pues, ciertamente, procurarlo para uno solo ya vale la pena (ἀγαπητόν), pero es más noble y más divino (κάλλιον καὶ θειότερον) para un pueblo (ἔθνει) y para ciudades (πόλεσιν).",
+  "intro": "Aunque el bien de una persona y el de la ciudad sean el mismo, parece más grande y más completo alcanzar y preservar el de la ciudad. Procurarlo para un pueblo y para ciudades es más noble y más divino.",
+  "interrogantes": [
+    {
+      "id": "h_preservar_bien",
+      "titulo_breve": "Preservar el bien de la ciudad (σῴζειν)",
+      "pregunta": "¿Qué relación hay entre preservar un bien en el tiempo y la excelencia de ese bien?",
+      "ancla": "σῴζειν",
+      "eje_candidato": "Felicidad y tiempo",
+      "estado_eje": "en construcción",
+      "texto": "Una ciudad consigue que todos sus niños puedan aprender a leer. ¿Qué tendría que hacer para que también puedan hacerlo quienes nazcan mañana? ¿Qué diferencia hay entre alcanzar ese bien y preservarlo?",
+      "limite": "Aristóteles distingue alcanzar (λαβεῖν) y preservar (σῴζειν). Queda abierto si la continuidad hace mejor un bien o permite seguir realizándolo. El ejemplo educativo es nuestro.",
+      "referencias": ["EN I.2, 1094b7–10", "EN I.6, 1096b3–5", "EN I.7, 1098a18–20", "EN I.10, 1100b11–15"],
+      "vinculos": ["subunidad:1094b7-10","subunidad:1096b3-5","subunidad:1098a18-20","subunidad:1100b11-15","enigma:duracion.bondad","evidencia:n15:0"]
+    },
+    {
+      "id": "h_divino_ciudad",
+      "pregunta": "¿Por qué alcanzar y preservar el bien de la ciudad es más divino que hacerlo para un solo individuo?",
+      "ancla": "θειότερον",
+      "limite": "Investigar el paso de una sola persona a un pueblo y a las ciudades. El comparativo califica el procurar ese bien.",
+      "referencias": ["EN I.2, 1094b7–10"],
+      "vinculos": ["subunidad:1094b7-10","manifestacion:n15:divino","horizonte:h_preservar_bien","horizonte:h_completo_divino","horizonte:h_divino_mejor_causa"]
+    },
+    {
+      "id": "h_completo_divino",
+      "pregunta": "¿Qué relación hay entre lo más completo (τελειότερον) y lo más divino (θειότερον)?",
+      "ancla": "τελειότερον",
+      "limite": "Si el bien es el mismo, ¿en qué sentido parece mayor y más completo alcanzarlo y preservarlo para la ciudad? Distinguir el alcance de la acción, la duración y la excelencia del bien.",
+      "referencias": ["EN I.2, 1094b7–10", "EN I.7, 1097a25–b6"],
+      "vinculos": ["subunidad:1094b7-10","concepto:estatico:teleios","manifestacion:n15:divino","horizonte:h_actividad_divina"]
+    },
+    {
+      "id": "h_divino_mejor_causa",
+      "pregunta": "¿Qué relación podría haber entre «más divino» en I.2 y «la mejor causa» en I.9?",
+      "ancla": "θειότερον",
+      "limite": "En I.2 hay una valoración comparativa. En I.9 se habla de causas. Queda por investigar si existe una conexión entre ambas y si la mejor causa remite a lo divino.",
+      "referencias": ["EN I.2, 1094b7–10", "EN I.9, 1099b20–24"],
+      "vinculos": ["subunidad:1094b7-10","subunidad:1099b20-24","horizonte:h_mejor_causa","manifestacion:n15:divino"]
+    }
+  ]
+}
