@@ -1,0 +1,44 @@
+ // M2.3h · Un sintagma con cuatro contextos. La congruencia sigue en estudio.
+ if(graph.nodes.has('sint.grc.kata_logon')){
+  const {D,sections}=data,{X}=terms,n='nucleo:n09',prev='nucleo:n08',eje='Felicidad y tiempo';
+  const sint='sint.grc.kata_logon',lex='lex.grc.logos',base='concepto:estatico:logos';
+  const cand='propuesta:estatico:logos:correspondencia_congruencia',razon='sentido:estatico:logos:razon';
+  const props=k=>graph.nodes.get(k).props,edges=[...graph.edges.values()];
+  const agregar=(a,k,v)=>{if(!a.links.some(e=>e.k===k))a.links.push({k,v})};
+  const unir=(a,b)=>{if(!D[a].links.includes(b))D[a].links.push(b)};
+  const par=(a,b,v,w)=>{agregar(X[a],b,v);agregar(X[b],a,w)};
+  const ps=props(cand),pasaje='subunidad:1101a16-19';
+  D[pasaje].desc=X[pasaje].desc=props(pasaje).intro;
+  X[cand]={kind:'Sentido propuesto',title:ps.label,desc:ps.def+' '+ps.alcance,meta:'λόγος · I.10 · En estudio',base,mode:0,links:[],tags:[]};
+  X[sint]={kind:'Sintagma',mode:2,title:props(sint).texto,meta:'EN I · 4 ocurrencias',alias:'kata logon logos congruencia',links:[],
+    desc:'Compará los deseos y la actividad con el modo en que acaba una vida.'};
+  for(const {to:k} of edges.filter(e=>e.from===sint&&e.type==='CONTIENE_OCURRENCIA')){
+   const p=props(k),ref='subunidad:'+p.subunidad;
+   X[k]={kind:'Ocurrencia',n09:true,mode:2,title:p.forma,meta:'§'+p.parrafo+' · '+p.glosa,pasaje:ref,context:p.contexto,
+    desc:p.lectura+(p.estado==='propuesto'?' La lectura de congruencia sigue abierta.':''),links:[]};
+   par(sint,k,'Ocurrencia','Sintagma');par(k,ref,'Pasaje','Ocurrencia');
+   if(p.estado==='propuesto')par(k,cand,'Sentido propuesto','Pasaje en estudio');
+   else par(k,razon,'Sentido','Ocurrencia');
+   for(const e of edges.filter(e=>e.from===k)){
+    if(e.type==='FUNDAMENTADO_EN')par(k,e.to,'Evidencia','Ocurrencia');
+    if(e.type==='REUTILIZA_MANIFESTACION')par(k,e.to,'Manifestación','Ocurrencia');
+   }
+  }
+  par(sint,lex,'Lema','Sintagma');par(base,cand,'Sentido propuesto','Concepto');par(sint,n,'Núcleo','Sintagma');
+  for(const e of edges)if(e.type==='REMITE_A'&&e.from.startsWith('evidencia:n09:')&&e.props?.rol==='contraste con el final de Príamo'){
+   // La referencia de la evidencia sigue siendo solo la de I.10.
+   agregar(X[e.to],e.from,'Contraste con I.10');
+  }
+  D[n].sintagmaFinal=sint;
+  unir(prev,n);unir(n,prev);
+  const preguntas=[...graph.nodes.values()].filter(v=>v.label==='Interrogante'&&v.props.desde==='n09'&&v.props.eje_candidato===eje);
+  for(const {key,props:p} of preguntas){
+   D[key]={kind:'Interrogante',title:p.titulo_breve,desc:p.pregunta,meta:'I.10 · Abierto',more:[p.texto,p.limite].join('\n\n'),links:[],sintagmaFinal:sint};
+   if(!sections[eje].includes(key))sections[eje].push(key);
+   unir(n,key);unir(key,n);
+  }
+  for(const {key} of preguntas)for(const e of edges)if(e.from===key&&D[e.to])unir(key,e.to);
+  for(const id of ['1100a5-8','1100a8-9','1100a21-27','1101a16-19'])unir(n,'subunidad:'+id);
+  const nota=preguntas.map(h=>h.props.pregunta).join('\n\n');
+  if(!D[n].more?.includes(nota))D[n].more=[D[n].more,nota].filter(Boolean).join('\n\n');
+ }

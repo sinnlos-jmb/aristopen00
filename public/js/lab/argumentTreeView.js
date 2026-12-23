@@ -237,6 +237,7 @@ function renderDetail(){
   action(actionBar,n.opciones?'Responder':'Pensar el enigma',()=>lecturaTiempo(k),'ask','button primary');
   return;
  }
+ if(n.sintagmaFinal)action(actionBar,'κατὰ λόγον',()=>focusItem(n.sintagmaFinal),'branch');
  if(n.lemaExterior)action(actionBar,'προσδέομαι',()=>focusItem(n.lemaExterior),'branch');
  if(n.reto)action(actionBar,'Mini-enigma',()=>modal(n.reto.pregunta,n.reto.limite+'\n\n'+n.reto.respuesta),'ask');
  if(n.kind==='Ficha'&&args.cards[k])action(actionBar,'Leer ficha',()=>readCard(k),'book','button primary');
@@ -546,7 +547,7 @@ function textOnBranch(k){
  return x.title;
 }
 function refOf(k){
- const x=X[k];if((x.n06||x.n08)&&x.pasaje)return x.pasaje;if(x.sub)return k;
+ const x=X[k];if((x.n06||x.n08||x.n09)&&x.pasaje)return x.pasaje;if(x.sub)return k;
  if(x.kind==='Evidencia'||x.kind==='Relación'||x.kind==='Sentido')return x.links.find(e=>X[e.k].sub)?.k;
  if(x.kind==='Manifestación'||x.kind==='Proposición'){
   const evidence=x.links.find(e=>X[e.k].kind==='Evidencia');
