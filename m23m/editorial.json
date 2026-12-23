@@ -1,0 +1,285 @@
+{
+  "cambios": [
+    {
+      "id": "1097a30-34",
+      "antes": "Llamamos más completo (τελειότερον) a lo que se busca por sí mismo (καθ᾽ αὑτὸ διωκτὸν) que a lo que lo es por otra cosa, y a lo que nunca se elige (αἱρετὸν) por otra cosa (δι᾽ ἄλλο), más que a lo que se elige tanto por sí mismo como por otra cosa, y completo (τέλειον) sin más (ἁπλῶς) lo que siempre (ἀεὶ) se elige por sí mismo y nunca por otra cosa.",
+      "es": "Llamamos más completo (τελειότερον) a lo que merece ser buscado por sí mismo (καθ᾽ αὑτὸ διωκτόν) que a lo que merece ser buscado por otra cosa. Y más completo a lo que nunca merece ser elegido (αἱρετόν) por otra cosa (δι᾽ ἄλλο) que a aquellas cosas que merecen ser elegidas tanto por sí mismas (καθ᾽ αὑτά) como en vista de ese fin (δι᾽ αὐτό). Llamamos, pues, completo (τέλειον) sin más (ἁπλῶς) a lo que siempre (ἀεί) merece ser elegido por sí mismo y nunca por otra cosa.",
+      "inicio": "Llamamos más completo",
+      "fin": "por sí mismo y nunca por otra cosa.",
+      "intro": "Lo que nunca merece ser elegido por otra cosa es más completo que los bienes que merecen ser elegidos por sí mismos y también en vista de ese fin. Completo sin más es lo que siempre merece ser elegido por sí mismo y nunca por otra cosa."
+    },
+    {
+      "id": "1097a34-b6",
+      "antes": "Y tal parece ser la felicidad (εὐδαιμονία), más que ninguna otra cosa; pues la elegimos (αἱρούμεθα) siempre por ella misma y nunca por otra cosa, mientras que el honor (τιμὴν), el placer (ἡδονὴν), el entendimiento (νοῦν) y toda virtud los elegimos (αἱρούμεθα) ciertamente también por sí mismos —pues aunque nada resultara de ellos, elegiríamos (ἑλοίμεθ᾽ ἄν) igual cada uno de ellos—, pero también los elegimos por la felicidad (εὐδαιμονίας), suponiendo que a través de ellos seremos felices (εὐδαιμονήσειν). En cambio, nadie elige (αἱρεῖται) la felicidad (εὐδαιμονίαν) por estas cosas, ni en absoluto por otra.",
+      "es": "Y tal parece ser la felicidad (εὐδαιμονία), más que ninguna otra cosa. Pues la elegimos (αἱρούμεθα) siempre por ella misma y nunca por otra cosa, mientras que el honor (τιμὴν), el placer (ἡδονὴν), el entendimiento (νοῦν) y toda virtud los elegimos (αἱρούμεθα) ciertamente también por sí mismos —pues aunque nada resultara de ellos, elegiríamos (ἑλοίμεθ᾽ ἄν) igualmente cada uno de ellos—, pero también los elegimos por la felicidad (εὐδαιμονίας), suponiendo que a través de ellos seremos felices (εὐδαιμονήσειν). En cambio, nadie elige (αἱρεῖται) la felicidad (εὐδαιμονίαν) por estas cosas, ni en absoluto por otra.",
+      "inicio": "Y tal parece ser la felicidad",
+      "fin": "ni en absoluto por otra.",
+      "intro": "La felicidad parece cumplir ese criterio mejor que ninguna otra cosa. La elegimos siempre por ella misma. El honor, el placer, el entendimiento y toda virtud los elegimos por sí mismos y también por la felicidad. Nadie elige la felicidad en vista de esos bienes."
+    }
+  ],
+  "cita": "καὶ ἁπλῶς δὴ τέλειον τὸ καθ᾽ αὑτὸ αἱρετὸν ἀεὶ καὶ μηδέποτε δι᾽ ἄλλο",
+  "textual": "Primero se compara lo que merece ser buscado por sí mismo con lo que merece ser buscado por otra cosa. Luego se compara el fin que nunca merece ser elegido por otra cosa con los bienes que merecen ser elegidos tanto por sí mismos como en vista de ese fin. El criterio de lo completo sin más reúne «siempre por sí mismo» y «nunca por otra cosa».",
+  "traduccion": "Conservamos «más completo» para τελειότερον y «completo» para τέλειον. Siguiendo a Crisp, traducimos διωκτόν y αἱρετόν por «merece ser buscado» y «merece ser elegido». Así distinguimos lo elegible de lo que elegimos (αἱρούμεθα). En δι᾽ αὐτό, siguiendo a Crisp e Irwin, entendemos que el pronombre remite al fin que nunca merece ser elegido por otra cosa. «En vista de ese fin» deja visible esa referencia. Véanse Roger Crisp y Terence Irwin, traducciones de EN I.7, 1097a30–34.",
+  "nota": "El honor, el placer, el entendimiento y la virtud son elegidos por sí mismos y también en vista de la felicidad. La expresión δι᾽ αὐτό anticipa esta referencia a un mismo fin. ¿Podría encontrarse aquí una respuesta a la posibilidad planteada en I.6 de que todos los bienes contribuyan a uno solo (πρὸς ἕν)? Queda por investigar qué relación existe entre la unidad del bien como fin y la unidad de los distintos sentidos en que se dice el bien.",
+  "local": "Elegimos estos bienes por sí mismos y también por la felicidad. ¿Permite esta doble elección leer el pasaje a la luz del πρὸς ἕν de I.6 (1096b27–28)? La conexión permanece abierta.",
+  "terminos": [
+    {
+      "id": "lex.grc.dioktos",
+      "titulo": "διωκτός",
+      "glosa": "lo que merece ser buscado",
+      "descripcion": "El primer término de la comparación se refiere al valor de buscar un fin por sí mismo.",
+      "categoria": "adjetivo verbal"
+    },
+    {
+      "id": "lex.grc.hairetos",
+      "titulo": "αἱρετός",
+      "glosa": "elegible",
+      "descripcion": "Lo que merece ser elegido. Compárese con αἱρούμεθα, «elegimos», en la aplicación del criterio a la felicidad.",
+      "categoria": "adjetivo verbal"
+    },
+    {
+      "id": "sint.grc.kath_hauto",
+      "titulo": "καθ᾽ αὑτό",
+      "glosa": "por sí mismo",
+      "descripcion": "La expresión aparece en singular y en plural. Que algo merezca ser elegido por sí mismo deja abierta la posibilidad de que también lo merezca en vista de un fin ulterior."
+    },
+    {
+      "id": "sint.grc.di_allo",
+      "titulo": "δι᾽ ἄλλο",
+      "glosa": "por otra cosa",
+      "descripcion": "La fórmula negativa aparece en la comparación, en la definición y en la aplicación del criterio a la felicidad."
+    },
+    {
+      "id": "sint.grc.di_auto",
+      "titulo": "δι᾽ αὐτό",
+      "glosa": "en vista de ese fin",
+      "descripcion": "El singular αὐτό remite al primer término de la segunda comparación. Más adelante se propone la felicidad como el fin al que se ajusta esta descripción."
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "buscar",
+      "t": 0,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "διωκτὸν",
+      "contexto": "τὸ καθ᾽ αὑτὸ διωκτὸν τοῦ δι᾽ ἕτερον",
+      "glosa": "merece ser buscado",
+      "analisis": "Adjetivo verbal neutro singular. Se compara buscar algo por sí mismo con buscarlo por otra cosa."
+    },
+    {
+      "id": "fin",
+      "t": 1,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "αἱρετὸν",
+      "contexto": "τὸ μηδέποτε δι᾽ ἄλλο αἱρετὸν",
+      "glosa": "merece ser elegido",
+      "analisis": "Primer término de la segunda comparación. «Ese fin» remite a lo que nunca merece ser elegido por otra cosa."
+    },
+    {
+      "id": "bienes",
+      "t": 1,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "αἱρετῶν",
+      "contexto": "καθ᾽ αὑτὰ καὶ δι᾽ αὐτὸ αἱρετῶν",
+      "glosa": "merecen ser elegidas",
+      "analisis": "Genitivo plural de comparación. Los mismos bienes admiten dos motivos de elección."
+    },
+    {
+      "id": "completo",
+      "t": 1,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "αἱρετὸν",
+      "contexto": "τὸ καθ᾽ αὑτὸ αἱρετὸν ἀεὶ καὶ μηδέποτε δι᾽ ἄλλο",
+      "glosa": "merece ser elegido",
+      "analisis": "Definición de lo completo sin más. Se combinan ἀεί y μηδέποτε."
+    },
+    {
+      "id": "si_buscar",
+      "t": 2,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "καθ᾽ αὑτὸ",
+      "contexto": "τὸ καθ᾽ αὑτὸ διωκτὸν τοῦ δι᾽ ἕτερον",
+      "glosa": "por sí mismo",
+      "analisis": "Determina el motivo de la búsqueda."
+    },
+    {
+      "id": "si_bienes",
+      "t": 2,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "καθ᾽ αὑτὰ",
+      "contexto": "καθ᾽ αὑτὰ καὶ δι᾽ αὐτὸ αἱρετῶν",
+      "glosa": "por sí mismas",
+      "analisis": "El plural se refiere a las cosas que merecen ser elegidas también en vista de ese fin."
+    },
+    {
+      "id": "si_fin",
+      "t": 2,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "καθ᾽ αὑτὸ",
+      "contexto": "τὸ καθ᾽ αὑτὸ αἱρετὸν ἀεὶ καὶ μηδέποτε δι᾽ ἄλλο",
+      "glosa": "por sí mismo",
+      "analisis": "El criterio exige que esto valga siempre."
+    },
+    {
+      "id": "otro_fin",
+      "t": 3,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "δι᾽ ἄλλο",
+      "contexto": "τὸ μηδέποτε δι᾽ ἄλλο αἱρετὸν",
+      "glosa": "por otra cosa",
+      "analisis": "La negación caracteriza el fin con el que se comparan los demás."
+    },
+    {
+      "id": "otro_def",
+      "t": 3,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "δι᾽ ἄλλο",
+      "contexto": "τὸ καθ᾽ αὑτὸ αἱρετὸν ἀεὶ καὶ μηδέποτε δι᾽ ἄλλο",
+      "glosa": "por otra cosa",
+      "analisis": "La definición excluye que se elija en vista de otro fin."
+    },
+    {
+      "id": "otro_felicidad",
+      "t": 3,
+      "s": "1097a34-b6",
+      "p": 23,
+      "forma": "δι᾽ ἄλλο",
+      "contexto": "αἱρούμεθα ἀεὶ δι᾽ αὐτὴν καὶ οὐδέποτε δι᾽ ἄλλο",
+      "glosa": "por otra cosa",
+      "analisis": "Aplicación del criterio a la felicidad."
+    },
+    {
+      "id": "otra_inversa",
+      "t": 3,
+      "s": "1097a34-b6",
+      "p": 23,
+      "forma": "δι᾽ ἄλλο",
+      "contexto": "τούτων χάριν, οὐδ᾽ ὅλως δι᾽ ἄλλο",
+      "glosa": "por otra",
+      "analisis": "Nadie elige la felicidad en vista de esos bienes ni de ninguna otra cosa."
+    },
+    {
+      "id": "ese_fin",
+      "t": 4,
+      "s": "1097a30-34",
+      "p": 23,
+      "forma": "δι᾽ αὐτὸ",
+      "contexto": "καθ᾽ αὑτὰ καὶ δι᾽ αὐτὸ αἱρετῶν",
+      "glosa": "en vista de ese fin",
+      "analisis": "αὐτό, acusativo neutro singular, retoma lo que nunca merece ser elegido por otra cosa. El plural αὑτά se refiere a los bienes comparados con ese fin."
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_elegible_eleccion",
+      "desde": "n06",
+      "titulo_breve": "Lo elegible y lo elegido",
+      "pregunta": "¿Qué relación existe entre aquello que merece ser elegido y aquello que efectivamente elegimos?",
+      "entrada": "oc.fines.completo",
+      "limite": "Compará la vida que eligen los muchos con la definición de lo completo. ¿Hasta dónde ayuda la distinción entre capacidad y ejercicio a entender el valor de una elección?",
+      "referencias": [
+        "EN I.5 §10",
+        "EN I.7 §23"
+      ],
+      "vinculos": [
+        "subunidad:1097a30-34",
+        "subunidad:1097a34-b6",
+        "subunidad:1095b19-22",
+        "oc.fines.completo",
+        "prop.muchos.elegir",
+        "oc.n06.felicidad",
+        "horizonte:h_capacidad_excelencia",
+        "horizonte:h_amar_elegir",
+        "horizonte:h_criterio_completo"
+      ]
+    },
+    {
+      "id": "h_fin_mas_completo",
+      "desde": "n06",
+      "titulo_breve": "Dos motivos de elección",
+      "pregunta": "¿En qué sentido un bien puede merecer ser elegido por sí mismo y, simultáneamente, en vista de un fin más completo?",
+      "entrada": "oc.fines.bienes",
+      "limite": "En I.5 se habla de apreciar, en I.7 de elegir. ¿Qué agrega la referencia a ese fin a la posibilidad de una doble elección?",
+      "referencias": [
+        "EN I.5 §12",
+        "EN I.7 §§22–23"
+      ],
+      "vinculos": [
+        "subunidad:1096a5-10",
+        "subunidad:1097a24-30",
+        "subunidad:1097a30-34",
+        "subunidad:1097a34-b6",
+        "oc.fines.bienes",
+        "horizonte:h_doble_eleccion",
+        "horizonte:h_apreciar_fin",
+        "horizonte:h_criterio_completo",
+        "horizonte:h_elegible_eleccion",
+        "prop.n06.por_si",
+        "prop.n06.por_felicidad"
+      ]
+    },
+    {
+      "id": "h_hacia_una_felicidad",
+      "desde": "n06",
+      "titulo_breve": "Los bienes y la referencia a uno",
+      "pregunta": "¿Supone la referencia de los distintos bienes a la felicidad una realización de la estructura πρὸς ἕν planteada en I.6?",
+      "entrada": "oc.fines.ese_fin",
+      "limite": "¿Qué relación existe entre la unidad del bien como fin y la unidad de los sentidos en que se dice «bien»?",
+      "referencias": [
+        "EN I.6 §19",
+        "EN I.7 §§22–23",
+        "EN I.12 §45"
+      ],
+      "vinculos": [
+        "subunidad:1096b26-31",
+        "subunidad:1097a22-24",
+        "subunidad:1097a30-34",
+        "subunidad:1097a34-b6",
+        "subunidad:1102a2-4",
+        "oc.fines.ese_fin",
+        "claves:pros_hen",
+        "horizonte:h_pluralidad_bien",
+        "horizonte:h_fin_mas_completo",
+        "nucleo:n14"
+      ],
+      "hipotesis": "La referencia de estos bienes a la felicidad podría ilustrar el πρὸς ἕν. I.6 considera también la analogía.",
+      "estado_hipotesis": "abierta"
+    },
+    {
+      "id": "h_virtud_medio_ejercicio",
+      "desde": "n06",
+      "titulo_breve": "La virtud y el ejercicio de la virtud",
+      "pregunta": "¿Elegimos las virtudes en vista de la felicidad porque son medios para alcanzarla o porque su ejercicio constituye, al menos en parte, la felicidad misma?",
+      "entrada": "oc.fines.otra_inversa",
+      "limite": "Distinguí la posesión de la virtud de su ejercicio. ¿Se relacionan de la misma manera con la felicidad el ejercicio de la virtud y los bienes exteriores que lo hacen posible?",
+      "referencias": [
+        "EN I.7 §§23 y 27",
+        "EN I.8 §§31 y 34"
+      ],
+      "vinculos": [
+        "subunidad:1097a34-b6",
+        "subunidad:1098a16-18",
+        "subunidad:1099a31-b6",
+        "oc.fines.otra_inversa",
+        "nucleo:n04",
+        "nucleo:n05",
+        "nucleo:n08",
+        "horizonte:h_recursos_actividad",
+        "horizonte:h_partes_exteriores",
+        "horizonte:h_capacidad_excelencia",
+        "horizonte:h_hacia_una_felicidad",
+        "concepto:estatico:dunamis",
+        "concepto:estatico:energeia_actividad"
+      ]
+    }
+  ]
+}

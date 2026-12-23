@@ -83,7 +83,7 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     for(const q of libro.chapters.flatMap(c=>c.paragraphs))P[q.number].esLength=q.es.length;
     for(const [id,q] of Object.entries(lib.passages)){
       const d=D['subunidad:'+id];
-      if([10,13,22,26,31,36,38,41,47,49,50,51].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
+      if([10,13,22,23,26,31,36,38,41,47,49,50,51].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
         verificar(q.es.length===1&&d.p===q.es[0].paragraph,id);
         for(const lang of ['es','gr']){const [row]=q[lang];verificar(q[lang].length===1&&row.paragraph===d.p,id);d[lang]=[row.start,row.end];}
       }

@@ -51,7 +51,7 @@ const meta={
  'Núcleos':['Núcleos',sections['Núcleos'].length+' puntos del argumento','cards'],
  'FAQ':['Preguntas frecuentes','36 entradas','ask'],
  'Paseos':['Paseos','4 puntos de partida','ask'],
- 'Caminos del argumento':['Caminos del argumento','4 preguntas abiertas · I.7 §22','axis'],
+ 'Caminos del argumento':['Caminos del argumento','8 preguntas abiertas · I.7 §§22–23','axis'],
  'Felicidad y tiempo':['Felicidad y tiempo','En construcción · Libro I','axis'],
  'Formación humana':['Formación humana','5 pasos y 14 preguntas abiertas','axis']
 };
@@ -411,7 +411,7 @@ function initialize(){
  'Búsqueda\nProbá psuche, ψυχῆς, alma, logos, ordena, según razón o 1098a16. Los resultados se agrupan por tipo. Un pasaje etiquetado no equivale a una manifestación analizada. La referencia de una relación lleva al inicio del pasaje correspondiente, cuando se puede localizar en EN I.',
  'Fichas y núcleos\nLas conexiones a momentos reúnen los pasajes de apoyo. Una ficha puede relacionarse con otra. Un núcleo puede conducir a otro por una transición editorial.',
  'FAQ y paseos\nLas preguntas conservan sus apoyos disponibles. Los cuatro paseos parten de las preguntas de la aplicación. Seguí el núcleo de inicio y sus continuaciones. No se simulan respuestas de inteligencia artificial ni se accede a sesiones personales.',
- 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar catorce preguntas abiertas sobre la razón, el deseo, la amistad, la verdad y la elección de una vida. Caminos del argumento reúne cuatro preguntas sobre los fines y el método de investigación. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
+ 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar catorce preguntas abiertas sobre la razón, el deseo, la amistad, la verdad y la elección de una vida. Caminos del argumento reúne ocho preguntas sobre los fines, la elección y el método de investigación. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
  'Fuentes\nTexto EN_libro1_v8 de la revisión activa, etiquetas v7.0, catálogos y pilotos del Laboratorio. Esta es una selección de la base completa.'
  ].join('\n\n'));
  $('back').onclick=()=>{if(historyStack.length)go(historyStack.pop(),false)};
