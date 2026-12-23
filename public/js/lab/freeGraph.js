@@ -137,7 +137,7 @@ export function buildFreeGraph({corpus,check,structure,education,ergon,editorial
  if(catalog.revision_catalogo!==graph.revision||catalog.texto.sha256!==graph.textHash||check.graph.revision!==graph.revision)
   throw Error('No se pueden combinar catálogos de distinta revisión.');
  for(const {evidencias,manifestaciones,relaciones,...n} of catalog.nucleos)
-  node(nk(n.id),'Nucleo',{...n,titulo:LABELS[n.id]||n.formulacion});
+  node(nk(n.id),'Nucleo',{...n,titulo:LABELS[n.id]||n.titulo||n.formulacion});
  addBookContext(graph,structure,catalog.nucleos);
  const lib=buildLibrary([book],{repo:{libroTagueado:()=>book.id},SUB:Object.fromEntries(structure.subs)});
  graph.issues.push(...lib.issues);
@@ -165,5 +165,6 @@ export function buildFreeGraph({corpus,check,structure,education,ergon,editorial
  addReadings(b,readings);addMaps(b,maps);
  const library=node('biblioteca','Biblioteca',{titulo:'Fuentes textuales y comentarios'});
  for(const n of graph.nodes.values())if(n.label==='Fuente')link(library,n.key,'REUNE_FUENTE');
+ for(const n of catalog.nucleos)if(n.id==='n17')for(const f of n.preguntas||[])if(graph.nodes.has('faq:'+f))link('faq:'+f,nk(n.id),'REMITE_A_NUCLEO');
  return b.finish();
 }

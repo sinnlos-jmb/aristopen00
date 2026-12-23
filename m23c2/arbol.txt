@@ -1,0 +1,74 @@
+  // M2.3c.2 · Sustituir los borradores solo con el nuevo catálogo activo.
+  const politico=catalog.nucleos.find(n=>n.id==='n17');
+  if(politico){
+    const r=await import(pathToFileURL(join(dir,'js/reader/text.js')).href);
+    const libro=r.parseBook(lectura.txt),subs=Object.fromEntries(tags.unidades.flatMap(u=>u.subunidades.map(s=>[s.id,s])));
+    const lib=r.buildLibrary([libro],{repo:{libroTagueado:()=>libro.id},SUB:subs});
+    verificar(!lib.issues.length,'lectura bilingüe');
+    for(const q of libro.chapters.flatMap(c=>c.paragraphs))P[q.number].esLength=q.es.length;
+    for(const [id,q] of Object.entries(lib.passages)){
+      const d=D['subunidad:'+id];
+      if([31,36,47,49,50].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
+        verificar(q.es.length===1&&d.p===q.es[0].paragraph,id);
+        for(const lang of ['es','gr']){const [row]=q[lang];verificar(q[lang].length===1&&row.paragraph===d.p,id);d[lang]=[row.start,row.end];}
+      }
+    }
+    const raiz='concepto:estatico:psuche',alma=X[raiz],todos=xs=>xs.flatMap(x=>[x,...todos(x.hijos||[])]);
+    const cs=todos(estatico.raices),psi=cs.find(v=>v.id==='psuche');
+    const agregar=(obj,k,v)=>{if(!obj.links.some(l=>l.k===k))obj.links.push({k,v})};
+    for(const key of Object.keys(X))if(/^(manifestacion|evidencia):psuche:|^sentido:estatico:psuche:/.test(key))delete X[key];
+    for(const x of Object.values(X))if(x.links)x.links=x.links.filter(t=>!(/^(manifestacion|evidencia):psuche:|^sentido:estatico:psuche:/.test(t.k)));
+    Object.assign(alma,{desc:psi.def+'\n\n'+psi.ref,uses:0,senses:psi.sentidos.length});
+    delete alma.draft;
+    for(const s of psi.sentidos){
+      const k='sentido:estatico:psuche:'+s.id;
+      X[k]={kind:'Sentido',title:s.label,desc:s.def+'\n\n'+s.ref,meta:alma.title,base:raiz,mode:0,links:[],tags:[],ref:s.ref};
+      agregar(alma,k,'Sentido');
+    }
+    const nk='nucleo:n17',f={kind:'Núcleo',title:politico.titulo,desc:politico.formulacion,meta:'n17'};
+    const enlaces=['momento:registrado:alma_virtudes:II',...politico.preguntas.map(k=>'faq:'+k),...['n04','n07','n11','n15','n16'].map(k=>'nucleo:'+k)];
+    D[nk]={...f,links:enlaces,more:politico.limite+'\n\n'+politico.pregunta_continuacion};
+    for(const k of enlaces)if(D[k]&&!D[k].links.includes(nk))D[k].links.push(nk);
+    m.data.sections['Núcleos'].push(nk);
+    X[nk]={...f,links:[]};
+    for(const n of catalog.nucleos){
+      const nuc='nucleo:'+n.id;
+      for(const [i,e] of n.evidencias.entries()){
+        const ev='evidencia:'+n.id+':'+i;
+        if(!X[ev])X[ev]={kind:'Evidencia',meta:'Textual',desc:'',links:[{k:'subunidad:'+e.subunidad,v:'Pasaje documentado'}]};
+        agregar(X[nuc],ev,'Evidencia');
+      }
+      for(const u of n.manifestaciones.filter(u=>u.concepto==='estatico:psuche')){
+        const k='manifestacion:'+n.id+':'+u.id,ev='evidencia:'+n.id+':'+u.evidencia;
+        const ref=n.evidencias[u.evidencia].subunidad;
+        const uso=X[k]={kind:'Manifestación',title:u.ancla,desc:u.determinacion,meta:X[nuc].title,base:raiz,mode:0,ref,links:[{k:ev,v:'Evidencia'},{k:nuc,v:'Núcleo'}]};
+        agregar(X[nuc],k,'Manifestación');agregar(X[ev],k,'Uso');alma.uses++;
+        if(u.sentido){
+          const id='sentido:estatico:psuche:'+u.sentido;
+          agregar(uso,id,'Sentido');agregar(X[id],k,'Manifestación');
+        }else agregar(alma,k,'Uso con sentido abierto');
+      }
+    }
+    for(const [id,s] of Object.entries(subs))for(const key of s.conceptos_clave){
+      const c=X['concepto:estatico:'+key],k='subunidad:'+id;
+      if(c?.tags&&!c.tags.some(t=>t.k===k))c.tags.push({k,v:'Etiqueta de pasaje'});
+    }
+    for(const [id,key,ref] of [['tendencia','horme','1102b18-21'],['eudaimonia','bien_alma','1098b16-20']]){
+      const item=X['sentido:estatico:'+id+':'+key],s=cs.find(c=>c.id===id).sentidos.find(j=>j.id===key);
+      item.desc=item.desc.replace(item.ref,s.ref);item.ref=s.ref;
+      if(key==='horme')item.links=item.links.filter(e=>e.k!=='subunidad:1102b21-25');
+      agregar(item,'subunidad:'+ref,'Pasaje');
+    }
+    for(const p of tags.parrafos.filter(p=>[46,47,49,50].includes(p.parrafo)))for(const t of p.conceptos){
+      const k='parrafo:'+p.parrafo;
+      for(const key of ['concepto:estatico:'+t.c,'sentido:estatico:'+t.c+':'+t.s]){
+        const v=X[key];if(v?.tags&&!v.tags.some(e=>e.k===k))v.tags.push({k,v:'Etiqueta de párrafo'});
+      }
+    }
+    const enlace='relacion:n17:0',rel=politico.relaciones[0];
+    X[enlace]={kind:'Relación',title:'El propósito delimita el estudio',desc:rel.justificacion,meta:'n17',links:[]};
+    for(const id of [rel.de,rel.a]){
+      const k='manifestacion:n17:'+id;agregar(X[k],enlace,'Relación');agregar(X[enlace],k,'Manifestación');
+    }
+    agregar(X[nk],enlace,'Relación');
+  }

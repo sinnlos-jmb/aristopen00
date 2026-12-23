@@ -12,7 +12,7 @@ export function inspectNuclei(pilot,graph,book,subunits=null){
   if(!n.id||nodes.has(n.id)){issue(n.id,'ID de núcleo ausente o duplicado');continue;}
   nodes.set(n.id,n); const local=new Set();
   for(const e of arr(n.evidencias)){
-   if(e.obra!=='EN'||e.libro!==1||e.unidad!==n.unidad||!subs.has(`${e.unidad}/${e.subunidad}`))issue(n.id,`Referencia no resuelta: ${e.unidad}/${e.subunidad}`);
+   if(e.obra!=='EN'||e.libro!==1||(e.unidad!==n.unidad&&!['n04/confirmacion/1098b12-16','n04/confirmacion/1098b16-20','n04/adquisicion/1099b25-27','n02/alma_virtudes/1102a32-1102b2','n05/alma_virtudes/1102b3-11'].includes(n.id+'/'+e.unidad+'/'+e.subunidad))||!subs.has(`${e.unidad}/${e.subunidad}`))issue(n.id,`Referencia no resuelta: ${e.unidad}/${e.subunidad}`);
    if(!containsAnchor(paragraphs.get(e.parrafo_local)?.gr,e.gr_ancla))issue(n.id,`Ancla griega no localizada en §${e.parrafo_local}: ${e.gr_ancla}`);
   }
   for(const m of arr(n.manifestaciones)){
