@@ -1,0 +1,26 @@
+{
+ "subunidad":"1099a31-b6",
+ "faq":"faq.eudaimonia.bienes_exteriores",
+ "lema":"προσδέομαι",
+ "glosa":"necesitar además",
+ "distincion":"Aristóteles distingue dos maneras en que cuentan los bienes exteriores. Con la ayuda de amigos, de la riqueza y del poder político podemos realizar muchas acciones, como por medio de instrumentos. En cambio, al hablar del buen linaje, los buenos hijos y la belleza, destaca cómo su falta mancha la bienaventuranza. ¿Basta la distinción entre medios y condiciones para explicar ambos casos?",
+ "nota":"¿Qué lugar ocupan los bienes exteriores en la felicidad? «Necesita además» indica una necesidad. «Como por medio de instrumentos» describe cómo se realizan muchas acciones. Queda abierta la cuestión de si algunos de estos bienes forman parte de la felicidad. Un mismo bien puede considerarse desde ambos ángulos. Pensemos en la ayuda de un amigo para obrar y en el dolor de perderlo.",
+ "traduccion":"Conservamos «Es claro» en φαίνεται con el participio προσδεομένη, que concuerda con la felicidad sobreentendida. La construcción favorece aquí una lectura afirmativa (Smyth, §2143), aunque la distinción admite excepciones. Al cierre del párrafo, ἔοικε con el infinitivo προσδεῖσθαι da «parece necesitar además».",
+ "respuesta":"Los amigos, la riqueza y el poder político ayudan a realizar acciones nobles. Al hablar del buen linaje, los buenos hijos y la belleza, Aristóteles destaca lo que su falta hace a la bienaventuranza. La expresión «necesita además» deja abierta una pregunta. ¿Alguno de estos bienes forma parte de la felicidad misma?",
+ "contexto":"Distinguir la ayuda para obrar de la pérdida que afecta a la bienaventuranza. Investigar si algunos bienes exteriores son también constitutivos de la felicidad.",
+ "citas":[
+  "Φαίνεται δ᾽ ὅμως καὶ τῶν ἐκτὸς ἀγαθῶν προσδεομένη, καθάπερ εἴπομεν· ἀδύνατον γὰρ ἢ οὐ ῥᾴδιον τὰ καλὰ πράττειν ἀχορήγητον ὄντα",
+  "καθάπερ δι᾽ ὀργάνων, διὰ φίλων καὶ πλούτου καὶ πολιτικῆς δυνάμεως"
+ ],
+ "ocurrencias":[
+  {"id":"placer","subunidad":"1099a11-17","parrafo":33,"forma":"προσδεῖται","morfologia":"Presente de indicativo, tercera persona singular","texto":"La vida de quienes aman lo noble lleva el placer en sí misma. No necesita que se le añada desde fuera.","ancla":"οὐδὲν δὴ προσδεῖται τῆς ἡδονῆς ὁ βίος αὐτῶν ὥσπερ περιάπτου τινός"},
+  {"id":"exteriores","subunidad":"1099a31-b6","parrafo":34,"forma":"προσδεομένη","morfologia":"Participio presente, nominativo femenino singular","texto":"Es claro que la felicidad necesita además los bienes exteriores.","ancla":"Φαίνεται δ᾽ ὅμως καὶ τῶν ἐκτὸς ἀγαθῶν προσδεομένη","evidencia":3},
+  {"id":"prosperidad","subunidad":"1099b6-8","parrafo":34,"forma":"προσδεῖσθαι","morfologia":"Infinitivo presente","texto":"La felicidad parece necesitar además esta clase de prosperidad.","ancla":"ἔοικε προσδεῖσθαι καὶ τῆς τοιαύτης εὐημερίας"},
+  {"id":"vida","subunidad":"1100b7-11","parrafo":39,"forma":"προσδεῖται","morfologia":"Presente de indicativo, tercera persona singular","texto":"La vida humana necesita además bienes sujetos a la fortuna. Las actividades según la virtud rigen la felicidad.","ancla":"προσδεῖται τούτων ὁ ἀνθρώπινος βίος","evidencia":0}
+ ],
+ "interrogantes":[
+  {"id":"h_autosuficiencia_exteriores","pregunta":"¿Cómo se concilia la autosuficiencia de la felicidad con la necesidad de bienes exteriores?","limite":"Comparar la vida que contiene el placer en sí misma con la vida que necesita recursos para obrar. ¿Para quién es autosuficiente una vida que incluye a los amigos y a la comunidad?","referencias":["EN I.7, 1097b6–11","EN I.8, 1099a11–17 y 1099a31–b8","EN I.10, 1100b7–11"],"vinculos":["subunidad:1097b6-11","oc.n08.placer","oc.n08.exteriores","oc.n08.prosperidad","oc.n08.vida","faq:faq.eudaimonia.bienes_exteriores"]},
+  {"id":"h_recursos_actividad","pregunta":"¿En qué medida los bienes exteriores posibilitan el paso de la capacidad de obrar virtuosamente a su ejercicio efectivo?","hipotesis":"Investigar si una disposición ya adquirida puede quedar sin ejercicio por falta de medios. ¿Qué relación hay aquí entre δύναμις y ἐνέργεια?","limite":"La lectura en términos de potencia y actividad es nuestra. πολιτικῆς δυνάμεως significa aquí «poder político». El pasaje admite tanto la imposibilidad como la dificultad de obrar.","referencias":["EN I.8, 1098b31–1099a3 y 1099a31–b2","EN I.9, 1099b27–28","EN I.10, 1100b7–11"],"vinculos":["evidencia:n08:3","evidencia:n08:4","nucleo:n05","manifestacion:n08:actividad","manifestacion:n10:posibilidad","horizonte:h_posible_actividad","concepto:estatico:energeia_actividad","subunidad:1099b27-28"]},
+  {"id":"h_partes_exteriores","pregunta":"¿Son todos los bienes exteriores condiciones de la felicidad o algunos forman parte de ella?","limite":"Distinguir el uso instrumental de ciertos bienes y el efecto que tiene la falta de otros sobre la bienaventuranza. ¿Qué explica que los amigos aparezcan en ambos contextos?","referencias":["EN I.8, 1099a31–b8","EN I.10, 1100b7–11"],"vinculos":["subunidad:1099a31-b6","subunidad:1099b6-8","evidencia:n08:4","rel:1099a31-b6:2","faq:faq.eudaimonia.bienes_exteriores","horizonte:h_autosuficiencia_exteriores","horizonte:h_recursos_actividad"]}
+ ]
+}

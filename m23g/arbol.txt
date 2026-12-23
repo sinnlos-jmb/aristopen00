@@ -1,0 +1,31 @@
+ // M2.3g · Cuatro pasajes, una entrada de léxico.
+ if(graph.nodes.has('lex.gr.prosdeomai')){
+  const {D}=data,{X}=terms,n='nucleo:n08',lex='lex.gr.prosdeomai',faq='faq:faq.eudaimonia.bienes_exteriores';
+  const props=id=>graph.nodes.get(id).props;
+  const agregar=(x,k,v)=>{if(!x.links.some(e=>e.k===k))x.links.push({k,v})};
+  const a=props(lex);
+  X[lex]={kind:'Lexema',n08:true,mode:2,title:a.lema,meta:a.glosa,desc:'Seguí el mismo verbo desde el placer de obrar hasta la necesidad de bienes exteriores.',alias:'prosdeomai necesitar además',links:[]};
+  const lista=[...graph.nodes.values()].filter(o=>o.label==='Ocurrencia'&&o.props.lexemaId===lex);
+  const preguntas=[...graph.nodes.values()].filter(h=>h.label==='Interrogante'&&h.props.desde==='n08'&&h.props.voz==='nuestra').map(h=>h.props);
+  for(const {key,props:p} of lista){
+   const pasaje='subunidad:'+p.subunidad;
+   X[key]={kind:'Ocurrencia',n08:true,lex,pasaje,mode:2,title:p.forma,context:p.contexto,
+    meta:'EN I · §'+p.parrafo+' · '+p.subunidad,desc:p.texto+' '+p.morfologia+'.',links:[{k:lex,v:'Lema'},{k:pasaje,v:'Pasaje'}]};
+   agregar(X[lex],key,'Ocurrencia');
+   agregar(X[pasaje],key,'Ocurrencia');
+   if(!D[n].links.includes(pasaje))D[n].links.push(pasaje);
+  }
+  for(const e of graph.edges.values())if(X[e.from]?.n08&&e.type==='FUNDAMENTADO_EN'){
+   agregar(X[e.from],e.to,'Evidencia');agregar(X[e.to],e.from,'Ocurrencia');
+  }
+  agregar(X[n],lex,'Lexema');agregar(X[lex],n,'Núcleo');
+  const desarrollo=[props(n).distincion_exteriores,...preguntas.map(h=>[h.pregunta,h.hipotesis,h.limite].filter(Boolean).join('\n'))].join('\n\n');
+  D[n].lemaExterior=lex;
+  if(!D[n].more?.includes(desarrollo))D[n].more=[D[n].more,desarrollo].filter(Boolean).join('\n\n');
+  if(D[faq]){
+   const f=props(faq);
+   D[faq].desc=f.respuesta.find(r=>r.voz==='nuestra'&&r.sub==='1099a31-b6').t;
+   D[faq].more=f.respuesta.filter(r=>r.voz!=='nuestra').map(r=>r.t).join('\n\n');
+   for(const [k,t] of [[faq,n],[n,faq]])if(!D[k].links.includes(t))D[k].links.push(t);
+  }
+ }

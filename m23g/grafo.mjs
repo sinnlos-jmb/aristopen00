@@ -1,0 +1,164 @@
+import {ed,sub,lector as leer,fin as pasajeFin} from '../m23f/plan.mjs';
+import {ed as actual,lex,faq,ocurrencia,relacion,total,sub as sitio} from './plan.mjs';
+import {cita,ed as previa} from '../m23e/plan.mjs';
+import {join,resolve,sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {readFile} from 'node:fs/promises';
+import {sha,exige,comprobarVinculos} from '../m22b/evidencias.mjs';
+export async function comprobarApp(dir,peticion,s,arbol){
+  const POST=sha(s),TEXTO=sha(s.textRaw);
+  const original=globalThis.fetch;
+  const mod=ruta=>import(pathToFileURL(join(dir,'js',ruta)).href);
+  try{
+    globalThis.fetch=peticion;
+    const json=async ruta=>(await peticion(ruta)).json();
+    const lectura=await json('/api/labo/lectura');
+    const txt=await (await peticion('/api/texto/EN_libro1_v8.txt')).text();
+    const bundle=await json('/api/contenido');
+    exige(lectura.revision===POST&&lectura.sha256_texto===TEXTO&&lectura.txt===txt,'Revisión o texto inesperados');
+    exige(sha(lectura.tags)===sha(bundle.tags)&&sha(lectura.estatico)===sha(bundle.estatico),'Contenido y lectura no están sincronizados');
+    const cat=await json('/lab/n1u1935e-nucleos-semanticos.json');
+    const contar=k=>cat.nucleos.reduce((n,x)=>n+x[k].length,0);
+    exige(cat.revision_catalogo===POST&&cat.nucleos.length===17&&contar('manifestaciones')===75&&contar('evidencias')===69,'Catálogo de núcleos incompatible');
+    const {buildStore}=await mod('store.js');
+    const {loadFreeGraph}=await mod('views/labFreePlaygroundView.js');
+    const {prepareTreeData}=arbol??await mod('lab/argumentTreeData.js');
+    const g=await loadFreeGraph(buildStore(bundle.tags,bundle),AbortSignal.timeout(60000));
+    const tree=prepareTreeData(g,await json('/lab/arboles-lectura.json'));
+    const lector=await mod('reader/text.js');
+    exige(sha(cat.nucleos)===sha(s.m1.catalogo.nucleos)&&sha(lectura.tags)===sha(s.tags),'El lector o el catálogo difieren de la proyección');
+    comprobarVinculos(g,tree,cat);
+    verificarUsos(g,tree,cat);
+    exige([7,8].every(i=>g.nodes.has("nota:parrafo:27:"+i)),"Faltan las notas del §27");
+    validarGrafo(g,tree,lectura,lector,POST,TEXTO);
+    return {nodos:g.nodes.size,aristas:g.edges.size};
+  }finally{globalThis.fetch=original}
+}
+
+export async function simularApp(dir,s,bundle,svc,edicion,arbol){
+  const d=await svc.crearServicioCorpus({leer:async()=>s}).obtener();
+  exige(d.sourceHash===sha(s),'El servicio no reproduce M2.3g');
+  const rutas=new Map();
+  for(const nombre of edicion.recursos)rutas.set('/lab/'+nombre,await edicion.recursoM1(nombre,d,dir));
+  rutas.set('/api/labo/lectura',{...d.lectura,revision:d.sourceHash,sha256_texto:sha(s.textRaw)});
+  rutas.set('/api/contenido',{...bundle,tags:s.tags,estatico:s.estatico});
+  return comprobarApp(dir,async ruta=>{
+    if(ruta==='/api/texto/EN_libro1_v8.txt')return new Response(s.textRaw);
+    if(rutas.has(ruta))return Response.json(rutas.get(ruta));
+    const path=resolve(dir,'.'+ruta);
+    exige(path.startsWith(resolve(dir)+sep),'Recurso fuera de public');
+    return new Response(await readFile(path));
+  },s,arbol);
+}
+function validarGrafo(g,tree,lectura,mod,POST,TEXTO){
+  const {lib,book}=leer({textRaw:lectura.txt,tags:lectura.tags},mod);
+  const casos=[...actual.ocurrencias.map(o=>({id:o.subunidad,p:o.parrafo})),{id:sub,p:12},{id:pasajeFin,p:23},{id:'1094b7-10',p:4},{id:'1099b20-24',p:36}];
+  const aristas=[...g.edges.values()];
+  const enlace=(a,t,b)=>aristas.some(e=>e.from===a&&e.type===t&&e.to===b);
+  for(const h of ed.interrogantes){
+    const k='horizonte:'+h.id;
+    exige(g.nodes.get(k)?.props.pregunta===h.pregunta&&g.nodes.get(k).props.estado==='pendiente'&&enlace('nucleo:n06','ABRE_PREGUNTA',k)&&h.vinculos.every(a=>enlace(k,a.startsWith('subunidad:')?'SE_APOYA_EN':'REMITE_A',a)),'Pregunta incompleta '+k);
+  }
+  exige(enlace('concepto:estatico:phusis','PROPONE_SENTIDO','propuesta:estatico:phusis:orientacion_excelencia'),'Falta candidato de φύσις');
+  exige(!g.nodes.has('sentido:estatico:phusis:orientacion_excelencia'),'Candidato convertido en sentido');
+  exige(g.nodes.get('manifestacion:n10:posibilidad')?.props.expreso===false&&g.nodes.get('manifestacion:n10:naturaleza')?.props.sentido===null,'La interpretación perdió su carácter abierto');
+  exige(lectura.txt.includes(ed.castellano)&&lectura.txt.includes('el mejor estado posible (κάλλιστα)'),'Revisar §12 o §36');
+  const k='horizonte:h_preservar_bien',eje=tree.data.sections['Felicidad y tiempo'],d=tree.data.D;
+  exige(eje.filter(id=>id===k).length===1&&eje.includes('enigma:duracion.bondad')&&d[k].links.includes('subunidad:1094b7-10')&&d[k].links.includes('enigma:duracion.bondad')&&d[k].links.every(id=>d[id])&&d['nucleo:n15'].links.includes(k),'Eje incompleto en Árboles');
+  exige(d['subunidad:'+sub].desc===ed.intro&&ed.citas.every((c,i)=>g.nodes.get('evidencia:n06:'+(i+3))?.props.gr_ancla===c),'Revisar las evidencias de I.5');
+  exige(d['subunidad:1094b7-10'].desc===previa.intro&&g.nodes.get('evidencia:n15:0')?.props.gr_ancla===cita&&g.nodes.get('evidencia:n15:1')?.props.gr_ancla.includes('θειότερον'),'Revisar las dos evidencias de n15');
+  exige(previa.interrogantes.every(h=>d['nucleo:n15'].more.includes(h.pregunta)),'Preguntas de n15 incompletas');
+  exige(g.revision===POST&&g.textHash===TEXTO&&g.issues.length===0,'Revisión o avisos inesperados en Playground');
+  for(const x of casos){
+    const key='subunidad:'+x.id,n=g.nodes.get(key),t=tree.data.D[key];
+    const aristas=[...g.edges.values()].filter(a=>a.from===key&&a.type==='EN_PARRAFO');
+    exige(aristas.length===1&&aristas[0].to==='parrafo:'+x.p,'Vínculo de párrafo en '+x.id);
+    exige(t.p===x.p,'Árboles enlaza otro párrafo en '+x.id);
+    for(const l of ['es','gr']){
+      const pasaje=mod.passageText(book,lib.passages[x.id],l);
+      const rango=tree.data.P[x.p][l].slice(...t[l]);
+      exige(n.props[l]===pasaje&&mod.normalizeWithOffsets(rango).value===mod.normalizeWithOffsets(pasaje).value,'Texto distinto en el grafo o Árboles '+x.id+' '+l);
+    }
+  }
+  const items=tree.terms.X;
+  exige(ed.interrogantes.every(h=>d['nucleo:n06'].more.includes(h.pregunta))&&d['nucleo:n06'].reto.respuesta===ed.interrogantes[1].respuesta,'Preguntas de n06 incompletas');
+  for(const {id,indice,lex,formulacion} of ed.proposiciones){
+    const p='prop.n06.'+id,o='oc.n06.'+id,v='evidencia:n06:'+indice,l=ed.lexemas[lex],pasaje='subunidad:'+(indice===4?sub:pasajeFin);
+    exige(items[p]?.title===formulacion&&items[o]?.title===l.forma&&items[o].prop===p&&items[o].pasaje===pasaje&&items[l.id]?.title===l.lema&&
+      items[l.id].links.some(e=>e.k===o)&&tree.terms.args.propositions[p].refs.includes(pasaje),'Revisar Árboles '+p);
+    exige(enlace(p,'FUNDAMENTADO_EN',v)&&enlace(o,'FUNDAMENTADO_EN',v)&&enlace(p,'PREDICADO',o)&&enlace(o,'TIENE_LEXEMA',l.id)&&
+      enlace(p,'USA_LEXEMA',l.id)&&enlace('nucleo:n06','REMITE_A_PROPOSICION',p),'Faltan enlaces '+p);
+  }
+  verificarExteriores(g,tree,mod);
+  exige(g.nodes.size===total.nodos&&g.edges.size===total.aristas,'Revisar totales del grafo '+g.nodes.size+' / '+g.edges.size);
+  exige(g.nodes.get('enigma:vida.actividad.divina')?.props.estado==='abierto'&&g.nodes.get('enigma:duracion.bondad')?.props.estado==='abierto','Revisá los enigmas del §27');
+  for(const id of ['excelencia','cumplimiento'])exige(g.nodes.has('sentido:estatico:teleios:'+id),'Falta un sentido de τέλειος');
+  const X=tree.terms.X,uso='manifestacion:n04:actividad',fin='sentido:estatico:energeia_actividad:fin';
+  exige(!X[uso].links.some(e=>e.k===fin)&&!X[fin].links.some(e=>e.k===uso)&&!X[fin].tags.some(e=>e.k==='parrafo:27'),'Sentido residual en Árboles');
+  exige(X[fin].links.some(e=>e.k==='manifestacion:n01:actividad')&&X[X[uso].base].links.filter(e=>e.k===uso).length===1,'Revisá los usos de ἐνέργεια');
+  exige(![...g.edges.values()].some(a=>[a.from,a.to].includes(fin)&&[a.from,a.to].includes('parrafo:27')),'Etiqueta residual en el §27');
+  exige(sha(lectura.funcional)==='a67e3541d7df889ddded2c8f64e5f8e0a641509ca26e43a581c37e52aa6e5c82','Cambio en la red funcional');
+  const ids=[...g.edges.values()].filter(e=>e.to==='nucleo:n17'&&e.type==='REMITE_A_NUCLEO').map(e=>e.from);
+  for(const faq of ['faq.paideia.ciudad','faq.psuche.partes','faq.politike.arquitectonica']){
+    exige(ids.includes('faq:'+faq)&&tree.data.D['faq:'+faq]?.links.includes('nucleo:n17'),'Enlace a n17 ausente en '+faq+' · '+ids.join(','));
+  }
+  exige(!Object.keys(X).some(k=>/^(evidencia|manifestacion):psuche:/.test(k)),'Quedan borradores de ψυχή');
+  exige(X['sentido:estatico:tendencia:horme'].links.some(l=>l.k==='subunidad:1102b18-21'),'Ancla incorrecta de ὁρμή');
+  const psuche=Object.values(tree.terms.X).filter(x=>x.base==='concepto:estatico:psuche');
+  exige(psuche.filter(x=>x.kind==='Sentido'&&!x.draft).length===4&&psuche.filter(x=>x.kind==='Manifestación').length===16,'Revisá las propuestas de ψυχή');
+}
+
+function verificarUsos(g,tree,cat){
+  const salidas=new Map();
+  for(const {from,to,type} of g.edges.values()){
+    if(!from.startsWith('manifestacion:'))continue;
+    const key=from+'|'+type;
+    if(!salidas.has(key))salidas.set(key,[]);
+    salidas.get(key).push(to);
+  }
+  for(const n of cat.nucleos)for(const m of n.manifestaciones){
+    const k='manifestacion:'+n.id+':'+m.id,props=g.nodes.get(k)?.props;
+    exige(props?.ancla===m.ancla&&props.expreso===m.expreso&&props.sentido===m.sentido,'Uso distinto en Playground '+k);
+    exige(tree.terms.X[k]?.title===m.ancla,'Título desactualizado en Árboles '+k);
+    if(m.concepto==='estatico:psuche'){
+      const b='sentido:'+m.concepto+':'+m.sentido;
+      const r=tree.terms.X[m.sentido?b:'concepto:'+m.concepto];
+      exige(!r.draft&&r.links.some(l=>l.k===k),'Vínculo de ψυχή en Árboles '+k);
+    }
+    const esperados=m.sentido==null?[]:['sentido:'+m.concepto+':'+m.sentido];
+    exige(sha(salidas.get(k+'|TIENE_SENTIDO')||[])===sha(esperados),'Sentido distinto en '+k);
+    exige(sha(salidas.get(k+'|MANIFIESTA')||[])===sha(['concepto:'+m.concepto]),'Concepto distinto en '+k);
+    const vecinos=n.relaciones.filter(r=>r.de===m.id).map(r=>'manifestacion:'+n.id+':'+r.a);
+    exige(sha((salidas.get(k+'|RELACION_CONTEXTUAL')||[]).sort())===sha(vecinos.sort()),'Relaciones distintas en '+k);
+  }
+}
+
+
+export function verificarExteriores(g,tree,mod){
+ const {X}=tree.terms,{D}=tree.data,n='nucleo:n08';
+ const props=k=>g.nodes.get(k)?.props;
+ const aristas=[...g.edges.values()];
+ const uno=(a,t,b)=>aristas.filter(e=>e.from===a&&e.to===b&&e.type===t).length===1;
+ const norm=s=>mod.normalizeWithOffsets(s).value;
+ exige(props(lex)?.lema===actual.lema&&X[lex]?.title===actual.lema&&D[n].lemaExterior===lex&&uno(n,'USA_LEXEMA',lex),'Falta προσδέομαι');
+ exige(X[lex].links.filter(t=>X[t.k]?.kind==='Ocurrencia').length===4,'Ocurrencias repetidas o ausentes en Árboles');
+ for(const o of actual.ocurrencias){
+  const k=ocurrencia(o.id),s='subunidad:'+o.subunidad,p=props(k);
+  exige(p?.forma===o.forma&&p.parrafo===o.parrafo&&norm(p.contexto)===norm(o.ancla)&&norm(props(s).gr).includes(norm(p.contexto)),'Verificar la cita de '+k);
+  exige(uno(k,'TIENE_LEXEMA',lex)&&uno(k,'LOCALIZADO_EN',s)&&X[k]?.pasaje===s&&X[k].context===p.contexto&&D[n].links.includes(s)&&X[lex].links.some(e=>e.k===k),'Recorrido incompleto '+k);
+  if(o.evidencia!=null)exige(uno(k,'FUNDAMENTADO_EN','evidencia:n08:'+o.evidencia),'Evidencia ausente '+k);
+ }
+ for(const [i,ancla] of actual.citas.entries()){
+  const ev='evidencia:n08:'+(3+i);
+  exige(uno(n,'FUNDAMENTADO_EN',ev)&&norm(props(ev).gr_ancla)===norm(ancla),'Cita ausente '+ev);
+ }
+ for(const h of actual.interrogantes){
+  const k='horizonte:'+h.id,p=props(k);
+  exige(p?.desde==='n08'&&p.estado==='pendiente'&&p.voz==='nuestra'&&p.pregunta===h.pregunta&&p.hipotesis===h.hipotesis&&uno(n,'ABRE_PREGUNTA',k)&&h.vinculos.every(a=>uno(k,relacion(a),a))&&D[n].more.includes(h.pregunta),'Revisar pregunta '+k);
+ }
+ const id='faq:'+faq,f=props(id),s='subunidad:'+sitio;
+ exige(f?.respuesta.some(a=>a.t===actual.respuesta)&&f.firmas.some(a=>a.context===actual.contexto)&&uno(id,'REMITE_A_NUCLEO',n),'FAQ de bienes exteriores desactualizada');
+ exige(props(s)?.lectura_exteriores==='abierta'&&props(s).es.includes('Es claro (φαίνεται)')&&D[n].more.includes(actual.distincion),'Revisar §34');
+ const notas=aristas.filter(a=>a.from===s&&a.type==='TIENE_NOTA').map(a=>props(a.to).texto);
+ exige(notas.some(t=>t.includes(actual.nota))&&notas.some(t=>t.includes(actual.traduccion)),'Notas de I.8 §34 incompletas');
+}

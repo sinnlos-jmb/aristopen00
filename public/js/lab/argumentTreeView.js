@@ -237,6 +237,7 @@ function renderDetail(){
   action(actionBar,n.opciones?'Responder':'Pensar el enigma',()=>lecturaTiempo(k),'ask','button primary');
   return;
  }
+ if(n.lemaExterior)action(actionBar,'προσδέομαι',()=>focusItem(n.lemaExterior),'branch');
  if(n.reto)action(actionBar,'Mini-enigma',()=>modal(n.reto.pregunta,n.reto.limite+'\n\n'+n.reto.respuesta),'ask');
  if(n.kind==='Ficha'&&args.cards[k])action(actionBar,'Leer ficha',()=>readCard(k),'book','button primary');
  else if(n.more||desc?.length>245||['Ficha','Núcleo','Formación humana'].includes(n.kind)||(!n.links.length&&!isSub))
@@ -461,7 +462,7 @@ function describeItem(k){
  if(x.desc)a.push(x.desc);
  if(x.kind==='Relación'&&!x.links.some(r=>X[r.k].sub))a.push('Sin localización disponible en el Libro I.');
  if(x.kind==='Ocurrencia')a.push('Expresión · '+x.context);
- if(x.kind==='Lexema'&&!x.n06)a.push('El inventario pertenece al análisis de las proposiciones del érgon. Cada ocurrencia corresponde a su formulación.');
+ if(x.kind==='Lexema'&&!x.n06&&!x.n08)a.push('El inventario pertenece al análisis de las proposiciones del érgon. Cada ocurrencia corresponde a su formulación.');
  if(x.kind==='Sentido'&&!x.links.length&&!x.tags?.length)a.push('No hay un uso analizado ni un pasaje vinculado en esta edición.');
  if(x.draft&&x.kind!=='Evidencia')a.push('Propuesta editorial del piloto.');
  if(x.kind==='Sentido propuesto')a.push('Propuesta pendiente de revisión.');
@@ -545,7 +546,7 @@ function textOnBranch(k){
  return x.title;
 }
 function refOf(k){
- const x=X[k];if(x.n06&&x.pasaje)return x.pasaje;if(x.sub)return k;
+ const x=X[k];if((x.n06||x.n08)&&x.pasaje)return x.pasaje;if(x.sub)return k;
  if(x.kind==='Evidencia'||x.kind==='Relación'||x.kind==='Sentido')return x.links.find(e=>X[e.k].sub)?.k;
  if(x.kind==='Manifestación'||x.kind==='Proposición'){
   const evidence=x.links.find(e=>X[e.k].kind==='Evidencia');
