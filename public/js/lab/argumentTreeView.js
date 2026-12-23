@@ -52,7 +52,7 @@ const meta={
  'FAQ':['Preguntas frecuentes','36 entradas','ask'],
  'Paseos':['Paseos','4 puntos de partida','ask'],
  'Felicidad y tiempo':['Felicidad y tiempo','En construcción · Libro I','axis'],
- 'Formación humana':['Formación humana','Eje piloto · 5 pasos','axis']
+ 'Formación humana':['Formación humana','5 pasos y 4 preguntas abiertas','axis']
 };
 const tabMemory=[],historyStack=[];
 let state,readerKey,highlight='',lang='both';
@@ -139,7 +139,7 @@ function columns(id,caption,page,total,onPage){
  return el(p,'div','stack');
 }
 function centerLabel(){
- if(!state.root)return {Obra:'Superunidades',Fichas:'Fichas',Núcleos:'Núcleos',FAQ:'Preguntas',Paseos:'Temas','Formación humana':'Pasos del eje','Felicidad y tiempo':'Preguntas'}[state.group];
+ if(!state.root)return {Obra:'Superunidades',Fichas:'Fichas',Núcleos:'Núcleos',FAQ:'Preguntas',Paseos:'Temas','Formación humana':'Pasos y preguntas','Felicidad y tiempo':'Preguntas'}[state.group];
  return {Superunidad:'Macrounidades',Macrounidad:'Unidades',Unidad:'Momentos'}[D[state.root].kind];
 }
 function drawSource(){
@@ -237,6 +237,7 @@ function renderDetail(){
   action(actionBar,n.opciones?'Responder':'Pensar el enigma',()=>lecturaTiempo(k),'ask','button primary');
   return;
  }
+ if(n.tenerLogos)action(actionBar,'λόγον ἔχειν',()=>focusItem(n.tenerLogos),'branch');
  if(n.sintagmaFinal)action(actionBar,'κατὰ λόγον',()=>focusItem(n.sintagmaFinal),'branch');
  if(n.lemaExterior)action(actionBar,'προσδέομαι',()=>focusItem(n.lemaExterior),'branch');
  if(n.reto)action(actionBar,'Mini-enigma',()=>modal(n.reto.pregunta,n.reto.limite+'\n\n'+n.reto.respuesta),'ask');
@@ -405,7 +406,7 @@ function initialize(){
  'Búsqueda\nProbá psuche, ψυχῆς, alma, logos, ordena, según razón o 1098a16. Los resultados se agrupan por tipo. Un pasaje etiquetado no equivale a una manifestación analizada. La referencia de una relación lleva al inicio del pasaje correspondiente, cuando se puede localizar en EN I.',
  'Fichas y núcleos\nLas conexiones a momentos reúnen los pasajes de apoyo. Una ficha puede relacionarse con otra. Un núcleo puede conducir a otro por una transición editorial.',
  'FAQ y paseos\nLas preguntas conservan sus apoyos disponibles. Los cuatro paseos parten de las preguntas de la aplicación. Seguí el núcleo de inicio y sus continuaciones. No se simulan respuestas de inteligencia artificial ni se accede a sesiones personales.',
- 'Ejes transversales\nFormación humana es el eje piloto de Educación. Cada paso permite examinar una pregunta y seguir sus fundamentos. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
+ 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar cuatro preguntas abiertas sobre la razón y la educación del deseo. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
  'Fuentes\nTexto EN_libro1_v8 de la revisión activa, etiquetas v7.0, catálogos y pilotos del Laboratorio. Esta es una selección de la base completa.'
  ].join('\n\n'));
  $('back').onclick=()=>{if(historyStack.length)go(historyStack.pop(),false)};
@@ -463,7 +464,7 @@ function describeItem(k){
  if(x.desc)a.push(x.desc);
  if(x.kind==='Relación'&&!x.links.some(r=>X[r.k].sub))a.push('Sin localización disponible en el Libro I.');
  if(x.kind==='Ocurrencia')a.push('Expresión · '+x.context);
- if(x.kind==='Lexema'&&!x.n06&&!x.n08)a.push('El inventario pertenece al análisis de las proposiciones del érgon. Cada ocurrencia corresponde a su formulación.');
+ if(x.kind==='Lexema'&&!x.n06&&!x.n08&&!x.modoLogos)a.push('El inventario pertenece al análisis de las proposiciones del érgon. Cada ocurrencia corresponde a su formulación.');
  if(x.kind==='Sentido'&&!x.links.length&&!x.tags?.length)a.push('No hay un uso analizado ni un pasaje vinculado en esta edición.');
  if(x.draft&&x.kind!=='Evidencia')a.push('Propuesta editorial del piloto.');
  if(x.kind==='Sentido propuesto')a.push('Propuesta pendiente de revisión.');
@@ -547,7 +548,7 @@ function textOnBranch(k){
  return x.title;
 }
 function refOf(k){
- const x=X[k];if((x.n06||x.n08||x.n09)&&x.pasaje)return x.pasaje;if(x.sub)return k;
+ const x=X[k];if((x.n06||x.n08||x.n09||x.modoLogos)&&x.pasaje)return x.pasaje;if(x.sub)return k;
  if(x.kind==='Evidencia'||x.kind==='Relación'||x.kind==='Sentido')return x.links.find(e=>X[e.k].sub)?.k;
  if(x.kind==='Manifestación'||x.kind==='Proposición'){
   const evidence=x.links.find(e=>X[e.k].kind==='Evidencia');

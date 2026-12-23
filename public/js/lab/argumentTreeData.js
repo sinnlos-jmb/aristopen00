@@ -200,6 +200,59 @@ export function prepareTreeData(graph,model) {
   const nota=preguntas.map(h=>h.props.pregunta).join('\n\n');
   if(!D[n].more?.includes(nota))D[n].more=[D[n].more,nota].filter(Boolean).join('\n\n');
  }
+ // M2.3i · Los dos modos pertenecen al sentido de razón ya registrado.
+ if(graph.nodes.has('sint.grc.logon_echein')){
+  const {D,sections}=data,{X}=terms,edges=[...graph.edges.values()];
+  const eje='Formación humana',sint='sint.grc.logon_echein',n12='nucleo:n12',n16='nucleo:n16';
+  const props=k=>graph.nodes.get(k).props;
+  const unir=(a,b)=>{if(!D[a].links.includes(b))D[a].links.push(b)};
+  const agregar=(a,k,v)=>{if(!X[a].links.some(e=>e.k===k))X[a].links.push({k,v})};
+  const par=(a,b,v,w)=>{agregar(a,b,v);agregar(b,a,w)};
+  const entradas=[...graph.nodes.values()].filter(v=>['n12','n16'].includes(v.props.ambito)&&['Sintagma','Lexema','Ocurrencia'].includes(v.label));
+  for(const {key:k,label,props:p} of entradas){
+   const occ=label==='Ocurrencia',ref=occ?'subunidad:'+p.subunidad:null;
+   X[k]={kind:label,modoLogos:true,mode:2,title:p.titulo,alias:p.alias||'',links:[],
+     desc:occ?p.glosa:p.descripcion,meta:occ?'§'+p.parrafo+' · '+p.glosa:p.glosa,
+     ...(occ?{pasaje:ref,context:p.contexto}:{})};
+  }
+  const nuevos=new Set(entradas.map(v=>v.key));
+  const tipos={
+   TIENE_LEXEMA:['Lexema','Ocurrencia'],CONTIENE_OCURRENCIA:['Ocurrencia','Sintagma'],
+   LOCALIZADO_EN:['Pasaje','Ocurrencia'],TIENE_SENTIDO:['Sentido','Ocurrencia'],
+   FUNDAMENTADO_EN:['Evidencia','Ocurrencia'],REUTILIZA_MANIFESTACION:['Manifestación','Ocurrencia'],
+   USA_LEXEMA:['Lexema','Sintagma'],REMITE_A:['Expresión relacionada','Tener razón']
+  };
+  for(const {from:a,to:b,type:t,props:p} of edges){
+   if(nuevos.has(a)&&tipos[t])par(a,b,...tipos[t]);
+   if([n12,n16].includes(a)&&nuevos.has(b))par(a,b,X[b].kind,'Núcleo');
+   if(t==='REMITE_A'&&a.startsWith('manifestacion:n12:')&&b==='evidencia:n16:9')
+    par(a,b,'I.13 · '+p.ancla,'I.7 · '+p.rol);
+  }
+  X['manifestacion:n12:obediencia'].desc=props('manifestacion:n12:obediencia').determinacion;
+  D[n12].desc=X[n12].desc=props(n12).formulacion;
+  unir(n12,n16);unir(n16,n12);
+  for(const n of [n12,n16]){
+   D[n].tenerLogos=sint;
+   for(const e of edges)if(e.from===n&&e.type==='FUNDAMENTADO_EN'){
+    const s='subunidad:'+props(e.to).subunidad;
+    unir(n,s);
+   }
+  }
+  for(const id of ['1098a3-5','1102b25-28','1102b28-31','1102b31-33','1103a1-3']){
+   const k='subunidad:'+id;
+   D[k].desc=X[k].desc=props(k).intro;
+  }
+  const preguntas=[...graph.nodes.values()].filter(v=>v.label==='Interrogante'&&v.props.eje_candidato===eje&&['n12','n16'].includes(v.props.desde));
+  for(const {key,props:p} of preguntas){
+   const n='nucleo:'+p.desde;
+   D[key]={kind:'Interrogante',title:p.titulo_breve,desc:p.pregunta,meta:'I.7 e I.13 · Abierto',links:[],tenerLogos:sint,
+     more:[p.hipotesis?'Hipótesis abierta · '+p.hipotesis:'',p.limite,p.referencias.join(' · ')].filter(Boolean).join('\n\n')};
+   if(!sections[eje].includes(key))sections[eje].push(key);
+   unir(n,key);unir(key,n);
+   if(!D[n].more?.includes(p.pregunta))D[n].more=[D[n].more,p.pregunta].filter(Boolean).join('\n\n');
+  }
+  for(const {key} of preguntas)for(const e of edges)if(e.from===key&&D[e.to])unir(key,e.to);
+ }
  Object.assign(terms,{args});
  return {data,terms};
 }
