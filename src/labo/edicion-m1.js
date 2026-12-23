@@ -147,6 +147,26 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     }
     agregar(X[nk],enlace,'Relación');
   }
+  // M2.3d · I.9 §36. La versión anterior sigue funcionando al revertir.
+  const adquisicion=catalog.nucleos.find(n=>n.id==='n10');
+  if(adquisicion?.manifestaciones.some(u=>u.id==='posibilidad')){
+    const nuc='nucleo:n10',pas='subunidad:1099b20-24';
+    const preguntas=catalog.horizontes_abiertos.filter(h=>h.desde==='n10');
+    const textoExtra=preguntas.map(h=>h.pregunta).join('\n\n');
+    for(const obj of [D[pas],X[pas]])obj.desc=[obj.desc,textoExtra].filter(Boolean).join('\n\n');
+    D[nuc].more=[D[nuc].more,...preguntas.map(h=>h.pregunta+'\n'+h.limite)].filter(Boolean).join('\n\n');
+    for(const u of adquisicion.manifestaciones.filter(u=>['naturaleza','pephuken','posibilidad'].includes(u.id))){
+      const k='manifestacion:n10:'+u.id,ev='evidencia:n10:'+u.evidencia,base='concepto:'+u.concepto;
+      const destino=u.sentido?'sentido:'+u.concepto+':'+u.sentido:base;
+      verificar(!X[k]&&X[base]&&X[destino]&&X[ev],k);
+      X[k]={kind:'Manifestación',title:u.ancla,desc:[u.determinacion,u.justificacion_implicito].filter(Boolean).join('\n\n'),meta:u.expreso?'I.9 · §36':'I.9 · §36 · Hipótesis implícita',base,mode:0,ref:'1099b20-24',
+        links:[{k:ev,v:'Evidencia'},{k:nuc,v:'Núcleo'},{k:destino,v:u.sentido?'Sentido':'Concepto'}]};
+      X[nuc].links.push({k,v:'Manifestación'});
+      X[ev].links.push({k,v:u.expreso?'Uso':'Hipótesis'});
+      X[destino].links.push({k,v:u.expreso?'Manifestación':'Lectura implícita'});
+      X[base].uses=(X[base].uses||0)+1;
+    }
+  }
   // M2.2b · Las referencias de Árboles siguen el catálogo activo de MariaDB.
   for(const nucleo of catalog.nucleos){
     for(const [indice,e] of nucleo.evidencias.entries()){

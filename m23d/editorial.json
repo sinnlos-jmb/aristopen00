@@ -1,0 +1,64 @@
+{
+  "subunidad": "1099b20-24",
+  "castellano": "Y si es mejor ser feliz de este modo que por fortuna, es razonable que así sea, si en efecto es por naturaleza (πέφυκεν) como aquello que es según la naturaleza (τὰ κατὰ φύσιν) se encuentra en el mejor estado posible (κάλλιστα). Lo mismo vale para lo que es según el arte (κατὰ τέχνην) y según cualquier causa, y sobre todo para lo que es según la mejor [causa] (κατὰ τὴν ἀρίστην).",
+  "candidato": {
+    "concepto": "estatico:phusis",
+    "id": "orientacion_excelencia",
+    "label": "Orientación natural hacia la excelencia posible",
+    "def": "¿Orienta la naturaleza de cada ser el desarrollo de sus posibilidades hacia la excelencia que le es propia? Queda por determinar qué papel desempeñan las condiciones de ese desarrollo.",
+    "referencia": "EN I.9, 1099b20–24. Contrastar con EN II.1, 1103a14–b2.",
+    "fuente": "https://www.glossa.edu.gr/digitalResources/ancient_greek/library/browse.html?page=9&text_id=78",
+    "estado": "propuesto",
+    "voz": "nuestra",
+    "alcance": "n10 · τὰ κατὰ φύσιν. Sentido abierto. Volver a πέφυκεν al leer πεφυκόσι en II.1. Distinguir la aptitud para recibir la virtud de su adquisición mediante el hábito."
+  },
+  "interrogantes": [
+    {
+      "id": "h_mejor_causa",
+      "pregunta": "¿Qué es aquí «la mejor causa»? ¿Cabe reconocer en ella una alusión a lo divino?",
+      "hipotesis": "Aunque la felicidad no fuese enviada por los dioses, podría ser de lo más divino. ¿En qué sentido podría intervenir una causa divina sin sustituir el aprendizaje, el cultivo y la actividad de quien llega a ser feliz?",
+      "limite": "La comparación inmediata es con la fortuna. La elipsis permite reponer «causa». Su identificación con lo divino queda abierta, al igual que la cuestión del don.",
+      "referencias": [
+        "EN I.9, 1099b9–27",
+        "EN X.7–8"
+      ],
+      "vinculos": [
+        "subunidad:1099b11-14",
+        "subunidad:1099b14-18",
+        "subunidad:1099b20-24",
+        "subunidad:1099b24-25",
+        "horizonte:h_causas",
+        "horizonte:h_actividad_divina",
+        "enigma:vida.actividad.divina"
+      ]
+    },
+    {
+      "id": "h_posible_actividad",
+      "pregunta": "¿Qué significa pasar de la potencia (δύναμις) a la actividad (ἐνέργεια) cuando aprendemos a actuar bien?",
+      "hipotesis": "¿Hasta qué punto «le es posible» remite a la constitución de cada ser? ¿Cómo transforma la παιδεία lo que el niño todavía no puede hacer? Investigar si la adquisición y el ejercicio de las virtudes hacen posible una vida que alcance en la contemplación su mayor semejanza con lo divino.",
+      "limite": "ὡς οἷόν τε expresa posibilidad. La lectura en términos de potencia es nuestra. Comparar el οἷόν τε de los animales con el οὔπω del niño. En II.1 la práctica precede a la virtud ética adquirida. En X.7 reaparece la medida de lo posible, ἐφ’ ὅσον ἐνδέχεται. Investigar la relación entre πρᾶξις y θεωρία sin dar por supuesta una sucesión necesaria.",
+      "referencias": [
+        "EN I.9, 1099b18–1100a5",
+        "EN II.1, 1103a14–b2",
+        "EN X.7, 1177b26–1178a8"
+      ],
+      "vinculos": [
+        "manifestacion:n10:posibilidad",
+        "manifestacion:n10:naturaleza",
+        "manifestacion:n10:pephuken",
+        "propuesta:estatico:phusis:orientacion_excelencia",
+        "subunidad:1099b18-20",
+        "subunidad:1099b25-27",
+        "subunidad:1099b28-31",
+        "subunidad:1099b31-1100a1",
+        "subunidad:1100a1-3",
+        "concepto:estatico:energeia_actividad",
+        "nucleo:n05",
+        "nucleo:n04",
+        "horizonte:h_mejor_causa",
+        "subunidad:1100a3-5",
+        "nucleo:n17"
+      ]
+    }
+  ]
+}
