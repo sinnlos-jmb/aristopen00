@@ -456,6 +456,44 @@ export function prepareTreeData(graph,model) {
    unir(key,n);unir(n,key);
   }
  }
+ // M2.3o · Decisión y elección
+ if(graph.nodes.has('oc.proairesis.accion')){
+  const {D,sections}=data,{X}=terms;
+  const items=[...graph.nodes.values()].filter(n=>n.props.ambito==='decision_vida');
+  const preguntas=items.filter(n=>n.label==='Interrogante');
+  const nuevos=new Set(),edges=[...graph.edges.values()];
+  const unir=(a,b)=>{if(D[a]&&D[b]&&!D[a].links.includes(b))D[a].links.push(b)};
+  const agregar=(a,k,v)=>{if(!X[a].links.some(e=>e.k===k))X[a].links.push({k,v})};
+  for(const {key,label,props:p} of items){
+   if(label==='Interrogante')continue;
+   nuevos.add(key);
+   X[key]={kind:label,mode:2,camino:true,links:[],title:p.titulo,
+    meta:(p.parrafo?'§'+p.parrafo:'Libro I')+' · '+p.glosa,alias:p.glosa,desc:p.analisis||p.descripcion,
+    ...(p.subunidad?{pasaje:'subunidad:'+p.subunidad,context:p.contexto}:{})};
+  }
+  for(const [id,clave] of [['1094a1-3','accion'],['1095a14-17','conocimiento'],['1102a12-13','proposito'],['1102b18-21','movimiento']]){
+   const item=D['subunidad:'+id];
+   if(item&&!item.camino)item.camino='oc.proairesis.'+clave;
+  }
+  const tipos={CONTIENE_OCURRENCIA:['Ocurrencia','Sintagma'],TIENE_LEXEMA:['Lexema','Ocurrencia'],LOCALIZADO_EN:['Pasaje','Ocurrencia'],
+   FUNDAMENTADO_EN:['Evidencia','Ocurrencia'],TIENE_SENTIDO:['Sentido','Ocurrencia']};
+  for(const {from:a,to:b,type:t,props:p} of edges){
+   if((!nuevos.has(a)&&!nuevos.has(b))||!X[a]||!X[b])continue;
+   const labels=tipos[t]||[p.rol||'Lectura relacionada','Lectura relacionada'];
+   agregar(a,b,labels[0]);agregar(b,a,labels[1]);
+  }
+  for(const {key,props:p} of preguntas){
+   const eje=p.eje_candidato;
+   if(!sections[eje].includes(key))sections[eje].push(key);
+   D[key]={kind:'Interrogante',title:(p.tema_destacado?'★ ':'')+p.titulo_breve,desc:p.pregunta,meta:p.tema_destacado?'Destacado · Abierto':'Libro I · Abierto',camino:p.entrada,decision:true,links:[],
+    more:[p.lecturas_abiertas?p.lecturas_abiertas.map((t,i)=>(i+1)+'. '+(p.lectura_preferida===i+1?'Hipótesis preferida · ':'')+t).join('\n\n'):p.hipotesis?'Hipótesis abierta · '+p.hipotesis:'',p.limite,p.referencias.join(' · ')].filter(Boolean).join('\n\n')};
+  }
+  for(const {key,props:p} of preguntas){
+   for(const e of edges)if(e.from===key&&D[e.to])unir(key,e.to);
+   const n='nucleo:'+p.desde;
+   unir(key,n);unir(n,key);
+  }
+ }
  Object.assign(terms,{args});
  return {data,terms};
 }

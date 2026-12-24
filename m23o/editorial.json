@@ -1,0 +1,316 @@
+{
+  "cambios": [
+    {
+      "id": "1094a1-3",
+      "p": 1,
+      "antes": "toda acción y elección (πρᾶξίς καὶ προαίρεσις)",
+      "despues": "toda acción y decisión (πρᾶξίς τε καὶ προαίρεσις)"
+    },
+    {
+      "id": "1095a14-17",
+      "p": 8,
+      "antes": "todo conocimiento y toda elección (γνῶσις καὶ προαίρεσις)",
+      "despues": "todo conocimiento y toda decisión (γνῶσις καὶ προαίρεσις)"
+    },
+    {
+      "id": "1095b19-22",
+      "p": 10,
+      "antes": "al elegir (προαιρούμενοι) una vida de bestias",
+      "despues": "al decidirse por (προαιρούμενοι) una vida de bestias"
+    },
+    {
+      "id": "1102b18-21",
+      "p": 50,
+      "antes": "cuando elegimos deliberadamente moverlos (προαιρουμένων κινῆσαι)",
+      "despues": "cuando decidimos moverlos (προαιρουμένων κινῆσαι)"
+    }
+  ],
+  "terminos": [
+    {
+      "id": "lex.grc.proairesis",
+      "titulo": "προαίρεσις",
+      "glosa": "decisión",
+      "categoria": "sustantivo femenino",
+      "descripcion": "En §§1, 8 y 22 traducimos «decisión». En §46, «propósito inicial». Compárese con αἱρέομαι, «elegir», en §23."
+    },
+    {
+      "id": "sint.grc.proairesis_inicial",
+      "titulo": "κατὰ τὴν ἐξ ἀρχῆς προαίρεσιν",
+      "glosa": "conforme a nuestro propósito inicial",
+      "descripcion": "El examen de la virtud se inscribe en la investigación política planteada al comienzo de la obra."
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "accion",
+      "t": 0,
+      "p": 1,
+      "s": "1094a1-3",
+      "forma": "προαίρεσις",
+      "contexto": "πρᾶξίς τε καὶ προαίρεσις",
+      "glosa": "decisión",
+      "analisis": "Nominativo singular. La acción y la decisión se presentan juntas entre las cosas que parecen tender a algún bien."
+    },
+    {
+      "id": "conocimiento",
+      "t": 0,
+      "p": 8,
+      "s": "1095a14-17",
+      "forma": "προαίρεσις",
+      "contexto": "πᾶσα γνῶσις καὶ προαίρεσις",
+      "glosa": "decisión",
+      "analisis": "Nominativo singular, coordinado con γνῶσις. El verbo ὀρέγεται se predica de ambos términos. La relación con el deseo deliberativo queda abierta."
+    },
+    {
+      "id": "vida",
+      "t": 2,
+      "p": 10,
+      "s": "1095b19-22",
+      "forma": "προαιρούμενοι",
+      "contexto": "βοσκημάτων βίον προαιρούμενοι",
+      "glosa": "al decidirse por",
+      "analisis": "Participio presente medio en nominativo masculino plural, referido a los muchos. El objeto es una forma de vida. El alcance técnico del verbo queda abierto."
+    },
+    {
+      "id": "fin",
+      "t": 0,
+      "p": 22,
+      "s": "1097a18-22",
+      "forma": "προαιρέσει",
+      "contexto": "ἐν ἁπάσῃ δὲ πράξει καὶ προαιρέσει τὸ τέλος",
+      "glosa": "decisión",
+      "analisis": "Dativo singular coordinado con πράξει bajo la preposición ἐν. Se retoma la pareja inicial al identificar el bien de cada acción y decisión con su fin."
+    },
+    {
+      "id": "proposito",
+      "t": 0,
+      "p": 46,
+      "s": "1102a12-13",
+      "forma": "προαίρεσιν",
+      "contexto": "κατὰ τὴν ἐξ ἀρχῆς προαίρεσιν",
+      "glosa": "propósito inicial",
+      "analisis": "Acusativo singular regido por κατά. La expresión ἐξ ἀρχῆς remite al propósito que orienta la indagación desde su inicio."
+    },
+    {
+      "id": "movimiento",
+      "t": 2,
+      "p": 50,
+      "s": "1102b18-21",
+      "forma": "προαιρουμένων",
+      "contexto": "προαιρουμένων κινῆσαι",
+      "glosa": "cuando decidimos moverlos",
+      "analisis": "Participio presente medio en genitivo plural con sujeto sobreentendido. El infinitivo κινῆσαι expresa lo que decidimos hacer. La mención explícita corresponde al ejemplo corporal."
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_accion_decision",
+      "desde": "n13",
+      "titulo_breve": "Acción, decisión y fin",
+      "pregunta": "¿Por qué Aristóteles distingue la decisión de la acción al comienzo de la investigación del bien?",
+      "entrada": "oc.proairesis.accion",
+      "limite": "Seguí la expresión desde I.1 hasta el propósito inicial de I.13. ¿Qué añade el fin en I.7 a la orientación al bien de I.1?",
+      "referencias": [
+        "EN I.1 §1",
+        "I.4 §8",
+        "I.7 §22",
+        "I.13 §46",
+        "VI.2, 1139a31–b5"
+      ],
+      "vinculos": [
+        "subunidad:1094a1-3",
+        "subunidad:1095a14-17",
+        "subunidad:1097a18-22",
+        "subunidad:1102a12-13",
+        "oc.proairesis.fin",
+        "oc.proairesis.proposito",
+        "sentido:estatico:prohairesis:principio",
+        "horizonte:h_decision_deseo",
+        "oc.proairesis.accion"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "tema_id": "decision_felicidad_acciones"
+    },
+    {
+      "id": "h_decision_deseo",
+      "desde": "n13",
+      "titulo_breve": "Aspirar a un bien",
+      "pregunta": "¿Qué importancia tiene que en I.4 la decisión aparezca vinculada al verbo ὀρέγεσθαι?",
+      "entrada": "oc.proairesis.conocimiento",
+      "limite": "Compará ἐφίεσθαι y ὀρέγεται. El segundo verbo también se predica del conocimiento. Queda abierta la conexión con la parte desiderativa del alma.",
+      "referencias": [
+        "EN I.1 §1",
+        "I.4 §8",
+        "I.13 §51",
+        "III.3, 1113a9–12",
+        "VI.2"
+      ],
+      "vinculos": [
+        "subunidad:1094a1-3",
+        "subunidad:1095a14-17",
+        "subunidad:1102b28-31",
+        "sentido:estatico:prohairesis:deseo",
+        "horizonte:h_phusis_deseo",
+        "horizonte:h_educar_prudencia",
+        "oc.proairesis.conocimiento"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "tema_id": "decision_felicidad_acciones"
+    },
+    {
+      "id": "h_decidir_felicidad",
+      "desde": "n06",
+      "titulo_breve": "¿Decidimos ser felices?",
+      "pregunta": "¿Cómo se concilia que elijamos siempre la felicidad por sí misma con que no resulte apropiado decir que decidimos ser felices?",
+      "entrada": "oc.proairesis.fin",
+      "limite": "En I.7 aparecen προαιρέσει y αἱρούμεθα. Compárese con la distinción entre querer y decidir en III.2. La diferencia verbal deja abierta la cuestión filosófica.",
+      "referencias": [
+        "EN I.7 §§22–23",
+        "III.2, 1111b26–30",
+        "VI.2"
+      ],
+      "vinculos": [
+        "subunidad:1097a18-22",
+        "subunidad:1097a30-34",
+        "subunidad:1097a34-b6",
+        "oc.n06.felicidad",
+        "lex.gr.haireo",
+        "horizonte:h_elegible_eleccion",
+        "horizonte:h_decidir_por_si",
+        "oc.proairesis.fin"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "tema_id": "decision_felicidad_acciones",
+      "tema_destacado": {
+        "id": "decision_felicidad_acciones",
+        "titulo": "Decidir, elegir la felicidad y obrar por las acciones mismas",
+        "prioridad": "destacada",
+        "estado": "pendiente",
+        "formatos": [
+          "FAQ",
+          "Paseos"
+        ],
+        "retomar_desde_libro": 6
+      }
+    },
+    {
+      "id": "h_decision_vida",
+      "desde": "n06",
+      "titulo_breve": "Decidirse por una forma de vida",
+      "pregunta": "¿En qué sentido podemos decidirnos por una forma de vida si la decisión se refiere a aquello que conduce al fin?",
+      "entrada": "oc.muchos.elegir",
+      "limite": "¿Qué se identifica con la felicidad y qué modo de vivir se adopta? Las tres lecturas siguen abiertas.",
+      "referencias": [
+        "EN I.5 §10",
+        "I.7 §§22–23",
+        "III.2–3"
+      ],
+      "vinculos": [
+        "subunidad:1095b14-16",
+        "subunidad:1095b19-22",
+        "subunidad:1097a18-22",
+        "subunidad:1097a34-b6",
+        "prop.muchos.elegir",
+        "horizonte:h_amar_elegir",
+        "horizonte:h_vida_bestias",
+        "horizonte:h_decidir_felicidad",
+        "oc.muchos.elegir"
+      ],
+      "eje_candidato": "Formación humana",
+      "tema_id": "decision_felicidad_acciones",
+      "hipotesis": "Los muchos podrían decidirse por una vida dedicada al disfrute en vista del placer que identifican con la felicidad.",
+      "estado_hipotesis": "abierta",
+      "lecturas_abiertas": [
+        "El participio podría tener un sentido amplio, previo a la delimitación técnica de III.2–3.",
+        "Los muchos podrían decidirse por una vida dedicada al disfrute en vista del placer que identifican con la felicidad.",
+        "Decidirse por una forma de vida podría consistir en adoptar un conjunto de acciones y prácticas orientadas a un fin."
+      ],
+      "lectura_preferida": 2
+    },
+    {
+      "id": "h_decidir_por_si",
+      "desde": "n06",
+      "titulo_breve": "Las acciones por sí mismas",
+      "pregunta": "¿Cómo puede una acción ser objeto de decisión por sí misma y, al mismo tiempo, estar ordenada a la felicidad?",
+      "entrada": "oc.proairesis.fin",
+      "limite": "Compará la elección de la virtud en I.7 con la decisión de realizar las acciones por ellas mismas en II.4. ¿Qué diferencia hay entre un instrumento y una actividad constitutiva del vivir bien?",
+      "referencias": [
+        "EN I.7 §§23 y 27",
+        "II.4, 1105a28–33",
+        "III.2–3",
+        "VI.2"
+      ],
+      "vinculos": [
+        "subunidad:1097a30-34",
+        "subunidad:1097a34-b6",
+        "subunidad:1098a16-18",
+        "oc.fines.completo",
+        "horizonte:h_virtud_medio_ejercicio",
+        "horizonte:h_decidir_felicidad",
+        "concepto:estatico:energeia_actividad",
+        "oc.proairesis.fin"
+      ],
+      "eje_candidato": "Formación humana",
+      "tema_id": "decision_felicidad_acciones",
+      "tema_destacado": {
+        "id": "decision_felicidad_acciones",
+        "titulo": "Decidir, elegir la felicidad y obrar por las acciones mismas",
+        "prioridad": "destacada",
+        "estado": "pendiente",
+        "formatos": [
+          "FAQ",
+          "Paseos"
+        ],
+        "retomar_desde_libro": 6
+      }
+    },
+    {
+      "id": "h_desear_decidir_obrar",
+      "desde": "n16",
+      "titulo_breve": "Desear, decidir y obrar",
+      "pregunta": "¿Qué debe desarrollarse en el ser humano para que llegue a desear, decidir y realizar aquello que reconoce como mejor?",
+      "entrada": "oc.proairesis.movimiento",
+      "limite": "En §50 la decisión aparece en el ejemplo corporal. Explorá qué autoriza el paralelo con los impulsos del incontinente y qué añade la escucha de la razón en §51.",
+      "referencias": [
+        "EN I.5 §10",
+        "I.13 §§50–52",
+        "II.1–4",
+        "III.2–3",
+        "VI.2 y VI.12–13"
+      ],
+      "vinculos": [
+        "subunidad:1095b19-22",
+        "subunidad:1102b18-21",
+        "subunidad:1102b25-28",
+        "subunidad:1102b28-31",
+        "subunidad:1103a3-7",
+        "horizonte:h_adquirir_prudencia",
+        "horizonte:h_ejercicio_escucha",
+        "horizonte:h_capacidad_excelencia",
+        "horizonte:h_decision_vida",
+        "concepto:estatico:dunamis",
+        "concepto:estatico:energeia_actividad",
+        "oc.proairesis.movimiento"
+      ],
+      "eje_candidato": "Formación humana",
+      "tema_id": "decision_felicidad_acciones",
+      "hipotesis": "La formación del carácter podría transformar tanto aquello que deseamos como aquello que decidimos hacer. Queda por investigar cómo se articulan la habituación, la deliberación y la prudencia en el desarrollo de la capacidad de decidir bien. El ejercicio de esa capacidad puede también orientarse hacia una forma de vida alejada de la excelencia humana.",
+      "estado_hipotesis": "abierta"
+    }
+  ],
+  "alternativas": [
+    "elección deliberada",
+    "elección racional"
+  ],
+  "proposito": {
+    "id": "proposito",
+    "label": "Propósito de la investigación",
+    "definicion": "El propósito inicial orienta la investigación política e incluye el examen de la virtud. Queda abierto el alcance técnico del término.",
+    "ref": "EN I.13, 1102a12–13"
+  },
+  "nota": "La formación del carácter podría transformar tanto aquello que deseamos como aquello que decidimos hacer. Queda por investigar cómo se articulan la habituación, la deliberación y la prudencia en el desarrollo de la capacidad de decidir bien. El ejercicio de esa capacidad puede también orientarse hacia una forma de vida alejada de la excelencia humana.",
+  "lectura": "En §10 preferimos como hipótesis la segunda de estas tres lecturas. 1. El participio podría tener un sentido amplio, previo a la delimitación técnica de III.2–3. 2. Los muchos podrían decidirse por una vida dedicada al disfrute en vista del placer que identifican con la felicidad. 3. Decidirse por una forma de vida podría consistir en adoptar un conjunto de acciones y prácticas orientadas a un fin. Las tres quedan abiertas.",
+  "camino": "La decisión permanece al pasar de la serie de I.1 al par conocimiento y decisión de I.4. Allí ὀρέγεται se aplica a ambos. En I.7 reaparece el par acción y decisión. En I.13 el propósito inicial permite comprender por qué el examen de la virtud corresponde a esta investigación.",
+  "propositoNota": "Traducimos aquí προαίρεσις por «propósito» por su referencia al curso de la investigación. La expresión completa es κατὰ τὴν ἐξ ἀρχῆς προαίρεσιν.",
+  "distincion": "En §22 προαιρέσει se traduce por «decisión». En §23 αἱρούμεθα se traduce por «elegimos». La relación entre elegir la felicidad y decidir lo que depende de nosotros queda abierta para III.2–3."
+}

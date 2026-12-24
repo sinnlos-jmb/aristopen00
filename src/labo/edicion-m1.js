@@ -83,7 +83,7 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     for(const q of libro.chapters.flatMap(c=>c.paragraphs))P[q.number].esLength=q.es.length;
     for(const [id,q] of Object.entries(lib.passages)){
       const d=D['subunidad:'+id];
-      if([10,13,18,22,23,26,31,36,38,40,41,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
+      if([1,8,10,13,18,22,23,26,31,36,38,40,41,46,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
         verificar(q.es.length===1&&d.p===q.es[0].paragraph,id);
         for(const lang of ['es','gr']){const [row]=q[lang];verificar(q[lang].length===1&&row.paragraph===d.p,id);d[lang]=[row.start,row.end];}
       }
@@ -182,6 +182,29 @@ async function proyectarArbol(m, lectura, catalog, dir) {
      links:[{k:ev,v:'Evidencia'},{k:n,v:'Núcleo'},{k:sentido,v:'Sentido'}]};
     X[n].links.push({k,v:'Manifestación'});
     X[ev].links.push({k,v:'Uso'});
+  }
+  // M2.3o · Decisión. Los sentidos de III.3 y VI.2 siguen disponibles.
+  if(catalog.nucleos.find(n=>n.id==='n16').manifestaciones.some(m=>m.id==='decision')){
+    const base='concepto:estatico:prohairesis',func='concepto:funcional:prohairesis',n='nucleo:n16',ev='evidencia:n16:5',k='manifestacion:n16:decision';
+    const recorrer=xs=>xs.flatMap(x=>[x,...recorrer(x.hijos||[])]);
+    const c=recorrer(estatico.raices).find(x=>x.id==='prohairesis'),f=recorrer(lectura.funcional.categorias).find(x=>x.id===c.id);
+    const sentido='sentido:estatico:prohairesis:proposito',s=c.sentidos.find(x=>x.id==='proposito'),u=catalog.nucleos.find(x=>x.id==='n16').manifestaciones.find(m=>m.id==='decision');
+    verificar(X[base]&&X[func]&&X[n]&&s&&!X[sentido]&&!X[k]&&X[ev],'προαίρεσις');
+    const alias='elección deliberada elección racional prohairesis proairesis';
+    Object.assign(X[base],{title:c.label,desc:c.def+'\n\n'+c.ref,alias,senses:c.sentidos.length,uses:(X[base].uses||0)+1});
+    Object.assign(X[func],{title:f.label,desc:f.def,alias});
+    for(const a of c.sentidos)if(X['sentido:estatico:prohairesis:'+a.id])X['sentido:estatico:prohairesis:'+a.id].meta=c.label;
+    X[sentido]={kind:'Sentido',base,title:s.label,desc:s.def+'\n\n'+s.ref,meta:c.label,ref:s.ref,mode:0,tags:[],links:[{k:'subunidad:1102a12-13',v:'Pasaje'}]};
+    X[base].links.push({k:sentido,v:'Sentido'});
+    for(const p of [1,8,10,22,46,50]){
+     const clave='parrafo:'+p;
+     if(!X[base].tags.some(t=>t.k===clave))X[base].tags.push({k:clave,v:'Etiqueta de párrafo'});
+    }
+    X[k]={kind:'Manifestación',title:u.ancla,desc:u.determinacion,meta:'I.13 §50 · Sentido abierto',base,mode:0,ref:'1102b18-21',
+     links:[{k:ev,v:'Evidencia'},{k:n,v:'Núcleo'},{k:base,v:'Concepto'}]};
+    X[n].links.push({k,v:'Manifestación'});
+    X[ev].links.push({k,v:'Uso'});
+    X[base].links.push({k,v:'Uso sin sentido asignado'});
   }
   // M2.2b · Las referencias de Árboles siguen el catálogo activo de MariaDB.
   for(const nucleo of catalog.nucleos){
