@@ -83,7 +83,7 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     for(const q of libro.chapters.flatMap(c=>c.paragraphs))P[q.number].esLength=q.es.length;
     for(const [id,q] of Object.entries(lib.passages)){
       const d=D['subunidad:'+id];
-      if([10,13,22,23,26,31,36,38,41,47,49,50,51].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
+      if([10,13,18,22,23,26,31,36,38,40,41,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
         verificar(q.es.length===1&&d.p===q.es[0].paragraph,id);
         for(const lang of ['es','gr']){const [row]=q[lang];verificar(q[lang].length===1&&row.paragraph===d.p,id);d[lang]=[row.start,row.end];}
       }
@@ -166,6 +166,22 @@ async function proyectarArbol(m, lectura, catalog, dir) {
       X[destino].links.push({k,v:u.expreso?'Manifestación':'Lectura implícita'});
       X[base].uses=(X[base].uses||0)+1;
     }
+  }
+  // M2.3n · Ejemplo explícito en la división de las virtudes.
+  if(catalog.nucleos.find(n=>n.id==='n07').manifestaciones.some(m=>m.id==='prudencia')){
+    const base='concepto:estatico:phronesis',n='nucleo:n07',ev='evidencia:n07:2',k='manifestacion:n07:prudencia';
+    const buscarP=xs=>xs.flatMap(x=>[x,...buscarP(x.hijos||[])]);
+    const c=buscarP(estatico.raices).find(x=>x.id==='phronesis'),s=c.sentidos.find(x=>x.id==='practico');
+    const sentido='sentido:estatico:phronesis:practico',u=catalog.nucleos.find(x=>x.id==='n07').manifestaciones.find(m=>m.id==='prudencia');
+    verificar(X[base]&&X[n]&&s&&!X[sentido]&&!X[k],'φρόνησις');
+    X[sentido]={kind:'Sentido',base,title:s.label,desc:s.def+'\n\n'+s.ref,meta:X[base].title,ref:s.ref,mode:0,tags:[],links:[{k,v:'Manifestación'}]};
+    X[base].links.push({k:sentido,v:'Sentido'});
+    X[base].senses=c.sentidos.length;
+    X[base].uses=(X[base].uses||0)+1;
+    X[k]={kind:'Manifestación',title:u.ancla,desc:u.determinacion,meta:X[n].title,base,mode:0,ref:'1103a3-7',
+     links:[{k:ev,v:'Evidencia'},{k:n,v:'Núcleo'},{k:sentido,v:'Sentido'}]};
+    X[n].links.push({k,v:'Manifestación'});
+    X[ev].links.push({k,v:'Uso'});
   }
   // M2.2b · Las referencias de Árboles siguen el catálogo activo de MariaDB.
   for(const nucleo of catalog.nucleos){

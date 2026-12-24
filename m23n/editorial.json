@@ -1,0 +1,248 @@
+{
+  "terminos": [
+    {
+      "id": "lex.grc.phronesis",
+      "titulo": "φρόνησις",
+      "glosa": "pensamiento · prudencia",
+      "categoria": "sustantivo femenino",
+      "descripcion": "En §18 leemos «pensamiento». En §31 se recoge una opinión acerca de la felicidad. En §52 la prudencia figura entre las virtudes dianoéticas."
+    },
+    {
+      "id": "lex.grc.phroneo",
+      "titulo": "φρονέω",
+      "glosa": "pensar",
+      "categoria": "verbo",
+      "descripcion": "En §18 el pensar y el ver se consideran entre los bienes buscados por sí mismos."
+    },
+    {
+      "id": "lex.grc.phronimos",
+      "titulo": "φρόνιμος",
+      "glosa": "prudente",
+      "categoria": "adjetivo",
+      "descripcion": "¿A quién llamamos prudente y por qué nos importa su juicio? Compárese EN VI.5, 1140a24–31."
+    },
+    {
+      "id": "lex.grc.emphron",
+      "titulo": "ἔμφρων",
+      "glosa": "sensato",
+      "categoria": "adjetivo",
+      "descripcion": "En §40 la sensatez aparece junto a la bondad al afrontar los avatares de la fortuna. Su posible relación con la prudencia queda abierta."
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "prudentes",
+      "t": 2,
+      "p": 10,
+      "s": "1095b26-30",
+      "forma": "φρονίμων",
+      "contexto": "ὑπὸ τῶν φρονίμων τιμᾶσθαι",
+      "glosa": "hombres prudentes",
+      "analisis": "Genitivo plural sustantivado. Con ὑπό designa a quienes conceden el honor. Los que buscan ser honrados por ellos esperan convencerse así de que son buenos."
+    },
+    {
+      "id": "pensar",
+      "t": 1,
+      "p": 18,
+      "s": "1096b13-19",
+      "forma": "φρονεῖν",
+      "contexto": "τὸ φρονεῖν καὶ ὁρᾶν",
+      "glosa": "el pensar",
+      "analisis": "Infinitivo presente activo sustantivado y coordinado con «ver». Se pregunta si estas actividades se buscan incluso consideradas por separado."
+    },
+    {
+      "id": "pensamiento",
+      "t": 0,
+      "p": 18,
+      "s": "1096b19-26",
+      "forma": "φρονήσεως",
+      "contexto": "τιμῆς δὲ καὶ φρονήσεως καὶ ἡδονῆς",
+      "glosa": "del pensamiento",
+      "analisis": "Genitivo singular dependiente de λόγοι. Leemos el sustantivo como una reanudación del infinitivo φρονεῖν. Sigue abierta la alternativa «de la prudencia»."
+    },
+    {
+      "id": "opinion",
+      "t": 0,
+      "p": 31,
+      "s": "1098b22-26",
+      "forma": "φρόνησις",
+      "contexto": "τοῖς δὲ φρόνησις ἄλλοις δὲ σοφία τις",
+      "glosa": "la prudencia",
+      "analisis": "Nominativo singular. Se recoge la opinión de quienes identifican felicidad y prudencia. Se distingue de la opinión que la identifica con cierta sabiduría."
+    },
+    {
+      "id": "sensato",
+      "t": 3,
+      "p": 40,
+      "s": "1100b33-1101a5",
+      "forma": "ἔμφρονα",
+      "contexto": "τὸν γὰρ ὡς ἀληθῶς ἀγαθὸν καὶ ἔμφρονα",
+      "glosa": "sensato",
+      "analisis": "Acusativo masculino singular coordinado con ἀγαθόν. Quien es bueno y sensato procura obrar del mejor modo posible con lo que tiene a su disposición."
+    },
+    {
+      "id": "prudencia",
+      "t": 0,
+      "p": 52,
+      "s": "1103a3-7",
+      "forma": "φρόνησιν",
+      "contexto": "σοφίαν μὲν καὶ σύνεσιν καὶ φρόνησιν διανοητικάς",
+      "glosa": "la prudencia",
+      "analisis": "Acusativo singular. La prudencia se enumera junto a la sabiduría y la comprensión intelectiva entre las virtudes dianoéticas. VI.5 estudiará su función práctica."
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_pensamiento_prudencia",
+      "desde": "n07",
+      "titulo_breve": "Del pensar a la prudencia",
+      "pregunta": "¿En qué sentido se habla de pensamiento en I.6 y qué relación guarda ese sentido con la prudencia que Aristóteles estudia en el Libro VI?",
+      "entrada": "oc.prudencia.pensamiento",
+      "limite": "Compará las dos enumeraciones del §18 con la opinión de §31 y la clasificación de §52.",
+      "referencias": [
+        "EN I.6 §18",
+        "I.8 §31",
+        "I.13 §52",
+        "VI.5, 1140a24–b30"
+      ],
+      "vinculos": [
+        "subunidad:1096b13-19",
+        "subunidad:1096b19-26",
+        "subunidad:1098b22-26",
+        "subunidad:1103a3-7",
+        "oc.prudencia.pensamiento",
+        "oc.prudencia.pensar",
+        "oc.prudencia.opinion",
+        "manifestacion:n07:prudencia",
+        "horizonte:h_pensar_felicidad"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "hipotesis": "En §18 φρονήσεως podría retomar el pensar en sentido amplio. También cabe leer «de la prudencia».",
+      "estado_hipotesis": "abierta"
+    },
+    {
+      "id": "h_pensar_felicidad",
+      "desde": "n06",
+      "titulo_breve": "El pensar como bien por sí",
+      "pregunta": "¿Qué relación existe entre el valor que tiene el pensar por sí mismo y la contribución que su ejercicio puede hacer a la felicidad?",
+      "entrada": "oc.prudencia.pensar",
+      "limite": "Distinguí buscar, merecer ser buscado, elegir y merecer ser elegido. En §23 figura νοῦς. La comparación entre los pasajes deja abierta la relación entre νοῦς y φρόνησις.",
+      "referencias": [
+        "EN I.6 §18",
+        "I.7 §23",
+        "Met. Θ.6, 1048b18–27"
+      ],
+      "vinculos": [
+        "subunidad:1096b13-19",
+        "subunidad:1097a30-34",
+        "subunidad:1097a34-b6",
+        "oc.prudencia.pensar",
+        "oc.fines.buscar",
+        "oc.fines.completo",
+        "horizonte:h_elegible_eleccion",
+        "horizonte:h_virtud_medio_ejercicio",
+        "concepto:estatico:energeia_actividad"
+      ],
+      "eje_candidato": "Caminos del argumento"
+    },
+    {
+      "id": "h_reconocer_prudentes",
+      "desde": "n13",
+      "titulo_breve": "El juicio de los prudentes",
+      "pregunta": "¿Cómo podemos reconocer a los hombres prudentes antes de saber en qué consiste la prudencia?",
+      "entrada": "oc.prudencia.prudentes",
+      "limite": "En §10 interesa quién otorga el honor. En VI.5 se investiga la prudencia preguntando a quiénes llamamos prudentes. Compará ese modo de investigar con el papel de la educación en I.4.",
+      "referencias": [
+        "EN I.4, 1095b4–8",
+        "I.5 §10",
+        "I.13 §52",
+        "VI.5, 1140a24–31"
+      ],
+      "vinculos": [
+        "subunidad:1095b4-8",
+        "subunidad:1095b26-30",
+        "subunidad:1103a3-7",
+        "oc.prudencia.prudentes",
+        "oc.prudencia.prudencia",
+        "horizonte:h_adquirir_prudencia"
+      ],
+      "eje_candidato": "Formación humana"
+    },
+    {
+      "id": "h_educar_prudencia",
+      "desde": "n16",
+      "titulo_breve": "La prudencia y la educación del deseo",
+      "pregunta": "¿Qué relación existe entre la educación del deseo y el desarrollo de la prudencia?",
+      "entrada": "oc.prudencia.sensato",
+      "limite": "¿Qué papel desempeña el juicio sobre las circunstancias? El vínculo entre la sensatez de §40 y la prudencia es una conjetura nuestra.",
+      "referencias": [
+        "EN I.10 §40",
+        "I.13 §§51–52",
+        "VI.5",
+        "VI.12–13"
+      ],
+      "vinculos": [
+        "subunidad:1100b33-1101a5",
+        "subunidad:1102b25-28",
+        "subunidad:1102b28-31",
+        "subunidad:1103a3-7",
+        "oc.prudencia.sensato",
+        "oc.logos.escucha",
+        "oc.prudencia.prudencia",
+        "horizonte:h_phusis_deseo",
+        "horizonte:h_consonancia_deseo",
+        "horizonte:h_adquirir_prudencia"
+      ],
+      "eje_candidato": "Formación humana",
+      "hipotesis": "La educación del deseo podría requerir el desarrollo de una capacidad racional que permita reconocer lo que conviene hacer en las circunstancias particulares de la vida. Queda por investigar cómo se relacionan la formación del carácter, la experiencia y la adquisición de la prudencia, y en qué medida cada una de ellas hace posible el desarrollo de las otras.",
+      "estado_hipotesis": "abierta"
+    },
+    {
+      "id": "h_adquirir_prudencia",
+      "desde": "n07",
+      "titulo_breve": "La adquisición de la prudencia y la formación del carácter",
+      "pregunta": "¿Cómo puede adquirirse la prudencia si para deliberar bien parece necesario poseer un carácter ya bien formado y para obrar plenamente bien parece necesario poseer prudencia?",
+      "entrada": "oc.prudencia.prudencia",
+      "limite": "Al leer II.1–4, distinguí realizar una acción justa de realizarla como la realiza el justo. Al volver a VI.12–13, preguntate qué presupone la virtud plena y qué necesita quien empieza a formarse.",
+      "referencias": [
+        "EN I.5 §10",
+        "I.10 §40",
+        "I.13 §§51–52",
+        "II.1–4",
+        "VI.5",
+        "VI.8, 1142a11–16",
+        "VI.12–13"
+      ],
+      "vinculos": [
+        "subunidad:1095b26-30",
+        "subunidad:1100b33-1101a5",
+        "subunidad:1102b25-28",
+        "subunidad:1102b33-1103a1",
+        "subunidad:1103a3-7",
+        "subunidad:1103a7-10",
+        "oc.prudencia.prudencia",
+        "manifestacion:n07:prudencia",
+        "horizonte:h_ejercicio_escucha",
+        "horizonte:h_phusis_deseo",
+        "nucleo:n16",
+        "nucleo:n17",
+        "concepto:estatico:dunamis",
+        "concepto:estatico:energeia_actividad"
+      ],
+      "eje_candidato": "Formación humana"
+    }
+  ],
+  "nota": "La educación del deseo podría requerir el desarrollo de una capacidad racional que permita reconocer lo que conviene hacer en las circunstancias particulares de la vida. Queda por investigar cómo se relacionan la formación del carácter, la experiencia y la adquisición de la prudencia, y en qué medida cada una de ellas hace posible el desarrollo de las otras.",
+  "comparacion": "En Met. Θ.6, 1048b18–27, el ver y el pensar ilustran actividades cuyo fin está presente en su ejercicio. En el mismo contexto aparecen el vivir bien y el ser feliz. El paralelo ayuda a preguntar qué hace valioso el ejercicio de una capacidad. Queda por investigar si lo mismo vale para todos los bienes de la lista, en particular el honor.",
+  "lectura": "Nuestra lectura de φρονήσεως como «del pensamiento» conserva la continuidad con φρονεῖν. Sigue abierta la posibilidad de que aquí se trate de la prudencia estudiada en VI.5.",
+  "analogia": "Compárese el pensar y el ver con Met. Θ.6, 1048a35–b9 y 1048b18–27. El paralelo sugiere una lectura en términos de actividad. Su alcance queda abierto.",
+  "paralelo": "I.6 pregunta por lo que se busca por sí mismo y también por otra cosa. Compárese con el doble motivo de elección en I.7 §23. Queda abierta la interpretación en términos de πρὸς ἕν.",
+  "cond": "En I.6 se pregunta por lo que se busca por sí mismo. Su relación con lo elegible es una interpretación nuestra.",
+  "destino": "En I.7 §23 el honor, el placer, el entendimiento y toda virtud se eligen por sí mismos y por la felicidad. Comparamos los motivos de búsqueda y elección.",
+  "practico": {
+    "id": "practico",
+    "label": "Prudencia como virtud dianoética práctica",
+    "definicion": "Excelencia de la razón práctica. En I.13 se la clasifica entre las virtudes dianoéticas. Su relación con la deliberación acerca del vivir bien se desarrolla en VI.5.",
+    "ref": "EN I.13, 1103a3–7 · VI.5, 1140a24–b30 · VI.12–13"
+  }
+}
