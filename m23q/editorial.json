@@ -1,0 +1,711 @@
+{
+  "cambios": [
+    {
+      "p": 9,
+      "id": "1095b4-8",
+      "antes": "debe haber sido bien criado (ἦχθαι καλῶς) en los hábitos (τοῖς ἔθεσιν)",
+      "despues": "debe haber sido bien formado (ἦχθαι καλῶς) en sus hábitos (τοῖς ἔθεσιν)",
+      "titulo": "La formación del oyente y el punto de partida",
+      "intro": "Quien ha sido bien formado en sus hábitos puede partir del hecho. Tiene ya los principios o los adquirirá fácilmente."
+    },
+    {
+      "p": 29,
+      "id": "1098b3-7",
+      "antes": "cierta habituación (ἐθισμῷ)",
+      "despues": "cierta habituación (ἐθισμῷ τινί)"
+    },
+    {
+      "p": 32,
+      "id": "1098b31-1099a3",
+      "antes": "Pero quizá no hay poca diferencia entre poner (ὑπολαμβάνειν) lo mejor (τὸ ἄριστον) en una posesión o en un uso (κτήσει ἢ χρήσει), en una disposición (ἕξει) o en una actividad (ἐνεργείᾳ). Porque la disposición puede estar presente (ὑπάρχουσαν) sin producir ningún bien (μηδὲν ἀγαθὸν ἀποτελεῖν), como en el que duerme o está inactivo (ἐξηργηκότι) de algún otro modo; la actividad (ἐνέργειαν), en cambio, no puede: obrará (πράξει) necesariamente (ἐξ ἀνάγκης), y obrará bien (εὖ πράξει",
+      "despues": "Pero quizá haya una diferencia considerable entre considerar (ὑπολαμβάνειν) que lo mejor (τὸ ἄριστον) consiste en la posesión (κτήσει) o en el uso (χρήσει), es decir, en la disposición (ἕξει) o en la actividad (ἐνεργείᾳ). Pues la disposición (ἕξιν) puede estar presente (ὑπάρχουσαν) sin producir ningún bien (μηδὲν ἀγαθὸν ἀποτελεῖν), como en quien duerme o permanece inactivo (ἐξηργηκότι) de algún otro modo. Esto, en cambio, es imposible en el caso de la actividad (ἐνέργειαν), pues necesariamente (ἐξ ἀνάγκης) obrará (πράξει) y obrará bien (εὖ πράξει",
+      "inicio": "Pero quizá haya una diferencia considerable",
+      "fin": "y obrará bien (εὖ πράξει).",
+      "intro": "¿En qué consiste lo mejor, en poseer o en usar? Quien duerme conserva la disposición. La actividad según la virtud implica obrar bien."
+    },
+    {
+      "p": 35,
+      "id": "1099b9-11",
+      "antes": "se adquiere por hábito (ἐθιστὸν)",
+      "despues": "se adquiere por habituación (ἐθιστὸν)",
+      "intro": "¿Se aprende la felicidad, se adquiere por habituación o por otro tipo de práctica, o sobreviene por destino divino o por fortuna?"
+    },
+    {
+      "p": 52,
+      "id": "1103a7-10",
+      "antes": "o templado (σώφρων); pero elogiamos (ἐπαινοῦμεν) también al sabio conforme a su modo de ser (κατὰ τὴν ἕξιν); y a los modos de ser (ἕξεων) elogiables los llamamos virtudes (ἀρετὰς",
+      "despues": "o templado (σώφρων). Pero elogiamos (ἐπαινοῦμεν) también al sabio por su disposición (κατὰ τὴν ἕξιν). Y a las disposiciones (ἕξεων) dignas de elogio (ἐπαινετὰς) las llamamos virtudes (ἀρετὰς",
+      "fin": "las llamamos virtudes (ἀρετὰς).",
+      "titulo": "Carácter, disposición y elogio",
+      "intro": "También el sabio es elogiado por su disposición. A las disposiciones dignas de elogio las llamamos virtudes."
+    }
+  ],
+  "definicion": "Disposición relativamente estable por la que alguien se encuentra de determinada manera y desde la cual puede ejercer sus capacidades. Las disposiciones dignas de elogio se llaman virtudes (EN I.13). Las hay éticas y dianoéticas. En el estudio de la virtud ética se considera cómo nos disponemos bien o mal respecto de las pasiones (II.5).",
+  "terminos": [
+    {
+      "id": "lex.grc.hexis",
+      "tipo": "Lexema",
+      "titulo": "ἕξις",
+      "glosa": "disposición",
+      "descripcion": "Puede conservarse incluso al dormir. El elogio del sabio permite reconocer que también hay disposiciones dianoéticas.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.ethos",
+      "tipo": "Lexema",
+      "titulo": "ἔθος",
+      "glosa": "hábito, costumbre",
+      "descripcion": "Con épsilon. En §9 aparece en plural, referido a la formación del oyente.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.ethos_charakter",
+      "tipo": "Lexema",
+      "titulo": "ἦθος",
+      "glosa": "carácter",
+      "descripcion": "Con eta. En §7 la inmadurez de carácter se distingue de la juventud. En §52 se habla del carácter del apacible y del templado.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.ethismos",
+      "tipo": "Lexema",
+      "titulo": "ἐθισμός",
+      "glosa": "habituación",
+      "descripcion": "Proceso de acostumbrarse. En §29 se presenta como una vía de acceso a ciertos principios.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.ethistos",
+      "tipo": "Lexema",
+      "titulo": "ἐθιστός",
+      "glosa": "adquirible por habituación",
+      "descripcion": "En §35 se pregunta si la felicidad puede adquirirse de este modo.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.grc.ethikos",
+      "tipo": "Lexema",
+      "titulo": "ἠθικός",
+      "glosa": "ético, relativo al carácter",
+      "descripcion": "El contraste con las virtudes dianoéticas prepara la investigación de II.1.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.grc.ktesis",
+      "tipo": "Lexema",
+      "titulo": "κτῆσις",
+      "glosa": "posesión",
+      "descripcion": "En §32 se contrasta con el uso. La segunda pareja aclara la primera en nuestra lectura.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.chresis",
+      "tipo": "Lexema",
+      "titulo": "χρῆσις",
+      "glosa": "uso, puesta en obra",
+      "descripcion": "En §32 se opone a la posesión. En §40 se califica la manera de usar los bienes.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.exargeo",
+      "tipo": "Lexema",
+      "titulo": "ἐξαργέω",
+      "glosa": "permanecer inactivo",
+      "descripcion": "El ejemplo del durmiente recuerda §11 y permite volver a la pregunta de §26.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.mathetos",
+      "tipo": "Lexema",
+      "titulo": "μαθητός",
+      "glosa": "que se puede aprender",
+      "descripcion": "Primera posibilidad de §35.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.grc.asketos",
+      "tipo": "Lexema",
+      "titulo": "ἀσκητός",
+      "glosa": "adquirible por la práctica",
+      "descripcion": "La expresión «de algún otro modo» invita a comparar práctica y habituación.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "sint.formacion.oyente",
+      "tipo": "Sintagma",
+      "titulo": "τοῖς ἔθεσιν ἦχθαι καλῶς",
+      "glosa": "haber sido bien formado en sus hábitos",
+      "descripcion": "ἦχθαι es infinitivo perfecto pasivo de ἄγω. El adverbio καλῶς califica la formación recibida.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.formacion.principios",
+      "tipo": "Sintagma",
+      "titulo": "ἐθισμῷ τινί",
+      "glosa": "por cierta habituación",
+      "descripcion": "El indefinido τινί deja abierta la índole de la habituación.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.formacion.posesion",
+      "tipo": "Sintagma",
+      "titulo": "ἐν κτήσει ἢ χρήσει",
+      "glosa": "en la posesión o en el uso",
+      "descripcion": "Primera alternativa de §32.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.formacion.disposicion",
+      "tipo": "Sintagma",
+      "titulo": "ἐν ἕξει ἢ ἐνεργείᾳ",
+      "glosa": "en la disposición o en la actividad",
+      "descripcion": "Segunda alternativa de §32.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.formacion.elogio",
+      "tipo": "Sintagma",
+      "titulo": "κατὰ τὴν ἕξιν",
+      "glosa": "por su disposición",
+      "descripcion": "Se elogia también al sabio.",
+      "categoria": "sintagma"
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "oc.formacion.joven",
+      "p": 7,
+      "s": "1095a6-11",
+      "forma": "ἦθος",
+      "contexto": "τὸ ἦθος νεαρός",
+      "glosa": "inmaduro de carácter",
+      "analisis": "Acusativo de relación. La edad y el carácter pueden divergir.",
+      "lexemaId": "lex.grc.ethos_charakter",
+      "concepto": "ethos_charakter"
+    },
+    {
+      "id": "oc.formacion.habitos",
+      "p": 9,
+      "s": "1095b4-8",
+      "forma": "ἔθεσιν",
+      "contexto": "τοῖς ἔθεσιν ἦχθαι καλῶς",
+      "glosa": "en sus hábitos",
+      "analisis": "Dativo plural de ἔθος. Se refiere a la formación previa del oyente.",
+      "lexemaId": "lex.grc.ethos",
+      "concepto": "ethos"
+    },
+    {
+      "id": "oc.formacion.habituacion",
+      "p": 29,
+      "s": "1098b3-7",
+      "forma": "ἐθισμῷ",
+      "contexto": "ἐθισμῷ τινί",
+      "glosa": "cierta habituación",
+      "analisis": "Dativo singular con τινί. Se investiga cómo llegamos a reconocer principios.",
+      "lexemaId": "lex.grc.ethismos",
+      "concepto": "ethos"
+    },
+    {
+      "id": "oc.formacion.posesion",
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "forma": "κτήσει",
+      "contexto": "ἐν κτήσει ἢ χρήσει",
+      "glosa": "la posesión",
+      "analisis": "Dativo singular de κτῆσις. Comparar la posesión con la disposición.",
+      "lexemaId": "lex.grc.ktesis",
+      "concepto": null
+    },
+    {
+      "id": "oc.formacion.uso",
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "forma": "χρήσει",
+      "contexto": "ἐν κτήσει ἢ χρήσει",
+      "glosa": "el uso",
+      "analisis": "Dativo singular. Comparar el uso con la actividad.",
+      "lexemaId": "lex.grc.chresis",
+      "concepto": null
+    },
+    {
+      "id": "oc.formacion.disposicion",
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "forma": "ἕξει",
+      "contexto": "ἐν ἕξει ἢ ἐνεργείᾳ",
+      "glosa": "la disposición (ἕξει)",
+      "analisis": "Dativo singular en la segunda alternativa.",
+      "lexemaId": "lex.grc.hexis",
+      "concepto": "hexis"
+    },
+    {
+      "id": "oc.formacion.actividad",
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "forma": "ἐνεργείᾳ",
+      "contexto": "ἐν ἕξει ἢ ἐνεργείᾳ",
+      "glosa": "la actividad (ἐνεργείᾳ)",
+      "analisis": "Dativo singular. Se trata del ejercicio de la virtud.",
+      "lexemaId": "lex.grc.energeia",
+      "concepto": "energeia_actividad"
+    },
+    {
+      "id": "oc.formacion.durmiente",
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "forma": "ἕξιν",
+      "contexto": "τὴν μὲν γὰρ ἕξιν",
+      "glosa": "la disposición (ἕξιν)",
+      "analisis": "Acusativo singular. Puede estar presente sin producir bien alguno.",
+      "lexemaId": "lex.grc.hexis",
+      "concepto": "hexis"
+    },
+    {
+      "id": "oc.formacion.inactivo",
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "forma": "ἐξηργηκότι",
+      "contexto": "ἄλλως πως ἐξηργηκότι",
+      "glosa": "permanece inactivo",
+      "analisis": "Participio perfecto activo en dativo singular. Otro caso de inactividad.",
+      "lexemaId": "lex.grc.exargeo",
+      "concepto": null
+    },
+    {
+      "id": "oc.formacion.ejercicio",
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "forma": "ἐνέργειαν",
+      "contexto": "τὴν δ᾽ ἐνέργειαν",
+      "glosa": "la actividad (ἐνέργειαν)",
+      "analisis": "Acusativo singular. El argumento concierne a la actividad según la virtud.",
+      "lexemaId": "lex.grc.energeia",
+      "concepto": "energeia_actividad"
+    },
+    {
+      "id": "oc.formacion.aprende",
+      "p": 35,
+      "s": "1099b9-11",
+      "forma": "μαθητὸν",
+      "contexto": "πότερόν ἐστι μαθητὸν",
+      "glosa": "se aprende",
+      "analisis": "Adjetivo verbal neutro. Primera posibilidad.",
+      "lexemaId": "lex.grc.mathetos",
+      "concepto": null
+    },
+    {
+      "id": "oc.formacion.adquiere",
+      "p": 35,
+      "s": "1099b9-11",
+      "forma": "ἐθιστὸν",
+      "contexto": "μαθητὸν ἢ ἐθιστὸν",
+      "glosa": "se adquiere por habituación",
+      "analisis": "Adjetivo verbal neutro. Se plantea una posibilidad.",
+      "lexemaId": "lex.grc.ethistos",
+      "concepto": "ethos"
+    },
+    {
+      "id": "oc.formacion.practica",
+      "p": 35,
+      "s": "1099b9-11",
+      "forma": "ἀσκητόν",
+      "contexto": "ἄλλως πως ἀσκητόν",
+      "glosa": "otro tipo de práctica",
+      "analisis": "Adjetivo verbal neutro. Se considera otra vía de ejercicio.",
+      "lexemaId": "lex.grc.asketos",
+      "concepto": null
+    },
+    {
+      "id": "oc.formacion.bienes",
+      "p": 40,
+      "s": "1100b25-30",
+      "forma": "χρῆσις",
+      "contexto": "ἡ χρῆσις αὐτῶν",
+      "glosa": "puesta en obra",
+      "analisis": "Nominativo singular. La traducción de §40 se conserva.",
+      "lexemaId": "lex.grc.chresis",
+      "concepto": null
+    },
+    {
+      "id": "oc.formacion.eticas",
+      "p": 52,
+      "s": "1103a3-7",
+      "forma": "ἠθικάς",
+      "contexto": "τὰς δὲ ἠθικάς",
+      "glosa": "otras éticas",
+      "analisis": "Acusativo plural femenino. División de las virtudes.",
+      "lexemaId": "lex.grc.ethikos",
+      "concepto": "arete_ethike"
+    },
+    {
+      "id": "oc.formacion.ejemplos",
+      "p": 52,
+      "s": "1103a3-7",
+      "forma": "ἠθικάς",
+      "contexto": "σωφροσύνην ἠθικάς",
+      "glosa": "templanza (σωφροσύνην), éticas",
+      "analisis": "Acusativo plural femenino. La liberalidad y la templanza ejemplifican la clase.",
+      "lexemaId": "lex.grc.ethikos",
+      "concepto": "arete_ethike"
+    },
+    {
+      "id": "oc.formacion.caracter",
+      "p": 52,
+      "s": "1103a7-10",
+      "forma": "ἤθους",
+      "contexto": "περὶ τοῦ ἤθους",
+      "glosa": "del carácter",
+      "analisis": "Genitivo singular de ἦθος. El carácter se predica aquí del apacible y del templado.",
+      "lexemaId": "lex.grc.ethos_charakter",
+      "concepto": "ethos_charakter"
+    },
+    {
+      "id": "oc.formacion.sabio",
+      "p": 52,
+      "s": "1103a7-10",
+      "forma": "ἕξιν",
+      "contexto": "τὸν σοφὸν κατὰ τὴν ἕξιν",
+      "glosa": "por su disposición",
+      "analisis": "Acusativo singular con κατά. También se elogia al sabio por su disposición.",
+      "lexemaId": "lex.grc.hexis",
+      "concepto": "hexis"
+    },
+    {
+      "id": "oc.formacion.elogio",
+      "p": 52,
+      "s": "1103a7-10",
+      "forma": "ἕξεων",
+      "contexto": "τῶν ἕξεων δὲ τὰς ἐπαινετὰς",
+      "glosa": "las disposiciones",
+      "analisis": "Genitivo plural partitivo. Las dignas de elogio reciben el nombre de virtudes.",
+      "lexemaId": "lex.grc.hexis",
+      "concepto": "hexis"
+    }
+  ],
+  "evidencias": [
+    {
+      "n": "n05",
+      "formas": [
+        "disposicion",
+        "actividad"
+      ],
+      "p": 32,
+      "s": "1098b31-1099a3",
+      "gr": "καὶ ἐν ἕξει ἢ ἐνεργείᾳ"
+    },
+    {
+      "n": "n07",
+      "formas": [
+        "sabio"
+      ],
+      "p": 52,
+      "s": "1103a7-10",
+      "gr": "ἐπαινοῦμεν δὲ καὶ τὸν σοφὸν κατὰ τὴν ἕξιν"
+    },
+    {
+      "n": "n10",
+      "formas": [
+        "aprende",
+        "adquiere",
+        "practica"
+      ],
+      "p": 35,
+      "s": "1099b9-11",
+      "gr": "πότερόν ἐστι μαθητὸν ἢ ἐθιστὸν ἢ καὶ ἄλλως πως ἀσκητόν"
+    },
+    {
+      "n": "n13",
+      "formas": [
+        "habitos"
+      ],
+      "p": 9,
+      "s": "1095b4-8",
+      "gr": "τοῖς ἔθεσιν ἦχθαι καλῶς"
+    },
+    {
+      "n": "n13",
+      "formas": [
+        "habituacion"
+      ],
+      "p": 29,
+      "s": "1098b3-7",
+      "gr": "αἳ δ᾽ ἐθισμῷ τινί"
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_habituacion_principios",
+      "desde": "n13",
+      "titulo_breve": "Habituación y principios",
+      "pregunta": "¿En qué sentido la habituación permite conocer principios?",
+      "entrada": "oc.formacion.habituacion",
+      "vinculos": [
+        "subunidad:1098b3-7",
+        "subunidad:1095b4-8",
+        "oc.formacion.habituacion",
+        "oc.formacion.habitos",
+        "horizonte:h_caminos_principios",
+        "horizonte:h_adquirir_prudencia"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "¿Qué podría reconocer el oyente gracias a sus hábitos? §29 deja indeterminado qué principios se conocen de esta manera.",
+      "referencias": [
+        "EN I.4 §9",
+        "I.7 §29",
+        "VI.11"
+      ]
+    },
+    {
+      "id": "h_hecho_justo",
+      "desde": "n13",
+      "titulo_breve": "El hecho y el porqué",
+      "pregunta": "¿Qué relación existe entre reconocer que algo es justo y comprender por qué lo es?",
+      "entrada": "oc.formacion.habitos",
+      "vinculos": [
+        "subunidad:1095b4-8",
+        "subunidad:1098b3-7",
+        "oc.formacion.habitos",
+        "manifestacion:n13:hecho",
+        "manifestacion:n13:porque",
+        "horizonte:h_habituacion_principios"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "Que una acción particular sea justa es un ejemplo nuestro del «hecho» (τὸ ὅτι). Queda abierta la función del porqué en la formación posterior.",
+      "referencias": [
+        "EN I.4 §9",
+        "I.7 §29"
+      ]
+    },
+    {
+      "id": "h_posesion_uso",
+      "desde": "n05",
+      "titulo_breve": "Poseer y ejercer",
+      "pregunta": "¿En qué medida la distinción entre posesión y uso permite comprender la distinción entre disposición y actividad?",
+      "entrada": "oc.formacion.posesion",
+      "vinculos": [
+        "subunidad:1098b31-1099a3",
+        "subunidad:1095b30-1096a3",
+        "subunidad:1100b25-30",
+        "oc.formacion.posesion",
+        "oc.formacion.disposicion",
+        "oc.formacion.uso",
+        "horizonte:h_ergon_obra"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "La imagen de quien duerme permite comparar los dos pares. El valor explicativo de καί es una decisión de traducción.",
+      "referencias": [
+        "EN I.5 §11",
+        "I.8 §32",
+        "I.10 §40"
+      ]
+    },
+    {
+      "id": "h_tierra_semilla",
+      "desde": "n13",
+      "titulo_breve": "La tierra y la semilla",
+      "pregunta": "¿Qué debe haber arraigado previamente en el alma para que la enseñanza filosófica pueda dar fruto?",
+      "entrada": "oc.formacion.habitos",
+      "vinculos": [
+        "subunidad:1095b4-8",
+        "subunidad:1095a6-11",
+        "subunidad:1102b28-31",
+        "oc.formacion.habitos",
+        "horizonte:h_phusis_deseo",
+        "horizonte:h_ergon_paideia",
+        "horizonte:h_habituacion_principios",
+        "rel:1095b4-8:0:0"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": true,
+      "limite": "¿Cómo prepara la formación del deseo para escuchar razones? Volver a la comparación cuando se estudie el Libro X.",
+      "referencias": [
+        "EN I.3 §7",
+        "I.4 §9",
+        "I.13 §51",
+        "X.9, 1179b23–26"
+      ],
+      "paralelo": "EN X.9, 1179b23–26 · Traducción provisional nuestra. «Pero es necesario haber preparado de antemano mediante los hábitos (τοῖς ἔθεσι) el alma del oyente (τὴν τοῦ ἀκροατοῦ ψυχὴν) para que se alegre y aborrezca como es debido, como se prepara la tierra que habrá de nutrir la semilla (ὥσπερ γῆν τὴν θρέψουσαν τὸ σπέρμα)».",
+      "lectura": "«Bien formado» procura expresar el resultado de la educación recibida (ἦχθαι καλῶς). Proponemos leer la formación de los hábitos a la luz de la paideía, en diálogo con Werner Jaeger. La palabra παιδεία no aparece en esta frase."
+    },
+    {
+      "id": "h_habito_caracter",
+      "desde": "n07",
+      "titulo_breve": "Hábito y carácter",
+      "pregunta": "¿Qué relación existe entre el hábito, la habituación, la disposición y el carácter?",
+      "entrada": "oc.formacion.caracter",
+      "vinculos": [
+        "subunidad:1095a6-11",
+        "subunidad:1095b4-8",
+        "subunidad:1098b3-7",
+        "subunidad:1103a7-10",
+        "oc.formacion.caracter",
+        "oc.formacion.habitos",
+        "oc.formacion.habituacion",
+        "oc.formacion.elogio",
+        "horizonte:h_tierra_semilla"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": false,
+      "limite": "Compará las formas de ἔθος y ἦθος. ¿Qué añade el proceso de acostumbrarse a lo que ya se hace por costumbre?",
+      "referencias": [
+        "EN I.3–4",
+        "I.7 §29",
+        "I.13 §52",
+        "II.1"
+      ]
+    },
+    {
+      "id": "h_obrar_virtuoso",
+      "desde": "n07",
+      "titulo_breve": "Llegar a obrar virtuosamente",
+      "pregunta": "¿Cómo se pasa de realizar acciones semejantes a las del hombre virtuoso a realizarlas del modo en que las realiza el hombre virtuoso?",
+      "entrada": "oc.formacion.elogio",
+      "vinculos": [
+        "subunidad:1103a7-10",
+        "subunidad:1102b28-31",
+        "subunidad:1098b31-1099a3",
+        "oc.formacion.elogio",
+        "horizonte:h_ergon_paideia",
+        "horizonte:h_desear_decidir_obrar",
+        "horizonte:h_adquirir_prudencia",
+        "horizonte:h_hexis_capacidad"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": true,
+      "limite": "Examinar en II.4 el lugar del saber, de la decisión por la acción misma y de la firmeza de quien actúa. La secuencia formativa sigue abierta.",
+      "referencias": [
+        "EN I.8 §32",
+        "I.13 §§51–52",
+        "II.1, 1103b21–22",
+        "II.4, 1105a28–b9",
+        "VI.13"
+      ],
+      "hipotesis": "La formación humana podría comprender dos momentos del ejercicio de nuestras capacidades. Mediante ciertas actividades, inicialmente orientadas por la educación, adquirimos disposiciones que nos permiten llegar a decidir y realizar por nosotros mismos actividades excelentes. Queda por investigar cómo intervienen en este desarrollo la naturaleza, la imitación, la habituación, la educación del deseo, la experiencia y la razón.",
+      "estado_hipotesis": "abierta"
+    },
+    {
+      "id": "h_hexis_capacidad",
+      "desde": "n05",
+      "titulo_breve": "La disposición como nueva capacidad",
+      "pregunta": "¿Puede una disposición adquirida constituir una nueva capacidad para el ejercicio de una actividad?",
+      "entrada": "oc.formacion.durmiente",
+      "vinculos": [
+        "subunidad:1098b31-1099a3",
+        "subunidad:1095b30-1096a3",
+        "subunidad:1100b11-15",
+        "oc.formacion.durmiente",
+        "concepto:estatico:dunamis",
+        "concepto:estatico:energeia_actividad",
+        "horizonte:h_ergon_excelencia",
+        "horizonte:h_ergon_tiempo"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": true,
+      "limite": "Alguien puede conservar una disposición incluso mientras duerme. ¿Qué diferencia hay entre poder aprender, haber aprendido y ejercer lo aprendido? La comparación con el saber queda en estudio.",
+      "referencias": [
+        "EN I.5 §11",
+        "I.8 §32",
+        "II.1",
+        "De anima II.5, 417a21–b2"
+      ]
+    },
+    {
+      "id": "h_adquirir_disposiciones",
+      "desde": "n07",
+      "titulo_breve": "Formación ética y dianoética",
+      "pregunta": "¿Qué diferencias existen entre la adquisición de las disposiciones éticas y la de las disposiciones dianoéticas?",
+      "entrada": "oc.formacion.sabio",
+      "vinculos": [
+        "subunidad:1103a3-7",
+        "subunidad:1103a7-10",
+        "subunidad:1099b9-11",
+        "oc.formacion.sabio",
+        "manifestacion:n07:prudencia",
+        "horizonte:h_adquirir_prudencia",
+        "horizonte:h_educar_prudencia",
+        "horizonte:h_habito_caracter"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": false,
+      "limite": "El sabio es elogiado por su disposición. ¿Qué papel desempeñan la enseñanza, la experiencia y la habituación en cada caso?",
+      "referencias": [
+        "EN I.13 §52",
+        "II.1",
+        "VI.5 y VI.13"
+      ]
+    },
+    {
+      "id": "h_habituacion_felicidad",
+      "desde": "n10",
+      "titulo_breve": "Adquirir la felicidad",
+      "pregunta": "¿Se adquiere por habituación la felicidad misma o las disposiciones cuyo ejercicio constituye la felicidad?",
+      "entrada": "oc.formacion.adquiere",
+      "vinculos": [
+        "subunidad:1099b9-11",
+        "subunidad:1098b31-1099a3",
+        "subunidad:1100b11-15",
+        "oc.formacion.adquiere",
+        "horizonte:h_ergon_tiempo",
+        "horizonte:h_virtud_medio_ejercicio",
+        "horizonte:h_posesion_uso",
+        "nucleo:n05"
+      ],
+      "eje_candidato": "Felicidad y tiempo",
+      "destacada": false,
+      "limite": "La pregunta de I.9 concierne a la felicidad. Conviene distinguir lo que podemos adquirir de aquello que debemos seguir ejerciendo a lo largo de la vida.",
+      "referencias": [
+        "EN I.8 §32",
+        "I.9 §35",
+        "I.10 §39",
+        "II.1"
+      ]
+    }
+  ],
+  "notas": [
+    [
+      9,
+      "1095b4-8",
+      "nuestra",
+      "«Bien formado» procura expresar el resultado de la educación recibida (ἦχθαι καλῶς). Proponemos leer la formación de los hábitos a la luz de la paideía, en diálogo con Werner Jaeger. La palabra παιδεία no aparece en esta frase.",
+      4
+    ],
+    [
+      9,
+      "1095b4-8",
+      "nuestra",
+      "EN X.9, 1179b23–26 · Traducción provisional nuestra. «Pero es necesario haber preparado de antemano mediante los hábitos (τοῖς ἔθεσι) el alma del oyente (τὴν τοῦ ἀκροατοῦ ψυχὴν) para que se alegre y aborrezca como es debido, como se prepara la tierra que habrá de nutrir la semilla (ὥσπερ γῆν τὴν θρέψουσαν τὸ σπέρμα)».",
+      4
+    ],
+    [
+      32,
+      "1098b31-1099a3",
+      "traduccion",
+      "«Es decir» recoge nuestra lectura explicativa de καί. La pareja disposición y actividad aclara la de posesión y uso. κτῆσις y ἕξις conservan entradas distintas. La actividad de la que aquí se habla es la que se ejerce según la virtud.",
+      3
+    ],
+    [
+      35,
+      "1099b9-11",
+      "traduccion",
+      "«Se adquiere por habituación» conserva la relación de ἐθιστόν con ἐθισμός. La enumeración forma parte de una pregunta.",
+      9
+    ],
+    [
+      52,
+      "1103a7-10",
+      "nuestra",
+      "También el sabio recibe elogio por su disposición. Esto permite preguntar por el modo en que se adquieren las virtudes dianoéticas.",
+      8
+    ],
+    [
+      52,
+      "1103a7-10",
+      "nuestra",
+      "Hipótesis abierta · La formación humana podría comprender dos momentos del ejercicio de nuestras capacidades. Mediante ciertas actividades, inicialmente orientadas por la educación, adquirimos disposiciones que nos permiten llegar a decidir y realizar por nosotros mismos actividades excelentes. Queda por investigar cómo intervienen en este desarrollo la naturaleza, la imitación, la habituación, la educación del deseo, la experiencia y la razón.",
+      6
+    ]
+  ]
+}

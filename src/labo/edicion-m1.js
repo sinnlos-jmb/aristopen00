@@ -83,7 +83,7 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     for(const q of libro.chapters.flatMap(c=>c.paragraphs))P[q.number].esLength=q.es.length;
     for(const [id,q] of Object.entries(lib.passages)){
       const d=D['subunidad:'+id];
-      if([1,8,10,13,18,22,23,25,26,27,28,31,36,38,39,40,41,44,45,46,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
+      if([1,8,9,10,13,18,22,23,25,26,27,28,29,31,32,35,36,38,39,40,41,44,45,46,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
         verificar(q.es.length===1&&d.p===q.es[0].paragraph,id);
         for(const lang of ['es','gr']){const [row]=q[lang];verificar(q[lang].length===1&&row.paragraph===d.p,id);d[lang]=[row.start,row.end];}
       }
@@ -226,6 +226,42 @@ async function proyectarArbol(m, lectura, catalog, dir) {
       for(const s of pasajes)tag('subunidad:'+s.id,s.conceptos_clave.includes(id),'Etiqueta de pasaje');
       for(const p of tags.parrafos.filter(v=>[25,26,28,39].includes(v.parrafo)))
         tag('parrafo:'+p.parrafo,p.conceptos.some(t=>t.c===id),'Etiqueta de párrafo');
+    }
+  }
+  // M2.3q · Las disposiciones éticas y dianoéticas, el hábito y el carácter.
+  if(catalog.horizontes_abiertos?.some(h=>h.id==='h_tierra_semilla')){
+    const hexis='concepto:estatico:hexis',buscar=xs=>xs.flatMap(x=>[x,...buscar(x.hijos||[])]);
+    const c=buscar(estatico.raices).find(v=>v.id==='hexis');
+    X[hexis].desc=[c.def,c.ref].filter(Boolean).join('\n\n');
+    const ids=['1095b4-8','1098b31-1099a3','1099b9-11','1103a7-10'];
+    for(const u of tags.unidades.flatMap(t=>t.subunidades).filter(t=>ids.includes(t.id))){
+      const k='subunidad:'+u.id;
+      for(const obj of [D[k],X[k]])if(obj)Object.assign(obj,{title:u.titulo,desc:u.intro});
+    }
+    const sincronizar=(id,k,activo)=>{
+      const obj=X[id];
+      if(!obj)return;
+      obj.tags=(obj.tags||[]).filter(t=>t.k!==k);
+      if(activo)obj.tags.push({k,v:k.startsWith('parrafo:')?'Etiqueta de párrafo':'Etiqueta de pasaje'});
+    };
+    for(const k of ['parrafo:52','subunidad:1103a7-10']){
+      sincronizar('concepto:estatico:ethos',k,false);
+      sincronizar('concepto:estatico:ethos_charakter',k,true);
+    }
+    for(const s of ['ethos_charakter:caracter','hexis:disposicion'])sincronizar('sentido:estatico:'+s,'parrafo:52',true);
+    const final='subunidad:1103a7-10';
+    const caracter=X['concepto:estatico:ethos_charakter'];
+    if(!caracter.links.some(l=>l.k===final))caracter.links.push({k:final,v:'Etiqueta de pasaje'});
+    // El bloque M2.3c.2 ya registra cada evidencia en X. Completar su navegación.
+    for(const n of catalog.nucleos.filter(n=>['n05','n07','n10','n13'].includes(n.id))){
+      const nuc='nucleo:'+n.id;
+      for(const [i,e] of n.evidencias.entries()){
+        if(!ids.includes(e.subunidad)&&e.subunidad!=='1098b3-7')continue;
+        const k='evidencia:'+n.id+':'+i,s='subunidad:'+e.subunidad;
+        verificar(X[k]&&X[nuc]&&D[nuc]&&D[s],k);
+        if(!X[k].links.some(l=>l.k===nuc))X[k].links.push({k:nuc,v:'Núcleo'});
+        if(!D[nuc].links.includes(s))D[nuc].links.push(s);
+      }
     }
   }
   // M2.2b · Las referencias de Árboles siguen el catálogo activo de MariaDB.

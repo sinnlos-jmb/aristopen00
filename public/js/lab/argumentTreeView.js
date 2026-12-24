@@ -51,9 +51,9 @@ const meta={
  'Núcleos':['Núcleos',sections['Núcleos'].length+' puntos del argumento','cards'],
  'FAQ':['Preguntas frecuentes','36 entradas','ask'],
  'Paseos':['Paseos','4 puntos de partida','ask'],
- 'Caminos del argumento':['Caminos del argumento','16 preguntas abiertas · Libro I','axis'],
+ 'Caminos del argumento':['Caminos del argumento','19 preguntas abiertas · Libro I','axis'],
  'Felicidad y tiempo':['Felicidad y tiempo','En construcción · Libro I','axis'],
- 'Formación humana':['Formación humana','5 pasos y 23 preguntas abiertas','axis']
+ 'Formación humana':['Formación humana','5 pasos y 28 preguntas abiertas','axis']
 };
 const tabMemory=[],historyStack=[];
 let state,readerKey,highlight='',lang='both';
@@ -166,7 +166,7 @@ function nodeButton(stack,key,isMiddle){
    historyStack.push({...state});if(historyStack.length>120)historyStack.shift();
    state.choice=key;state.extra='';state.rp=0;$('back').disabled=false;
    refreshRight();
-  }else if(n.kind==='Subunidad'&&(['Felicidad y tiempo','Caminos del argumento'].includes(state.group)||D[state.choice]?.prudencia||D[state.choice]?.decision||D[state.choice]?.funcion)){
+  }else if(n.kind==='Subunidad'&&(['Felicidad y tiempo','Caminos del argumento'].includes(state.group)||D[state.choice]?.prudencia||D[state.choice]?.decision||D[state.choice]?.funcion||D[state.choice]?.formacion)){
    readMoment(parent[key],key);
   }else if(moment||n.kind==='Subunidad'){
    state.extra=key;refreshFlags();renderDetail();draw();
@@ -411,7 +411,7 @@ function initialize(){
  'Búsqueda\nProbá psuche, ψυχῆς, alma, logos, ordena, según razón o 1098a16. Los resultados se agrupan por tipo. Un pasaje etiquetado no equivale a una manifestación analizada. La referencia de una relación lleva al inicio del pasaje correspondiente, cuando se puede localizar en EN I.',
  'Fichas y núcleos\nLas conexiones a momentos reúnen los pasajes de apoyo. Una ficha puede relacionarse con otra. Un núcleo puede conducir a otro por una transición editorial.',
  'FAQ y paseos\nLas preguntas conservan sus apoyos disponibles. Los cuatro paseos parten de las preguntas de la aplicación. Seguí el núcleo de inicio y sus continuaciones. No se simulan respuestas de inteligencia artificial ni se accede a sesiones personales.',
- 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar veintitrés preguntas abiertas sobre la razón, el deseo, la amistad, la verdad, la decisión, la prudencia y la función humana. Caminos del argumento reúne dieciséis preguntas sobre los fines, la decisión, la elección, el pensar, la función y el método de investigación. La estrella identifica preguntas destacadas. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
+ 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar veintiocho preguntas abiertas sobre la razón, el deseo, la amistad, la verdad, la decisión, la prudencia, la función humana y la formación del carácter. Caminos del argumento reúne diecinueve preguntas sobre los fines, la decisión, la elección, el pensar, la función, el ejercicio y el acceso a los principios. La estrella identifica preguntas destacadas. Felicidad y tiempo está en construcción. Incluye un interrogante, una examinación y un enigma abierto.',
  'Fuentes\nTexto EN_libro1_v8 de la revisión activa, etiquetas v7.0, catálogos y pilotos del Laboratorio. Esta es una selección de la base completa.'
  ].join('\n\n'));
  $('back').onclick=()=>{if(historyStack.length)go(historyStack.pop(),false)};
