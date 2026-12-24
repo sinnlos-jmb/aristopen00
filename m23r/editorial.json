@@ -1,0 +1,1040 @@
+{
+  "cambios": [
+    {
+      "id": "1100b11-15",
+      "p": 39,
+      "antes": "",
+      "despues": "",
+      "fin": "más permanentes incluso que las ciencias (ἐπιστημῶν).",
+      "punto": true
+    },
+    {
+      "id": "1100b15-17",
+      "p": 39,
+      "antes": "y, de estas mismas [ἐνεργείας κατ᾽ ἀρετήν], las más valiosas son las más permanentes, por pasar la vida (καταζῆν) en ellas los bienaventurados (μακαρίους) en mayor medida y de la manera más continua",
+      "despues": "Y entre estas mismas actividades, las más dignas de honor (τιμιώταται) son las más duraderas (μονιμώτεραι), porque los bienaventurados (μακαρίους) pasan la vida (καταζῆν) dedicados a ellas en mayor medida y con mayor continuidad",
+      "inicio": "Y entre estas mismas actividades",
+      "titulo": "Las actividades más dignas de honor",
+      "intro": "Los bienaventurados pasan la vida dedicados con mayor continuidad a las actividades más dignas de honor."
+    },
+    {
+      "id": "1101b10-12",
+      "p": 44,
+      "antes": "Precisadas estas cuestiones, examinemos respecto de la felicidad (εὐδαιμονίας) si es de las cosas elogiables (ἐπαινετῶν) o más bien de las dignas de honor (τιμίων); pues",
+      "despues": "Precisadas estas cuestiones, examinemos si la felicidad (εὐδαιμονίας) se cuenta entre las cosas dignas de elogio (ἐπαινετῶν) o más bien entre las dignas de honor (τιμίων). Pues",
+      "titulo": "¿Digna de elogio o digna de honor?",
+      "intro": "Se pregunta si la felicidad es digna de elogio o más bien de honor. Se excluye que se cuente entre las capacidades."
+    },
+    {
+      "id": "1101b12-18",
+      "p": 44,
+      "antes": "Parece, en efecto, que todo lo elogiable se elogia por ser de cierta índole y por hallarse de cierto modo respecto de algo (πρός τι πῶς ἔχειν); y así",
+      "despues": "Parece, en efecto, que todo lo digno de elogio (ἐπαινετὸν) se elogia por ser de cierta índole (ποιόν τι εἶναι) y por guardar cierta relación con algo (πρός τι πῶς ἔχειν). Y así",
+      "inicio": "Parece, en efecto, que todo lo digno de elogio",
+      "intro": "Elogiamos a alguien por su índole y por la relación que guarda con algo. Al elogiar al justo y al valiente nos remitimos a sus acciones y a sus obras."
+    },
+    {
+      "id": "1101b18-21",
+      "p": 44,
+      "antes": "Esto es también evidente a partir de los elogios a los dioses (τοὺς θεοὺς ἐπαίνων): resultan, en efecto, ridículos al ser referidos a nosotros (πρὸς ἡμᾶς ἀναφερόμενοι), y esto ocurre porque los elogios se efectúan mediante una referencia (δι᾽ ἀναφορᾶς), como dijimos",
+      "despues": "Esto se ve también en los elogios dirigidos a los dioses (τῶν περὶ τοὺς θεοὺς ἐπαίνων). En efecto, esos elogios parecen ridículos cuando se nos toma a nosotros como punto de referencia (πρὸς ἡμᾶς ἀναφερόμενοι). Y esto ocurre porque los elogios se hacen por referencia a algo (δι᾽ ἀναφορᾶς), como dijimos",
+      "inicio": "Esto se ve también en los elogios dirigidos a los dioses"
+    },
+    {
+      "id": "1101b21-25",
+      "p": 44,
+      "antes": "",
+      "despues": "",
+      "finGr": "τοὺς θειοτάτους [25] [μακαρίζομεν]."
+    },
+    {
+      "id": "1101b25-27",
+      "p": 44,
+      "antes": "",
+      "despues": "",
+      "inicioGr": "ὁμοίως δὲ καὶ τῶν ἀγαθῶν"
+    },
+    {
+      "id": "1101b27-31",
+      "p": 45,
+      "antes": "Y parece que también Eudoxo abogó acertadamente por la primacía del placer (τῶν ἀριστείων ... τῇ ἡδονῇ). Pues pensaba que el hecho de que el placer no fuera elogiado, pese a ser un bien, mostraba que es superior (κρεῖττον) a las cosas elogiables (τῶν ἐπαινετῶν); y que de esa misma índole son el dios y el bien (τὸν θεὸν καὶ τἀγαθόν), pues a ellos se refieren (ἀναφέρεσθαι) también todas las demás cosas",
+      "despues": "Parece también que Eudoxo argumentó bien (καλῶς συνηγορῆσαι) en favor de la primacía del placer (τῶν ἀριστείων … τῇ ἡδονῇ). Pues pensaba que el hecho de que el placer no fuera elogiado, pese a ser un bien, mostraba que es superior (κρεῖττόν) a las cosas dignas de elogio (τῶν ἐπαινετῶν) y que de esa misma índole son el dios y el bien (τὸν θεὸν καὶ τἀγαθόν), pues a ellos (πρὸς ταῦτα) se refieren (ἀναφέρεσθαι) también todas las demás cosas",
+      "inicio": "Parece también que Eudoxo argumentó bien",
+      "intro": "Según Eudoxo, que el placer sea un bien y no reciba elogio indicaría que supera a los bienes dignos de elogio."
+    },
+    {
+      "id": "1101b31-34",
+      "p": 45,
+      "antes": "El elogio (ἔπαινος), en efecto, pertenece a la virtud (ἀρετῆς), pues gracias a ella somos capaces de realizar las acciones nobles (καλῶν); mientras que los encomios (ἐγκώμια) pertenecen a las obras (ἔργων), tanto corporales (σωματικῶν) como anímicas (ψυχικῶν",
+      "despues": "El elogio (ἔπαινος), en efecto, corresponde a la virtud (ἀρετῆς), pues esta nos dispone a hacer lo noble (πρακτικοὶ τῶν καλῶν). Los encomios (ἐγκώμια), en cambio, corresponden a las obras (ἔργων), tanto del cuerpo (σωματικῶν) como del alma (ψυχικῶν",
+      "fin": "tanto del cuerpo (σωματικῶν) como del alma (ψυχικῶν).",
+      "intro": "El elogio corresponde a la virtud, que nos dispone a hacer lo noble. Los encomios corresponden a las obras del cuerpo y del alma."
+    },
+    {
+      "id": "1101b34-1102a1",
+      "p": 45,
+      "antes": "quienes se han ocupado de los encomios; para nosotros",
+      "despues": "quienes se han ocupado de los encomios. Para nosotros"
+    },
+    {
+      "id": "1102a2-4",
+      "p": 45,
+      "antes": "Y parece ser así también por el hecho de ser un principio (ἀρχή); pues en vista de ella todos hacemos todas las demás cosas, y el principio (ἀρχὴν) y la causa (αἴτιον) de los bienes lo postulamos (τίθεμεν) como algo digno de honor (τίμιόν) y divino (θεῖον",
+      "despues": "También parece que es así porque la felicidad es un principio (ἀρχή). Pues en vista de ella (ταύτης γὰρ χάριν) todos hacemos todas las demás cosas. Y postulamos (τίθεμεν) como algo digno de honor (τίμιόν τι) y divino (θεῖον) el principio (ἀρχὴν) y la causa (αἴτιον) de los bienes",
+      "inicio": "También parece que es así porque la felicidad",
+      "fin": "el principio (ἀρχὴν) y la causa (αἴτιον) de los bienes.",
+      "intro": "En vista de la felicidad hacemos todo lo demás. El principio y la causa de los bienes se consideran dignos de honor y divinos.",
+      "cierreAnterior": ")"
+    },
+    {
+      "id": "1102a18-23",
+      "p": 47,
+      "antes": "más digna de honra (τιμιωτέρα)",
+      "despues": "más digna de honor (τιμιωτέρα)"
+    }
+  ],
+  "terminos": [
+    {
+      "id": "lex.grc.epainos",
+      "tipo": "Lexema",
+      "titulo": "ἔπαινος",
+      "glosa": "elogio",
+      "descripcion": "Remite a la índole de lo que elogiamos y a su relación con algo. En §45 corresponde a la virtud.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.enkomion",
+      "tipo": "Lexema",
+      "titulo": "ἐγκώμιον",
+      "glosa": "encomio",
+      "descripcion": "En §45 se refiere a las obras, tanto del cuerpo como del alma.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.timao",
+      "tipo": "Lexema",
+      "titulo": "τιμάω",
+      "glosa": "honrar",
+      "descripcion": "En I.5 se distingue a quien concede el honor de quien lo recibe.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.entimos",
+      "tipo": "Lexema",
+      "titulo": "ἔντιμος",
+      "glosa": "estimado",
+      "descripcion": "La estimación de ciertas capacidades se considera en relación con la política.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.grc.atimia",
+      "tipo": "Lexema",
+      "titulo": "ἀτιμία",
+      "glosa": "deshonra",
+      "descripcion": "Se plantea si también un muerto puede verse afectado por una deshonra.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.epaineo",
+      "tipo": "Lexema",
+      "titulo": "ἐπαινέω",
+      "glosa": "elogiar",
+      "descripcion": "Se elogia al justo, a la virtud, a lo justo, a la razón y al sabio. Importa distinguir los motivos en cada caso.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.epainetos",
+      "tipo": "Lexema",
+      "titulo": "ἐπαινετός",
+      "glosa": "digno de elogio",
+      "descripcion": "Lo que merece elogio. En §52 se llaman virtudes las disposiciones dignas de elogio.",
+      "categoria": "adjetivo"
+    },
+    {
+      "id": "lex.grc.makarizo",
+      "tipo": "Lexema",
+      "titulo": "μακαρίζω",
+      "glosa": "proclamar bienaventurado",
+      "descripcion": "El juicio sobre una vida y el reconocimiento de lo más divino son dos contextos de uso.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "lex.grc.eudaimonizo",
+      "tipo": "Lexema",
+      "titulo": "εὐδαιμονίζω",
+      "glosa": "proclamar feliz",
+      "descripcion": "Se aplica a los dioses en §44. En §§37 y 39 importa cuándo cabe llamar feliz a un hombre.",
+      "categoria": "verbo"
+    },
+    {
+      "id": "sint.honor.relacion",
+      "tipo": "Sintagma",
+      "titulo": "πρός τι πῶς ἔχειν",
+      "glosa": "guardar cierta relación con algo",
+      "descripcion": "El elogio presupone una relación. Queda por precisar su término en cada caso.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.honor.referencia",
+      "tipo": "Sintagma",
+      "titulo": "δι᾽ ἀναφορᾶς",
+      "glosa": "por referencia a algo",
+      "descripcion": "Lo que ocurre al elogiar a los dioses ilustra el problema de la referencia.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.honor.virtud",
+      "tipo": "Sintagma",
+      "titulo": "ὁ μὲν γὰρ ἔπαινος τῆς ἀρετῆς",
+      "glosa": "el elogio corresponde a la virtud",
+      "descripcion": "La virtud nos dispone a hacer lo noble.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.honor.obras",
+      "tipo": "Sintagma",
+      "titulo": "τὰ δ᾽ ἐγκώμια τῶν ἔργων",
+      "glosa": "los encomios corresponden a las obras",
+      "descripcion": "La construcción en genitivo es paralela a la del elogio de la virtud.",
+      "categoria": "sintagma"
+    },
+    {
+      "id": "sint.honor.causa",
+      "tipo": "Sintagma",
+      "titulo": "τίμιον τι καὶ θεῖον",
+      "glosa": "algo digno de honor y divino",
+      "descripcion": "Se predica del principio y causa de los bienes. Se conserva la acentuación del original de Ágora.",
+      "categoria": "sintagma"
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "oc.honor.estimadas",
+      "p": 4,
+      "s": "1094a26-b3",
+      "forma": "ἐντιμοτάτας",
+      "contexto": "τὰς ἐντιμοτάτας τῶν δυνάμεων",
+      "glosa": "las más estimadas",
+      "analisis": "Superlativo de ἔντιμος. Las capacidades estimadas están subordinadas a la política.",
+      "lexemaId": "lex.grc.entimos"
+    },
+    {
+      "id": "oc.honor.opinion",
+      "p": 8,
+      "s": "1095a20-26",
+      "forma": "τιμήν",
+      "contexto": "πλοῦτον ἢ τιμήν",
+      "glosa": "el honor",
+      "analisis": "Se propone el honor entre las respuestas acerca de la felicidad.",
+      "lexemaId": "lex.grc.time",
+      "concepto": "time"
+    },
+    {
+      "id": "oc.honor.dar",
+      "p": 10,
+      "s": "1095b23-26",
+      "forma": "τιμῶσι",
+      "contexto": "τοῖς τιμῶσι",
+      "glosa": "los que conceden los honores",
+      "analisis": "Participio activo. La concesión depende de otros.",
+      "lexemaId": "lex.grc.timao"
+    },
+    {
+      "id": "oc.honor.recibir",
+      "p": 10,
+      "s": "1095b23-26",
+      "forma": "τιμωμένῳ",
+      "contexto": "τῷ τιμωμένῳ",
+      "glosa": "el honrado",
+      "analisis": "Participio pasivo. Quien recibe el honor se distingue de quienes lo otorgan.",
+      "lexemaId": "lex.grc.timao"
+    },
+    {
+      "id": "oc.honor.buscar",
+      "p": 10,
+      "s": "1095b26-30",
+      "forma": "τιμὴν",
+      "contexto": "τὴν τιμὴν διώκειν",
+      "glosa": "perseguir el honor",
+      "analisis": "Se busca una confirmación de la propia bondad.",
+      "lexemaId": "lex.grc.time",
+      "concepto": "time"
+    },
+    {
+      "id": "oc.honor.prudentes",
+      "p": 10,
+      "s": "1095b26-30",
+      "forma": "τιμᾶσθαι",
+      "contexto": "τῶν φρονίμων τιμᾶσθαι",
+      "glosa": "ser honrados",
+      "analisis": "Infinitivo pasivo. Interesa quién reconoce y en virtud de qué.",
+      "lexemaId": "lex.grc.timao"
+    },
+    {
+      "id": "oc.honor.aislados",
+      "p": 18,
+      "s": "1096b13-19",
+      "forma": "τιμαί",
+      "contexto": "ἡδοναί τινες καὶ τιμαί",
+      "glosa": "honores",
+      "analisis": "Algunos honores se buscan incluso considerados aisladamente.",
+      "lexemaId": "lex.grc.time",
+      "concepto": "time"
+    },
+    {
+      "id": "oc.honor.definicion",
+      "p": 18,
+      "s": "1096b19-26",
+      "forma": "τιμῆς",
+      "contexto": "τιμῆς δὲ καὶ φρονήσεως",
+      "glosa": "del honor",
+      "analisis": "Genitivo. Los enunciados que dan cuenta del honor y del pensamiento difieren.",
+      "lexemaId": "lex.grc.time",
+      "concepto": "time"
+    },
+    {
+      "id": "oc.honor.elegir",
+      "p": 23,
+      "s": "1097a34-b6",
+      "forma": "τιμὴν",
+      "contexto": "τιμὴν δὲ καὶ ἡδονὴν",
+      "glosa": "el honor",
+      "analisis": "Elegimos el honor por sí mismo y también por la felicidad.",
+      "lexemaId": "lex.grc.time",
+      "concepto": "time"
+    },
+    {
+      "id": "oc.honor.infancia",
+      "p": 37,
+      "s": "1100a1-3",
+      "forma": "μακαρίζονται",
+      "contexto": "διὰ τὴν ἐλπίδα μακαρίζονται",
+      "glosa": "se los considera bienaventurados",
+      "analisis": "A los niños se los llama bienaventurados por la esperanza.",
+      "lexemaId": "lex.grc.makarizo"
+    },
+    {
+      "id": "oc.honor.priamo",
+      "p": 37,
+      "s": "1100a8-9",
+      "forma": "εὐδαιμονίζει",
+      "contexto": "οὐδεὶς εὐδαιμονίζει",
+      "glosa": "nadie lo llama feliz",
+      "analisis": "El desenlace desdichado impide llamar feliz al hombre del ejemplo.",
+      "lexemaId": "lex.grc.eudaimonizo"
+    },
+    {
+      "id": "oc.honor.postumos",
+      "p": 38,
+      "s": "1100a18-21",
+      "forma": "τιμαὶ",
+      "contexto": "τιμαὶ καὶ ἀτιμίαι",
+      "glosa": "honores",
+      "analisis": "Se pregunta por el efecto de los honores tras la muerte.",
+      "lexemaId": "lex.grc.time",
+      "concepto": "time"
+    },
+    {
+      "id": "oc.honor.deshonras",
+      "p": 38,
+      "s": "1100a18-21",
+      "forma": "ἀτιμίαι",
+      "contexto": "τιμαὶ καὶ ἀτιμίαι",
+      "glosa": "deshonras",
+      "analisis": "Junto con los honores se consideran las deshonras.",
+      "lexemaId": "lex.grc.atimia"
+    },
+    {
+      "id": "oc.honor.solon",
+      "p": 39,
+      "s": "1100a30-1100b3",
+      "forma": "μακαρίζειν",
+      "contexto": "τότε μακαρίζειν",
+      "glosa": "juzgar entonces bienaventurado",
+      "analisis": "La máxima de Solón plantea cuándo corresponde este juicio.",
+      "lexemaId": "lex.grc.makarizo"
+    },
+    {
+      "id": "oc.honor.vivos",
+      "p": 39,
+      "s": "1100a30-1100b3",
+      "forma": "εὐδαιμονίζειν",
+      "contexto": "τοὺς ζῶντας εὐδαιμονίζειν",
+      "glosa": "declarar felices",
+      "analisis": "El juicio sobre quienes aún viven está en discusión.",
+      "lexemaId": "lex.grc.eudaimonizo"
+    },
+    {
+      "id": "oc.honor.continuidad",
+      "p": 39,
+      "s": "1100b15-17",
+      "forma": "τιμιώταται",
+      "contexto": "αἱ τιμιώταται μονιμώτεραι",
+      "glosa": "las más dignas de honor",
+      "analisis": "Superlativo. Tomamos como antecedente las actividades según la virtud.",
+      "lexemaId": "lex.grc.timios",
+      "concepto": "timion"
+    },
+    {
+      "id": "oc.honor.alternativa",
+      "p": 44,
+      "s": "1101b10-12",
+      "forma": "ἐπαινετῶν",
+      "contexto": "πότερα τῶν ἐπαινετῶν",
+      "glosa": "dignas de elogio",
+      "analisis": "Primera parte de la alternativa que abre I.12.",
+      "lexemaId": "lex.grc.epainetos",
+      "concepto": "epaineton"
+    },
+    {
+      "id": "oc.honor.indole",
+      "p": 44,
+      "s": "1101b12-18",
+      "forma": "ἐπαινετὸν",
+      "contexto": "πᾶν τὸ ἐπαινετὸν",
+      "glosa": "digno de elogio",
+      "analisis": "Se atiende a la índole de lo elogiado y a su relación con algo.",
+      "lexemaId": "lex.grc.epainetos",
+      "concepto": "epaineton"
+    },
+    {
+      "id": "oc.honor.relacion",
+      "p": 44,
+      "s": "1101b12-18",
+      "forma": "ἐπαινεῖσθαι",
+      "contexto": "πρός τι πῶς ἔχειν ἐπαινεῖσθαι",
+      "glosa": "se elogia",
+      "analisis": "Infinitivo pasivo dependiente de φαίνεται.",
+      "lexemaId": "lex.grc.epaineo"
+    },
+    {
+      "id": "oc.honor.justo",
+      "p": 44,
+      "s": "1101b12-18",
+      "forma": "ἐπαινοῦμεν",
+      "contexto": "τὴν ἀρετὴν ἐπαινοῦμεν",
+      "glosa": "elogiamos",
+      "analisis": "Las acciones y las obras dan motivo para elogiar al justo y al valiente.",
+      "lexemaId": "lex.grc.epaineo"
+    },
+    {
+      "id": "oc.honor.dioses",
+      "p": 44,
+      "s": "1101b18-21",
+      "forma": "ἐπαίνων",
+      "contexto": "τῶν περὶ τοὺς θεοὺς ἐπαίνων",
+      "glosa": "elogios dirigidos a los dioses",
+      "analisis": "Genitivo plural. Lo ridículo del elogio se aprecia al tomar al hombre como referencia.",
+      "lexemaId": "lex.grc.epainos"
+    },
+    {
+      "id": "oc.honor.referencia",
+      "p": 44,
+      "s": "1101b18-21",
+      "forma": "ἐπαίνους",
+      "contexto": "τοὺς ἐπαίνους δι᾽ ἀναφορᾶς",
+      "glosa": "los elogios se hacen",
+      "analisis": "Acusativo plural. Explicita el carácter relacional del elogio.",
+      "lexemaId": "lex.grc.epainos"
+    },
+    {
+      "id": "oc.honor.alcance",
+      "p": 44,
+      "s": "1101b21-25",
+      "forma": "ἔπαινος",
+      "contexto": "εἰ δ᾽ ἐστὶν ὁ ἔπαινος",
+      "glosa": "el elogio",
+      "analisis": "Primera mención. Se retoma lo que corresponde elogiar.",
+      "lexemaId": "lex.grc.epainos"
+    },
+    {
+      "id": "oc.honor.mejores",
+      "p": 44,
+      "s": "1101b21-25",
+      "forma": "ἔπαινος",
+      "contexto": "τῶν ἀρίστων οὐκ ἔστιν ἔπαινος",
+      "glosa": "no hay elogio",
+      "analisis": "Segunda mención. A lo mejor corresponde algo mayor que el elogio.",
+      "lexemaId": "lex.grc.epainos"
+    },
+    {
+      "id": "oc.honor.bienaventurados",
+      "p": 44,
+      "s": "1101b21-25",
+      "forma": "μακαρίζομεν",
+      "contexto": "θεοὺς μακαρίζομεν",
+      "glosa": "proclamamos bienaventurados",
+      "analisis": "Se refiere a los dioses.",
+      "lexemaId": "lex.grc.makarizo"
+    },
+    {
+      "id": "oc.honor.felices",
+      "p": 44,
+      "s": "1101b21-25",
+      "forma": "εὐδαιμονίζομεν",
+      "contexto": "καὶ εὐδαιμονίζομεν",
+      "glosa": "y felices",
+      "analisis": "Los dos verbos se coordinan al hablar de los dioses.",
+      "lexemaId": "lex.grc.eudaimonizo"
+    },
+    {
+      "id": "oc.honor.divinos",
+      "p": 44,
+      "s": "1101b21-25",
+      "forma": "μακαρίζομεν",
+      "contexto": "τοὺς θειοτάτους [μακαρίζομεν]",
+      "glosa": "proclamamos asimismo bienaventurados",
+      "analisis": "Repetición entre corchetes en la edición. Su objeto son los hombres más divinos.",
+      "lexemaId": "lex.grc.makarizo"
+    },
+    {
+      "id": "oc.honor.justicia",
+      "p": 44,
+      "s": "1101b25-27",
+      "forma": "ἐπαινεῖ",
+      "contexto": "εὐδαιμονίαν ἐπαινεῖ",
+      "glosa": "nadie elogia",
+      "analisis": "Se distingue el modo de hablar de la felicidad del elogio de lo justo.",
+      "lexemaId": "lex.grc.epaineo"
+    },
+    {
+      "id": "oc.honor.felicidad",
+      "p": 44,
+      "s": "1101b25-27",
+      "forma": "μακαρίζει",
+      "contexto": "καὶ βέλτιον μακαρίζει",
+      "glosa": "proclama bienaventurada",
+      "analisis": "La felicidad se considera algo más divino y mejor.",
+      "lexemaId": "lex.grc.makarizo"
+    },
+    {
+      "id": "oc.honor.placer",
+      "p": 45,
+      "s": "1101b27-31",
+      "forma": "ἐπαινεῖσθαι",
+      "contexto": "τὸ γὰρ μὴ ἐπαινεῖσθαι",
+      "glosa": "no fuera elogiado",
+      "analisis": "La ausencia de elogio interviene en el argumento de Eudoxo.",
+      "lexemaId": "lex.grc.epaineo"
+    },
+    {
+      "id": "oc.honor.eudoxo",
+      "p": 45,
+      "s": "1101b27-31",
+      "forma": "ἐπαινετῶν",
+      "contexto": "τῶν ἐπαινετῶν",
+      "glosa": "dignas de elogio",
+      "analisis": "Eudoxo sitúa el placer por encima de los bienes dignos de elogio.",
+      "lexemaId": "lex.grc.epainetos",
+      "concepto": "epaineton"
+    },
+    {
+      "id": "oc.honor.virtud",
+      "p": 45,
+      "s": "1101b31-34",
+      "forma": "ἔπαινος",
+      "contexto": "ὁ μὲν γὰρ ἔπαινος τῆς ἀρετῆς",
+      "glosa": "El elogio",
+      "analisis": "El genitivo indica a qué corresponde el elogio.",
+      "lexemaId": "lex.grc.epainos"
+    },
+    {
+      "id": "oc.honor.obras",
+      "p": 45,
+      "s": "1101b31-34",
+      "forma": "ἐγκώμια",
+      "contexto": "τὰ δ᾽ ἐγκώμια τῶν ἔργων",
+      "glosa": "Los encomios",
+      "analisis": "Corresponden a las obras del cuerpo y del alma.",
+      "lexemaId": "lex.grc.enkomion"
+    },
+    {
+      "id": "oc.honor.especialistas",
+      "p": 45,
+      "s": "1101b34-1102a1",
+      "forma": "ἐγκώμια",
+      "contexto": "τοῖς περὶ τὰ ἐγκώμια πεπονημένοις",
+      "glosa": "los encomios",
+      "analisis": "Se deja a quienes han trabajado en los encomios la investigación más precisa.",
+      "lexemaId": "lex.grc.enkomion"
+    },
+    {
+      "id": "oc.honor.principio",
+      "p": 45,
+      "s": "1102a2-4",
+      "forma": "τίμιον",
+      "contexto": "τίμιον τι καὶ θεῖον",
+      "glosa": "digno de honor",
+      "analisis": "El principio y la causa de los bienes se postulan dignos de honor y divinos.",
+      "lexemaId": "lex.grc.timios",
+      "concepto": "timion"
+    },
+    {
+      "id": "oc.honor.politica",
+      "p": 47,
+      "s": "1102a18-23",
+      "forma": "τιμιωτέρα",
+      "contexto": "τιμιωτέρα καὶ βελτίων",
+      "glosa": "más digna de honor",
+      "analisis": "Comparativo. La política se compara con la medicina.",
+      "lexemaId": "lex.grc.timios",
+      "concepto": "timion"
+    },
+    {
+      "id": "oc.honor.razon",
+      "p": 50,
+      "s": "1102b14-18",
+      "forma": "ἐπαινοῦμεν",
+      "contexto": "τὸ λόγον ἔχον ἐπαινοῦμεν",
+      "glosa": "elogiamos",
+      "analisis": "Se elogia la razón incluso en el incontinente porque exhorta rectamente.",
+      "lexemaId": "lex.grc.epaineo"
+    },
+    {
+      "id": "oc.honor.sabio",
+      "p": 52,
+      "s": "1103a7-10",
+      "forma": "ἐπαινοῦμεν",
+      "contexto": "ἐπαινοῦμεν δὲ καὶ τὸν σοφὸν",
+      "glosa": "elogiamos",
+      "analisis": "El elogio del sabio atiende a su disposición.",
+      "lexemaId": "lex.grc.epaineo"
+    },
+    {
+      "id": "oc.honor.disposiciones",
+      "p": 52,
+      "s": "1103a7-10",
+      "forma": "ἐπαινετὰς",
+      "contexto": "τὰς ἐπαινετὰς ἀρετὰς",
+      "glosa": "dignas de elogio",
+      "analisis": "Se llaman virtudes las disposiciones que merecen elogio.",
+      "lexemaId": "lex.grc.epainetos",
+      "concepto": "epaineton"
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_recibir_honor",
+      "desde": "n14",
+      "titulo_breve": "Recibir y merecer honor",
+      "pregunta": "¿Qué diferencia existe entre recibir honor y ser digno de honor?",
+      "entrada": "oc.honor.recibir",
+      "vinculos": [
+        "oc.honor.recibir",
+        "subunidad:1095b23-26",
+        "subunidad:1095b26-30",
+        "subunidad:1101b10-12",
+        "subunidad:1101b34-1102a1",
+        "oc.honor.dar",
+        "oc.amistad.dignidad",
+        "horizonte:h_dignidad_honor"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "En I.5 interesa de quién depende el reconocimiento. En I.12 se examina qué merece la felicidad.",
+      "referencias": [
+        "EN I.5 §10",
+        "I.12 §§44–45"
+      ]
+    },
+    {
+      "id": "h_referencia_elogio",
+      "desde": "n14",
+      "titulo_breve": "El término de la referencia",
+      "pregunta": "¿Por qué aquello que es digno de elogio debe guardar cierta relación con otra cosa?",
+      "entrada": "oc.honor.relacion",
+      "vinculos": [
+        "oc.honor.relacion",
+        "subunidad:1101b12-18",
+        "subunidad:1101b18-21",
+        "oc.honor.referencia",
+        "oc.honor.dioses"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "Compárese el motivo por el que se elogia al corredor con el que permite elogiar al justo.",
+      "referencias": [
+        "EN I.12 §44"
+      ]
+    },
+    {
+      "id": "h_superior_elogio",
+      "desde": "n14",
+      "titulo_breve": "Más allá del elogio",
+      "pregunta": "¿Por qué las cosas mejores son superiores al elogio?",
+      "entrada": "oc.honor.mejores",
+      "vinculos": [
+        "oc.honor.mejores",
+        "subunidad:1101b21-25",
+        "subunidad:1101b25-27",
+        "subunidad:1101b27-31",
+        "oc.honor.felicidad",
+        "oc.honor.felices",
+        "oc.honor.eudoxo",
+        "horizonte:h_referencia_elogio",
+        "prop.honor.felicidad",
+        "prop.ergon.p04"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "Distinguir el juicio de Aristóteles sobre el argumento de Eudoxo de la tesis de que el placer sea el bien supremo.",
+      "referencias": [
+        "EN I.12 §§44–45"
+      ]
+    },
+    {
+      "id": "h_elogio_hacia_uno",
+      "desde": "n14",
+      "titulo_breve": "La referencia y el πρὸς ἕν",
+      "pregunta": "¿Existe alguna relación entre el carácter referencial del elogio y la posibilidad de ordenar los bienes hacia uno solo?",
+      "entrada": "oc.honor.referencia",
+      "vinculos": [
+        "oc.honor.referencia",
+        "subunidad:1101b18-21",
+        "subunidad:1101b27-31",
+        "subunidad:1097a34-b6",
+        "oc.honor.elegir",
+        "horizonte:h_hacia_una_felicidad",
+        "horizonte:h_pluralidad_bien"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "En §45 πρὸς ταῦτα es plural. Se alude al dios y al bien. La conexión con el πρὸς ἕν de I.6 queda abierta.",
+      "referencias": [
+        "EN I.6",
+        "I.7 §23",
+        "I.12 §§44–45"
+      ]
+    },
+    {
+      "id": "h_fin_principio_causa",
+      "desde": "n14",
+      "titulo_breve": "La felicidad como fin y principio",
+      "pregunta": "¿Cómo puede la felicidad ser simultáneamente fin, principio y causa de los bienes?",
+      "entrada": "oc.honor.principio",
+      "vinculos": [
+        "oc.honor.principio",
+        "subunidad:1097a18-22",
+        "subunidad:1097a34-b6",
+        "subunidad:1102a2-4",
+        "subunidad:1099b20-24",
+        "horizonte:h_mejor_causa",
+        "horizonte:h_divino_mejor_causa",
+        "evidencia:n14:1",
+        "evidencia:n14:2",
+        "evidencia:n14:3"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": true,
+      "limite": "La expresión «en vista de ella» permite investigar cómo el fin orienta la acción. El calificativo divino deja abierta la cuestión de la mejor causa de §36.",
+      "referencias": [
+        "EN I.7 §§22–23",
+        "I.9 §36",
+        "I.12 §45"
+      ]
+    },
+    {
+      "id": "h_elogio_encomio",
+      "desde": "n14",
+      "titulo_breve": "Elogio de la virtud y encomio de la obra",
+      "pregunta": "¿Qué diferencia existe entre elogiar una virtud y dedicar un encomio a una obra?",
+      "entrada": "oc.honor.virtud",
+      "vinculos": [
+        "oc.honor.virtud",
+        "subunidad:1101b12-18",
+        "subunidad:1101b31-34",
+        "subunidad:1103a7-10",
+        "oc.honor.obras",
+        "oc.ergon.libro1.17",
+        "oc.ergon.libro1.18",
+        "horizonte:h_ergon_obra",
+        "prop.honor.disposiciones",
+        "prop.honor.felicidad"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": false,
+      "limite": "Las obras pueden motivar el elogio de una disposición y recibir ellas mismas un encomio.",
+      "referencias": [
+        "EN I.12 §§44–45",
+        "I.13 §52",
+        "Retórica I.9, 1367b"
+      ]
+    },
+    {
+      "id": "h_obras_signos",
+      "desde": "n14",
+      "titulo_breve": "Las obras como signos",
+      "pregunta": "¿En qué medida las obras de una persona permiten conocer las disposiciones que posee?",
+      "entrada": "oc.honor.obras",
+      "vinculos": [
+        "oc.honor.obras",
+        "subunidad:1101b12-18",
+        "subunidad:1101b31-34",
+        "subunidad:1103a7-10",
+        "oc.formacion.elogio",
+        "oc.formacion.sabio",
+        "horizonte:h_elogio_encomio",
+        "horizonte:h_reconocer_prudentes"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": true,
+      "limite": "Conviene distinguir cómo se adquiere una disposición y cómo otra persona llega a reconocerla.",
+      "referencias": [
+        "EN I.12 §§44–45",
+        "I.13 §52",
+        "Retórica I.9, 1367b"
+      ],
+      "paralelo": "Retórica I.9, 1367b · τὰ δ᾽ ἔργα σημεῖα τῆς ἕξεώς ἐστιν. «Las obras son signos de la disposición». Traducción provisional nuestra.",
+      "lectura": "Una obra puede ofrecer indicios sobre el carácter. La repetición y la decisión importan al interpretar esos indicios."
+    },
+    {
+      "id": "h_obra_decidida",
+      "desde": "n14",
+      "titulo_breve": "Acciones semejantes y motivos distintos",
+      "pregunta": "¿Cómo podemos distinguir una acción que procede de una disposición virtuosa de otra exteriormente semejante que procede de la imitación, del temor o de la fortuna?",
+      "entrada": "oc.honor.justo",
+      "vinculos": [
+        "oc.honor.justo",
+        "subunidad:1101b12-18",
+        "subunidad:1101b31-34",
+        "subunidad:1103a7-10",
+        "oc.muchos.elegir",
+        "oc.proairesis.accion",
+        "horizonte:h_obras_signos",
+        "horizonte:h_obrar_virtuoso",
+        "horizonte:h_decidir_por_si"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": true,
+      "limite": "En la Retórica se advierte que cabe presentar como deliberado incluso lo fortuito. Queda por investigar qué distingue al agente virtuoso en EN II.4.",
+      "referencias": [
+        "Retórica I.9, 1367b",
+        "EN II.4"
+      ]
+    },
+    {
+      "id": "h_medida_elogio",
+      "desde": "n07",
+      "titulo_breve": "La medida del elogio",
+      "pregunta": "¿Qué papel desempeñan el elogio y el honor en la educación del deseo y la formación del carácter?",
+      "entrada": "oc.honor.prudentes",
+      "vinculos": [
+        "oc.honor.prudentes",
+        "subunidad:1095b4-8",
+        "subunidad:1095b26-30",
+        "subunidad:1101b31-34",
+        "subunidad:1103a7-10",
+        "horizonte:h_obra_decidida",
+        "horizonte:h_tierra_semilla",
+        "horizonte:h_educar_prudencia",
+        "horizonte:h_ergon_paideia",
+        "horizonte:h_recibir_honor"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": false,
+      "limite": "La analogía con la μεσότης es nuestra. Queda abierta la relación entre la medida del elogio que da el educador y la disposición que adquiere el niño.",
+      "referencias": [
+        "EN I.4 §9",
+        "I.5 §10",
+        "I.12 §45",
+        "I.13 §52",
+        "II.6, 1106b18–24 y 1106b36–1107a2"
+      ],
+      "hipotesis": "El elogio y el honor podrían desempeñar una función en la formación humana. Quien comienza imitando acciones nobles y buscando la aprobación de quienes reconoce como buenos podría llegar, mediante la habituación y la educación del deseo, a reconocer por sí mismo la nobleza de esas acciones y a decidir realizarlas por ellas mismas. Queda por investigar cómo se produce este tránsito y en qué medida la búsqueda del reconocimiento ajeno puede favorecerlo o impedirlo.",
+      "estado_hipotesis": "abierta",
+      "lectura": "Analogía nuestra · Los niños suelen dar mucho valor al elogio. Proponemos pensar la tarea de quien educa por analogía con el término medio (μεσότης) entre el exceso y el defecto. Importa discernir a quién elogiar, por qué acción, en qué momento, de qué modo y en qué medida. Si un niño devuelve lo ajeno siguiendo una indicación, pasar por alto su esfuerzo podría desalentarlo. Llamarlo ya justo podría atribuirle una disposición que todavía está adquiriendo. Podemos reconocer lo que hizo y observar cuándo llega a hacerlo por decisión propia y por apreciar lo justo de la acción."
+    },
+    {
+      "id": "h_honor_duracion",
+      "desde": "n08",
+      "titulo_breve": "Honor y duración",
+      "pregunta": "¿Por qué las actividades más dignas de honor parecen ser también las más duraderas?",
+      "entrada": "oc.honor.continuidad",
+      "vinculos": [
+        "oc.honor.continuidad",
+        "subunidad:1100b11-15",
+        "subunidad:1100b15-17",
+        "subunidad:1101b34-1102a1",
+        "horizonte:h_ergon_tiempo",
+        "oc.amistad.dignidad"
+      ],
+      "eje_candidato": "Felicidad y tiempo",
+      "destacada": false,
+      "limite": "Aristóteles remite a la continuidad con que los bienaventurados pasan la vida en ellas. Cabe preguntar cómo se sostiene ese ejercicio.",
+      "referencias": [
+        "EN I.10 §39",
+        "I.12 §45"
+      ]
+    },
+    {
+      "id": "h_continuidad_contemplacion",
+      "desde": "n08",
+      "titulo_breve": "La continuidad de la contemplación",
+      "pregunta": "¿Anticipa la continuidad de las actividades más dignas de honor la caracterización de la vida contemplativa?",
+      "entrada": "oc.honor.continuidad",
+      "vinculos": [
+        "oc.honor.continuidad",
+        "subunidad:1100b15-17",
+        "subunidad:1101b21-25",
+        "subunidad:1102a2-4",
+        "horizonte:h_honor_duracion",
+        "horizonte:h_fin_principio_causa",
+        "horizonte:h_actividad_divina"
+      ],
+      "eje_candidato": "Felicidad y tiempo",
+      "destacada": false,
+      "limite": "La referencia a la contemplación es una posibilidad de lectura que habrá que contrastar con el Libro X. En §39 el antecedente propuesto son las actividades según la virtud.",
+      "referencias": [
+        "EN I.10 §39",
+        "X.7, 1177a21–22"
+      ]
+    }
+  ],
+  "evidencias": [
+    {
+      "n": "n14",
+      "s": "1101b10-12",
+      "p": 44,
+      "gr": "περὶ τῆς εὐδαιμονίας πότερα τῶν ἐπαινετῶν ἐστὶν ἢ μᾶλλον τῶν τιμίων",
+      "formas": [
+        "alternativa",
+        "oc.amistad.pregunta"
+      ]
+    },
+    {
+      "n": "n14",
+      "s": "1101b12-18",
+      "p": 44,
+      "gr": "φαίνεται δὴ πᾶν τὸ ἐπαινετὸν τῷ ποιόν τι εἶναι καὶ πρός τι πῶς ἔχειν ἐπαινεῖσθαι",
+      "formas": [
+        "indole",
+        "relacion"
+      ]
+    },
+    {
+      "n": "n14",
+      "s": "1101b21-25",
+      "p": 44,
+      "gr": "εἰ δ᾽ ἐστὶν ὁ ἔπαινος τῶν τοιούτων, δῆλον ὅτι τῶν ἀρίστων οὐκ ἔστιν ἔπαινος, ἀλλὰ μεῖζόν τι καὶ βέλτιον",
+      "formas": [
+        "alcance",
+        "mejores"
+      ]
+    },
+    {
+      "n": "n14",
+      "s": "1101b31-34",
+      "p": 45,
+      "gr": "ὁ μὲν γὰρ ἔπαινος τῆς ἀρετῆς· πρακτικοὶ γὰρ τῶν καλῶν ἀπὸ ταύτης· τὰ δ᾽ ἐγκώμια τῶν ἔργων",
+      "formas": [
+        "virtud",
+        "obras",
+        "oc.ergon.libro1.18"
+      ]
+    }
+  ],
+  "notas": [
+    [
+      39,
+      "1100b15-17",
+      "traduccion",
+      "Entendemos que τιμιώταται retoma las actividades según la virtud. Queda abierta la lectura que refiere el superlativo a las virtudes mismas.",
+      11
+    ],
+    [
+      44,
+      "1101b18-21",
+      "traduccion",
+      "Tomamos «los elogios» como sujeto de γελοῖοι γὰρ φαίνονται. Otra lectura pone el acento en lo ridículo de medir a los dioses tomando al hombre como referencia.",
+      2
+    ],
+    [
+      45,
+      "1101b27-31",
+      "nuestra",
+      "En §45 πρὸς ταῦτα es plural. Se alude al dios y al bien. La conexión con el πρὸς ἕν de I.6 queda abierta.",
+      4
+    ],
+    [
+      45,
+      "1101b31-34",
+      "traduccion",
+      "«Nos dispone a hacer lo noble» interpreta πρακτικοὶ τῶν καλῶν a la luz de la virtud. El sustantivo ἕξις no aparece aquí.",
+      6
+    ],
+    [
+      45,
+      "1101b31-34",
+      "nuestra",
+      "Retórica I.9, 1367b · τὰ δ᾽ ἔργα σημεῖα τῆς ἕξεώς ἐστιν. «Las obras son signos de la disposición». Traducción provisional nuestra. Conviene distinguir cómo se adquiere una disposición y cómo otra persona llega a reconocerla.",
+      7
+    ],
+    [
+      45,
+      "1101b31-34",
+      "nuestra",
+      "En la Retórica se advierte que cabe presentar como deliberado incluso lo fortuito. Queda por investigar qué distingue al agente virtuoso en EN II.4.",
+      8
+    ],
+    [
+      45,
+      "1102a2-4",
+      "nuestra",
+      "La expresión «en vista de ella» permite investigar cómo el fin orienta la acción. El calificativo divino deja abierta la cuestión de la mejor causa de §36. El paso de fin a principio no basta para afirmar una intervención divina en la adquisición de la felicidad.",
+      5
+    ],
+    [
+      10,
+      "1095b26-30",
+      "nuestra",
+      "Los niños suelen dar mucho valor al elogio. Proponemos pensar la tarea de quien educa por analogía con el término medio (μεσότης) entre el exceso y el defecto. Importa discernir a quién elogiar, por qué acción, en qué momento, de qué modo y en qué medida. Si un niño devuelve lo ajeno siguiendo una indicación, pasar por alto su esfuerzo podría desalentarlo. Llamarlo ya justo podría atribuirle una disposición que todavía está adquiriendo. Podemos reconocer lo que hizo y observar cuándo llega a hacerlo por decisión propia y por apreciar lo justo de la acción. La analogía con la μεσότης es nuestra. Queda abierta la relación entre la medida del elogio que da el educador y la disposición que adquiere el niño.",
+      9
+    ]
+  ],
+  "proposiciones": [
+    {
+      "id": "prop.honor.disposiciones",
+      "sujeto": "Las disposiciones dignas de elogio",
+      "verbo": "se llaman",
+      "objeto": "virtudes",
+      "subunidad": "1103a7-10",
+      "parrafo": 52,
+      "formulacion": "Las disposiciones dignas de elogio se llaman virtudes.",
+      "descripcion": "La clasificación final de I.13 abarca también las virtudes dianoéticas.",
+      "apoyos": [
+        "evidencia:n07:1"
+      ],
+      "nucleo": "n07",
+      "lexemas": [
+        "hexis",
+        "epainetos"
+      ],
+      "ocurrencias": [
+        "oc.formacion.elogio",
+        "oc.honor.disposiciones"
+      ]
+    },
+    {
+      "id": "prop.honor.felicidad",
+      "sujeto": "La felicidad",
+      "verbo": "se cuenta entre",
+      "objeto": "las cosas dignas de honor y completas",
+      "subunidad": "1101b34-1102a1",
+      "parrafo": 45,
+      "formulacion": "La felicidad se cuenta entre las cosas dignas de honor y completas.",
+      "descripcion": "La conclusión de §45 se lee a la luz de la distinción de §44 entre el elogio y lo que corresponde a las cosas mejores.",
+      "apoyos": [
+        "evidencia:n14:0",
+        "evidencia:n14:6"
+      ],
+      "nucleo": "n14",
+      "lexemas": [
+        "timios"
+      ],
+      "ocurrencias": [
+        "oc.amistad.dignidad",
+        "oc.honor.mejores"
+      ]
+    }
+  ]
+}

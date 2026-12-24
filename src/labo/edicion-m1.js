@@ -80,10 +80,10 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     const libro=r.parseBook(lectura.txt),subs=Object.fromEntries(tags.unidades.flatMap(u=>u.subunidades.map(s=>[s.id,s])));
     const lib=r.buildLibrary([libro],{repo:{libroTagueado:()=>libro.id},SUB:subs});
     verificar(!lib.issues.length,'lectura bilingüe');
-    for(const q of libro.chapters.flatMap(c=>c.paragraphs))P[q.number].esLength=q.es.length;
+    for(const q of libro.chapters.flatMap(c=>c.paragraphs)){P[q.number].esLength=q.es.length;P[q.number].grLength=q.gr.length;}
     for(const [id,q] of Object.entries(lib.passages)){
       const d=D['subunidad:'+id];
-      if([1,8,9,10,13,18,22,23,25,26,27,28,29,31,32,35,36,38,39,40,41,44,45,46,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
+      if([1,4,8,9,10,13,18,22,23,25,26,27,28,29,31,32,35,36,37,38,39,40,41,44,45,46,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
         verificar(q.es.length===1&&d.p===q.es[0].paragraph,id);
         for(const lang of ['es','gr']){const [row]=q[lang];verificar(q[lang].length===1&&row.paragraph===d.p,id);d[lang]=[row.start,row.end];}
       }
@@ -262,6 +262,21 @@ async function proyectarArbol(m, lectura, catalog, dir) {
         if(!X[k].links.some(l=>l.k===nuc))X[k].links.push({k:nuc,v:'Núcleo'});
         if(!D[nuc].links.includes(s))D[nuc].links.push(s);
       }
+    }
+  }
+  // M2.3r · I.12. Los índices anteriores conservan sus referencias.
+  if(catalog.horizontes_abiertos?.some(h=>h.id==='h_medida_elogio')){
+    const ids=['1100b15-17','1101b10-12','1101b12-18','1101b27-31','1101b31-34','1102a2-4'];
+    for(const u of tags.unidades.flatMap(t=>t.subunidades).filter(t=>ids.includes(t.id))){
+      const k='subunidad:'+u.id;
+      for(const obj of [D[k],X[k]])if(obj)Object.assign(obj,{title:u.titulo,desc:u.intro});
+    }
+    const nuc='nucleo:n14',n=catalog.nucleos.find(n=>n.id==='n14');
+    for(const [i,e] of n.evidencias.entries()){
+      const k='evidencia:n14:'+i,s='subunidad:'+e.subunidad;
+      verificar(X[k]&&X[nuc]&&D[nuc]&&D[s],k);
+      if(!X[k].links.some(l=>l.k===nuc))X[k].links.push({k:nuc,v:'Núcleo'});
+      if(!D[nuc].links.includes(s))D[nuc].links.push(s);
     }
   }
   // M2.2b · Las referencias de Árboles siguen el catálogo activo de MariaDB.
