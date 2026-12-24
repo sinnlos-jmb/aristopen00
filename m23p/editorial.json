@@ -1,0 +1,537 @@
+{
+  "cambios": [
+    {
+      "id": "1097b22-25",
+      "p": 25,
+      "antes": "si se comprendiera la función (ἔργον) del hombre",
+      "despues": "si se comprendiera la función propia (ἔργον) del hombre",
+      "fin": "la función propia (ἔργον) del hombre."
+    },
+    {
+      "id": "1097b25-28",
+      "p": 25,
+      "antes": "de los que hacen alguna obra (ἔργον) o acción (πρᾶξις), parece que lo bueno (ἀγαθὸν) y el hacerlo bien (τὸ εὖ) están en la función (ἔργῳ)",
+      "despues": "de cuantos tienen alguna función (ἔργον) y alguna acción (πρᾶξις), parece que lo bueno (ἀγαθὸν) y el hacerlo bien (τὸ εὖ) están en la función propia (ἔργῳ)"
+    },
+    {
+      "id": "1097b28-33",
+      "p": 26,
+      "antes": "Habrá algunas obras (ἔργα) y acciones (πράξεις) propias del carpintero y del zapatero, pero ninguna del hombre, sino que será éste naturalmente inactivo (ἀργὸν πέφυκεν)? O en cambio, así como parece que hay alguna función propia (ἔργον) del ojo y de la mano y del pie, y en general de cada uno de los miembros, ¿se atribuirá al hombre alguna función (ἔργον) aparte de éstas",
+      "despues": "Habrá, pues, ciertas funciones (ἔργα) y acciones (πράξεις) propias del carpintero y del zapatero, pero ninguna del hombre? ¿Será éste por naturaleza inactivo, sin función alguna (ἀργὸν πέφυκεν)? O bien, así como parece que hay alguna función propia (ἔργον) del ojo, de la mano y del pie, y en general de cada uno de los miembros, ¿se atribuirá también al hombre alguna función (ἔργον) aparte de todas éstas",
+      "inicio": "¿Habrá, pues, ciertas funciones",
+      "fin": "aparte de todas éstas?",
+      "intro": "¿Será el hombre por naturaleza inactivo, sin función alguna? Si cada miembro tiene una función propia, ¿qué función cabe atribuir al hombre en su conjunto?"
+    },
+    {
+      "id": "1098a29-32",
+      "p": 28,
+      "antes": "el ángulo recto: el uno en la medida en que es útil (χρησίμη) para su obra (ἔργον); el otro busca",
+      "despues": "el ángulo recto. El uno lo busca en la medida en que es útil (χρησίμη) para su trabajo (ἔργον). El otro busca",
+      "intro": "El carpintero busca el ángulo recto en cuanto le sirve para su trabajo. El geómetra se pregunta qué es o cómo es."
+    },
+    {
+      "id": "1098a32-33",
+      "p": 28,
+      "antes": "en las demás cosas para que lo accesorio (πάρεργα) no exceda de las obras mismas (ἔργων πλείω",
+      "despues": "en las demás cosas, para que las cuestiones accesorias (πάρεργα) no prevalezcan sobre las tareas principales (ἔργων",
+      "fin": "las tareas principales (ἔργων).",
+      "intro": "La precisión se ajusta a la investigación para que las cuestiones accesorias no prevalezcan sobre las tareas principales."
+    },
+    {
+      "id": "1100b11-15",
+      "p": 39,
+      "antes": "En ninguna de las obras humanas (τῶν ἀνθρωπίνων ἔργων)",
+      "despues": "En ninguna de las tareas que emprende el hombre (τῶν ἀνθρωπίνων ἔργων)",
+      "intro": "Entre las tareas que emprende el hombre, las actividades según la virtud sobresalen por su firmeza. Parecen más permanentes incluso que las ciencias."
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "oc.ergon.libro1.01",
+      "p": 1,
+      "s": "1094a3-6",
+      "forma": "ἔργα",
+      "contexto": "ἔργα τινά",
+      "glosa": "ciertas obras",
+      "analisis": "La obra se distingue aquí de la actividad.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_obra"
+    },
+    {
+      "id": "oc.ergon.libro1.02",
+      "p": 1,
+      "s": "1094a3-6",
+      "forma": "ἔργα",
+      "contexto": "τῶν ἐνεργειῶν τὰ ἔργα",
+      "glosa": "las obras",
+      "analisis": "La comparación vale cuando el fin queda aparte de las acciones.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_obra"
+    },
+    {
+      "id": "oc.ergon.libro1.03",
+      "p": 25,
+      "s": "1097b22-25",
+      "forma": "ἔργον",
+      "contexto": "τὸ ἔργον τοῦ ἀνθρώπου",
+      "glosa": "función propia",
+      "analisis": "La función del hombre se propone como vía de investigación del bien.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.04",
+      "p": 25,
+      "s": "1097b25-28",
+      "forma": "ἔργον",
+      "contexto": "ἔργον τι καὶ πρᾶξις",
+      "glosa": "alguna función",
+      "analisis": "El ejemplo del flautista y el escultor deja abierto el alcance del término.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon"
+    },
+    {
+      "id": "oc.ergon.libro1.05",
+      "p": 25,
+      "s": "1097b25-28",
+      "forma": "ἔργῳ",
+      "contexto": "ἐν τῷ ἔργῳ",
+      "glosa": "en la función propia",
+      "analisis": "El bien y el hacer bien parecen residir en la función. Se mantiene el valor de ἐν.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.06",
+      "p": 25,
+      "s": "1097b25-28",
+      "forma": "ἔργον",
+      "contexto": "ἔργον αὐτοῦ",
+      "glosa": "función que le sea propia",
+      "analisis": "La aplicación al hombre queda sujeta a la condición introducida por εἴπερ.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.07",
+      "p": 26,
+      "s": "1097b28-33",
+      "forma": "ἔργα",
+      "contexto": "ἔργα τινὰ καὶ πράξεις",
+      "glosa": "ciertas funciones",
+      "analisis": "El plural reúne dos oficios. Se mantiene la amplitud de la analogía.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon"
+    },
+    {
+      "id": "oc.ergon.libro1.08",
+      "p": 26,
+      "s": "1097b28-33",
+      "forma": "ἔργον",
+      "contexto": "φαίνεταί τι ἔργον",
+      "glosa": "función propia",
+      "analisis": "Se consideran el ojo, la mano, el pie y cada miembro.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.09",
+      "p": 26,
+      "s": "1097b28-33",
+      "forma": "ἔργον",
+      "contexto": "θείη τις ἂν ἔργον τι",
+      "glosa": "alguna función",
+      "analisis": "La pregunta se refiere al hombre más allá de las funciones de sus miembros.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.10",
+      "p": 27,
+      "s": "1098a7-8",
+      "forma": "ἔργον",
+      "contexto": "ἔργον ἀνθρώπου",
+      "glosa": "función propia",
+      "analisis": "En la hipótesis, la función del hombre es una actividad del alma según la razón o no desprovista de razón.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.11",
+      "p": 27,
+      "s": "1098a8-12",
+      "forma": "ἔργον",
+      "contexto": "ἔργον εἶναι τῷ γένει",
+      "glosa": "la función",
+      "analisis": "La identidad en género permite comparar al citarista y al buen citarista.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.12",
+      "p": 27,
+      "s": "1098a8-12",
+      "forma": "ἔργον",
+      "contexto": "πρὸς τὸ ἔργον",
+      "glosa": "a la función",
+      "analisis": "La virtud añade la excelencia en el ejercicio.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.13",
+      "p": 27,
+      "s": "1098a12-16",
+      "forma": "ἔργον",
+      "contexto": "τίθεμεν ἔργον ζωήν τινα",
+      "glosa": "la función",
+      "analisis": "Se propone una cierta vida que comprende actividad del alma y acciones con razón.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon_funcion"
+    },
+    {
+      "id": "oc.ergon.libro1.14",
+      "p": 28,
+      "s": "1098a29-32",
+      "forma": "ἔργον",
+      "contexto": "πρὸς τὸ ἔργον",
+      "glosa": "su trabajo",
+      "analisis": "El trabajo del carpintero determina la precisión que necesita.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon"
+    },
+    {
+      "id": "oc.ergon.libro1.15",
+      "p": 28,
+      "s": "1098a32-33",
+      "forma": "ἔργων",
+      "contexto": "πάρεργα τῶν ἔργων",
+      "glosa": "tareas principales",
+      "analisis": "El genitivo de comparación permite distinguir la tarea principal de las cuestiones accesorias.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon"
+    },
+    {
+      "id": "oc.ergon.libro1.16",
+      "p": 39,
+      "s": "1100b11-15",
+      "forma": "ἔργων",
+      "contexto": "τῶν ἀνθρωπίνων ἔργων",
+      "glosa": "tareas que emprende el hombre",
+      "analisis": "La firmeza de las actividades virtuosas invita a considerar lo que el hombre hace a lo largo del tiempo.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon"
+    },
+    {
+      "id": "oc.ergon.libro1.17",
+      "p": 44,
+      "s": "1101b12-18",
+      "forma": "ἔργα",
+      "contexto": "τὰς πράξεις καὶ τὰ ἔργα",
+      "glosa": "sus obras",
+      "analisis": "Acciones y obras dan fundamento al elogio.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon"
+    },
+    {
+      "id": "oc.ergon.libro1.18",
+      "p": 45,
+      "s": "1101b31-34",
+      "forma": "ἔργων",
+      "contexto": "τὰ δ᾽ ἐγκώμια τῶν ἔργων",
+      "glosa": "las obras",
+      "analisis": "Los encomios se refieren a obras corporales y anímicas. Queda abierto si alguna consiste en el ejercicio mismo.",
+      "lexemaId": "lex.grc.ergon",
+      "concepto": "ergon"
+    },
+    {
+      "id": "oc.ergon.libro1.19",
+      "p": 26,
+      "s": "1097b28-33",
+      "forma": "ἀργὸν",
+      "contexto": "ἀργὸν πέφυκεν",
+      "glosa": "inactivo, sin función alguna",
+      "analisis": "El adjetivo aparece en una pregunta. La expresión castellana despliega el juego con ἔργον.",
+      "lexemaId": "lex.grc.argos",
+      "concepto": null
+    },
+    {
+      "id": "oc.ergon.libro1.20",
+      "p": 28,
+      "s": "1098a32-33",
+      "forma": "πάρεργα",
+      "contexto": "τὰ πάρεργα",
+      "glosa": "cuestiones accesorias",
+      "analisis": "El contraste con ἔργων organiza la recomendación sobre el método.",
+      "lexemaId": "lex.grc.parergon",
+      "concepto": null
+    }
+  ],
+  "terminos": [
+    {
+      "id": "lex.grc.argos",
+      "tipo": "Lexema",
+      "titulo": "ἀργός",
+      "glosa": "inactivo",
+      "descripcion": "En §26 la pregunta sobre la naturaleza del hombre evoca la ausencia de ἔργον."
+    },
+    {
+      "id": "lex.grc.parergon",
+      "tipo": "Lexema",
+      "titulo": "πάρεργον",
+      "glosa": "tarea accesoria",
+      "descripcion": "En §28 el plural contrasta con las tareas principales."
+    },
+    {
+      "id": "sint.grc.funcion_hombre",
+      "tipo": "Sintagma",
+      "titulo": "ἔργον ἀνθρώπου",
+      "glosa": "función propia del hombre",
+      "descripcion": "La hipótesis de §27 retoma la pregunta de §25."
+    },
+    {
+      "id": "sint.grc.en_funcion",
+      "tipo": "Sintagma",
+      "titulo": "ἐν τῷ ἔργῳ",
+      "glosa": "en la función propia",
+      "descripcion": "En §25, ἐν señala dónde buscar el bien y el hacer bien."
+    },
+    {
+      "id": "sint.grc.inactivo_naturaleza",
+      "tipo": "Sintagma",
+      "titulo": "ἀργὸν πέφυκεν",
+      "glosa": "por naturaleza inactivo, sin función alguna",
+      "descripcion": "Compárese con πέφυκεν en §36. La conexión con la excelencia natural queda en estudio."
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_ergon_obra",
+      "desde": "n01",
+      "titulo_breve": "La obra y el ejercicio",
+      "pregunta": "¿Qué relación existe entre el ἔργον entendido como producto de una actividad y el ἔργον entendido como la actividad misma?",
+      "entrada": "oc.ergon.libro1.01",
+      "vinculos": [
+        "subunidad:1094a3-6",
+        "subunidad:1098a7-8",
+        "subunidad:1100b11-15",
+        "subunidad:1101b12-18",
+        "subunidad:1101b31-34",
+        "oc.ergon.libro1.01",
+        "nucleo:n02",
+        "concepto:estatico:ergon",
+        "concepto:estatico:energeia_actividad"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "limite": "Compará el producto del construir con el ejercicio de la vista. ¿Hasta dónde ayuda esta distinción a leer los encomios de §45?",
+      "referencias": [
+        "EN I.1, I.7, I.10 e I.12",
+        "EE II.1, 1219a13–17",
+        "Met. Θ.8, 1050a21–23"
+      ]
+    },
+    {
+      "id": "h_ergon_artifices",
+      "desde": "n02",
+      "titulo_breve": "El flautista y el escultor",
+      "pregunta": "¿Es significativa la elección del flautista y del escultor como ejemplos al introducir la investigación de la función humana?",
+      "entrada": "oc.ergon.libro1.04",
+      "vinculos": [
+        "subunidad:1097b25-28",
+        "subunidad:1097b28-33",
+        "subunidad:1098a8-12",
+        "subunidad:1098a29-32",
+        "subunidad:1098a32-33",
+        "oc.ergon.libro1.04",
+        "horizonte:h_ergon_obra",
+        "nucleo:n11"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "limite": "El escultor deja una estatua y el flautista toca. Cabe investigar si el contraste interviene en el argumento.",
+      "referencias": [
+        "EN I.7 §§25–28"
+      ]
+    },
+    {
+      "id": "h_ergon_bien",
+      "desde": "n02",
+      "titulo_breve": "El bien en la función",
+      "pregunta": "¿Por qué el conocimiento de la función de algo permitiría conocer en qué consiste su bien?",
+      "entrada": "oc.ergon.libro1.05",
+      "vinculos": [
+        "subunidad:1097b22-25",
+        "subunidad:1097b25-28",
+        "subunidad:1098a7-8",
+        "subunidad:1098a16-18",
+        "oc.ergon.libro1.05",
+        "nucleo:n04",
+        "horizonte:h_ergon_artifices"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "limite": "Atendé a ἐν τῷ ἔργῳ y al carácter condicional del argumento.",
+      "referencias": [
+        "EN I.7 §§25–27"
+      ]
+    },
+    {
+      "id": "h_ergon_phusis",
+      "desde": "n12",
+      "titulo_breve": "¿Inactivo por naturaleza?",
+      "pregunta": "¿Qué significa preguntarse si el hombre es por naturaleza inactivo, sin función alguna?",
+      "entrada": "oc.ergon.libro1.19",
+      "vinculos": [
+        "subunidad:1097b28-33",
+        "subunidad:1098a3-5",
+        "subunidad:1098a7-8",
+        "subunidad:1099b20-24",
+        "oc.ergon.libro1.19",
+        "horizonte:h_posible_actividad",
+        "horizonte:h_phusis_deseo",
+        "concepto:estatico:phusis",
+        "concepto:estatico:dunamis",
+        "concepto:estatico:energeia_actividad"
+      ],
+      "eje_candidato": "Formación humana",
+      "limite": "El vínculo entre πέφυκεν en §§26 y 36 es una hipótesis de lectura.",
+      "referencias": [
+        "EN I.7 §§26–27",
+        "I.9 §36"
+      ],
+      "hipotesis": "¿Podría la felicidad constituir la realización excelente de aquello para lo cual el hombre está naturalmente capacitado?",
+      "estado_hipotesis": "abierta",
+      "destacada": true
+    },
+    {
+      "id": "h_ergon_excelencia",
+      "desde": "n03",
+      "titulo_breve": "Ejercer la función y ejercerla bien",
+      "pregunta": "¿Qué relación existe entre el ejercicio de la función humana y su ejercicio excelente?",
+      "entrada": "oc.ergon.libro1.11",
+      "vinculos": [
+        "subunidad:1095b19-22",
+        "subunidad:1098a7-8",
+        "subunidad:1098a8-12",
+        "subunidad:1098a12-16",
+        "subunidad:1098a16-18",
+        "oc.ergon.libro1.11",
+        "horizonte:h_ergon_bien",
+        "horizonte:h_capacidad_excelencia",
+        "horizonte:h_decision_vida",
+        "horizonte:h_ergon_phusis",
+        "concepto:estatico:prohairesis"
+      ],
+      "eje_candidato": "Formación humana",
+      "limite": "Distinguí la capacidad de tocar, el tocar y el tocar bien. Volvé a la forma de vida por la que se decide la mayoría.",
+      "referencias": [
+        "EN I.5 §10",
+        "I.7 §27"
+      ],
+      "destacada": true
+    },
+    {
+      "id": "h_ergon_paideia",
+      "desde": "n10",
+      "titulo_breve": "Decidir y aprender a vivir bien",
+      "pregunta": "¿En qué medida la educación permite que las capacidades naturales del hombre lleguen a ejercerse de acuerdo con su virtud propia?",
+      "entrada": "oc.ergon.libro1.13",
+      "vinculos": [
+        "subunidad:1098a3-5",
+        "subunidad:1098a12-16",
+        "subunidad:1099b20-24",
+        "subunidad:1102b25-28",
+        "subunidad:1103a3-7",
+        "oc.ergon.libro1.13",
+        "horizonte:h_ergon_excelencia",
+        "horizonte:h_ergon_phusis",
+        "horizonte:h_desear_decidir_obrar",
+        "horizonte:h_adquirir_prudencia",
+        "horizonte:h_ejercicio_escucha",
+        "horizonte:h_actividad_divina",
+        "concepto:estatico:prohairesis"
+      ],
+      "eje_candidato": "Formación humana",
+      "limite": "Retomar la habituación en II, la decisión en III, la justicia en V, la prudencia y la sabiduría en VI y la contemplación en X.",
+      "referencias": [
+        "EN I.7, I.9 e I.13",
+        "II.1–4",
+        "III.2–3",
+        "V",
+        "VI",
+        "X.7–9"
+      ],
+      "hipotesis": "En el animal dotado de λόγος, las decisiones (προαιρέσεις) podrían orientar el paso de la capacidad (δύναμις) al ejercicio (ἐνέργεια). Importa investigar cómo quien comenzó imitando llega a decidir por sí mismo y cómo sus decisiones pueden favorecer su excelencia o apartarlo de ella.",
+      "estado_hipotesis": "abierta",
+      "itinerario": {
+        "voz": "nuestra",
+        "estado": "hipotesis_abierta",
+        "etapas": [
+          "Paideia. El niño podría comenzar a adquirir las virtudes éticas básicas imitando a quienes lo educan y habituándose a obrar con ellos.",
+          "Gimnasio y foro. El ejercicio compartido y la participación en la vida pública podrían ayudar a adquirir y consolidar las demás virtudes éticas. La justicia y la prudencia (φρόνησις), virtud dianoética, coronarían esta etapa.",
+          "Ámbito académico y templos. El cultivo de la contemplación (θεωρία) y la adquisición de la sabiduría (σοφία), virtud dianoética, podrían acercar al hombre en la mayor medida posible a lo divino (τὸ θεῖον)."
+        ],
+        "alcance": "Proponemos estos ámbitos y esta secuencia como un itinerario posible. Quedan abiertos el orden de las etapas, sus solapamientos y la relación entre la vida práctica y la contemplativa. La secuencia y los espacios son una propuesta nuestra."
+      }
+    },
+    {
+      "id": "h_ergon_tiempo",
+      "desde": "n08",
+      "titulo_breve": "La firmeza del ejercicio virtuoso",
+      "pregunta": "¿Por qué las actividades según la virtud poseen mayor firmeza que las demás tareas que emprende el hombre?",
+      "entrada": "oc.ergon.libro1.16",
+      "vinculos": [
+        "subunidad:1100b7-11",
+        "subunidad:1100b11-15",
+        "subunidad:1100b15-17",
+        "subunidad:1100b17-22",
+        "oc.ergon.libro1.16",
+        "horizonte:h_ergon_excelencia",
+        "nucleo:n05",
+        "horizonte:h_preservar_bien"
+      ],
+      "eje_candidato": "Felicidad y tiempo",
+      "limite": "Queda por investigar cómo se relaciona esa firmeza con la disposición adquirida (ἕξις) y con la continuidad del ejercicio.",
+      "referencias": [
+        "EN I.10 §39",
+        "II.1–4"
+      ]
+    }
+  ],
+  "notas": [
+    [
+      25,
+      "1097b25-28",
+      "traduccion",
+      "«Propia» explicita la relación entre la función y quien la ejerce. La expresión ἐν τῷ ἔργῳ indica dónde parecen residir el bien y el hacer bien."
+    ],
+    [
+      26,
+      "1097b28-33",
+      "traduccion",
+      "«Sin función alguna» despliega en castellano el juego entre ἔργον y ἀργός. El griego dice ἀργὸν πέφυκεν en forma interrogativa."
+    ],
+    [
+      26,
+      "1097b28-33",
+      "nuestra",
+      "Al comparar πέφυκεν en §§26 y 36 dejamos abierta esta hipótesis. ¿Podría la felicidad constituir la realización excelente de aquello para lo cual el hombre está naturalmente capacitado?"
+    ],
+    [
+      27,
+      "1098a12-16",
+      "nuestra",
+      "En el animal dotado de λόγος, las decisiones (προαιρέσεις) podrían orientar el paso de la capacidad (δύναμις) al ejercicio (ἐνέργεια). Importa investigar cómo quien comenzó imitando llega a decidir por sí mismo y cómo sus decisiones pueden favorecer su excelencia o apartarlo de ella."
+    ],
+    [
+      28,
+      "1098a32-33",
+      "traduccion",
+      "El trabajo del carpintero y las tareas principales de la investigación ofrecen dos usos próximos de ἔργον. En el segundo, la oposición entre πάρεργα y ἔργα guía la traducción."
+    ],
+    [
+      39,
+      "1100b11-15",
+      "traduccion",
+      "«Tareas que emprende el hombre» incluye el ejercicio continuado de la virtud y deja abierto el alcance de ἔργων."
+    ]
+  ]
+}

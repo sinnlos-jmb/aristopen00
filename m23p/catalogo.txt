@@ -1,0 +1,22 @@
+  // M2.3p · Sincronizar introducciones y etiquetas de los pasajes afectados.
+  if(catalog.horizontes_abiertos?.some(h=>h.id==='h_ergon_phusis')){
+    const ids=['1097b22-25','1097b25-28','1097b28-33','1098a29-32','1098a32-33','1100b11-15'];
+    const pasajes=tags.unidades.flatMap(u=>u.subunidades).filter(s=>ids.includes(s.id));
+    for(const s of pasajes){
+      const k='subunidad:'+s.id;
+      D[k].desc=s.intro;
+      if(X[k])X[k].desc=s.intro;
+    }
+    for(const id of ['ergon','ergon_obra','ergon_funcion']){
+      const c=X['concepto:estatico:'+id];
+      if(!c)continue;
+      const tag=(k,activo,v)=>{
+        c.tags??=[];
+        if(!activo)c.tags=c.tags.filter(t=>t.k!==k);
+        else if(!c.tags.some(t=>t.k===k))c.tags.push({k,v});
+      };
+      for(const s of pasajes)tag('subunidad:'+s.id,s.conceptos_clave.includes(id),'Etiqueta de pasaje');
+      for(const p of tags.parrafos.filter(v=>[25,26,28,39].includes(v.parrafo)))
+        tag('parrafo:'+p.parrafo,p.conceptos.some(t=>t.c===id),'Etiqueta de párrafo');
+    }
+  }

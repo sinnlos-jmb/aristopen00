@@ -83,7 +83,7 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     for(const q of libro.chapters.flatMap(c=>c.paragraphs))P[q.number].esLength=q.es.length;
     for(const [id,q] of Object.entries(lib.passages)){
       const d=D['subunidad:'+id];
-      if([1,8,10,13,18,22,23,26,31,36,38,40,41,46,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
+      if([1,8,10,13,18,22,23,25,26,27,28,31,36,38,39,40,41,44,45,46,47,49,50,51,52].includes(d.p)||catalog.nucleos.some(n=>n.evidencias.some(e=>e.subunidad===id))){
         verificar(q.es.length===1&&d.p===q.es[0].paragraph,id);
         for(const lang of ['es','gr']){const [row]=q[lang];verificar(q[lang].length===1&&row.paragraph===d.p,id);d[lang]=[row.start,row.end];}
       }
@@ -205,6 +205,28 @@ async function proyectarArbol(m, lectura, catalog, dir) {
     X[n].links.push({k,v:'Manifestación'});
     X[ev].links.push({k,v:'Uso'});
     X[base].links.push({k,v:'Uso sin sentido asignado'});
+  }
+  // M2.3p · Sincronizar introducciones y etiquetas de los pasajes afectados.
+  if(catalog.horizontes_abiertos?.some(h=>h.id==='h_ergon_phusis')){
+    const ids=['1097b22-25','1097b25-28','1097b28-33','1098a29-32','1098a32-33','1100b11-15'];
+    const pasajes=tags.unidades.flatMap(u=>u.subunidades).filter(s=>ids.includes(s.id));
+    for(const s of pasajes){
+      const k='subunidad:'+s.id;
+      D[k].desc=s.intro;
+      if(X[k])X[k].desc=s.intro;
+    }
+    for(const id of ['ergon','ergon_obra','ergon_funcion']){
+      const c=X['concepto:estatico:'+id];
+      if(!c)continue;
+      const tag=(k,activo,v)=>{
+        c.tags??=[];
+        if(!activo)c.tags=c.tags.filter(t=>t.k!==k);
+        else if(!c.tags.some(t=>t.k===k))c.tags.push({k,v});
+      };
+      for(const s of pasajes)tag('subunidad:'+s.id,s.conceptos_clave.includes(id),'Etiqueta de pasaje');
+      for(const p of tags.parrafos.filter(v=>[25,26,28,39].includes(v.parrafo)))
+        tag('parrafo:'+p.parrafo,p.conceptos.some(t=>t.c===id),'Etiqueta de párrafo');
+    }
   }
   // M2.2b · Las referencias de Árboles siguen el catálogo activo de MariaDB.
   for(const nucleo of catalog.nucleos){

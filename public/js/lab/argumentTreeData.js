@@ -494,6 +494,48 @@ export function prepareTreeData(graph,model) {
    unir(key,n);unir(n,key);
   }
  }
+ // M2.3p · Las ocurrencias del texto griego se distinguen del análisis del piloto.
+ if(graph.nodes.has('oc.ergon.libro1.01')){
+  const {D,sections}=data,{X}=terms,lex='lex.grc.ergon';
+  const items=[...graph.nodes.values()].filter(n=>n.props.ambito==='ergon_libro1');
+  const preguntas=items.filter(n=>n.label==='Interrogante');
+  const nuevos=new Set(),edges=[...graph.edges.values()];
+  const unir=(a,b)=>{if(D[a]&&D[b]&&!D[a].links.includes(b))D[a].links.push(b)};
+  const agregar=(a,k,v)=>{if(!X[a].links.some(e=>e.k===k))X[a].links.push({k,v})};
+  X[lex]??={links:[]};
+  Object.assign(X[lex],{kind:'Lexema',title:'ἔργον',camino:true,mode:2,meta:'Libro I · 18 ocurrencias',alias:'ergon érgon obra función tarea trabajo',desc:'En §1 se distingue la obra de la actividad. En §27 la función del hombre se determina como actividad del alma. Explorá también los oficios, el método, la firmeza y el encomio.'});
+  for(const {key,label,props:p} of items){
+   if(label==='Interrogante')continue;
+   nuevos.add(key);
+   X[key]={kind:label,mode:2,camino:true,links:[],title:p.titulo,alias:p.glosa,
+    meta:(p.parrafo?'§'+p.parrafo+' · '+p.subunidad:'Libro I')+' · '+p.glosa,desc:p.analisis||p.descripcion,
+    ...(p.subunidad?{pasaje:'subunidad:'+p.subunidad,context:p.contexto}:{})};
+   if(p.subunidad){
+    const s='subunidad:'+p.subunidad;
+    if(D[s]&&!D[s].camino)D[s].camino=key;
+   }
+  }
+  const tipos={CONTIENE_OCURRENCIA:['Ocurrencia','Sintagma'],TIENE_LEXEMA:['Lexema','Ocurrencia'],LOCALIZADO_EN:['Pasaje','Ocurrencia'],
+   FUNDAMENTADO_EN:['Evidencia','Ocurrencia'],ALINEADO_CON:['Formulación del piloto','Texto griego'],REUTILIZA_MANIFESTACION:['Manifestación','Ocurrencia']};
+  for(const {from:a,to:b,type:t} of edges){
+   if((!nuevos.has(a)&&!nuevos.has(b))||!X[a]||!X[b])continue;
+   const labels=tipos[t]||['Lectura relacionada','Lectura relacionada'];
+   agregar(a,b,labels[0]);agregar(b,a,labels[1]);
+  }
+  for(const {key,props:p} of preguntas){
+   const eje=p.eje_candidato;
+   if(!sections[eje].includes(key))sections[eje].push(key);
+   const it=p.itinerario;
+   D[key]={kind:'Interrogante',title:(p.destacada?'★ ':'')+p.titulo_breve,desc:p.pregunta,meta:p.destacada?'Destacado · Abierto':'Libro I · Abierto',camino:p.entrada,funcion:true,links:[],
+    more:[p.hipotesis?'Hipótesis abierta · '+p.hipotesis:'',it?'Tres etapas posibles hacia la felicidad · Hipótesis nuestra':'',
+     ...(it?it.etapas.map((t,i)=>(i+1)+'. '+t):[]),it?.alcance,p.limite,p.referencias.join(' · ')].filter(Boolean).join('\n\n')};
+  }
+  for(const {key,props:p} of preguntas){
+   for(const e of edges)if(e.from===key&&D[e.to])unir(key,e.to);
+   const n='nucleo:'+p.desde;
+   unir(key,n);unir(n,key);
+  }
+ }
  Object.assign(terms,{args});
  return {data,terms};
 }
