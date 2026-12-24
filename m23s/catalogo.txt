@@ -1,0 +1,17 @@
+  // M2.3s · El peso de los principios y de los acontecimientos.
+  if(catalog.horizontes_abiertos?.some(h=>h.id==='h_peso_principios')){
+    for(const u of tags.unidades.flatMap(t=>t.subunidades).filter(t=>['1098a22-26','1098b3-7'].includes(t.id))){
+      const k='subunidad:'+u.id;
+      for(const obj of [D[k],X[k]])if(obj)Object.assign(obj,{title:u.titulo,desc:u.intro});
+    }
+    for(const n of catalog.nucleos.filter(n=>['n08','n13'].includes(n.id))){
+      const nuc='nucleo:'+n.id;
+      for(const [i,e] of n.evidencias.entries()){
+        if(!['1098b3-7','1100b22-25'].includes(e.subunidad))continue;
+        const k='evidencia:'+n.id+':'+i,s='subunidad:'+e.subunidad;
+        verificar(X[k]&&X[nuc]&&D[nuc]&&D[s],k);
+        if(!X[k].links.some(l=>l.k===nuc))X[k].links.push({k:nuc,v:'Núcleo'});
+        if(!D[nuc].links.includes(s))D[nuc].links.push(s);
+      }
+    }
+  }

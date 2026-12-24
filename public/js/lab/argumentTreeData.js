@@ -581,7 +581,7 @@ export function prepareTreeData(graph,model) {
  // M2.3r · El honor, el elogio y las obras.
  if(graph.nodes.has('oc.honor.virtud')){
   const {D,sections}=data,{X}=terms;
-  const items=[...graph.nodes.values()].filter(n=>n.props.ambito==='honor_elogio');
+  const items=[...graph.nodes.values()].filter(n=>['honor_elogio','juicio_peso'].includes(n.props.ambito));
   const preguntas=items.filter(n=>n.label==='Interrogante');
   const nuevos=new Set(),edges=[...graph.edges.values()];
   const unir=(a,b)=>{if(D[a]&&D[b]&&!D[a].links.includes(b))D[a].links.push(b)};
@@ -614,7 +614,7 @@ export function prepareTreeData(graph,model) {
    const eje=p.eje_candidato;
    if(!sections[eje].includes(key))sections[eje].push(key);
    
-   D[key]={kind:'Interrogante',title:(p.destacada?'★ ':'')+p.titulo_breve,desc:p.pregunta,meta:p.destacada?'Destacado · Abierto':'Libro I · Abierto',camino:p.entrada,elogio:true,links:[],
+   D[key]={kind:'Interrogante',title:(p.destacada?'★ ':'')+p.titulo_breve,desc:p.pregunta,meta:p.destacada?'Destacado · Abierto':'Libro I · Abierto',camino:p.entrada,elogio:p.ambito==='honor_elogio',juicio:p.ambito==='juicio_peso',links:[],
     more:[p.hipotesis?'Hipótesis abierta · '+p.hipotesis:'',p.lectura,p.paralelo,p.limite,p.referencias.join(' · ')].filter(Boolean).join('\n\n')};
   }
   for(const {key,props:p} of preguntas){

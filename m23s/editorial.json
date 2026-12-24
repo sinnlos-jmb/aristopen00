@@ -1,0 +1,533 @@
+{
+  "cambios": [
+    {
+      "p": 7,
+      "id": "1094b27-1095a2",
+      "antes": "cada uno juzga (κρίνει) bien lo que conoce",
+      "despues": "cada uno juzga bien (κρίνει καλῶς) lo que conoce"
+    },
+    {
+      "p": 28,
+      "id": "1098a22-26",
+      "antes": "continuar (προαγαγεῖν) y articular completamente lo que está diestramente bosquejado",
+      "despues": "desarrollar (προαγαγεῖν) y precisar (διαρθρῶσαι) lo que está bien esbozado (τὰ καλῶς ἔχοντα τῇ περιγραφῇ)",
+      "intro": "Cualquiera puede desarrollar y precisar lo que está bien esbozado. El tiempo ayuda a descubrir lo que falta."
+    },
+    {
+      "p": 29,
+      "id": "1098b3-7",
+      "antes": "definirlos diestramente (διορισθῶσι καλῶς), pues tienen gran importancia para lo que sigue",
+      "despues": "definirlos bien (διορισθῶσι καλῶς), pues tienen gran peso (ῥοπὴν) para lo que sigue (πρὸς τὰ ἑπόμενα)",
+      "fin": "para lo que sigue (πρὸς τὰ ἑπόμενα).",
+      "intro": "Cada principio se busca según su naturaleza. Conviene definir bien los principios por el gran peso que tienen para lo que sigue."
+    },
+    {
+      "p": 40,
+      "id": "1100b22-25",
+      "antes": "no inclinan la balanza de la vida (ζωῆς)",
+      "despues": "no inclinan la balanza de la vida (οὐ ποιεῖ ῥοπὴν τῆς ζωῆς)",
+      "fin": "no inclinan la balanza de la vida (οὐ ποιεῖ ῥοπὴν τῆς ζωῆς);"
+    }
+  ],
+  "terminos": [
+    {
+      "id": "lex.grc.kalos_adv",
+      "tipo": "Lexema",
+      "titulo": "καλῶς",
+      "glosa": "bien · noblemente",
+      "descripcion": "Adverbio de καλός. En el Libro I califica, entre otras cosas, la manera de formular un argumento, de juzgar, de formarse y de obrar. En §27 lo traducimos por «noblemente» junto a εὖ.",
+      "categoria": "adverbio"
+    },
+    {
+      "id": "lex.grc.rhope",
+      "tipo": "Lexema",
+      "titulo": "ῥοπή",
+      "glosa": "peso · inclinación · influencia",
+      "descripcion": "En §§3 y 29 se habla del gran peso que algo tiene para otra cosa. En §40 aparece la imagen de la balanza. En §43 traducimos βρῖθος καὶ ῥοπὴν por «peso e influencia». También cabe «gravedad y peso».",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "lex.grc.brithos",
+      "tipo": "Lexema",
+      "titulo": "βρῖθος",
+      "glosa": "peso · gravedad",
+      "descripcion": "En §43, la comparación con los infortunios más ligeros invita a considerar la gravedad de lo sucedido y su influencia sobre una vida. La distinción entre esos dos aspectos queda en estudio.",
+      "categoria": "sustantivo"
+    },
+    {
+      "id": "sint.juicio.juicio",
+      "tipo": "Sintagma",
+      "titulo": "κρίνει καλῶς",
+      "glosa": "juzga bien",
+      "descripcion": "La construcción aparece en §7 y con el orden inverso en §33. ¿Cómo llega alguien a juzgar bien lo que es bueno, noble y agradable?"
+    },
+    {
+      "id": "sint.juicio.peso",
+      "tipo": "Sintagma",
+      "titulo": "μεγάλην ἔχει ῥοπήν",
+      "glosa": "tiene gran peso",
+      "descripcion": "En §3 el sujeto es el conocimiento del bien y en §29 los principios. En el segundo pasaje el verbo está en plural y aparece γάρ. El paralelo con §45 es una lectura nuestra."
+    },
+    {
+      "id": "sint.juicio.excelencia",
+      "tipo": "Sintagma",
+      "titulo": "εὖ ταῦτα καὶ καλῶς",
+      "glosa": "estas mismas cosas bien y noblemente",
+      "descripcion": "En el ejemplo del citarista se destaca εὖ. Al hablar del hombre ejemplar se añade καλῶς. Queda abierta la función de esta coordinación."
+    },
+    {
+      "id": "sint.juicio.fortuna",
+      "tipo": "Sintagma",
+      "titulo": "βρῖθος καὶ ῥοπὴν πρὸς τὸν βίον",
+      "glosa": "peso e influencia en la vida",
+      "descripcion": "En §43 se parte de la desigual gravedad de los propios infortunios para considerar lo que acontece a los amigos."
+    }
+  ],
+  "ocurrencias": [
+    {
+      "id": "oc.juicio.dicho",
+      "p": 1,
+      "s": "1094a1-3",
+      "forma": "καλῶς",
+      "contexto": "καλῶς ἀπεφήναντο",
+      "glosa": "se ha dicho con razón",
+      "analisis": "Aristóteles hace suya una formulación del bien que atribuye a otros.",
+      "uso": "Formulación y argumentación",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.vida",
+      "p": 3,
+      "s": "1094a22-24",
+      "forma": "ῥοπήν",
+      "contexto": "πρὸς τὸν βίον ἡ γνῶσις αὐτοῦ μεγάλην ἔχει ῥοπήν",
+      "glosa": "gran peso",
+      "analisis": "Se pregunta por el peso que tendría conocer el bien para la vida. Sigue el ejemplo de los arqueros.",
+      "uso": "Peso para la vida y la investigación",
+      "lexemaId": "lex.grc.rhope"
+    },
+    {
+      "id": "oc.juicio.juez",
+      "p": 7,
+      "s": "1094b27-1095a2",
+      "forma": "καλῶς",
+      "contexto": "κρίνει καλῶς ἃ γινώσκει",
+      "glosa": "juzga bien",
+      "analisis": "El conocimiento de la materia permite juzgar bien acerca de ella. En §33 se vuelve sobre el juicio del hombre ejemplar.",
+      "uso": "Juicio",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.oyente",
+      "p": 9,
+      "s": "1095b4-8",
+      "forma": "καλῶς",
+      "contexto": "τοῖς ἔθεσιν ἦχθαι καλῶς",
+      "glosa": "bien formado",
+      "analisis": "Se considera la formación previa en los hábitos de quien va a escuchar acerca de lo noble y lo justo.",
+      "uso": "Formación y excelencia humana",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.ejemplar",
+      "p": 27,
+      "s": "1098a12-16",
+      "forma": "καλῶς",
+      "contexto": "εὖ ταῦτα καὶ καλῶς",
+      "glosa": "bien y noblemente",
+      "analisis": "Conservamos los dos adverbios y estudiamos si καλῶς aporta una determinación específica a la excelencia humana.",
+      "uso": "Formación y excelencia humana",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.esbozo",
+      "p": 28,
+      "s": "1098a22-26",
+      "forma": "καλῶς",
+      "contexto": "τὰ καλῶς ἔχοντα τῇ περιγραφῇ",
+      "glosa": "bien esbozado",
+      "analisis": "La calidad del esbozo permite que otros desarrollen y precisen la formulación inicial.",
+      "uso": "Procedimiento de investigación",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.hecho",
+      "p": 29,
+      "s": "1098b1-3",
+      "forma": "καλῶς",
+      "contexto": "τὸ ὅτι δειχθῆναι καλῶς",
+      "glosa": "mostrar bien el hecho",
+      "analisis": "En algunos casos basta mostrar bien el hecho. Compárese la formación del oyente en §9.",
+      "uso": "Procedimiento de investigación",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.definir",
+      "p": 29,
+      "s": "1098b3-7",
+      "forma": "καλῶς",
+      "contexto": "διορισθῶσι καλῶς",
+      "glosa": "definirlos bien",
+      "analisis": "Se pide especial cuidado al definir los principios, atendiendo a la naturaleza de cada uno.",
+      "uso": "Procedimiento de investigación",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.principios",
+      "p": 29,
+      "s": "1098b3-7",
+      "forma": "ῥοπὴν",
+      "contexto": "μεγάλην γὰρ ἔχουσι ῥοπὴν πρὸς τὰ ἑπόμενα",
+      "glosa": "gran peso",
+      "analisis": "Los principios tienen gran peso para lo que sigue. El giro reproduce en plural el de §3.",
+      "uso": "Peso para la vida y la investigación",
+      "lexemaId": "lex.grc.rhope"
+    },
+    {
+      "id": "oc.juicio.definicion",
+      "p": 31,
+      "s": "1098b16-20",
+      "forma": "καλῶς",
+      "contexto": "καλῶς ἂν λέγοιτο",
+      "glosa": "estaría bien formulada",
+      "analisis": "Se juzga la formulación a la luz de una opinión admitida. A continuación aparece ὀρθῶς.",
+      "uso": "Formulación y argumentación",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.juzga",
+      "p": 33,
+      "s": "1099a22-24",
+      "forma": "καλῶς",
+      "contexto": "καλῶς κρίνει περὶ αὐτῶν ὁ σπουδαῖος",
+      "glosa": "juzga bien",
+      "analisis": "El hombre ejemplar juzga sobre las acciones según la virtud. καλαί califica las acciones y καλῶς el modo de juzgar.",
+      "uso": "Juicio",
+      "lexemaId": "lex.grc.kalos_adv"
+    },
+    {
+      "id": "oc.juicio.balanza",
+      "p": 40,
+      "s": "1100b22-25",
+      "forma": "ῥοπὴν",
+      "contexto": "οὐ ποιεῖ ῥοπὴν τῆς ζωῆς",
+      "glosa": "no inclinan la balanza de la vida",
+      "analisis": "Se ponderan los pequeños favores de la fortuna y sus contrarios. El genitivo es de ζωή. En §§3 y 43 se lee πρὸς τὸν βίον.",
+      "uso": "Fortuna y estabilidad de la vida",
+      "lexemaId": "lex.grc.rhope"
+    },
+    {
+      "id": "oc.juicio.gravedad",
+      "p": 43,
+      "s": "1101a28-31",
+      "forma": "βρῖθος",
+      "contexto": "ἔχει τι βρῖθος καὶ ῥοπὴν",
+      "glosa": "cierto peso",
+      "analisis": "La palabra sugiere la gravedad de algunos infortunios frente a otros más ligeros.",
+      "uso": "Fortuna y estabilidad de la vida",
+      "lexemaId": "lex.grc.brithos"
+    },
+    {
+      "id": "oc.juicio.influencia",
+      "p": 43,
+      "s": "1101a28-31",
+      "forma": "ῥοπὴν",
+      "contexto": "βρῖθος καὶ ῥοπὴν πρὸς τὸν βίον",
+      "glosa": "influencia en la vida",
+      "analisis": "«Peso e influencia en la vida» sigue de cerca a Crisp. Con Irwin cabría «cierta gravedad y peso para la vida».",
+      "uso": "Fortuna y estabilidad de la vida",
+      "lexemaId": "lex.grc.rhope"
+    },
+    {
+      "id": "oc.juicio.eudoxo",
+      "p": 45,
+      "s": "1101b27-31",
+      "forma": "καλῶς",
+      "contexto": "καλῶς συνηγορῆσαι",
+      "glosa": "argumentó bien",
+      "analisis": "El juicio sobre la defensa de Eudoxo deja abierta la cuestión de la primacía del placer.",
+      "uso": "Formulación y argumentación",
+      "lexemaId": "lex.grc.kalos_adv"
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "h_bien_noblemente",
+      "desde": "n03",
+      "titulo_breve": "Bien y noblemente",
+      "pregunta": "¿Qué añade καλῶς a εὖ en la caracterización del ejercicio excelente de la función humana?",
+      "entrada": "oc.juicio.ejemplar",
+      "vinculos": [
+        "oc.juicio.ejemplar",
+        "subunidad:1098a8-12",
+        "subunidad:1098a12-16",
+        "subunidad:1098a16-18",
+        "sint.juicio.excelencia",
+        "nucleo:n04",
+        "horizonte:h_ergon_excelencia",
+        "horizonte:h_eficacia_nobleza"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "Cabe leer los dos adverbios como una intensificación o preguntarse si el segundo precisa la índole de la excelencia humana.",
+      "referencias": [
+        "EN I.7 §27",
+        "VI.12, 1144a23–36"
+      ]
+    },
+    {
+      "id": "h_esbozo_bien",
+      "desde": "n11",
+      "titulo_breve": "Un buen esbozo",
+      "pregunta": "¿Qué condiciones debe satisfacer un esbozo para que sea posible desarrollarlo y precisarlo?",
+      "entrada": "oc.juicio.esbozo",
+      "vinculos": [
+        "oc.juicio.esbozo",
+        "subunidad:1098a20-22",
+        "subunidad:1098a22-26",
+        "subunidad:1098a26-29",
+        "subunidad:1098b16-20",
+        "oc.juicio.definicion",
+        "horizonte:h_caminos_principios"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": false,
+      "limite": "Cabe contrastar la precisión que admite la materia con la posibilidad de completar el esbozo en el curso de la investigación.",
+      "referencias": [
+        "EN I.3",
+        "I.7 §§27–29",
+        "I.8 §31"
+      ]
+    },
+    {
+      "id": "h_peso_principios",
+      "desde": "n13",
+      "titulo_breve": "El peso de los principios",
+      "pregunta": "¿Existe alguna analogía entre el peso que tienen los principios para una investigación y el que tiene el conocimiento del bien para la vida?",
+      "entrada": "sint.juicio.peso",
+      "vinculos": [
+        "sint.juicio.peso",
+        "subunidad:1094a22-24",
+        "subunidad:1098b3-7",
+        "subunidad:1098b7-8",
+        "subunidad:1102a2-4",
+        "oc.juicio.vida",
+        "oc.juicio.principios",
+        "oc.juicio.definir",
+        "oc.honor.principio",
+        "horizonte:h_fin_principio_causa",
+        "horizonte:h_conocer_caracter"
+      ],
+      "eje_candidato": "Caminos del argumento",
+      "destacada": true,
+      "limite": "El parecido verbal entre §§3 y 29 permite investigar la analogía. En §45 la felicidad misma se considera principio. Allí no aparece ῥοπή.",
+      "referencias": [
+        "EN I.2 §3",
+        "I.7 §29",
+        "I.12 §45"
+      ],
+      "lectura": "En §3, el conocimiento del bien tendría gran peso para la vida. En §29, los principios tienen gran peso para lo que sigue en la investigación. ¿Qué permite que lo conocido llegue a orientar una decisión?",
+      "paralelo": "§3 · μεγάλην ἔχει ῥοπήν\n§29 · μεγάλην γὰρ ἔχουσι ῥοπὴν"
+    },
+    {
+      "id": "h_conocer_caracter",
+      "desde": "n13",
+      "titulo_breve": "Carácter y conocimiento del bien",
+      "pregunta": "¿En qué medida la formación del carácter constituye una condición para conocer el bien humano?",
+      "entrada": "oc.juicio.oyente",
+      "vinculos": [
+        "oc.juicio.oyente",
+        "subunidad:1094a22-24",
+        "subunidad:1095a6-11",
+        "subunidad:1095b4-8",
+        "subunidad:1099a22-24",
+        "oc.juicio.vida",
+        "oc.juicio.juez",
+        "oc.juicio.juzga",
+        "horizonte:h_tierra_semilla",
+        "horizonte:h_adquirir_prudencia",
+        "horizonte:h_phusis_deseo",
+        "horizonte:h_desear_decidir_obrar",
+        "horizonte:h_peso_principios"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": true,
+      "limite": "Queda abierta la relación entre reconocer qué es bueno y lograr que ese conocimiento oriente la propia vida.",
+      "referencias": [
+        "EN I.2 §3",
+        "I.3 §7",
+        "I.4 §9",
+        "I.8 §33"
+      ],
+      "estado_hipotesis": "abierta",
+      "hipotesis": "La formación del carácter podría contribuir a que el conocimiento del bien llegue a tener un peso efectivo en la vida humana. Mediante la habituación y la educación del deseo, el hombre podría desarrollar tanto la capacidad de realizar acciones nobles como la de reconocer su nobleza y decidir realizarlas por ellas mismas. Queda por investigar cómo se articulan en este proceso las capacidades naturales, las disposiciones adquiridas, la experiencia, la prudencia y el ejercicio de la razón."
+    },
+    {
+      "id": "h_obrar_juzgar",
+      "desde": "n07",
+      "titulo_breve": "Obrar bien y juzgar bien",
+      "pregunta": "¿Qué relación existe entre aprender a obrar bien y aprender a juzgar bien?",
+      "entrada": "sint.juicio.juicio",
+      "vinculos": [
+        "sint.juicio.juicio",
+        "subunidad:1094b27-1095a2",
+        "subunidad:1095b4-8",
+        "subunidad:1098a12-16",
+        "subunidad:1099a22-24",
+        "oc.juicio.juez",
+        "oc.juicio.juzga",
+        "oc.juicio.ejemplar",
+        "horizonte:h_obrar_virtuoso",
+        "horizonte:h_conocer_caracter"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": false,
+      "limite": "En §7 se juzga bien lo que se conoce. En §33 se atiende al juicio del hombre ejemplar acerca de las acciones virtuosas.",
+      "referencias": [
+        "EN I.3 §7",
+        "I.4 §9",
+        "I.7 §27",
+        "I.8 §33"
+      ]
+    },
+    {
+      "id": "h_eficacia_nobleza",
+      "desde": "n04",
+      "titulo_breve": "Eficacia y nobleza",
+      "pregunta": "¿Puede alguien ejercer eficazmente sus capacidades racionales sin ejercerlas noblemente?",
+      "entrada": "oc.juicio.ejemplar",
+      "vinculos": [
+        "oc.juicio.ejemplar",
+        "subunidad:1098a3-5",
+        "subunidad:1098a12-16",
+        "subunidad:1098a16-18",
+        "horizonte:h_capacidad_excelencia",
+        "horizonte:h_decision_vida",
+        "horizonte:h_educar_prudencia"
+      ],
+      "eje_candidato": "Formación humana",
+      "destacada": false,
+      "limite": "Volver en VI.12 sobre la diferencia entre habilidad y prudencia. La eficacia es una categoría de nuestra pregunta.",
+      "referencias": [
+        "EN I.5 §10",
+        "I.7 §§26–27",
+        "VI.12, 1144a23–36"
+      ]
+    },
+    {
+      "id": "h_peso_fortuna",
+      "desde": "n08",
+      "titulo_breve": "El peso de la fortuna",
+      "pregunta": "¿Qué determina el peso que tiene un acontecimiento exterior sobre el carácter feliz de una vida?",
+      "entrada": "oc.juicio.balanza",
+      "vinculos": [
+        "oc.juicio.balanza",
+        "subunidad:1100b22-25",
+        "subunidad:1100b25-30",
+        "subunidad:1100b30-33",
+        "subunidad:1101a28-31",
+        "subunidad:1101b1-5",
+        "oc.juicio.influencia",
+        "oc.juicio.gravedad",
+        "sint.juicio.fortuna",
+        "horizonte:h_ergon_tiempo"
+      ],
+      "eje_candidato": "Felicidad y tiempo",
+      "destacada": false,
+      "limite": "Importa distinguir la magnitud del suceso, su efecto sobre las actividades y la manera de afrontarlo. En §43 se contempla también la suerte de los amigos.",
+      "referencias": [
+        "EN I.10 §40",
+        "I.11 §43"
+      ]
+    },
+    {
+      "id": "h_pequenas_acciones",
+      "desde": "n08",
+      "titulo_breve": "Pequeñas acciones y una vida entera",
+      "pregunta": "¿Cómo pueden pequeñas acciones reiteradas durante la formación del carácter llegar a orientar una vida entera?",
+      "entrada": "oc.juicio.balanza",
+      "vinculos": [
+        "oc.juicio.balanza",
+        "subunidad:1100b22-25",
+        "subunidad:1095b4-8",
+        "subunidad:1098b3-7",
+        "subunidad:1103a7-10",
+        "oc.juicio.oyente",
+        "oc.juicio.principios",
+        "horizonte:h_habito_caracter",
+        "horizonte:h_medida_elogio",
+        "horizonte:h_peso_fortuna",
+        "horizonte:h_conocer_caracter"
+      ],
+      "eje_candidato": "Felicidad y tiempo",
+      "destacada": true,
+      "limite": "Los acontecimientos fortuitos de §40 y la reiteración de acciones durante la formación plantean problemas distintos.",
+      "referencias": [
+        "EN I.4 §9",
+        "I.7 §29",
+        "I.10 §40",
+        "II.1, 1103b23–25"
+      ],
+      "lectura": "Proponemos estudiar el efecto acumulado de acciones pequeñas. Al elogiar a un niño por devolver lo ajeno, ¿cómo influye ese reconocimiento en lo que llegará a decidir por sí mismo?",
+      "paralelo": "Paralelo temático nuestro · EN II.1, 1103b23–25 destaca la importancia de la habituación desde la juventud. La referencia queda pendiente para el Libro II."
+    }
+  ],
+  "evidencias": [
+    {
+      "n": "n13",
+      "s": "1098b3-7",
+      "p": 29,
+      "gr": "διορισθῶσι καλῶς· μεγάλην γὰρ ἔχουσι ῥοπὴν πρὸς τὰ ἑπόμενα",
+      "formas": [
+        "definir",
+        "principios"
+      ]
+    },
+    {
+      "n": "n08",
+      "s": "1100b22-25",
+      "p": 40,
+      "gr": "τὰ μὲν μικρὰ τῶν εὐτυχημάτων, ὁμοίως δὲ καὶ τῶν ἀντικειμένων, δῆλον ὡς οὐ ποιεῖ ῥοπὴν τῆς ζωῆς",
+      "formas": [
+        "balanza"
+      ]
+    }
+  ],
+  "notas": [
+    [
+      3,
+      "1094a22-24",
+      "nuestra",
+      "En §3 se pregunta qué peso tendría conocer el bien para la vida. En §29 se afirma que los principios tienen gran peso para lo que sigue. ¿Cómo se relacionan ambos pasajes con la felicidad como principio en §45?",
+      3
+    ],
+    [
+      27,
+      "1098a12-16",
+      "traduccion",
+      "La glosa abreviada εὖ καὶ καλῶς recoge los dos adverbios de εὖ ταῦτα καὶ καλῶς. En el ejemplo del citarista bastaba εὖ. Queda abierta la función de καλῶς en el caso del hombre ejemplar.",
+      1
+    ],
+    [
+      29,
+      "1098b3-7",
+      "traduccion",
+      "«Gran peso» conserva el paralelo con §3. En ambos casos seguimos a Irwin en la imagen del peso. Crisp mantiene en los dos pasajes la idea de importancia. Los principios son el sujeto de ἔχουσι.",
+      3
+    ],
+    [
+      33,
+      "1099a22-24",
+      "nuestra",
+      "Leemos juntos κρίνει καλῶς de §7 y καλῶς κρίνει de §33. ¿Cómo interviene la formación en los hábitos de §9 en la adquisición de este juicio?",
+      5
+    ],
+    [
+      43,
+      "1101a28-31",
+      "traduccion",
+      "Conservamos «cierto peso e influencia en la vida». La alternativa «cierta gravedad y peso para la vida» permite seguir el uso de ῥοπή en §§3 y 29. Queda en estudio la relación entre βρῖθος y ῥοπή.",
+      7
+    ]
+  ]
+}
