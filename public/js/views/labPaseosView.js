@@ -116,8 +116,8 @@ export function createLabPaseosView(){
  return {el,destroy(){disposed=true;manualAccess.destroy();passport.destroy();graphHandle?.destroy();graphHandle=null;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
 }
 
-// M2.6a · Cierre libro uno · El caso de Filón es una ficción pedagógica.
-function cierreUno(el,data,volver){
+// M2.6b · Cierre libro uno · El caso de Filón es una ficción pedagógica.
+function cierreUno(el,data,volver,herramientas=controlesTamanoLector){
  const pasos=[
  ['¿Qué vimos hacer al niño?',45,
  'Un muchacho más fuerte derribó ayer a Filón. Hoy, al verlo acercarse, Filón da un paso atrás. Otro niño, que ya ha luchado dos veces, se adelanta para ocupar su lugar. Su maestro lo llama. «Es tu turno. Vuelve y deja descansar a tu compañero». Filón vuelve a la arena y lucha hasta que el maestro da por terminado el ejercicio.',
@@ -126,11 +126,7 @@ function cierreUno(el,data,volver){
  'Señalás lo que hizo y el bien que de ello resultó para otro. ¿Sabemos ya si Filón volvió para que su compañero pudiera descansar? El efecto de su acción nos invita a preguntar por su motivo.',
  'Reconocés su disposición a escuchar en esta ocasión. ¿A qué prestó atención Filón? Pudo oír que era su turno. Pudo advertir, además, el cansancio de su compañero. ¿Qué aprendería en cada caso?'],
  'En §45 el elogio (ἔπαινος) corresponde a la virtud y el encomio (ἐγκώμιον) a las obras. Aquí ἔργον es «obra». En §25 es «función propia». Con «nos dispone a hacer lo noble» (πρακτικοὶ τῶν καλῶν) expresamos lo que la virtud nos permite hacer. En la Retórica, σημεῖον es «signo» y ἕξις, «disposición». Una frase de reconocimiento puede señalar una obra sin constituir por sí sola un encomio.'],
- ['¿Qué queda cuando nadie actúa?',32,
- 'Esa noche Filón duerme. Imaginá que, al cabo de los años, llega a ser valiente. También entonces habrá noches en que duerma. ¿En qué podría diferir el sueño del niño del sueño del hombre valiente?',
- ['En lo que hace mientras duerme','En lo que conserva al dormir'],
- ['En ambos casos duerme. ¿Dónde buscarías entonces la diferencia?','Una disposición puede permanecer mientras su ejercicio se interrumpe. ¿Qué permitiría reconocerla al despertar?'],
- 'Elegimos «disposición» para ἕξις y «actividad» para ἐνέργεια. El paralelo con posesión y uso permite distinguir tener y ejercer.'],
+ ['¿Qué queda cuando nadie actúa?',32],
  ['¿Qué ocurre con el deseo?',51,
  'Pasan los años. Después del ejercicio, Filón tiene hambre. Antes le costaba esperar a que todos recibieran su parte de pan. Hoy deja el último trozo para el compañero que aún no ha comido. ¿Cómo imaginás que lo hace?',
  ['Con esfuerzo, porque quiere comerlo','Con gusto, al pensar en su compañero'],
@@ -145,7 +141,8 @@ function cierreUno(el,data,volver){
  obra:['Obra · ἔργον',45,'Vimos a Filón volver a la arena. ¿Qué revela su obra acerca de su carácter?','elogio ejercicio decidir'],
  elogio:['Elogio · ἔπαινος',44,'¿Qué referencia emplea quien elogia? ¿Qué aprenderá Filón a valorar?','obra virtud deseo verdad'],
  decidir:['Decisión · προαίρεσις',50,'Una decisión puede encontrar resistencia. ¿Qué media entre decidir y obrar?','deseo ejercicio virtud'],
- ejercicio:['Actividad · ἐνέργεια',32,'Una disposición puede quedar inactiva. La felicidad exige ejercicio.','obra virtud felicidad'],
+ ejercicio:['Actividad · ἐνέργεια',32,'Una disposición puede quedar inactiva. La felicidad exige ejercicio.','obra disposicion virtud felicidad'],
+ disposicion:['Disposición · ἕξις',32,'¿Qué conserva el maestro al dormir? Una disposición adquirida puede hacer posible el ejercicio excelente. Que el ejercicio vuelva a consolidarla es una hipótesis nuestra.','ejercicio virtud decidir'],
  virtud:['Virtud · ἀρετή',52,'La disposición digna de elogio permite preguntar por la excelencia del ejercicio.','ejercicio alma felicidad'],
  alma:['Alma · ψυχή',47,'La formación humana lleva al político a estudiar el alma.','naturaleza irracional razon virtud'],
  irracional:['Lo irracional · ἄλογον',51,'La distinción es funcional. Lo vegetativo y lo desiderativo participan de manera distinta.','alma vegetal deseo'],
@@ -157,7 +154,7 @@ function cierreUno(el,data,volver){
  felicidad:['Felicidad · εὐδαιμονία',27,'El argumento de la función conduce al ejercicio excelente en una vida entera.','ejercicio virtud divino'],
  verdad:['Honrar la verdad · ἀλήθεια',13,'Aristóteles habla de amigos. Trasladamos la pregunta a la palestra. ¿Puede Filón honrar al maestro disintiendo de él?','razon elogio decidir'],
  divino:['Lo divino · τὸ θεῖον',45,'El principio y la causa de los bienes se consideran dignos de honor y divinos. ¿Cómo ilumina esto la vida humana?','felicidad naturaleza']}
- const fuente=p=>{const t=data.check.paragraphs.get(p);return '<details><summary>Leer EN I.'+t.chapter+' · §'+p+'</summary><div class="doble"><p lang="grc">'+esc(t.gr)+'</p><p>'+esc(t.es)+'</p></div></details>'}
+ const fuente=p=>{const t=data.check.paragraphs.get(p);return '<details><summary>Leer EN I.'+t.chapter+' · §'+p+'</summary><div class="lectura26b"><p lang="es">'+esc(t.es)+'</p><p lang="grc">'+esc(t.gr)+'</p></div></details>'}
  const h=id=>data.pilot.horizontes_abiertos.find(t=>t.id===id)?.pregunta
  let i=-1,camino=['obra'],respuestas={}
  const vistos=new Set()
@@ -208,6 +205,122 @@ function cierreUno(el,data,volver){
   <h3>Formación humana · Dos interrogantes abiertos</h3>${preguntas()}
   <details><summary>Otras preguntas del recorrido</summary>${['h_medida_elogio','h_obrar_virtuoso','h_hexis_capacidad'].map(h).filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('')}</details></aside>`
  }
+ const escenas=[
+  {id:'sueno',titulo:'Filón duerme',texto:`<p>Al terminar los ejercicios, Filón vuelve a su casa. Come, conversa con su padre y, vencido por el cansancio, se duerme.</p>
+  <p>También duerme su maestro. Imaginemos que, tras muchos años de ejercicio, es un hombre templado, justo y valiente. Filón apenas comienza a adquirir esas virtudes.</p>
+  <p>Ahora ninguno de los dos afronta un peligro, modera su apetito ante una comida abundante ni interviene en una disputa para resolverla con justicia.</p>`,
+  pregunta:'¿Qué conserva el maestro mientras duerme que Filón todavía está adquiriendo?',
+  opciones:[
+   ['La capacidad de llegar a ser virtuoso','Filón también podría tener esa capacidad. Si ambos están naturalmente capacitados para adquirir la virtud, ¿qué ha adquirido ya el maestro mediante tantos años de ejercicio?'],
+   ['Una disposición adquirida para obrar virtuosamente','El maestro conserva su valentía mientras duerme. Cuando despierte y las circunstancias lo requieran, podrá ejercerla. ¿Qué significa, entonces, poseer una virtud?'],
+   ['La actividad mediante la cual se hizo virtuoso','Los ejercicios que realizó durante su formación han terminado. ¿Cómo puede una actividad que cesa dejar en quien la realiza una disposición que perdura?']
+  ]},
+  {id:'olimpia',titulo:'Filón en Olimpia',texto:`<p>Pasan los años. Filón acompaña a su maestro a Olimpia. Entre los jóvenes que se preparan para competir hay uno cuya fuerza y destreza todos admiran. Una lesión le impide presentarse. Otro, a quien los espectadores apenas habían prestado atención, lucha y vence.</p>
+  <p>Filón pregunta a su maestro por qué la corona corresponde al segundo si acaso el primero era mejor luchador.</p>`,
+  pregunta:'¿Qué nos permite comprender el ejemplo de Olimpia?',
+  opciones:[
+   ['Poseer una excelencia y ejercerla son cosas diferentes','El luchador lesionado pudo conservar su destreza. ¿Habría bastado esa destreza para obtener la corona sin entrar en la arena?'],
+   ['Basta participar para alcanzar el bien que buscamos','También compitieron quienes perdieron. Fijate en la precisión de Aristóteles. ¿Por qué dice «algunos»?'],
+   ['El resultado permite conocer la excelencia de quien actúa','Dos luchadores pueden enfrentarse con gran destreza. Solo uno vence. ¿Qué permite juzgar la victoria sobre el modo de actuar de cada uno?']
+  ]}
+ ]
+ const elecciones=escenas.map(()=>({actual:null,vistas:new Set()}))
+ function opinion(n){
+  const {actual,vistas}=elecciones[n],op=escenas[n].opciones
+  if(actual===null)return ''
+  const previas=[...vistas].filter(j=>j!==actual)
+  return '<aside><p>'+esc(op[actual][1])+'</p><small>'+vistas.size+' de 3 respuestas exploradas</small></aside>'+
+   (previas.length?'<details><summary>Comparar con las otras respuestas que exploraste</summary>'+previas.map(j=>'<p><strong>'+esc(op[j][0])+'</strong></p><p>'+esc(op[j][1])+'</p>').join('')+'</details>':'')
+ }
+ function escena(n){
+  const e=escenas[n]
+  return `<article><small>Escena ${n+1} de 2 · Ejemplo nuestro</small>
+   <h3>${e.titulo}</h3>${e.texto}<h4 id="preg-${e.id}">${e.pregunta}</h4>
+   <div class="opciones" role="group" aria-labelledby="preg-${e.id}">${e.opciones.map(([t],j)=>`<button type="button" class="btn" data-cierre="caso-${n}-${j}" aria-pressed="${elecciones[n].actual===j}">${esc(t)}</button>`).join('')}</div>
+   <div id="respuesta-${n}" aria-live="polite">${opinion(n)}</div></article>`
+ }
+ const preguntas32=['h_posesion_uso','h_virtud_inactiva','h_olimpia_felicidad','h_hexis_capacidad','h_ejercicio_adquisicion','h_decisiones_disposicion','h_excelencia_resultado','h_sueno_continuidad']
+ const ficha32=id=>data.pilot.horizontes_abiertos.find(q=>q.id===id)
+ function red32(){
+  let eje=''
+  return preguntas32.map(id=>{
+   const q=ficha32(id)
+   if(!q)return ''
+   const titulo=eje===q.eje_candidato?'':'<h4>'+esc(q.eje_candidato)+'</h4>'
+   eje=q.eje_candidato
+   return titulo+'<details><summary>'+(q.destacada?'★ ':'')+esc(q.pregunta)+'</summary>'+
+    [q.lectura,q.hipotesis&&('Hipótesis abierta · '+q.hipotesis),q.paralelo,q.limite].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('')+
+    '<small>'+esc(q.referencias.join(' · '))+'</small></details>'
+  }).join('')
+ }
+ function tabla(cab,filas){
+  return '<div class="tabla32" role="region" tabindex="0" aria-label="'+esc(cab.join(' · '))+'"><table><thead><tr>'+cab.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
+   filas.map(([t,...v])=>'<tr><th scope="row">'+esc(t)+'</th>'+v.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ }
+ const filologia=()=>tabla(['Griego','Traducción','Decisión'],[
+  ['κτῆσις','Posesión','En este contexto importa tener algo que se puede usar.'],
+  ['χρῆσις','Uso','Permite preguntar qué hacemos con lo que poseemos.'],
+  ['ἕξις','Disposición','Distinguimos el hábito (ἔθος), la habituación (ἐθισμός) y la disposición que se adquiere.'],
+  ['ἐνέργεια','Actividad','Aquí se trata del ejercicio efectivo de la virtud.'],
+  ['ὑπάρχουσαν','Estar presente','La disposición puede permanecer sin ejercerse.'],
+  ['ἐξηργηκότι','Inactivo','Recuperamos la familia de ἔργον y ἀργός.'],
+  ['εὖ πράξει','Obrará bien','El contexto delimita la excelencia del ejercicio.'],
+  ['οἱ ἀγωνιζόμενοι','Los que compiten','Entran efectivamente en la competición.'],
+  ['οἱ πράττοντες ὀρθῶς','Los que obran rectamente','La precisión ὀρθῶς importa para la comparación con la vida ética.']
+ ])
+ const extremos=()=>tabla(['Aspecto','Filón en formación','Filón si llegara a ser plenamente virtuoso'],[
+  ['Capacidad','Puede adquirir la virtud.','Puede ejercer la virtud adquirida.'],
+  ['Actividad','Contribuye a formar una disposición.','Expresa una disposición ya formada.'],
+  ['Orientación','Sigue las indicaciones de quienes lo educan.','Juzga y decide por sí mismo.'],
+  ['Deseo','Puede resistirse a la razón.','Puede concordar con ella.'],
+  ['Motivo','Puede buscar aprobación.','Reconoce y aprecia lo noble de la acción.']
+ ])
+ // Dos recorridos de sentido distinto. La vuelta expresa una hipótesis.
+ const ciclo=()=>`<figure class="ciclo32">
+  <figcaption>Hipótesis de formación · El ejercicio y la disposición</figcaption>
+  <div class="etapa32">Naturaleza · φύσις<br>↓ Capacidad natural · δύναμις<br>↓ Primeras actividades guiadas por la educación y la habituación</div>
+  <div class="vuelta32">
+    <strong>Disposición adquirida · ἕξις</strong>
+    <div class="arcos32">
+     <details><summary><span aria-hidden="true">↓</span> Hace posible</summary><p>La disposición permite a Filón afrontar el peligro cuando conviene. Su decisión (προαίρεσις) orienta lo que hace aquí y ahora.</p></details>
+     <details><summary><span aria-hidden="true">↑</span> Puede consolidar</summary><p>Al obrar bien, Filón podría afianzar su disposición. ¿Qué ocurre si sus decisiones lo apartan repetidamente de lo que reconoce como mejor?</p></details>
+    </div>
+    <strong>Actividad excelente · ἐνέργεια</strong>
+  </div>
+  <p>↓ En una vida entera<br><b>Felicidad · εὐδαιμονία</b></p>
+  <small>Abrí las dos flechas. La disposición favorece el ejercicio. Que este la fortalezca depende de cómo se actúe.</small>
+ </figure>`
+ function segunda(){
+  return `<p>Probá distintas respuestas en cada escena. Al volver, podrás comparar tus lecturas.</p>
+  ${escena(0)}
+  <aside><h3>Nuestra primera respuesta</h3>
+  <p>El maestro puede conservar su valentía mientras duerme, así como un músico conserva su habilidad mientras su instrumento permanece en silencio. Mediante la repetición de ciertas acciones podemos adquirir disposiciones que perduran cuando dejamos de actuar.</p>
+  <p>Si bastara poseer la virtud para ser feliz, ¿qué nos impediría llamar feliz a quien, después de adquirirla, permaneciera inactivo el resto de su vida?</p>${fuente(11)}</aside>
+  <details><summary>¿En qué sentido está inactivo quien duerme? · §49</summary>
+  <p>Durante el sueño siguen actuando las capacidades vegetativas. Lo que menos se distingue entonces es el carácter del bueno y del malo. Aristóteles deja abierta incluso la posibilidad de que difieran las imágenes que aparecen en sueños.</p>${fuente(49)}</details>
+  <h3>Del sueño a la competición</h3>
+  <p>En §32 Aristóteles compara posesión y uso, disposición y actividad. Vale la pena leer hasta el final para ver cómo pasa del que duerme al que compite.</p>${fuente(32)}
+  ${escena(1)}
+  <aside><h3>¿Dónde termina la comparación?</h3>
+  <p><span lang="grc">τούτων γάρ τινες νικῶσιν</span> · «Pues entre éstos <strong>algunos</strong> vencen». Para obtener la corona hay que competir. En la vida ética Aristóteles destaca el modo en que actuamos, «los que obran rectamente».</p>
+  <p>Un hombre intenta salvar a un compañero y fracasa pese a haber obrado del mejor modo posible. ¿Ha fracasado también en el ejercicio de su valentía?</p>
+  <p><b>Hipótesis nuestra.</b> ${esc(ficha32('h_excelencia_resultado')?.hipotesis||'')} Queda por precisar la relación entre acción (πρᾶξις) y producción (ποίησις).</p>${fuente(1)}</aside>
+  <h3>Filón ya actuaba antes de adquirir la virtud. ¿Qué cambió?</h3>
+  <p>Comparamos dos extremos posibles de su formación. Quedan por investigar los momentos intermedios.</p>
+  ${extremos()}${ciclo()}
+  <details><summary>¿Una disposición adquirida puede ser una nueva capacidad? · De anima</summary>
+  <p>Quien aún no sabe tocar la cítara puede aprender. Quien aprendió puede tocarla aun cuando ahora la tenga guardada. ¿En qué sentido decimos «puede» en cada caso?</p>
+  <p>${esc(ficha32('h_hexis_capacidad')?.paralelo||'')}</p>
+  <p>Para profundizar, comparemos la diferencia entre poder aprender, saber y ejercer el saber en <i>De anima</i> II.5, 417a21–b2. La aplicación a la formación ética es una pregunta nuestra.</p></details>
+  <details><summary>Decisiones filológicas · §32</summary>
+  <p>«Posesión o uso, es decir, disposición o actividad». Con «es decir» interpretamos el segundo par como explicación del primero. El griego los enlaza con καί.</p>
+  ${filologia()}
+  <p>En «necesariamente obrará y obrará bien» el punto de partida es la actividad según la virtud (κατ᾽ αὐτὴν ἐνέργεια). ¿Qué ocurriría si extendiéramos la afirmación a cualquier ejercicio de nuestras capacidades? Recordemos la elección de una vida de bestias.</p>${fuente(10)}</details>
+  <details><summary>Ocho interrogantes abiertos · ★ Destacados</summary>${red32()}</details>
+  <aside><h3>Del ejercicio al placer · §33</h3><p><b>Hipótesis nuestra.</b> ${esc(ficha32('h_ejercicio_adquisicion')?.hipotesis||'')}</p>
+  <p>En el párrafo siguiente Aristóteles pregunta qué resulta placentero para quienes aman lo noble.</p>${fuente(33)}
+  <p><strong>¿Qué tuvo que cambiar en Filón para que llegara a disfrutar haciendo aquello que antes hacía solamente porque su maestro se lo indicaba?</strong></p></aside>`
+ }
  function pintar(){
  const s=pasos[i]
  el.innerHTML=`<main class="paseo-inner ci26"><style>
@@ -220,18 +333,53 @@ function cierreUno(el,data,volver){
  .ci26 .opciones button small{display:block;font-weight:400}
  .ci26 blockquote{margin:1em .2em;padding-left:1em;border-left:3px solid #b18b4c}
  .ci26 h2{scroll-margin-top:6rem}
+ .ci26{max-width:1080px;container-type:inline-size}
+ .ci26 .lectura26b{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1.2rem;align-items:start}
+ .ci26 .lectura26b p{white-space:pre-line;margin:1rem 0 0;line-height:1.65;text-align:left;min-width:0}
+ .ci26 .lectura26b [lang=es]{font-size:var(--agora-reader-font-size,18px)}
+ .ci26 .lectura26b [lang=grc]{font-size:calc(var(--agora-reader-font-size,18px) - 1pt)}
+ .ci26 article{padding:.6em 0}
+ .ci26 h3,.ci26 h4{line-height:1.35}
+ .ci26 .tabla32{overflow:auto;margin:1rem 0}
+ .ci26 .tabla32 table{width:100%;border-collapse:collapse;line-height:1.5;table-layout:fixed}
+ .ci26 .tabla32 th,.ci26 .tabla32 td{text-align:left;padding:.7em;vertical-align:top;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+ .ci26 .tabla32 thead{background:color-mix(in srgb,currentColor 8%,transparent)}
+ .ci26 .tabla32 th:first-child{width:24%}
+ .ci26 .ciclo32{margin:1.4rem auto;max-width:43rem;text-align:center}
+ .ci26 .ciclo32 figcaption{font-weight:bold;margin-bottom:.9rem}
+ .ci26 .etapa32{padding-bottom:.6em}
+ .ci26 .vuelta32{--trazo:color-mix(in srgb,#b18b4c 68%,currentColor);padding:1em 0}
+ .ci26 .vuelta32 strong{display:block;padding:.75em 1em;background:color-mix(in srgb,#b18b4c 13%,transparent);border:2px solid var(--trazo);border-radius:1.4em}
+ .ci26 .arcos32{display:grid;grid-template-columns:1fr 1fr;gap:.6em;position:relative;margin:0 1.6em;border-left:3px solid var(--trazo);border-right:3px dashed var(--trazo);padding:.4em 1.2em}
+ .ci26 .arcos32:before,.ci26 .arcos32:after{content:'';position:absolute;border:solid transparent;border-width:12px 8px}
+ .ci26 .arcos32:before{bottom:-2px;left:-9.5px;border-top-color:var(--trazo);border-bottom:0}
+ .ci26 .arcos32:after{top:-2px;right:-9.5px;border-bottom-color:var(--trazo);border-top:0}
+ .ci26 .arcos32 details{margin:.6em 0;padding:.5em;font-size:.96em;align-self:start}
+ .ci26 .arcos32 summary span{font-size:1.3em}
+ .ci26 .arcos32 p{text-align:left}
+ .ci26 .ciclo32>p{margin:0 0 .6em}
+ @container (max-width:690px){
+ .ci26 .lectura26b{grid-template-columns:minmax(0,1fr);gap:.3em}
+ .ci26 .lectura26b [lang=grc]{border-top:1px solid currentColor;padding-top:.7em}
+ .ci26 .tabla32 table{min-width:31rem}
+ .ci26 .arcos32{grid-template-columns:1fr;gap:0;margin:0 .9em;padding:.3em .8em}
+ .ci26 section,.ci26 aside,.ci26 details{padding:.75em}
+ }
  </style>${btn('salir','← Paseos')} <small>Cierre libro uno · Piloto editorial</small>
  <h1 tabindex="-1">De obedecer a decidir</h1>
+ ${herramientas()}
  ${i<0?intro()+btn('sig','Empezar · En la palestra'):`<section>
- <small>Parada ${i+1} de 4 · Ejemplo nuestro · §${s[1]}</small><h2 tabindex="-1">${s[0]}</h2><p>${s[2]}</p>
+ <small>Parada ${i+1} de 4 · Ejemplo nuestro · §${s[1]}</small><h2 tabindex="-1">${s[0]}</h2>
+ ${i===1?segunda():`<p>${s[2]}</p>
  ${i===0?'<h3>En el lugar del maestro, ¿qué le dirías a Filón?</h3><p>Probá las tres respuestas. Podés volver a cualquiera para compararlas.</p>'+fuente(45):fuente(s[1])}
  <div class="opciones" role="group" aria-label="Respuestas">${s[3].map((t,j)=>`<button type="button" class="btn" data-cierre="op${j}" aria-pressed="${respuestas[i]===j}">${esc(t)}</button>`).join('')}</div>
  <div aria-live="polite" id="reflexion">${reflexion()}</div>
  ${i===0?'<div id="lectura45">'+balance()+'</div>':''}
  <details><summary>Decisiones filológicas · §${s[1]}</summary><p>${s[5]}</p>${i===0?fuente(25):i===3?fuente(9)+fuente(29)+fuente(50):''}</details>
+ `}
  ${i===3?cierre():''}
  ${btn('ant','← Anterior')}${i<3?btn('sig','Siguiente · §'+pasos[i+1][1]+' →'):btn('inicio','Volver al comienzo')}</section>`}
- <details><summary>El paseo de un vistazo · Hipótesis de formación</summary><div class="flujo"><b>Filón imita a los mayores y escucha al maestro</b>↓ ¿Qué reconoce el elogio?<b>Volver a la lucha · La obra visible · §45</b>↓ ¿Qué permanece al dejar de actuar?<b>La disposición · §32</b>↓ ¿Qué cambia en el deseo? · §51<div class="doble"><b>Obedecer con resistencia</b><b>Concordar con la razón</b></div>↓ ¿Qué aprende a valorar?<b>Decidir por lo noble mismo · El carácter · §52</b>↓ ¿Hasta dónde lleva la escucha?<b>Disentir por amor a la verdad · §13</b></div></details>
+ <details><summary>El paseo de un vistazo · Hipótesis de formación</summary><div class="flujo"><b>Filón imita a los mayores y escucha al maestro</b>↓ ¿Qué reconoce el elogio?<b>Volver a la lucha · La obra visible · §45</b>↓ ¿Qué permanece al dejar de actuar?<b>La disposición ⇄ La actividad · §32</b><small>La disposición facilita el ejercicio y este podría afianzarla.</small><br>↓ ¿Qué cambia en el deseo? · §51<div class="doble"><b>Obedecer con resistencia</b><b>Concordar con la razón</b></div>↓ ¿Qué aprende a valorar?<b>Decidir por lo noble mismo · El carácter · §52</b>↓ ¿Hasta dónde lleva la escucha?<b>Disentir por amor a la verdad · §13</b></div></details>
  <section><h2>Explorar las conexiones</h2><p>Elegí un nodo vecino. Las conexiones son caminos de lectura. La virtud permite preguntar por la calidad de la actividad en cada caso.</p><div id="red26" aria-live="polite">${grafo()}</div></section></main>`
  el.querySelector(i<0?'h1':'h2').focus()
  }
@@ -249,6 +397,15 @@ function cierreUno(el,data,volver){
  const b=e.target.closest('[data-cierre]');if(!b)return
  const k=b.dataset.cierre
  if(k==='salir'){el.removeEventListener('click',click);volver();return}
+ if(i===1&&/^caso-[01]-[012]$/.test(k)){
+  const [,n,j]=k.split('-').map(Number)
+  const estado=elecciones[n]
+  estado.actual=j
+  estado.vistas.add(j)
+  el.querySelectorAll('[data-cierre^="caso-'+n+'-"]').forEach((b,t)=>b.setAttribute('aria-pressed',String(j===t)))
+  el.querySelector('#respuesta-'+n).innerHTML=opinion(n)
+  return
+ }
  if(k.startsWith('op')){
  respuestas[i]=Number(k[2])
  el.querySelectorAll('[data-cierre^="op"]').forEach((a,j)=>a.setAttribute('aria-pressed',String(j===respuestas[i])))
