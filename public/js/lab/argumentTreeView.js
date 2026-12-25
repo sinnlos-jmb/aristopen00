@@ -51,9 +51,9 @@ const meta={
  'Núcleos':['Núcleos',sections['Núcleos'].length+' puntos del argumento','cards'],
  'FAQ':['Preguntas frecuentes','36 entradas','ask'],
  'Paseos':['Paseos','4 puntos de partida','ask'],
- 'Caminos del argumento':['Caminos del argumento','29 preguntas abiertas · Libro I','axis'],
+ 'Caminos del argumento':['Caminos del argumento','33 preguntas abiertas · Libro I','axis'],
  'Felicidad y tiempo':['Felicidad y tiempo','En construcción · Libro I','axis'],
- 'Formación humana':['Formación humana','5 pasos y 40 preguntas abiertas','axis']
+ 'Formación humana':['Formación humana','5 pasos y 44 preguntas abiertas','axis']
 };
 const tabMemory=[],historyStack=[];
 let state,readerKey,highlight='',lang='both';
@@ -411,7 +411,7 @@ function initialize(){
  'Búsqueda\nProbá psuche, ψυχῆς, alma, logos, ordena, según razón o 1098a16. Los resultados se agrupan por tipo. Un pasaje etiquetado no equivale a una manifestación analizada. La referencia de una relación lleva al inicio del pasaje correspondiente, cuando se puede localizar en EN I.',
  'Fichas y núcleos\nLas conexiones a momentos reúnen los pasajes de apoyo. Una ficha puede relacionarse con otra. Un núcleo puede conducir a otro por una transición editorial.',
  'FAQ y paseos\nLas preguntas conservan sus apoyos disponibles. Los cuatro paseos parten de las preguntas de la aplicación. Seguí el núcleo de inicio y sus continuaciones. No se simulan respuestas de inteligencia artificial ni se accede a sesiones personales.',
- 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar cuarenta preguntas abiertas sobre la razón, el deseo, la amistad, la verdad, la decisión, la prudencia, la función humana, el elogio, el juicio y la formación del carácter. Caminos del argumento reúne veintinueve preguntas sobre los fines, la decisión, la elección, el pensar, la función, el ejercicio, el acceso a los principios y la dignidad de la felicidad. La estrella identifica preguntas destacadas. Felicidad y tiempo está en construcción. Incluye preguntas sobre el peso de la fortuna, la duración y la continuidad de las actividades, una examinación y un enigma abierto.',
+ 'Ejes transversales\nFormación humana es el eje piloto de Educación. Después de los cinco pasos podés explorar cuarenta y cuatro preguntas abiertas sobre la razón, el deseo, la amistad, la verdad, la decisión, la prudencia, la función humana, el elogio, el juicio y la formación del carácter. Caminos del argumento reúne treinta y tres preguntas sobre los fines, la decisión, la elección, el pensar, la función, el ejercicio, el acceso a los principios y la dignidad de la felicidad. La estrella identifica preguntas destacadas. Felicidad y tiempo está en construcción. Incluye preguntas sobre el peso de la fortuna, la duración y la continuidad de las actividades, una examinación y un enigma abierto.',
  'Fuentes\nTexto EN_libro1_v8 de la revisión activa, etiquetas v7.0, catálogos y pilotos del Laboratorio. Esta es una selección de la base completa.'
  ].join('\n\n'));
  $('back').onclick=()=>{if(historyStack.length)go(historyStack.pop(),false)};
