@@ -1,0 +1,16 @@
+  // M2.4 · Aplicar únicamente con el catálogo de cierre. Conservar el sentido histórico.
+  if(catalog.nucleos.find(n=>n.id==='n01')?.manifestaciones.find(u=>u.id==='actividad')?.sentido===null){
+    const uso='manifestacion:n01:actividad',fin='sentido:estatico:energeia_actividad:fin';
+    const base=X[uso].base, padres=['parrafo:1','parrafo:2'];
+    verificar(X[base]&&X[fin]&&X[uso],'actividad de I.1');
+    X[uso].links=X[uso].links.filter(t=>t.k!==fin);
+    X[fin].links=X[fin].links.filter(t=>t.k!==uso);
+    X[fin].tags=X[fin].tags.filter(t=>!padres.includes(t.k));
+    if(!X[base].links.some(t=>t.k===uso))X[base].links.unshift({k:uso,v:'Uso sin sentido asignado'});
+    for(const k of padres){
+      if(X[k]?.links)X[k].links=X[k].links.filter(t=>t.k!==fin);
+      if(X[k]?.tags)X[k].tags=X[k].tags.filter(t=>t.k!==fin);
+    }
+    const n='nucleo:n15';
+    D[n].desc=X[n].desc=catalog.nucleos.find(t=>t.id==='n15').formulacion;
+  }

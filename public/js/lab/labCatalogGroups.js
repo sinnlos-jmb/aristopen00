@@ -7,13 +7,198 @@ export function labExperimentHref(id) {
   return Object.hasOwn(LEGACY_LAB,id) ? `/labo/#/${LEGACY_LAB[id]}` : `#/lab/${encodeURIComponent(id)}`;
 }
 export const LAB_GROUPS = Object.freeze([
-  { id: 'texto', title: 'Texto y arquitectura', icon: '📖', desc: 'Comprendé la organización y el desarrollo argumentativo de la Ética.', items: [['arquitectura', 'Arquitectura, fichas y lectura contextual'], ['ficha-educacion', 'Ficha integrada · educación']] },
-  { id: 'grafos', title: 'Grafos y conceptos', icon: '🕸️', desc: 'Explorá conceptos, sentidos y relaciones desde distintas perspectivas.', items: [['arboles-lectura', 'Árboles y argumentos'], ['arboles', 'Árboles por concepto y completos'], ['playground-libre', 'Playground libre · Primeros pasos'], ['visor-grafos', 'Visor universal'], ['semantica', 'Proyección y exportación'], ['labo-grafos', 'Grafos de Labo · pendiente']] },
-  { id: 'investigacion', title: 'Investigación y diálogo', icon: '🔎', desc: 'Formulá preguntas, recuperá evidencias y desarrollá una investigación.', items: [['orientador', 'Orientar una pregunta'], ['nucleos', 'Articulaciones semánticas'], ['proposiciones-ergon', 'Léxico y proposiciones · función humana'], ['argumentos-ergon', 'Argumentos y explicaciones · érgon'], ['ficha-ergon', 'Ficha comparativa · argumento del érgon'], ['bots', 'Banco de bots'], ['labo-stream', 'Bot stream'], ['labo-agentes', 'Agentes de Labo · pendiente']] },
-  { id: 'experiencias', title: 'Experiencias filosóficas', icon: '🧭', desc: 'Descubrí conceptos y examiná tesis filosóficas.', items: [['paseos', 'Paseos · recorridos guiados'], ['trayectos-tematicos', 'Trayectos filosóficos temáticos'], ['trayectos-investigacion', 'Trayectos de investigación filosófica'], ['enigma', 'Enigma'], ['esfinge', 'Esfinge'], ['labo-recorrido', 'Recorrido'], ['labo-recorrido-anterior', 'Recorrido anterior']] },
-  { id: 'recuperacion', title: 'Consultas y recuperación', icon: '🔎', desc: 'Explorá herramientas de búsqueda y patrones sobre el corpus activo.', items: [['consultas', 'Consultas y recuperación'], ['consultas-semanticas', 'Consultas semánticas y LLM'], ['labo-buscar', 'Búsqueda y constructor'], ['labo-vectorial', 'Vectorial']] },
-  { id: 'bibliografia', title: 'Bibliografía secundaria', icon: '📚', desc: 'Dialogá con los intérpretes de Aristóteles.', items: [['bibliografia', 'Berti y Owens · mapas y textos']] },
-  { id: 'taller', title: 'Taller editorial', icon: '⚙️', desc: 'Revisá la integridad y la calidad de nuestra elaboración.', items: [['motor', 'Motor y banco de preguntas'], ['trayectorias', 'Trayectorias y edición'], ['corpus', 'Calidad del corpus'], ['evaluacion', 'Evaluación filosófica y conversacional'], ['labo-config', 'Configuración de recuperación'], ['labo-historial', 'Historial de consultas']] },
+  {
+    "id": "experiencias",
+    "title": "Recorrer y dialogar",
+    "icon": "🧭",
+    "desc": "Seguí una pregunta, elegí un camino o poné a prueba una respuesta.",
+    "items": [
+      [
+        "paseos",
+        "Paseos · recorridos guiados"
+      ],
+      [
+        "trayectos-tematicos",
+        "Trayectos filosóficos temáticos"
+      ],
+      [
+        "trayectos-investigacion",
+        "Trayectos de investigación filosófica"
+      ],
+      [
+        "enigma",
+        "Enigma"
+      ],
+      [
+        "esfinge",
+        "Esfinge"
+      ],
+      [
+        "labo-recorrido",
+        "Recorrido"
+      ],
+      [
+        "labo-recorrido-anterior",
+        "Recorrido anterior"
+      ]
+    ]
+  },
+  {
+    "id": "texto",
+    "title": "Leer y comparar",
+    "icon": "📖",
+    "desc": "Leé los pasajes junto a las fichas y compará interpretaciones.",
+    "items": [
+      [
+        "arquitectura",
+        "Arquitectura, fichas y lectura contextual"
+      ],
+      [
+        "ficha-educacion",
+        "Ficha integrada · educación"
+      ],
+      [
+        "ficha-ergon",
+        "Ficha comparativa · argumento del érgon"
+      ],
+      [
+        "bibliografia",
+        "Berti y Owens · mapas y textos"
+      ]
+    ]
+  },
+  {
+    "id": "investigacion",
+    "title": "Reconstruir argumentos",
+    "icon": "🧩",
+    "desc": "Seguí el hilo que une las palabras, las proposiciones y los núcleos.",
+    "items": [
+      [
+        "nucleos",
+        "Articulaciones semánticas"
+      ],
+      [
+        "proposiciones-ergon",
+        "Léxico y proposiciones · función humana"
+      ],
+      [
+        "argumentos-ergon",
+        "Argumentos y explicaciones · érgon"
+      ]
+    ]
+  },
+  {
+    "id": "grafos",
+    "title": "Explorar grafos",
+    "icon": "🕸️",
+    "desc": "Recorré conceptos, sentidos y relaciones en el texto.",
+    "items": [
+      [
+        "arboles-lectura",
+        "Árboles y argumentos"
+      ],
+      [
+        "arboles",
+        "Árboles por concepto y completos"
+      ],
+      [
+        "playground-libre",
+        "Playground libre · Primeros pasos"
+      ],
+      [
+        "visor-grafos",
+        "Visor universal"
+      ],
+      [
+        "semantica",
+        "Proyección y exportación"
+      ],
+      [
+        "labo-grafos",
+        "Grafos de Labo · pendiente"
+      ]
+    ]
+  },
+  {
+    "id": "recuperacion",
+    "title": "Buscar y documentar",
+    "icon": "🔎",
+    "desc": "Localizá un pasaje y reuní evidencia para una pregunta.",
+    "items": [
+      [
+        "orientador",
+        "Orientar una pregunta"
+      ],
+      [
+        "consultas",
+        "Consultas y recuperación"
+      ],
+      [
+        "consultas-semanticas",
+        "Consultas semánticas y LLM"
+      ],
+      [
+        "labo-buscar",
+        "Búsqueda y constructor"
+      ],
+      [
+        "labo-vectorial",
+        "Vectorial"
+      ]
+    ]
+  },
+  {
+    "id": "asistentes",
+    "title": "Probar asistentes",
+    "icon": "💬",
+    "desc": "Compará modelos y ensayá distintas formas de conversación.",
+    "items": [
+      [
+        "bots",
+        "Banco de bots"
+      ],
+      [
+        "labo-stream",
+        "Bot stream"
+      ],
+      [
+        "labo-agentes",
+        "Agentes de Labo · pendiente"
+      ]
+    ]
+  },
+  {
+    "id": "taller",
+    "title": "Editar y verificar",
+    "icon": "⚙️",
+    "desc": "Revisá el corpus, los trayectos y las pruebas del Laboratorio.",
+    "items": [
+      [
+        "motor",
+        "Motor y banco de preguntas"
+      ],
+      [
+        "trayectorias",
+        "Trayectorias y edición"
+      ],
+      [
+        "corpus",
+        "Calidad del corpus"
+      ],
+      [
+        "evaluacion",
+        "Evaluación filosófica y conversacional"
+      ],
+      [
+        "labo-config",
+        "Configuración de recuperación"
+      ],
+      [
+        "labo-historial",
+        "Historial de consultas"
+      ]
+    ]
+  }
 ]);
 // Ambas rutas ya abren la misma pestaña. No se elimina el alias histórico.
 export const LAB_CATALOG_ALIASES = Object.freeze({ editor: 'trayectorias' });
