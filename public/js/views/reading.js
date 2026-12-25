@@ -62,6 +62,13 @@ export async function createReadingView(App) {
             description: 'Texto original y traducción al castellano. El texto se carga progresivamente; el tagueo avanza por capítulos.',
           })}
           <div class="agora-reading-controls">${controlesTamanoLector()} <button type="button" class="btn" data-reader-manual-open>Mi manual personal</button></div>
+          <details class="card" data-signos-libro-i>
+            <summary style="cursor:pointer;padding:.65rem 1rem">Cómo leer los signos de esta edición</summary>
+            <div style="padding:0 1rem 1rem;line-height:1.55">
+              <p><strong>En el griego</strong>, [15] indica una línea de la edición de referencia. Los corchetes en [μακαρίζομεν] señalan palabras que la edición griega pone en cuestión. Los signos ⟨καὶ⟩ indican un suplemento editorial.</p>
+              <p><strong>En castellano</strong>, [causa] indica una palabra que añadimos para facilitar la lectura. El griego entre paréntesis puede abreviar la expresión del original, como en (ἀμφοῖν φίλοιν) en §13.</p>
+            </div>
+          </details>
           ${books.map((book, index) => `
             <details class="reader-book" ${index === 0 ? 'open' : ''}>
               <summary><span>Libro ${esc(book.id)} · ${esc(book.title)}</span><span class="reader-summary__icon" aria-hidden="true">↓</span></summary>
