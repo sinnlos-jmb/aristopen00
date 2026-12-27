@@ -41,33 +41,47 @@ export function createRepository(S, { tags = {}, trayectos = null } = {}) {
       return withValidation(draft || published[faqId] || null);
     },
 
-    // ----------------------------------------------------------------------
-    // NUEVO: Métricas de progreso del corpus para la portada
-    // ----------------------------------------------------------------------
-    getStats: () => {
-      // 1. Último pasaje procesado (buscamos la subunidad con el mayor ID)
-      const subunidades = Object.values(S.SUB || {});
-      const ultimaSub = subunidades.reduce((prev, current) => 
-        (prev.id > current.id) ? prev : current
-      , { titulo: 'Sin procesar', bekker: '—', id: -1 });
+    getStats: () => estadisticas(S, published)
+  };
+}
 
-      // 2. Conteo de componentes del motor dialógico
-      const totalFaqs = Object.keys(S.FAQ || {}).length;
-      
-      // Dependiendo de cómo el backend mande los conceptos, los leemos de tags
-      // (si en el futuro migran a otra key, solo se ajusta acá)
-      const totalConceptos = Object.keys(tags.conceptos || {}).length;
-      
-      // 3. Trayectos curados y publicados
-      const totalesPublicados = Object.keys(published).length;
-
-      return {
-        ultimoPasaje: ultimaSub.titulo,
-        ultimoBekker: ultimaSub.bekker,
-        totalFaqs,
-        totalConceptos,
-        trayectosPublicados: totalesPublicados
-      };
-    }
+// M2.7a · El árbol se indexa una vez en buildStore. Cada ID cuenta una vez.
+function referencia(valor) {
+  const m = /^(\d+)([ab])(\d+)$/.exec(String(valor).trim());
+  return m ? { pagina: +m[1], columna: m[2], linea: +m[3] } : null;
+}
+function orden(a, b) {
+  return a.pagina - b.pagina || a.columna.localeCompare(b.columna) || a.linea - b.linea;
+}
+function rango(b) {
+  if (!Array.isArray(b) || !b.length || b.length > 2) return null;
+  const ini = referencia(b[0]), fin = referencia(b.at(-1));
+  if (!ini || !fin || orden(ini, fin) > 0) return null;
+  let etiqueta = String(b[0]);
+  if (orden(ini, fin)) etiqueta += '–' + (ini.pagina === fin.pagina && ini.columna === fin.columna ? fin.linea : b[1]);
+  return { fin, etiqueta };
+}
+function estadisticas(S, published) {
+  const subs = Object.values(S.SUB || {});
+  let extremo = null;
+  for (const sub of subs) {
+    const r = rango(sub.bekker);
+    if (r && (!extremo || orden(r.fin, extremo.fin) > 0)) extremo = { ...r, titulo: sub.titulo };
+  }
+  const unidades = Object.values(S.U || {});
+  const parrafos = new Set(unidades.flatMap(u => u.parrafos || []).filter(Number.isInteger));
+  const nodos = S.N && Object.values(S.N);
+  const divisiones = nodos?.filter(n => n.rel === 'division').length;
+  return {
+    ultimoPasaje: extremo?.titulo || null,
+    ultimoBekker: extremo?.etiqueta || null,
+    unidades: unidades.length,
+    parrafos: parrafos.size,
+    subunidades: subs.length,
+    totalConceptos: nodos ? nodos.length - divisiones : null,
+    divisiones: divisiones ?? null,
+    sentidos: nodos ? nodos.reduce((s,n) => s + (Array.isArray(n.sentidos) ? n.sentidos.length : 0), 0) : null,
+    totalFaqs: Object.values(S.FAQ || {}).filter(f => f.pregunta?.trim()).length,
+    trayectosPublicados: Object.keys(published).length
   };
 }

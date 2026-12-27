@@ -6,11 +6,7 @@ export function createLandingView(App) {
   const el = document.createElement('div');
   el.className = 'landing-view scrollable has-scroll'; 
   
-  // Obtenemos las métricas reales a través de tu capa de repositorio
-  const repo = typeof App.S.repo !== 'undefined' ? App.S.repo : App.S; 
-  const stats = (repo.getStats && repo.getStats()) || { 
-    ultimoPasaje: 'I.1', ultimoBekker: '1094a1', totalConceptos: 0, totalFaqs: 0, trayectosPublicados: 0 
-  };
+  const repo = App.S.repo;
 
   el.innerHTML = `
     <!-- HERO SECTION -->
@@ -30,59 +26,7 @@ export function createLandingView(App) {
       </div>
     </section>
 
-    <!-- MÉTRICAS DE AVANCE (NUEVO) -->
-    <section class="section landing-section landing-section--metrics">
-      <header class="section__header">
-        <div>
-          <p class="section__eyebrow">Estado del Proyecto</p>
-          <h2 class="section__title">Métricas del Corpus Digital</h2>
-          <p class="section__description">Avance de la digitalización, estructuración y curaduría de la Ética Nicomaquea proveniente de la base de datos.</p>
-        </div>
-      </header>
-      
-      <div class="card-grid card-grid--catalog" role="list">
-        
-        <!-- Último pasaje procesado -->
-        <article class="card card--proyecto" role="listitem">
-          <div class="card__media"><div class="card__icon" aria-hidden="true">📖</div></div>
-          <div class="card__body">
-            <p class="card__eyebrow">Lectura Avanzada</p>
-            <h3 class="card__title">Límite Bekker</h3>
-            <p class="card__text">El tagueo manual y la validación semántica han alcanzado el pasaje: <strong>${esc(stats.ultimoPasaje)}</strong>.</p>
-          </div>
-          <div class="card__footer">
-            <span class="card__meta">Ancla actual: <strong>${esc(stats.ultimoBekker)}</strong></span>
-          </div>
-        </article>
-
-        <!-- Densidad Semántica (Conceptos) -->
-        <article class="card card--concepto" role="listitem">
-          <div class="card__media"><div class="card__icon" aria-hidden="true">🕸</div></div>
-          <div class="card__body">
-            <p class="card__eyebrow">Red Conceptual</p>
-            <h3 class="card__title">${esc(stats.totalConceptos)} Conceptos</h3>
-            <p class="card__text">Términos filosóficos catalogados con sus jerarquías, roles sintácticos y esferas correspondientes.</p>
-          </div>
-          <div class="card__footer">
-            <span class="card__meta">Grafo estático activo</span>
-          </div>
-        </article>
-
-        <!-- Capacidad Dialógica (FAQs y Trayectos) -->
-        <article class="card card--funcionalidad" role="listitem">
-          <div class="card__media"><div class="card__icon" aria-hidden="true">💬</div></div>
-          <div class="card__body">
-            <p class="card__eyebrow">Base Dialógica</p>
-            <h3 class="card__title">${esc(stats.totalFaqs)} FAQs detectables</h3>
-            <p class="card__text">Preguntas mapeadas al motor de intenciones. Actualmente existen <strong>${esc(stats.trayectosPublicados)} trayectorias publicadas</strong> para guiar las respuestas.</p>
-          </div>
-          <div class="card__footer">
-            <span class="card__meta">Motor dialógico online</span>
-          </div>
-        </article>
-
-      </div>
-    </section>
+    ${panelMetricas(repo)}
 
         <!-- FUNCIONALIDADES -->
         <section class="section landing-section" aria-labelledby="func-title">
@@ -220,5 +164,106 @@ export function createLandingView(App) {
 
   `;
 
-  return { el };
+  return { el, destroy: completarMetricas(el) };
+}
+
+// M2.7a · Las fuentes complementarias pueden fallar de forma independiente.
+function cantidad(n, uno, varios) {
+  return Number.isInteger(n) ? n + ' ' + (n === 1 ? uno : varios) : 'Sin datos';
+}
+function fichaMetricas(tipo, simbolo, tema, titulo, detalle, ruta, accion, clave='') {
+  return `<article class="card card--${tipo}" role="listitem" data-metrica="${clave}">
+    <div class="card__media"><div class="card__icon" aria-hidden="true">${simbolo}</div></div>
+    <div class="card__body"><p class="card__eyebrow">${esc(tema)}</p>
+    <h3 class="card__title">${esc(titulo)}</h3><p class="card__text">${esc(detalle)}</p></div>
+    <div class="card__footer"><a class="card__meta" href="#/${ruta}"><strong>${esc(accion)} →</strong></a></div>
+  </article>`;
+}
+function panelMetricas(repo) {
+  const s = repo.getStats();
+  const ultimo = s.ultimoBekker ? ' · Hasta ' + s.ultimoBekker : '';
+  const espera = ['Consultando…',''];
+  return `<section class="section landing-section landing-section--metrics" aria-labelledby="estado-corpus">
+    <style>
+    .landing-view .landing-section--metrics{container-type:inline-size}
+    .landing-section--metrics .card-grid--catalog{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .landing-view .landing-section--metrics .card__text{display:block;overflow:visible;overflow-wrap:anywhere}
+    .landing-section--metrics .card__title{overflow-wrap:anywhere}
+    .landing-section--metrics .card__footer{margin-top:auto}
+    .landing-section--metrics a.card__meta{font-size:.82rem;text-decoration:underline;text-underline-offset:3px}
+    @container (max-width:760px){.landing-section--metrics .card-grid--catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @container (max-width:480px){.landing-section--metrics .card-grid--catalog{grid-template-columns:minmax(0,1fr)}}
+    </style>
+    <header class="section__header"><div>
+      <p class="section__eyebrow">Estado del proyecto</p>
+      <h2 class="section__title" id="estado-corpus">Ética nicomáquea · Libro ${esc(repo.libroTagueado())}</h2>
+      <p class="section__description">Explorá el texto, los argumentos y las preguntas que siguen abiertas.</p>
+    </div></header>
+    <div class="card-grid card-grid--catalog" role="list">
+    ${fichaMetricas('proyecto','📖','Lectura bilingüe',cantidad(s.parrafos,'párrafo','párrafos'),cantidad(s.unidades,'unidad','unidades')+' · '+cantidad(s.subunidades,'subunidad','subunidades')+ultimo,'reading','Leer en paralelo','lectura')}
+    ${fichaMetricas('concepto','🕸','Red conceptual',cantidad(s.totalConceptos,'concepto','conceptos'),s.totalConceptos==null?'Árbol estático no disponible.':cantidad(s.sentidos,'sentido','sentidos')+' · '+cantidad(s.divisiones,'división','divisiones')+' del árbol estático','lab/arboles-lectura','Explorar los árboles','conceptos')}
+    ${fichaMetricas('funcionalidad','💬','Diálogo',cantidad(s.totalFaqs,'FAQ registrada','FAQ registradas'),cantidad(s.trayectosPublicados,'trayecto publicado','trayectos publicados')+' en la base de datos','chat','Elegir una pregunta','faq')}
+    ${fichaMetricas('proyecto','📜','Argumentos',...espera,'lab/nucleos','Examinar los núcleos','argumentos')}
+    ${fichaMetricas('concepto','🔎','Investigación',...espera,'lab/semantica','Explorar la red','preguntas')}
+    ${fichaMetricas('funcionalidad','🧭','Cierre libro uno',...espera,'lab/paseos','Ir a Paseos','paseos')}
+    </div>
+  </section>`;
+}
+function completarMetricas(el) {
+  const abort = new AbortController();
+  const actualiza = (clave,titulo,detalle='') => {
+    if (abort.signal.aborted) return;
+    const tarjeta = el.querySelector('[data-metrica="'+clave+'"]');
+    tarjeta.querySelector('h3').textContent = titulo;
+    tarjeta.querySelector('.card__text').textContent = detalle;
+  };
+  async function cargar(url, claves, convertir) {
+    const control = new AbortController();
+    const cancelar = () => control.abort();
+    abort.signal.addEventListener('abort',cancelar,{once:true});
+    const tiempo = setTimeout(cancelar,15000);
+    try {
+      const r = await fetch(url,{signal:control.signal,cache:'no-store'});
+      if(!r.ok) throw Error();
+      const valores = convertir(await r.json());
+      claves.forEach((k,i) => actualiza(k,...valores[i]));
+    } catch {
+      for(const k of claves) actualiza(k,'Sin datos','No se pudo consultar esta fuente.');
+    } finally {
+      clearTimeout(tiempo);
+      abort.signal.removeEventListener('abort',cancelar);
+    }
+  }
+  cargar('/lab/n1u1935e-nucleos-semanticos.json',['argumentos','preguntas'],cat=>{
+    const ns=cat.nucleos, hs=cat.horizontes_abiertos;
+    if(!Array.isArray(ns)||!Array.isArray(hs)||!ns.every(n=>Array.isArray(n.evidencias))||!hs.every(q=>q.id&&q.estado))throw Error();
+    const citas=ns.reduce((s,n)=>s+n.evidencias.length,0);
+    const abiertas=hs.filter(q=>q.estado==='pendiente');
+    return [
+      [cantidad(ns.length,'núcleo','núcleos'),cantidad(citas,'vínculo con evidencias','vínculos con evidencias')],
+      [cantidad(abiertas.length,'interrogante abierto','interrogantes abiertos'),cantidad(abiertas.filter(q=>q.eje_candidato==='Formación humana').length,'pregunta','preguntas')+' en Formación humana']
+    ];
+  });
+  cargar('/api/labo/paseos',['paseos'],doc=>{
+    const ed=doc.edicion;
+    if(!Array.isArray(ed?.paseos)||!ed.episodios)throw Error();
+    const ps=ed.paseos.filter(p=>p.coleccion==='Cierre libro uno');
+    const ids=new Set();
+    function contar(xs){
+      for(const b of xs){
+        if(b.tipo==='episodio'){
+          if(!Object.hasOwn(ed.episodios,b.id))throw Error();
+          ids.add(b.id);
+        }
+        if(Array.isArray(b.contenido))contar(b.contenido);
+      }
+    }
+    let n=0;
+    for(const p of ps){
+      contar(p.presentacion);
+      for(const a of p.paradas){n++;contar(a.bloques);}
+    }
+    return [[cantidad(ps.length,'paseo','paseos'),(ps.length===1?ps[0].titulo+' · ':'')+cantidad(n,'parada','paradas')+' · '+cantidad(ids.size,'episodio','episodios')]];
+  });
+  return ()=>abort.abort();
 }
