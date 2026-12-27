@@ -42,7 +42,7 @@ export function createLabPaseosView(){
   const t=last();let choices=null;if(t&&!pending&&!busy&&!stale&&!finishedGraph)try{choices=paseoChoices(data,t,history);}catch(e){error=e.message;}
   el.innerHTML=`<main class="paseo-inner"><header class="paseo-head"><div><p class="paseo-note">Laboratorio · N1-U.21.4e.2c · piloto</p><h1>Paseos</h1><p>Una pregunta, un paso, un nuevo camino.</p><button type="button" data-passport ${busy?'disabled':''}>${passportLabel()}</button> <button type="button" data-paseo-manual-open>Mi manual personal</button></div>${controlesTamanoLector()}</header>
   ${loading?'<p role="status">Preparando el texto de Aristóteles…</p>':!data?`<p role="alert">${esc(error)}</p>`:`${modeHtml()}<p class="paseo-note">${mode==='reuse'?'Se buscan explicaciones compatibles ya guardadas. Si faltan, vos decidís cómo seguir.':mode==='editorial'?'Lectura del catálogo · sin IA.':'Las explicaciones se generan con IA. Tu pregunta, las fuentes y los antecedentes afines de esta sesión, si los hay, se envían al proveedor; pueden registrarse si está habilitada la auditoría.'}</p>
-  ${!theme?`<h2 tabindex="-1" data-paseo-focus>¿Por dónde te gustaría empezar?</h2><div class="paseo-themes"><button type="button" data-abrir-cierre><strong>Cierre libro uno</strong><span>De obedecer a decidir · 4 paradas</span></button>${PASEO_THEMES.map(x=>`<button type="button" data-theme-id="${esc(x.id)}" ${busy?'disabled':''}><strong>${esc(x.title)}</strong><span>${esc(x.question)}</span></button>`).join('')}</div>`:`<div class="paseo-path"><strong>${esc(theme.title)}</strong><span>${history.length} ${history.length===1?'paso':'pasos'}</span><button type="button" data-restart ${busy||stale?'disabled':''}>Elegir otro tema</button></div>
+  ${!theme?`<h2 tabindex="-1" data-paseo-focus>¿Por dónde te gustaría empezar?</h2><div class="paseo-themes">${botonesEdicion(data.edicion)}${PASEO_THEMES.map(x=>`<button type="button" data-theme-id="${esc(x.id)}" ${busy?'disabled':''}><strong>${esc(x.title)}</strong><span>${esc(x.question)}</span></button>`).join('')}</div>`:`<div class="paseo-path"><strong>${esc(theme.title)}</strong><span>${history.length} ${history.length===1?'paso':'pasos'}</span><button type="button" data-restart ${busy||stale?'disabled':''}>Elegir otro tema</button></div>
   ${history.length>1?`<details class="paseo-history"><summary>Camino recorrido · ${history.length-1} pasos anteriores</summary>${history.slice(0,-1).map(turnHtml).join('')}</details>`:''}
   ${t?turnHtml(t,history.length-1):''}
   ${t?.trace?.interpretiveMemory?`<details class="paseo-note"><summary>Memoria interpretativa · ${t.trace.interpretiveMemory.status==='found'?'material recuperado':t.trace.interpretiveMemory.status==='error'?'no disponible':'sin coincidencias'}</summary>${(t.trace.interpretiveMemory.items||[]).map(m=>`<p>${m.scope==='sesion'?(m.kind==='respuesta'?'Respuesta anterior de esta sesión':'Cuaderno anterior de esta sesión'):'Conclusión '+esc(m.id)} · ${esc(m.model)} · ${esc(m.state)} · ${esc(m.sourceIds.join(', '))}</p>`).join('')}<p>Material secundario; no sustituye el texto de Aristóteles. Las coincidencias de sesión no se comparten.</p></details>`:''}
@@ -75,7 +75,7 @@ export function createLabPaseosView(){
   }catch(e){if(!disposed)error=e.message;}finally{busy=false;if(mode==='generate'&&!canGenerate(cap))mode=defaultPaseoMode(cap);if(!disposed){render();focus();}}
  }
  function choose(event){
-  if(event.target.closest('[data-abrir-cierre]')&&data&&!busy){cierreUno(el,data,render,controlesTamanoLector,abort.signal,n=>{cap.remaining=n;if(mode==='generate'&&!canGenerate(cap))mode=defaultPaseoMode(cap)});return;}
+  if(event.target.closest('[data-abrir-cierre]')&&data&&!busy){const paseo=data.edicion?.paseos.find(p=>p.id===event.target.closest("[data-abrir-cierre]").dataset.abrirCierre);if(!paseo)return;cierreUno(el,{...data,paseo},render,controlesTamanoLector,abort.signal,n=>{cap.remaining=n;if(mode==='generate'&&!canGenerate(cap))mode=defaultPaseoMode(cap)});return;}
   const b=event.target.closest('button');if(!b||!el.contains(b))return;
   if(b.matches('[data-paseo-manual-open],[data-paseo-manual-turn],[data-paseo-manual-source],[data-paseo-manual-graph]')){try{el.querySelector('[data-paseo-manual-error]')?.remove();if(b.hasAttribute('data-paseo-manual-open'))manualAccess.open();else if(b.hasAttribute('data-paseo-manual-graph'))manualAccess.offer(paseoGraphMaterial(graphHandle?.manualSnapshot(),manualIdentity(),theme?.id,theme?.title));else if(b.hasAttribute('data-paseo-manual-turn')){const i=Number(b.dataset.paseoManualTurn);manualAccess.offer(paseoStepMaterial(history[i],i,manualIdentity(),theme?.id));}else{const [i,j]=b.dataset.paseoManualSource.split(':').map(Number);manualAccess.offer(paseoReadingMaterial(history[i]?.sources[j],manualIdentity()));}}catch(e){const p=document.createElement('p');p.dataset.paseoManualError='1';p.setAttribute('role','alert');p.textContent=e.message;b.after(p);}return;}
   if(b.hasAttribute('data-reader-font-step')){cambiarTamanoLector(el,Number(b.dataset.readerFontStep));return;}
@@ -102,10 +102,10 @@ export function createLabPaseosView(){
  function input(event){if(event.target.matches('[data-free-form] textarea')){freeDraft=event.target.value;previewFreeContext();}}
  const font=e=>actualizarLectura(el,e.detail?.value);
  el.addEventListener('click',choose);el.addEventListener('submit',submit);el.addEventListener('input',input);el.addEventListener('change',change);document.addEventListener('agora:reader-font-change',font);render();
- Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal),Promise.all(['n1u5-fichas-explicativas.json','n1u6-puentes-explicativos.json','n1u7-fichas-red-piloto.json'].map(file=>fetchLabJSON('/lab/'+file,abort.signal))).catch(()=>null),fetchLabJSON('/lab/n1u3-relaciones-proemio.json',abort.signal).catch(()=>null)]).then(async([pilot,{lectura,book},sheetFiles,proemioRelations])=>{
+ Promise.all([fetchLabJSON('/lab/n1u1935e-nucleos-semanticos.json',abort.signal),loadLabCorpus(abort.signal),Promise.all(['n1u5-fichas-explicativas.json','n1u6-puentes-explicativos.json','n1u7-fichas-red-piloto.json'].map(file=>fetchLabJSON('/lab/'+file,abort.signal))).catch(()=>null),fetchLabJSON('/lab/n1u3-relaciones-proemio.json',abort.signal).catch(()=>null),fetch('/api/labo/paseos',{signal:abort.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(async([pilot,{lectura,book},sheetFiles,proemioRelations,publicacion])=>{
   if(disposed)return;const graph=buildTagTrees(lectura),subs=new Set((lectura.tags?.unidades||[]).flatMap(u=>(u.subunidades||[]).map(s=>`${u.id}/${s.id}`)));const check=inspectNuclei(pilot,graph,book,subs);
   const contractIssues=[...inspectSemanticContract(pilot),...inspectHorizons(pilot),...inspectProposedSenses(pilot,graph).filter(s=>s.estado!=='propuesto')];
-  const candidate={pilot,check,lectura,sheetFiles,proemioRelations,options:{revision:lectura.revision,textHash:lectura.sha256_texto,contractIssues,graphIssues:graph.issues,transitionNotes:TRANSITION_NOTES}};
+  const candidate={edicion:publicacion?.edicion,pilot,check,lectura,sheetFiles,proemioRelations,options:{revision:lectura.revision,textHash:lectura.sha256_texto,contractIssues,graphIssues:graph.issues,transitionNotes:TRANSITION_NOTES}};
   if(check.issues.length||contractIssues.length||graph.issues.length)throw Error('Hay incidencias de integridad del corpus. Paseos no está disponible.');
   const hashError=semanticHashStatus(candidate);if(hashError)throw Error(hashError);
   for(const t of PASEO_THEMES)startPaseo(candidate,t.id);
@@ -116,265 +116,113 @@ export function createLabPaseosView(){
  return {el,destroy(){disposed=true;manualAccess.destroy();passport.destroy();graphHandle?.destroy();graphHandle=null;abort.abort();el.removeEventListener('click',choose);el.removeEventListener('submit',submit);el.removeEventListener('input',input);el.removeEventListener('change',change);document.removeEventListener('agora:reader-font-change',font);}};
 }
 
-// M2.6d · Cierre libro uno · El caso de Fedro es una ficción pedagógica.
+// M2.6d · Motor editorial M2.7. La sesión vive solo mientras se recorre un paseo.
+function botonesEdicion(edicion){
+ if(!edicion?.paseos?.length)return '<p role="status">La edición de Cierre libro uno no está disponible. Podés seguir con los demás temas.</p>'
+ return edicion.paseos.map(p=>`<button type="button" data-abrir-cierre="${esc(p.id)}"><strong>${esc(p.coleccion)}</strong><span>${esc(p.titulo)} · ${p.paradas.length} ${p.paradas.length===1?'parada':'paradas'}</span></button>`).join('')
+}
 function cierreUno(el,data,volver,herramientas=controlesTamanoLector,signal,actualizarCupo){
- const sesionFedro=estadoConsultaFedro(data)
- const mini=estadoFedro(),estadoPlano={}
- const pasos=[
- ['¿Qué vimos hacer al niño?',45,
- 'Un muchacho más fuerte derribó ayer a Fedro. Hoy, al verlo acercarse, Fedro da un paso atrás. Otro niño, que ya ha luchado dos veces, se adelanta para ocupar su lugar. Su maestro lo llama. «Es tu turno. Vuelve y deja descansar a tu compañero». Fedro vuelve a la arena y lucha hasta que el maestro da por terminado el ejercicio.',
- ['«Fedro, ya eres valiente».','«Has vuelto a luchar y has dado descanso a tu compañero».','«Has hecho bien en escucharme».'],
- ['Atribuís a Fedro una virtud. ¿Sabemos si volvió por lo noble de la acción, por vergüenza ante los demás o por temor a desagradar al maestro? ¿Qué habría que observar en otras ocasiones?',
- 'Señalás lo que hizo y el bien que de ello resultó para otro. ¿Sabemos ya si Fedro volvió para que su compañero pudiera descansar? El efecto de su acción nos invita a preguntar por su motivo.',
- 'Reconocés su disposición a escuchar en esta ocasión. ¿A qué prestó atención Fedro? Pudo oír que era su turno. Pudo advertir, además, el cansancio de su compañero. ¿Qué aprendería en cada caso?'],
- 'En §45 el elogio (ἔπαινος) corresponde a la virtud y el encomio (ἐγκώμιον) a las obras. Aquí ἔργον es «obra». En §25 es «función propia». Con «nos dispone a hacer lo noble» (πρακτικοὶ τῶν καλῶν) expresamos lo que la virtud nos permite hacer. En la Retórica, σημεῖον es «signo» y ἕξις, «disposición». Una frase de reconocimiento puede señalar una obra sin constituir por sí sola un encomio.'],
- ['¿Qué queda cuando nadie actúa?',32],
- ['¿Qué ocurre con el deseo?',51],
- ['Decidir por lo noble mismo',52]]
- const nodos={
- obra:['Obra · ἔργον',45,'Vimos a Fedro volver a la arena. ¿Qué revela su obra acerca de su carácter?','elogio ejercicio decidir'],
- elogio:['Elogio · ἔπαινος',44,'¿Qué referencia emplea quien elogia? ¿Qué aprenderá Fedro a valorar?','obra virtud deseo verdad'],
- decidir:['Decisión · προαίρεσις',50,'Una decisión puede encontrar resistencia. ¿Qué media entre decidir y obrar?','deseo ejercicio virtud'],
- ejercicio:['Actividad · ἐνέργεια',32,'Al guardar la parte del compañero, Fedro advierte quién recoge siempre los objetos. El ejercicio puede descubrir un bien mayor. ¿Qué tuvo que advertir para poder explicarlo?','obra disposicion virtud razon felicidad'],
- disposicion:['Disposición · ἕξις',32,'¿Qué conserva el maestro al dormir? Una disposición adquirida puede hacer posible el ejercicio excelente. Que el ejercicio vuelva a consolidarla es una hipótesis nuestra.','ejercicio virtud decidir'],
- virtud:['Virtud · ἀρετή',52,'La virtud es excelencia. ¿Qué le permite a Fedro pasar del cuidado de su apetito a la justicia en el reparto de las tareas?','ejercicio razon alma felicidad'],
- alma:['Alma · ψυχή',47,'La formación humana lleva al político a estudiar el alma.','naturaleza irracional razon virtud'],
- irracional:['Lo irracional · ἄλογον',51,'La distinción es funcional. Lo vegetativo y lo desiderativo participan de manera distinta.','alma vegetal deseo'],
- vegetal:['Lo vegetativo',51,'No participa de la razón.','irracional naturaleza'],
- deseo:['Lo desiderativo · ὀρεκτικόν',51,'Dentro de lo irracional, lo desiderativo puede escuchar a la razón y concordar con ella.','irracional razon decidir'],
- razon:['Lo que tiene λόγος',26,'Una parte posee razón y piensa. Otra puede escucharla. ¿Cómo enriquece Fedro su juicio al distinguir la distribución del pan de la del trabajo?','alma deseo recta virtud ejercicio verdad'],
- recta:['Recta razón · ὀρθὸς λόγος',51,'Pregunta nuestra para más adelante. ¿Cómo se aprende a concordar con la recta razón? La expresión no aparece aquí.','razon virtud'],
- naturaleza:['Naturaleza · φύσις',36,'Hipótesis nuestra. ¿Qué receptividad natural presupone la educación del deseo?','alma deseo divino'],
- felicidad:['Felicidad · εὐδαιμονία',27,'El argumento de la función conduce al ejercicio excelente en una vida entera.','ejercicio virtud divino'],
- verdad:['Honrar la verdad · ἀλήθεια',13,'Aristóteles habla de amigos. Trasladamos la pregunta a la palestra. ¿Qué descubre Fedro cuando examina también sus propias razones?','razon elogio decidir divino'],
- divino:['Lo divino · τὸ θεῖον',45,'El principio y la causa de los bienes se consideran dignos de honor y divinos. ¿Cómo ilumina esto la vida humana?','felicidad naturaleza verdad']}
+ const {edicion,paseo}=data
+ const {episodios}=edicion
+ const {paradas,recursos:r}=paseo
+ const {consultasFedro,vueltaFedro,nodos,claves}=r||{}
+ const repasoFedro=r?.repasoFedro??paseo.repaso?.map((g,i)=>({tema:g.tema,fichas:[i]}))
+ const fichasFedro=r?.fichasFedro??paseo.repaso
+ const formatoFedro='agora/fedro/19-30/v1'
+ const hitosFedro=r?r.historia.nodos.map(n=>[n.destino,paradas.findIndex(p=>p.id===n.parada)]):paradas.map((p,k)=>[p.id,k])
+ function planoDeParadas(){
+   const nodos=paradas.map((p,k)=>({id:'p'+k,titulo:p.breve,sub:'§'+p.parrafo,refs:[p.parrafo],texto:p.resumen||p.titulo,pregunta:p.pregunta||''}))
+   const enlaces=paradas.slice(1).map((p,k)=>({id:'a'+k,de:'p'+k,a:'p'+(k+1),titulo:paradas[k].breve+' → '+p.breve,texto:p.transicion||p.titulo,pregunta:p.pregunta||'',refs:[paradas[k].parrafo,p.parrafo]}))
+   return [{nodos,enlaces,titulo:paseo.titulo,escena:'Elegí una parada o una flecha para explorar el paseo.'}]
+ }
+ function historiaFedro(){
+   const h=r.historia
+   return {nodos:h.nodos.map(n=>({id:n.id,...episodios[n.episodio].perspectivas[n.destino]})),enlaces:[...h.enlaces]}
+ }
+ function redFedro(){
+   return {...r.red,nodes:new Map(r.red.nodes),edges:new Map(r.red.edges)}
+ }
+ const sesionFedro=repasoFedro&&estadoConsultaFedro(data),mini=r&&estadoFedro(),estadoPlano={}
+ const lucha=r&&episodios['fedro-lucha']
+ const frases=lucha?.alternativas.map(a=>a[0])
+ const escenas=[],indices=new Map()
+ // Una aparición conserva sus propias respuestas, aunque el relato se comparta.
+ function indexar(xs){
+   const locales=[]
+   for(const b of xs){
+     if(b.tipo==='episodio' && episodios[b.id].alternativas.length && !(r&&b.id==='fedro-lucha')){
+       indices.set(b,escenas.length)
+       locales.push(escenas.length)
+       escenas.push({...episodios[b.id],id:r?b.id.replace(/^fedro-/,''):'caso-'+escenas.length,opciones:episodios[b.id].alternativas})
+     }
+     if(Array.isArray(b.contenido))indexar(b.contenido)
+   }
+   locales.forEach((n,k)=>{escenas[n].numero=k+1;escenas[n].total=locales.length})
+ }
+ indexar(paseo.presentacion)
+ paradas.forEach(p=>indexar(p.bloques))
+ function bloques(xs){
+   return xs.map(b=>{
+     if(typeof b==='string')return esc(b)
+     switch(b.tipo){
+       case 'episodio':return indices.has(b)?escena(indices.get(b)):bloques(episodios[b.id].relato)
+       case 'tabla':return tabla(b.cabecera,b.filas)
+       case 'lectura':return fuente(b.parrafo)
+       case 'ficha':return esc(ficha32(b.id)?.[b.campo]||'')
+       case 'preguntas':return red32(b.ids)
+       case 'extracto':return esc(data.check.paragraphs.get(45).es.match(/El elogio \(ἔπαινος\).*?\(ψυχικῶν\)\./su)?.[0]||'')
+       case 'elogio':return '<h3>'+esc(lucha.pregunta)+'</h3><p>Probá las tres respuestas. Podés volver a cualquiera para compararlas.</p>'
+       case 'reflexion':return opcionesElogio()
+       case 'umbral':return umbral()
+       case 'releer':return revisarElogio()
+       case 'balance':return cierreFedro(vistos,revision,frases,esc)
+       case 'final':return preguntas52(b.grupos)
+       case 'br':return '<br>'
+     }
+     const t=b.tipo
+     if(!/^(p|div|figure|figcaption|section|aside|summary|details|span|small|b|i|strong|blockquote|h[234])$/.test(t))throw Error('Bloque desconocido')
+     const attrs=['class','lang','aria-hidden','data-episodio'].map(k=>b[k]?' '+k+'="'+esc(b[k])+'"':'').join('')
+     return '<'+t+attrs+(b.open?' open':'')+'>'+bloques(b.contenido)+'</'+t+'>'
+   }).join('')
+ }
+ function guia(){
+   const titulos=['Planteo',...paradas.map((p,k)=>(k+1)+' · '+p.breve)]
+   if(r)titulos.push('Desenlace')
+   return '<nav class="itinerario26" aria-label="Paradas">'+titulos.map((t,k)=>
+    '<button class="btn" type="button" data-cierre="tramo-'+k+'"'+(i===k-1?' aria-current="step"':'')+'>'+esc(t)+'</button>').join('')+'</nav>'
+ }
  const fuente=p=>{const t=data.check.paragraphs.get(p);return '<details><summary>Leer EN I.'+t.chapter+' · §'+p+'</summary><div class="lectura26b"><p lang="es">'+esc(t.es)+'</p><p lang="grc">'+esc(t.gr)+'</p></div></details>'}
  let i=-1,camino=['obra'],respuestas={}
  const vistos=new Set()
  const btn=(k,t)=>'<button type="button" class="btn" data-cierre="'+k+'">'+esc(t)+'</button>'
  function grafo(){
  const k=camino.at(-1),[nombre,p,t,vecinos]=nodos[k]
- return '<small>'+camino.map(v=>esc(nodos[v][0])).join(' → ')+'</small><h3>'+nombre+'</h3>'+t+fuente(p)+'<div class="ramas">'+vecinos.split(' ').map(v=>btn('ir-'+v,'↳ '+nodos[v][0])).join('')+'</div>'+(camino.length>1?btn('atras','← Volver un nodo')+btn('raiz','Reiniciar grafo'):'')
- }
- const intro=()=>`
- <p>En cada parada probá distintas respuestas. Podés cambiar de parecer y volver sobre lo que exploraste. Las escenas son nuestras. Los pasajes se abren en paralelo y las preguntas filosóficas quedan abiertas. El repaso con aciertos solo se pide para dialogar con la IA.</p>
- <section><small>Una escena imaginada en la palestra griega</small>
- <h2 data-episodio="escucha">El problema</h2>
- <p>A Fedro (Φαῖδρος) le gusta ver luchar a los mayores. Imita sus movimientos en la arena. Pero en las mañanas frías le cuesta dejar el manto. Cuando tiene hambre, procura abreviar el ejercicio para ir a comer. Y cuando la lucha se vuelve áspera, suele ceder su turno a otro.</p>
- <p>Su maestro le pide que vuelva. Fedro le hace caso, aunque todavía no sabe juzgar por sí mismo cuándo conviene insistir y cuándo sería mejor detenerse.</p>
- <p><strong>¿Cómo aprende a decidir por sí mismo quien comienza obedeciendo a otro?</strong></p></section>
- <aside><h2>Nuestra primera respuesta</h2>
- <p>Al volver a la arena, Fedro puede empezar a reparar en algo que hasta entonces apenas advertía. Cada vez que se aparta, otro tiene que luchar en su lugar. Con la práctica podría llegar a importarle el cansancio del compañero tanto como el suyo.</p>
- <p>Imitar y seguir indicaciones le dan ocasiones de actuar. Si su deseo es por naturaleza receptivo a la razón, quizá esas mismas acciones lo ayuden a adquirir una disposición para reconocer lo noble y decidir hacerlo por ello mismo.</p>
- <p>Pero también podría hacerse muy hábil en complacer al maestro. <strong>¿Qué está aprendiendo a amar Fedro?</strong> ¿Y si un día tuviera buenas razones para disentir de quien le enseñó a escuchar?</p></aside>
- <details><summary>¿Cómo se aprende a obrar bien? · Una anticipación del Libro II</summary>
- <p>En II.1, 1103a26–b2, Aristóteles explica que llegamos a ser justos realizando acciones justas. La misma clase de acción que sirve para aprender puede luego ser ejercicio de lo aprendido.</p>
- <p>En II.4, 1105a28–b9, importa también cómo actúa quien ya posee la virtud. Ha de saber lo que hace, decidir hacerlo por ello mismo y obrar desde una disposición firme. ¿Qué cambia entre la primera vez que Fedro vuelve a la arena y el día en que sabe dar razones de lo que hace?</p></details>
- <details><summary>Lo voluntario y la decisión · Una anticipación del Libro III</summary>
- <p>Fedro puede volver de buen grado. En EN III.2, 1111b7–9, Aristóteles incluye a los niños en lo voluntario (ἑκούσιον) y distingue de ello la decisión (προαίρεσις). Que el niño obedezca de buen grado deja abierta la pregunta por el desarrollo de su capacidad de decidir.</p>
- <p>En III.12, 1119b13–18, compara al niño que vive según la indicación del pedagogo con la parte apetitiva que sigue a la razón. El maestro de la palestra pertenece a nuestro ejemplo. La comparación nos invita a volver a §51.</p>${fuente(51)}</details>
- <details><summary>Templanza, resistencia y coraje · Nuestra conjetura</summary>
- <p>El hambre despierta el deseo de comer. Para la templanza (σωφροσύνη) importa qué se desea, cuánto y cuándo. Soportar el frío o la fatiga plantea la cuestión de la resistencia. Cuando Fedro teme otra caída, se abre una pregunta por el coraje (ἀνδρεία) y por aquello que merece afrontarse.</p>
- <p>¿Podría el hábito de evitar toda incomodidad dificultarle luego hacer frente a lo que teme? Una lucha de práctica apenas permite plantear el problema. El caso principal que examina Aristóteles es el peligro de muerte en la guerra. Véase EN III.6–7 y III.10–12.</p></details>`
- function balance(){
-  const frase=data.check.paragraphs.get(45).es.match(/El elogio \(ἔπαινος\).*?\(ψυχικῶν\)\./su)?.[0]
-  return `<section><h3>La obra y la virtud · EN I.12 §45</h3>
-  ${frase?'<blockquote>'+esc(frase)+'</blockquote>':''}
-  <p>Vimos a Fedro volver y a su compañero descansar. Podemos reconocer el valor de lo que hizo. Aún nos queda averiguar qué lo movió y cómo obrará en otras circunstancias.</p>
-  <p>En la <i>Retórica</i> I.9, 1367b, leemos «Las obras son signos de la disposición» (<span lang="grc">τὰ δ᾽ ἔργα σημεῖα τῆς ἕξεώς ἐστιν</span>). Traducción provisional nuestra. ¿Qué más querrías saber antes de llamar valiente a Fedro?</p>
-  <div class="esquema"><strong>«Vuelve y deja descansar a tu compañero»</strong><div>↓</div>
-  <b>Fedro vuelve a la lucha</b><div>¿Qué reconocemos?</div>
-  <div class="opciones"><div>El carácter<br><b>«Ya eres valiente»</b></div><div>La obra<br><b>«Has vuelto»</b></div><div>La obediencia<br><b>«Me has escuchado»</b></div></div>
-  <div>↓</div><strong>¿Qué permanece cuando deja de actuar? · §32</strong></div>
-  <details><summary>¿Cuánto elogiar? · Analogía nuestra con la μεσότης</summary>
-  <p>Si el maestro calla, Fedro podría creer que su esfuerzo pasó inadvertido. Si lo proclama valiente, podría llevarlo a temer más la pérdida de ese título que el daño de una lucha imprudente.</p>
-  <p>Por analogía con el término medio entre exceso y defecto, preguntamos a quién conviene elogiar, por qué, cuándo, cómo y en qué medida. Imaginemos otra intervención del maestro. «Fedro, ¿viste cómo respiraba tu compañero cuando volviste?». ¿Hacia dónde dirige ahora la atención del niño?</p></details></section>`
- }
- function miradas(){
-  return tabla(['Lo que observamos','Lo que aún queremos comprender'],[
-   ['Vuelve a la lucha.','¿Qué lo mueve a volver?'],
-   ['Deja una parte del pan.','¿Qué desea y qué le alegra?'],
-   ['Propone distribuir las tareas.','¿Qué reconoce como justo?'],
-   ['Revisa su propuesta.','¿Qué razones considera relevantes?'],
-   ['Obra de modo semejante en circunstancias diversas.','¿Qué disposición ha adquirido?'],
-   ['Explica y examina sus decisiones.','¿Qué comprende del bien que persigue?']])
+ return '<small>'+camino.map(v=>esc(nodos[v][0])).join(' → ')+'</small><h3>' +esc(nombre)+'</h3>'+esc(t)+fuente(p)+'<div class="ramas">'+vecinos.split(' ').map(v=>btn('ir-'+v,'↳ '+nodos[v][0])).join('')+'</div>'+(camino.length>1?btn('atras','← Volver un nodo')+btn('raiz','Reiniciar grafo'):'')
  }
  function revisarElogio(){
   const anterior=vistos.values().next().value
   return `<aside><h3>Volvé al lugar del maestro · §45</h3>
-  <p>${anterior==null?'En la primera parada el maestro vio a Fedro volver a la lucha.':('Al comenzar exploraste primero esta respuesta. <strong>'+esc(pasos[0][3][anterior])+'</strong>')}</p>
-  <p>Ahora que conocés algo más de Fedro, ¿qué estarías dispuesto a elogiar en él?</p>
-  <div class="opciones" role="group" aria-label="Volver a considerar el elogio">${pasos[0][3].map((t,j)=>`<button type="button" class="btn" data-cierre="releer-${j}" aria-pressed="${revision===j}">${esc(t)}</button>`).join('')}</div>
+  <p>${anterior==null?'En la primera parada el maestro vio a Fedro volver a la lucha.':('Al comenzar exploraste primero esta respuesta. <strong>'+esc(frases[anterior])+'</strong>')}</p>
+  <p>${esc(r.relectura)}</p>
+  <div class="opciones" role="group" aria-label="Volver a considerar el elogio">${frases.map((t,j)=>`<button type="button" class="btn" data-cierre="releer-${j}" aria-pressed="${revision===j}">${esc(t)}</button>`).join('')}</div>
   <div id="reconsiderar" aria-live="polite">${segundaMirada()}</div>${fuente(45)}</aside>`
  }
  let revision=null
  function segundaMirada(){
   if(revision===null)return ''
-  const textos=['Lo viste proponer turnos y escuchar una objeción. Todavía ignoramos qué hará. ¿Qué indicaría que ha adquirido una disposición firme? ¿Qué te falta saber acerca de su coraje?',
-   'Antes viste el descanso que consiguió para otro. Ahora advertís que él mismo se pregunta qué necesita el compañero. ¿Cambió lo que elogiarías de su obra?',
-   'Cuando escucha la objeción del muchacho herido, Fedro reconoce sus propias palabras. ¿A quién ha aprendido a escuchar desde aquella primera orden?']
-  return '<p>'+textos[revision]+'</p>'
- }
- function profundizar(){
-  return `<details><summary>¿Qué significa decidir por lo noble mismo? · Anticipación de II.4</summary>
-  <p>Volvamos a la mano lastimada. ¿Alcanza con que Fedro haga lo que haría una persona justa?</p>
-  <small>EN II.4, 1105a28–33 · Traducción provisional nuestra del fragmento</small>
-  <div class="lectura26b"><p lang="es">En primer lugar, que actúe con conocimiento. Luego, que decida y que decida realizar esas acciones por ellas mismas. En tercer lugar, que actúe desde una disposición firme e inconmovible.</p><p lang="grc">πρῶτον μὲν ἐὰν εἰδώς, ἔπειτ᾽ ἐὰν προαιρούμενος, καὶ προαιρούμενος δι᾽ αὐτά, τὸ δὲ τρίτον ἐὰν καὶ βεβαίως καὶ ἀμετακινήτως ἔχων πράττῃ.</p></div>
-  ${tabla(['Condición','Volvamos a Fedro'],[['Conocimiento','¿Qué sabe de la lesión y de la tarea?'],['Decisión','¿Por qué ha decidido ayudar?'],['Firmeza','¿Qué haría en otra ocasión sin el maestro?']])}
-  <p>¿Qué relación hay entre decidir realizar una acción por ella misma y decidir realizarla por lo noble? Dejamos abierta la cuestión. Comparemos III.7, 1115b, y la elección de la virtud en §23.</p>${fuente(23)}</details>`
- }
- function logos52(){
-  return `<details><summary>¿Qué puede decir ahora Fedro que antes no podía decir?</summary>
-  ${tabla(['Palabras de Fedro · Recreación nuestra','Qué empieza a descubrir'],[
-    ['«El maestro me dijo que volviera».','La indicación recibida.'],
-    ['«Mi compañero estaba cansado».','Una circunstancia relevante.'],
-    ['«Si yo no vuelvo, tendrá que luchar otra vez».','Una consecuencia de su inacción.'],
-    ['«Todos recibimos pan, pero uno trabaja más».','Una diferencia antes inadvertida.'],
-    ['«Si siempre lo hace quien mejor sabe hacerlo, ¿cómo aprenderemos?».','Una causa que perpetúa esa diferencia.'],
-    ['«Exigirle lo mismo al herido podría ser injusto».','Una dificultad al aplicar una regla.'],
-    ['«¿Qué deberíamos tener en cuenta para distribuir bien las tareas?».','Algo sobre lo que podemos deliberar juntos.']])}
-  <h4>Los sentidos de λόγος</h4>
-  ${tabla(['Posible sentido','Una pista para investigarlo'],[['Palabra o discurso','Expresar lo que advirtió.'],['Explicación','Dar cuenta de por qué ocurre.'],['Argumento','Ofrecer razones que otros puedan examinar.'],['Razonamiento','Considerar premisas, alternativas y consecuencias.'],['Proporción','Comparar las contribuciones de los compañeros.'],['Medida','Discernir cuánto exigir y cuándo.'],['Razón','Orientar el deseo y la decisión.']])}
-  <p>Estas son pistas para explorar la riqueza de λόγος. Cada pasaje exige justificar qué sentido corresponde allí. Quien sabe defender con habilidad una opinión también puede usar esa habilidad para justificar una injusticia. ¿Qué ha de ocurrir para que Fedro juzgue mejor?</p>${fuente(10)}${fuente(26)}
-  <h4>Razón verdadera y deseo recto</h4>
-  <small>EN VI.2, 1139a21–31 · Traducción provisional nuestra del fragmento</small>
-  <div class="lectura26b"><p lang="es">Por ello es preciso que la razón sea verdadera y el deseo recto.</p><p lang="grc">δεῖ διὰ ταῦτα μὲν τόν τε λόγον ἀληθῆ εἶναι καὶ τὴν ὄρεξιν ὀρθήν</p></div>
-  <p>Para que la decisión sea excelente, el deseo ha de perseguir lo mismo que afirma la razón. Volvé al momento en que Fedro deseó comer el pan que quedaba.</p>${fuente(51)}</details>
-  <aside><h3>ἀλήθεια · ¿Qué permanecía oculto?</h3>
-  <p>«Todos recibimos pan». Fedro decía la verdad. Lo que tardó en ver fue quién trabajaba mientras los otros comían. Y al repartir el trabajo por igual descubrió que el muchacho lastimado también quería aprender.</p>
-  <p><strong>Hipótesis nuestra.</strong> ${esc(ficha32('h_verdad_desocultar').hipotesis)} ¿Cómo se relaciona este desocultamiento con la verdad de nuestros juicios y la rectitud de nuestros deseos?</p>
-  <details><summary>Dos movimientos de la formación · Hipótesis nuestra</summary>
-  <p class="ciclo-f">↻ <b>Formación.</b> Al ejercitar una capacidad se puede adquirir una disposición que a su vez permite ejercerla mejor.</p>
-  <p class="ciclo-i">↻ <b>Investigación.</b> Al actuar descubrimos nuevos problemas. Al dar razón de ellos podemos advertir posibilidades de actuar que antes ignorábamos.</p>
-  <p>¿En qué medida se enriquecen juntos el λόγος, la excelencia (ἀρετή) y la actividad (ἐνέργεια)? En VI.3, 1139b15–17, volveremos a preguntar por las disposiciones mediante las cuales el alma alcanza la verdad.</p>${fuente(32)}</details></aside>`
- }
- function filologia52(){
-  return `<details><summary>Decisiones filológicas · §§52 y 13</summary>
-  ${tabla(['Expresión','Nuestra lectura'],[
-   ['ἦθος','Carácter. En §52 aparece ἤθους.'],['ἔθος','Hábito (§9).'],['ἐθισμός','Habituación (§29).'],['ἕξις','Disposición.'],['ἐπαινετός','Digno de elogio.'],
-   ['ἀρετή','Virtud, entendida como excelencia.'],['προαίρεσις','Decisión. En §50, «decidimos».'],['δι᾽ αὐτά','Por ellas mismas. En II.4 remite a las acciones.'],
-   ['λόγος','El sentido depende del contexto. Volvé a las palabras de Fedro.'],['ἀλήθεια','Verdad. Exploramos el desocultamiento como lectura nuestra.'],
-   ['τὰ οἰκεῖα','Lo propio. Fedro se pregunta también por su explicación de lo ocurrido.'],
-   ['ἀμφοῖν φίλοιν','«Aunque ambos nos sean queridos». La glosa abrevia el genitivo absoluto dual ἀμφοῖν ὄντοιν φίλοιν.'],
-   ['ὅσιον','«Es un deber sagrado», en este contexto.'],['προτιμᾶν','Honrar más.']])}
-   ${fuente(9)}${fuente(29)}${fuente(50)}</details>`
- }
- function ciudad52(){
-  return `<details><summary>De la palestra a la ciudad · Un problema compartido</summary>
-  <p>Tiempo después, Fedro participa en una deliberación sobre una obra común. Un ciudadano pide que todos contribuyan por igual. Otro propone que cada uno aporte en proporción a sus recursos. Un tercero pregunta quién se beneficiará más de la obra.</p>
-  <p>Fedro recuerda la mano lastimada. ¿Qué diferencias entre los ciudadanos deberían tener peso en la decisión?</p>
-  ${tabla(['En la palestra','En la ciudad'],[['Distribuir tareas','Distribuir cargas públicas'],['Escuchar al compañero','Escuchar a los ciudadanos'],['Examinar una indicación','Examinar una propuesta de ley'],['Formular una regla','Legislar'],['Considerar las circunstancias','Juzgar un caso particular'],['Revisar una decisión','Corregir una injusticia']])}
-  <p>En <i>Política</i> I.2, 1253a7–18, el λόγος permite manifestar lo conveniente y lo perjudicial, lo justo y lo injusto. ¿Cómo contribuye esta posibilidad a la vida en común?</p>
-  <p><strong>Hipótesis nuestra.</strong> ${esc(ficha32('h_bienes_publicos').hipotesis)} ${esc(ficha32('h_bienes_publicos').limite)}</p>
-  <p>Volvé a «alcanzar y preservar» (λαβεῖν καὶ σῴζειν). ¿Cómo forman las instituciones a quienes deberán preservarlas o corregirlas?</p>${fuente(4)}${fuente(47)}</details>`
- }
- const redFinal=[
-  ['Caminos del argumento',['elogio_excelencia','decidir_por_si','verdad_desocultar','logos_bienes','verdad']],
-  ['Formación humana',['obrar_virtuoso','escuchar_decidir','escuchar_disentir','consejo_propio','razones_propias','opinion_examen','posibilidades_ejercicio']],
-  ['Dimensión política · Formación humana',['juicio_comunidad','leyes_veredictos','instituciones_caracter','bienes_publicos']]
- ]
- function preguntas52(){
+return '<p>'+esc(r.textos[revision])+'</p>'
+}
+ function preguntas52(redFinal){
   return '<details><summary>Dieciséis interrogantes abiertos · ★ Destacados</summary>'+
-   redFinal.map(([grupo,ids])=>'<h4>'+grupo+'</h4>'+ids.map(id=>{
+   redFinal.map(([grupo,ids])=>'<h4>'+esc(grupo)+'</h4>'+ids.map(id=>{
     const q=ficha32('h_'+id)
+    if(!q)return '<p>Interrogante no disponible en este catálogo.</p>'
     const variante=id==='verdad'?'¿Qué relación existe entre la verdad de la razón y la rectitud del deseo?':''
     return '<details><summary>'+(q.destacada?'★ ':'')+esc(variante||q.pregunta)+'</summary>'+
      [variante&&'Formulación en la red · '+q.pregunta,q.lectura,q.hipotesis&&'Hipótesis abierta · '+q.hipotesis,q.limite].filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('')+
      '<small>'+esc(q.referencias.join(' · '))+'</small></details>'
    }).join('')).join('')+'</details>'
  }
- function cuarta(){
-  return `<p>Imaginemos que durante varios días Fedro le guardó pan al compañero que recogía los objetos. Hoy se pregunta por qué, mientras unos comen, siempre trabaja el mismo.</p>
-  ${escena(4)}
-  <p>Supongamos que Fedro ayuda a su compañero. Puede moverlo el afecto, el deseo de recibir elogios, el temor de parecer injusto o el reconocimiento de que es justo ayudarlo. Si concurren varios motivos, ¿qué querrías saber acerca de su decisión?</p>
-  <details><summary>¿Cuándo habría que corregir una regla?</summary><p>La mano lastimada nos deja una pregunta para la investigación de la equidad (ἐπιείκεια) en V.10, 1137b. ¿Qué sucede cuando la regla general deja fuera una circunstancia decisiva?</p></details>
-  <h3>¿Qué clase de persona está llegando a ser Fedro?</h3>
-  <p>En §45 distinguimos la obra que admite un encomio de la virtud que elogiamos. En §52 Aristóteles llama virtudes a las disposiciones dignas de elogio. La pregunta por decidir las acciones por ellas mismas anticipa II.4. ¿Qué distingue una disposición digna de elogio de una obra que nos parece justa?</p>
-  ${fuente(52)}<details><summary>De las obras al carácter · Seis observaciones</summary>${miradas()}</details>
-  ${revisarElogio()}${profundizar()}${logos52()}
-  <h2>Disentir por amor a la verdad · §13</h2>
-  ${escena(5)}
-  <h3>¿Puede el discípulo honrar al maestro disintiendo de él?</h3>
-  <p>Aristóteles se dispone a examinar las ideas de sus amigos. Aunque ambos nos sean queridos (ἀμφοῖν φίλοιν), considera un deber sagrado honrar más la verdad. ¿Qué estaría dispuesto a rebatir para salvarla?</p>
-  ${fuente(13)}
-  <p><strong>Lo propio (τὰ οἰκεῖα).</strong> Imaginemos tres dificultades. Examinar las razones de un desconocido, las de alguien querido y las que sostienen la imagen que tenemos de nosotros mismos. ¿Cuál te costaría más?</p>
-  <p>Fedro comenzó por cuestionar una afirmación del maestro. Acabó poniendo en duda su propia explicación. También el maestro ha pasado de dar una orden a proponer una investigación compartida.</p>
-  <small>La escena es nuestra. Dejamos el examen del coraje para EN III.6–9.</small>
-  ${ciudad52()}${filologia52()}${preguntas52()}
-  <aside class="final52" data-episodio="maestro"><small>El último enigma</small><h3>En el lugar del maestro</h3>
-  <p>Al despedirse, uno de los muchachos se acerca a Fedro.</p>
-  <blockquote>—¿Qué debo hacer si mañana el maestro me ordena mantenerme firme?</blockquote>
-  <p>Fedro está a punto de responderle. Se detiene.</p>
-  <blockquote>—¿Qué crees que deberías tener en cuenta antes de decidirlo?</blockquote>
-  <p>El muchacho mira la arena. Fedro espera.</p>
-  <p>Con una alegría que lo sorprende, Fedro reconoce como suyo el camino que se abre ante él. Ayudar a otro a juzgar por sí mismo le parece un bien de más peso que tantas victorias que había anhelado. Y está a su alcance. Ya ha empezado.</p>
-  <details><summary>Un indicio de lo divino · Sugerencia nuestra</summary>
-  <p>¿Habrá en ese entusiasmo un anticipo de la felicidad? Quizá, al seguir el impulso de su naturaleza (φύσις) guiado por la recta razón (ὀρθὸς λόγος), Fedro empieza a amar y a imitar, en la medida humana, algo de la actividad pura y la máxima excelencia de lo divino (τὸ θεῖον). La pregunta por la contemplación queda abierta para el Libro X.</p>${fuente(45)}</details>
-  <p><strong>¿Qué tendría que hacer Fedro para que algún día ese muchacho pudiera decidir bien sin necesidad de preguntárselo?</strong></p></aside>${cierreFedro(vistos,revision,pasos[0][3],esc)}`
- }
- const escenas=[
-  {id:'sueno',titulo:'Fedro duerme',texto:`<p>Al terminar los ejercicios, Fedro vuelve a su casa. Come, conversa con su padre y, vencido por el cansancio, se duerme.</p>
-  <p>También duerme su maestro. Imaginemos que, tras muchos años de ejercicio, es un hombre templado, justo y valiente. Fedro apenas comienza a adquirir esas virtudes.</p>
-  <p>Ahora ninguno de los dos afronta un peligro, modera su apetito ante una comida abundante ni interviene en una disputa para resolverla con justicia.</p>`,
-  pregunta:'¿Qué conserva el maestro mientras duerme que Fedro todavía está adquiriendo?',
-  opciones:[
-   ['La capacidad de llegar a ser virtuoso','Fedro también podría tener esa capacidad. Si ambos están naturalmente capacitados para adquirir la virtud, ¿qué ha adquirido ya el maestro mediante tantos años de ejercicio?'],
-   ['Una disposición adquirida para obrar virtuosamente','El maestro conserva su valentía mientras duerme. Cuando despierte y las circunstancias lo requieran, podrá ejercerla. ¿Qué significa, entonces, poseer una virtud?'],
-   ['La actividad mediante la cual se hizo virtuoso','Los ejercicios que realizó durante su formación han terminado. ¿Cómo puede una actividad que cesa dejar en quien la realiza una disposición que perdura?']
-  ]},
-  {id:'olimpia',titulo:'Fedro en Olimpia',texto:`<p>Pasan los años. Fedro acompaña a su maestro a Olimpia. Entre los jóvenes que se preparan para competir hay uno cuya fuerza y destreza todos admiran. Una lesión le impide presentarse. Otro, a quien los espectadores apenas habían prestado atención, lucha y vence.</p>
-  <p>Fedro pregunta a su maestro por qué la corona corresponde al segundo si acaso el primero era mejor luchador.</p>`,
-  pregunta:'¿Qué nos permite comprender el ejemplo de Olimpia?',
-  opciones:[
-   ['Poseer una excelencia y ejercerla son cosas diferentes','El luchador lesionado pudo conservar su destreza. ¿Habría bastado esa destreza para obtener la corona sin entrar en la arena?'],
-   ['Basta participar para alcanzar el bien que buscamos','También compitieron quienes perdieron. Fijate en la precisión de Aristóteles. ¿Por qué dice «algunos»?'],
-   ['El resultado permite conocer la excelencia de quien actúa','Dos luchadores pueden enfrentarse con gran destreza. Solo uno vence. ¿Qué permite juzgar la victoria sobre el modo de actuar de cada uno?']
-  ]}
- ]
- escenas.push(
-  {id:'pan',titulo:'El último trozo de pan',texto:`<p>Después de una larga mañana de ejercicios, Fedro y sus compañeros comen a la sombra del pórtico de la palestra. Fedro ya ha comido su parte, pero aún tiene hambre. En la cesta queda un trozo de pan.</p>
-  <p>Un muchacho sigue recogiendo los objetos que usaron durante los ejercicios. Es el único que todavía no ha comido. Fedro extiende la mano hacia la cesta, se detiene y mira a su compañero. El maestro se ha ido.</p>`,
-  pregunta:'¿Qué imaginás que ocurre en el alma de Fedro?',
-  opciones:[
-   ['«Sé que debería dejárselo, pero tengo demasiada hambre».','Fedro come el pan. Había reconocido que convenía dejárselo al compañero. ¿En qué sentido seguía sabiendo eso en el momento de tomarlo? Aquí comienza el problema de la incontinencia (ἀκρασία).'],
-   ['«Quisiera comerlo, pero debo dejárselo».','Deja el pan a pesar del impulso de tomarlo. ¿Ha aprendido a dominar su apetito? ¿Qué indicaría que ha empezado también a educarlo? Pensemos en la continencia (ἐγκράτεια).'],
-   ['«Se alegrará cuando encuentre su parte».','Fedro lo llama y le alcanza el pan. Sigue sintiendo hambre. ¿Puede alegrarse a la vez de que el compañero coma y de haber hecho lo justo? ¿Qué más querrías saber para hablar de templanza (σωφροσύνη)?'],
-   ['«Cuando el maestro se entere, estará orgulloso de mí».','Deja el pan y espera que alguien se lo cuente al maestro. ¿Qué le alegra? Si supiera que el maestro nunca se enterará, ¿qué haría y qué placer conservaría? Volvé al elogio de la primera parada.']
-  ]},
-  {id:'relevo',titulo:'¿De qué se alegra Fedro?',texto:`<p>Otro día, Fedro ve al compañero exhausto frente al mismo muchacho que tantas veces lo derribó. Se adelanta a relevarlo antes de que lo llame el maestro.</p>
-  <p>La lucha es áspera. Fedro cae, se golpea el hombro y pierde el combate. Mientras se levanta, ve al compañero descansando bajo el pórtico y se alegra de haber ocupado su lugar.</p>`,
-  pregunta:'Si ha sufrido y ha perdido, ¿en qué sentido pudo resultarle placentera su acción?',
-  opciones:[
-   ['El dolor le impide disfrutar de la acción.','La caída duele y puede eclipsar cualquier alegría. ¿Qué cambia si distinguimos el momento del golpe del momento en que Fedro ve descansar al compañero?'],
-   ['Puede dolerle el hombro y alegrarle haber obrado noblemente.','¿Por qué perdió Fedro el combate? ¿Para qué volvió a la arena? La respuesta a la segunda pregunta puede cambiar lo que entendemos por éxito. ¿Alcanzó el bien que buscaba al relevar al compañero?'],
-   ['Tal vez se alegra de la admiración que espera despertar.','Imaginemos que todos comentan la victoria del rival y nadie recuerda el relevo. ¿Qué le seguiría alegrando? Podría importarle tanto la suerte de su compañero como el reconocimiento de los demás.']
-  ]}
- )
- escenas.push(
-  {id:'turnos',titulo:'¿Quién recoge los objetos de la palestra?',texto:`<p>Al oír al maestro decir «Siempre lo ha hecho él», Fedro se queda a su lado.</p>
-  <blockquote>—Maestro, ¿por qué es siempre el mismo quien recoge nuestras cosas?<br>—Porque es quien mejor sabe hacerlo.<br>—Pero si nunca lo hacemos nosotros, ¿cómo aprenderemos?</blockquote>
-  <p>El maestro le propone que organice los turnos. Fedro acepta. Al día siguiente, uno de los muchachos se lastima una mano durante la lucha. Apenas puede levantar lo que le toca recoger.</p>
-  <p>«Déjame a mí», le dice Fedro. El muchacho le responde «¿Y cómo voy a aprender si lo haces tú?».</p>`,
-  pregunta:'¿Qué debería hacer Fedro con la regla que acaba de proponer?',
-  opciones:[
-   ['Mantener los turnos. La regla vale para todos.','También el muchacho quiere aprender. ¿Qué parte de la tarea puede hacer hoy sin lastimarse? ¿En qué sentido sería justo exigir lo mismo a todos?'],
-   ['Hacer hoy la tarea del compañero.','El compañero podrá descansar. ¿Qué ocurrirá mañana si la mano sigue doliéndole y nadie se ha detenido a enseñarle?'],
-   ['Preguntarle qué puede hacer y redistribuir la tarea.','El muchacho propone llevar los objetos livianos y dejar los pesados a los demás. ¿Qué diferencias entre los compañeros importan para repartir bien el trabajo?'],
-   ['Volver a consultar al maestro.','¿Busca una orden o quiere averiguar qué aprendió el maestro en casos semejantes? ¿Es compatible pedir consejo con decidir por uno mismo?']
-  ]},
-  {id:'piedra',titulo:'La piedra en la arena',texto:`<p>Han pasado muchos años. Fedro vuelve a la palestra. Escucha a su antiguo maestro instruir a los muchachos.</p>
-  <blockquote>—Recordad que el hombre valiente nunca retrocede.</blockquote>
-  <p>Fedro recuerda el temor que sintió tantas veces al enfrentarse con adversarios más fuertes. Recuerda también una ocasión en que dio un paso atrás para evitar que su compañero cayera sobre una piedra.</p>
-  <blockquote>—Maestro, ¿también entonces habría debido mantenerme firme?<br>—¿Por qué retrocediste aquella vez, Fedro?<br>—Porque advertí el peligro que corría mi compañero.<br>—¿Y estás seguro de que no sentías miedo?</blockquote>
-  <p>Fedro guarda silencio.</p>
-  <blockquote>—Sentía miedo. Todavía no sé si habría retrocedido de no haber estado allí aquella piedra.<br>—Entonces quizá tengamos que averiguar juntos qué significa ser valiente.</blockquote>`,
-  pregunta:'¿Cuándo te parece que Fedro muestra mayor disposición a honrar la verdad?',
-  opciones:[
-   ['Cuando se atreve a objetar al maestro.','Una objeción puede abrir la investigación. También puede ganar el aplauso de los jóvenes. ¿Habría planteado Fedro la misma dificultad a solas con el maestro?'],
-   ['Cuando explica por qué retrocedió.','Había una piedra. ¿Basta la verdad de ese hecho para establecer qué lo movió a retroceder?'],
-   ['Cuando admite que no conoce del todo sus motivos.','Podía temer por sí mismo y por el compañero. ¿Qué ha descubierto acerca de su propia explicación? ¿Qué le falta averiguar?'],
-   ['Cuando acepta seguir investigando con el maestro.','El maestro también está dispuesto a revisar lo que dijo. ¿Qué podría aprender cada uno del otro si vuelven a mirar la escena juntos?']
-  ]})
  const elecciones=escenas.map(()=>({actual:null,vistas:new Set()}))
  function opinion(n){
   const {actual,vistas}=elecciones[n],op=escenas[n].opciones
@@ -385,14 +233,13 @@ function cierreUno(el,data,volver,herramientas=controlesTamanoLector,signal,actu
  }
  function escena(n){
   const e=escenas[n]
-  return `<article data-episodio="${e.id}"><small>Escena ${n%2+1} de 2 · Ejemplo nuestro</small>
-   <h3>${e.titulo}</h3>${e.texto}<h4 id="preg-${e.id}">${e.pregunta}</h4>
+  return `<article data-episodio="${e.id}"><small>Escena ${e.numero} de ${e.total} · Ejemplo nuestro</small>
+   <h3>${esc(e.titulo)}</h3>${bloques(e.relato)}<h4 id="preg-${e.id}">${esc(e.pregunta)}</h4>
    <div class="opciones" role="group" aria-labelledby="preg-${e.id}">${e.opciones.map(([t],j)=>`<button type="button" class="btn" data-cierre="caso-${n}-${j}" aria-pressed="${elecciones[n].actual===j}">${esc(t)}</button>`).join('')}</div>
    <div id="respuesta-${n}" aria-live="polite">${opinion(n)}</div></article>`
  }
- const preguntas32=['h_posesion_uso','h_virtud_inactiva','h_olimpia_felicidad','h_hexis_capacidad','h_ejercicio_adquisicion','h_decisiones_disposicion','h_excelencia_resultado','h_sueno_continuidad']
  const ficha32=id=>data.pilot.horizontes_abiertos.find(q=>q.id===id)
- function red32(lista=preguntas32){
+ function red32(lista){
   let eje=''
   return lista.map(id=>{
    const q=ficha32(id)
@@ -408,163 +255,19 @@ function cierreUno(el,data,volver,herramientas=controlesTamanoLector,signal,actu
   return '<div class="tabla32" role="region" tabindex="0" aria-label="'+esc(cab.join(' · '))+'"><table><thead><tr>'+cab.map(t=>'<th scope="col">'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+
    filas.map(([t,...v])=>'<tr><th scope="row">'+esc(t)+'</th>'+v.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
  }
- const filologia=()=>tabla(['Griego','Traducción','Decisión'],[
-  ['κτῆσις','Posesión','En este contexto importa tener algo que se puede usar.'],
-  ['χρῆσις','Uso','Permite preguntar qué hacemos con lo que poseemos.'],
-  ['ἕξις','Disposición','Distinguimos el hábito (ἔθος), la habituación (ἐθισμός) y la disposición que se adquiere.'],
-  ['ἐνέργεια','Actividad','Aquí se trata del ejercicio efectivo de la virtud.'],
-  ['ὑπάρχουσαν','Estar presente','La disposición puede permanecer sin ejercerse.'],
-  ['ἐξηργηκότι','Inactivo','Recuperamos la familia de ἔργον y ἀργός.'],
-  ['εὖ πράξει','Obrará bien','El contexto delimita la excelencia del ejercicio.'],
-  ['οἱ ἀγωνιζόμενοι','Los que compiten','Entran efectivamente en la competición.'],
-  ['οἱ πράττοντες ὀρθῶς','Los que obran rectamente','La precisión ὀρθῶς importa para la comparación con la vida ética.']
- ])
- const extremos=()=>tabla(['Aspecto','Fedro en formación','Fedro si llegara a ser plenamente virtuoso'],[
-  ['Capacidad','Puede adquirir la virtud.','Puede ejercer la virtud adquirida.'],
-  ['Actividad','Contribuye a formar una disposición.','Expresa una disposición ya formada.'],
-  ['Orientación','Sigue las indicaciones de quienes lo educan.','Juzga y decide por sí mismo.'],
-  ['Deseo','Puede resistirse a la razón.','Puede concordar con ella.'],
-  ['Motivo','Puede buscar aprobación.','Reconoce y aprecia lo noble de la acción.']
- ])
- // Dos recorridos de sentido distinto. La vuelta expresa una hipótesis.
- const ciclo=()=>`<figure class="ciclo32">
-  <figcaption>Hipótesis de formación · El ejercicio y la disposición</figcaption>
-  <div class="etapa32">Naturaleza · φύσις<br>↓ Capacidad natural · δύναμις<br>↓ Primeras actividades guiadas por la educación y la habituación</div>
-  <div class="vuelta32">
-    <strong>Disposición adquirida · ἕξις</strong>
-    <div class="arcos32">
-     <details><summary><span aria-hidden="true">↓</span> Hace posible</summary><p>La disposición permite a Fedro afrontar el peligro cuando conviene. Su decisión (προαίρεσις) orienta lo que hace aquí y ahora.</p></details>
-     <details><summary><span aria-hidden="true">↑</span> Puede consolidar</summary><p>Al obrar bien, Fedro podría afianzar su disposición. ¿Qué ocurre si sus decisiones lo apartan repetidamente de lo que reconoce como mejor?</p></details>
-    </div>
-    <strong>Actividad excelente · ἐνέργεια</strong>
-  </div>
-  <p>↓ En una vida entera<br><b>Felicidad · εὐδαιμονία</b></p>
-  <small>Abrí las dos flechas. La disposición favorece el ejercicio. Que este la fortalezca depende de cómo se actúe.</small>
- </figure>`
- function segunda(){
-  return `<p>Probá distintas respuestas en cada escena. Al volver, podrás comparar tus lecturas.</p>
-  ${escena(0)}
-  <aside><h3>Nuestra primera respuesta</h3>
-  <p>El maestro puede conservar su valentía mientras duerme, así como un músico conserva su habilidad mientras su instrumento permanece en silencio. Mediante la repetición de ciertas acciones podemos adquirir disposiciones que perduran cuando dejamos de actuar.</p>
-  <p>Si bastara poseer la virtud para ser feliz, ¿qué nos impediría llamar feliz a quien, después de adquirirla, permaneciera inactivo el resto de su vida?</p>${fuente(11)}</aside>
-  <details><summary>¿En qué sentido está inactivo quien duerme? · §49</summary>
-  <p>Durante el sueño siguen actuando las capacidades vegetativas. Lo que menos se distingue entonces es el carácter del bueno y del malo. Aristóteles deja abierta incluso la posibilidad de que difieran las imágenes que aparecen en sueños.</p>${fuente(49)}</details>
-  <h3>Del sueño a la competición</h3>
-  <p>En §32 Aristóteles compara posesión y uso, disposición y actividad. Vale la pena leer hasta el final para ver cómo pasa del que duerme al que compite.</p>${fuente(32)}
-  ${escena(1)}
-  <aside><h3>¿Dónde termina la comparación?</h3>
-  <p><span lang="grc">τούτων γάρ τινες νικῶσιν</span> · «Pues entre éstos <strong>algunos</strong> vencen». Para obtener la corona hay que competir. En la vida ética Aristóteles destaca el modo en que actuamos, «los que obran rectamente».</p>
-  <p>Un hombre intenta salvar a un compañero y fracasa pese a haber obrado del mejor modo posible. ¿Ha fracasado también en el ejercicio de su valentía?</p>
-  <p><b>Hipótesis nuestra.</b> ${esc(ficha32('h_excelencia_resultado')?.hipotesis||'')} Queda por precisar la relación entre acción (πρᾶξις) y producción (ποίησις).</p>${fuente(1)}</aside>
-  <h3>Fedro ya actuaba antes de adquirir la virtud. ¿Qué cambió?</h3>
-  <p>Comparamos dos extremos posibles de su formación. Quedan por investigar los momentos intermedios.</p>
-  ${extremos()}${ciclo()}
-  <details><summary>¿Una disposición adquirida puede ser una nueva capacidad? · De anima</summary>
-  <p>Quien aún no sabe tocar la cítara puede aprender. Quien aprendió puede tocarla aun cuando ahora la tenga guardada. ¿En qué sentido decimos «puede» en cada caso?</p>
-  <p>${esc(ficha32('h_hexis_capacidad')?.paralelo||'')}</p>
-  <p>Para profundizar, comparemos la diferencia entre poder aprender, saber y ejercer el saber en <i>De anima</i> II.5, 417a21–b2. La aplicación a la formación ética es una pregunta nuestra.</p></details>
-  <details><summary>Decisiones filológicas · §32</summary>
-  <p>«Posesión o uso, es decir, disposición o actividad». Con «es decir» interpretamos el segundo par como explicación del primero. El griego los enlaza con καί.</p>
-  ${filologia()}
-  <p>En «necesariamente obrará y obrará bien» el punto de partida es la actividad según la virtud (κατ᾽ αὐτὴν ἐνέργεια). ¿Qué ocurriría si extendiéramos la afirmación a cualquier ejercicio de nuestras capacidades? Recordemos la elección de una vida de bestias.</p>${fuente(10)}</details>
-  <details><summary>Ocho interrogantes abiertos · ★ Destacados</summary>${red32()}</details>
-  <aside><h3>Del ejercicio al placer · §33</h3><p><b>Hipótesis nuestra.</b> ${esc(ficha32('h_ejercicio_adquisicion')?.hipotesis||'')}</p>
-  <p>En el párrafo siguiente Aristóteles pregunta qué resulta placentero para quienes aman lo noble.</p>${fuente(33)}
-  <p><strong>¿Qué tuvo que cambiar en Fedro para que llegara a disfrutar haciendo aquello que antes hacía solamente porque su maestro se lo indicaba?</strong></p></aside>`
- }
- const preguntas51=['h_pugna_placeres','h_placer_naturaleza','h_amar_placer','h_noble_dolor','h_razon_participacion','h_consonancia_deseo','h_phusis_deseo','h_educar_apetito','h_desear_blanco','h_placer_signo','h_placer_consolida','h_placer_continuidad']
- const confrontar=()=>tabla(['En esta escena','Incontinencia','Continencia','Templanza'],[
-  ['Juicio','Puede reconocer lo mejor.','Reconoce lo mejor.','Reconoce lo mejor.'],
-  ['Apetito','Se opone al juicio.','Se opone al juicio.','Concuerda con la razón.'],
-  ['Acción','Cede al impulso contrario.','Sigue la razón con esfuerzo.','Sigue de buen grado la razón.'],
-  ['¿Qué investigar?','La eficacia del juicio.','El dominio del apetito.','La formación del apetito.']
- ])
- const glosas51=()=>tabla(['Griego','Castellano','Decisión de lectura'],[
-  ['ὄρεξις','Deseo','Nombre general. Compará el deseo vacío y vano de §3.'],
-  ['ὀρεκτικόν','Parte desiderativa','Ámbito más amplio que el de lo apetitivo.'],
-  ['ἐπιθυμητικόν','Parte apetitiva','El hambre permite preguntar por la templanza.'],
-  ['ἡδονή','Placer','Preguntamos qué resulta placentero y por qué.'],
-  ['χαίρειν','Alegrarse','En §33 χαίρων conserva un matiz que distinguimos de ἥδεσθαι, sentir placer.'],
-  ['μάχεται','Está en pugna / lucha','Cambia lo que entra en conflicto en §§33 y 50.'],
-  ['πειθαρχεῖ','Acata el mando','En §51 la parte desiderativa del continente acata el mando de la razón.'],
-  ['εὐηκοώτερον','Más dispuesta a escuchar','Conservamos el comparativo y «acaso» (ἴσως).'],
-  ['ὁμοφωνεῖ','Concuerda al unísono','Mantenemos la imagen de las voces. En III.12, συμφωνεῖν, concordar.'],
-  ['φιλοκάλοις','Amantes de lo noble','¿Qué aman y qué les da placer?'],
-  ['φύσει ἡδέα','Placenteras por naturaleza','Queda abierta la relación entre naturaleza y formación.'],
-  ['ἔχει τὴν ἡδονὴν ἐν ἑαυτῷ','Tiene el placer en sí misma','En §33 la vida según la virtud lleva en sí su placer. Compará la imagen del amuleto.']
- ])
- const vueltas51=()=>`<h3>Dos ciclos que conviene distinguir</h3>
- <figure class="ciclo32"><figcaption>Formación · Lo que podría cambiar en Fedro</figcaption>
- <p>Receptividad natural a la razón → educación y habituación → primeras acciones guiadas</p>
- <div class="vuelta32"><strong>Educación del deseo y reconocimiento de lo noble</strong>
- <div class="arcos32"><details><summary>↓ Decidir y actuar</summary><p>Fedro ve el cansancio del compañero, decide relevarlo y se alegra de verlo descansar.</p></details>
- <details><summary>↑ ¿Qué se afianza?</summary><p>¿Ese placer lo inclinará a cuidar de sus compañeros en otra ocasión? ¿Y si lo que disfrutó fue el aplauso?</p></details></div>
- <strong>Actividad y placer de obrar</strong></div></figure>
- <figure class="ciclo32 indagacion51"><figcaption>Investigación · Lo que podemos llegar a saber de Fedro</figcaption>
- <div class="vuelta32"><strong>Obra · Placer y dolor · Razones de la decisión</strong>
- <div class="arcos32"><details><summary>↓ Interpretar los signos</summary><p>Fedro deja el pan y sonríe. Conjeturamos que le alegra hacer lo justo. ¿Qué otras explicaciones son compatibles con la escena?</p></details>
- <details><summary>↑ Contrastar en otro caso</summary><p>Si nadie puede enterarse, ¿sigue alegrándose? Volvemos a observar y revisamos lo que creíamos saber.</p></details></div>
- <strong>Hipótesis sobre el carácter</strong></div></figure>`
- const claves=[
- ['Que Fedro ya es justo.','Una acción en una ocasión deja abierta la pregunta por la disposición. Pensá en la primera parada.'],
- ['Que se alegra de hacer lo justo.','También podría alegrarse de que el maestro llegue a saberlo. ¿Qué observamos directamente?'],
- ['Que dejó el pan y sonrió. Aún ignoramos por qué.','Distinguimos la obra visible, el signo y su interpretación. Ahora podemos buscar una razón que abarque algo más que este reparto.']
- ]
  let clave=-1,abierta=false
  function umbral(){
   return `<section class="umbral51"><small>Mini-enigma · De los signos a las razones</small>
-  <h3>Supongamos ahora que Fedro deja el pan y sonríe. ¿Qué sabemos con seguridad?</h3>
+  <h3>${esc(r.umbralTitulo)}</h3>
   <div class="opciones" role="group" aria-label="Interpretaciones de la sonrisa">${claves.map(([t],j)=>`<button class="btn" type="button" aria-controls="pasaje51" data-cierre="clave-${j}" aria-pressed="${j===clave}">${esc(t)}</button>`).join('')}</div>
   <div id="pista51" aria-live="polite">${clave<0?'':esc(claves[clave][1])}</div>
-  <div id="pasaje51" ${abierta?'':'hidden'}><h4>Enigma abierto · ¿Quién llega siempre tarde al reparto?</h4>
-  <p>Tras varios días Fedro advierte que siempre es el mismo muchacho quien recoge los objetos y llega cuando los otros ya han comido. Hasta ahora le guardaba pan. Hoy se pregunta si es justo que sea siempre él quien recoja todo.</p>
-  <p><strong>¿Qué puede hacer ahora que antes ni siquiera se le ocurría?</strong> Explorá las tres perspectivas. Cada una deja una dificultad para la siguiente.</p>
-  <div class="triada51">
-  <details><summary>λόγος · Dar razón</summary><p>«Cada uno recibió su parte» es verdad. Pero ¿qué calla esa frase? Fedro aprende a distinguir el reparto del alimento del reparto del trabajo. Una expresión más rica le permite dar cuenta de lo que sucede durante varios días.</p></details>
-  <details><summary>ἀρετή · Excelencia</summary><p>La moderación ante la comida deja lugar a otra exigencia. ¿Qué reclamaría la justicia en el reparto de la tarea? ¿Bastaría que todos la hicieran el mismo número de veces si uno de ellos está lastimado?</p></details>
-  <details><summary>ἐνέργεια · Ejercicio</summary><p>Fedro puede ayudar hoy, proponer turnos o preguntar al muchacho qué necesita. ¿Qué tendría que averiguar antes de decidir? Si organizan turnos, ¿qué señales le mostrarían que deben revisarlos?</p></details>
-  </div>
-  <p class="retorno51">↻ Al ensayar una solución puede cambiar lo que Fedro es capaz de advertir, decir y hacer.</p>
-  <p>Quizá alimentar a un compañero le enseñó a imaginar un bien compartido por toda la palestra. ¿Hasta dónde podría conducir esa preocupación al participar en la vida de la ciudad?</p>${fuente(4)}
-  </div></section>`
+  <div id="pasaje51" ${abierta?'':'hidden'}>${bloques(r.pasaje)}  </div></section>`
  }
- function tercera(){
-  return `<p>Cuando era niño, Fedro amaba ver luchar a los mayores. ¿Qué le gusta ahora? ¿Luchar, vencer, que lo vean vencer o hacer algo noble durante el combate?</p>
-  <p>En §33 leemos que «a cada uno le es placentero (ἡδὺ) aquello de lo que se dice amante (φιλοτοιοῦτος)». Pensemos en el amante de la justicia. ¿Qué le alegra del modo en que comparte el pan?</p>${fuente(33)}
-  <p>Recorré las alternativas. Son distintas maneras de imaginar lo que ocurre en una ocasión. Para conocer el carácter de Fedro habrá que seguir observándolo.</p>
-  ${escena(2)}
-  <h3 data-episodio="deseo">¿Qué entra en pugna?</h3>
-  ${tabla(['Pasaje','Expresión','Qué se relaciona'],[
-   ['§33','τὰ ἡδέα μάχεται','Las cosas placenteras están en pugna entre sí.'],
-   ['§50','μάχεται καὶ ἀντιτείνει τῷ λόγῳ','Algo del alma lucha y le hace resistencia a la razón.'],
-   ['§51','πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ','En todo concuerda al unísono con la razón.']])}
-  <p>La misma forma, μάχεται, aparece en los dos primeros pasajes. ¿Educar el deseo podría cambiar a la vez la relación entre nuestros placeres y el modo en que escuchamos a la razón?</p>${fuente(50)+fuente(51)}
-  <details open><summary>¿Dominar el apetito o educarlo?</summary>
-  <p>También el templado siente hambre. Importa qué apetece, en qué medida y cuándo. En la escena del pan intervienen además la justicia respecto de la parte del otro y acaso la amistad.</p>
-  ${confrontar()}<small>Primera aproximación a los libros III y VII. Las columnas describen posibilidades. Queda por estudiar si constituyen etapas de una formación.</small></details>
-  <details><summary>El blanco de ambos · Del arquero al apetito</summary>
-  <small>III.12, 1119b15–18 · Traducción provisional nuestra</small><div class="lectura26b"><p lang="es">«Por eso, la parte apetitiva del hombre templado debe concordar con la razón, pues el blanco de ambas es lo noble».</p><p lang="grc">διὸ δεῖ τοῦ σώφρονος τὸ ἐπιθυμητικὸν συμφωνεῖν τῷ λόγῳ· σκοπὸς γὰρ ἀμφοῖν τὸ καλόν.</p></div>
-  <p>La voz común de §51 (ὁμοφωνεῖ) encuentra un eco en συμφωνεῖν. El blanco (σκοπός) recuerda a los arqueros de §3. ¿Qué falta para llegar a desear aquello que aprendemos a reconocer como bueno?</p>${fuente(3)}</details>
-  ${escena(3)}
-  <aside><h3>El dolor de los golpes y el placer del fin</h3>
-  <p>En III.9, 1117b1–16, Aristóteles recuerda el dolor de los golpes que recibe el púgil y el atractivo de la corona y los honores. También al valiente le duelen las heridas. ¿Cómo entender entonces que las acciones virtuosas sean placenteras por sí mismas?</p>
-  <p>En Olimpia, Fedro vio cómo otro luchador se llevaba la corona. En la palestra, fue él quien perdió el combate. ¿Fracasó también en lo que se propuso al relevar al compañero?</p>${fuente(32)}</aside>
-  <h3>¿Qué revela el placer?</h3>
-  <p>«Las obras son signos de la disposición» (<i>Retórica</i> I.9, 1367b). En II.3, 1104b3–5, la mirada se dirige también a lo que el agente experimenta.</p>
-  <div class="lectura26b"><p lang="es">«Debemos tomar como signo de las disposiciones el placer o el dolor que acompaña a las obras».</p><p lang="grc">σημεῖον δὲ δεῖ ποιεῖσθαι τῶν ἕξεων τὴν ἐπιγινομένην ἡδονὴν ἢ λύπην τοῖς ἔργοις.</p></div>
-  <small>Traducciones provisionales nuestras. Compárese la primera parada.</small>${fuente(45)}
-  ${vueltas51()}${umbral()}
-  <aside><h3>λόγος · ἀρετή · ἐνέργεια</h3><small>Hipótesis nuestra · Una posibilidad que abre otras</small>
-  <p>${esc(ficha32('h_desear_blanco').hipotesis)}</p>
-  <p>¿Qué estado ético podría alcanzar el ser humano por este camino? ¿En qué sentido la vida contemplativa podría asemejarse a la vida de los dioses y acercarnos a lo divino (τὸ θεῖον)? Dejamos abierta la relación entre la excelencia del carácter, la vida de la ciudad y la contemplación. La expresión «recta razón» orienta nuestra investigación posterior. En §51 leemos λόγος.</p>${fuente(27)+fuente(39)}</aside>
-  <details><summary>Decisiones filológicas · §§33, 50 y 51</summary><p>El cuadro reúne lemas y formas de los pasajes. Los paralelos de otros libros son anticipaciones.</p>${glosas51()}</details>
-  <details><summary>Doce interrogantes abiertos · ★ Destacados</summary>${red32(preguntas51)}</details>
-  <aside><h3>¿Cómo aprendemos a disfrutar de lo que es placentero por naturaleza?</h3>
-  <p><b>Hipótesis nuestra.</b> ${esc(ficha32('h_placer_consolida').hipotesis)}</p>
-  <p>Un día, cuando Fedro se dispone a ayudar al compañero, el maestro le dice «Deja que termine solo. Siempre lo ha hecho él». A Fedro le parece injusto. ¿Qué debe hacer ahora que las razones que aprendió a escuchar parecen exigirle que desobedezca?</p></aside>`
- }
+function opcionesElogio(){return ` <div class="opciones" role="group" aria-label="Respuestas">${frases.map((t,j)=>`<button type="button" class="btn" data-cierre="op${j}" aria-pressed="${respuestas[i]===j}">${esc(t)}</button>`).join('')}</div>
+ <div aria-live="polite" id="reflexion">${reflexion()}</div>
+`}
  function pintar(){
- const s=pasos[i]
+ const s=paradas[i]
  el.innerHTML=`<main class="paseo-inner ci26"><style>
  .ci26{max-width:920px;margin:auto;padding:1rem;line-height:1.6;overflow-wrap:anywhere}.ci26 h1,.ci26 h2{line-height:1.2}.ci26 button{white-space:normal;height:auto;margin:.3rem;padding:.65rem;cursor:pointer}.ci26 details,.ci26 section,.ci26 aside{margin:1em 0;padding:1em;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:12px}.ci26 summary{cursor:pointer;font-weight:bold}.ci26 .doble,.ci26 .ramas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:1rem}.ci26 .doble p{white-space:pre-line}.ci26 [lang=grc]{font-family:Georgia,serif}.ci26 aside{border-left:4px solid #b18b4c}.ci26 .flujo{text-align:center;padding:.6rem}.ci26 .flujo b{display:block;border:1px solid currentColor;border-radius:8px;padding:.55rem;max-width:30em;margin:auto}.ci26 .ramas{border-top:1px solid currentColor;margin-top:1em;padding-top:.7rem}
  .ci26 .esquema{text-align:center;margin:1.2rem 0;padding:1rem;background:color-mix(in srgb,currentColor 4%,transparent);border-radius:12px}
@@ -622,31 +325,29 @@ function cierreUno(el,data,volver,herramientas=controlesTamanoLector,signal,actu
  .ci26 .itinerario26 button{font-size:.89rem;padding:.42rem .68rem;margin:0}
  .ci26 .itinerario26 [aria-current=step]{box-shadow:inset 0 -3px currentColor;font-weight:bold}
  .ci26 [data-episodio]{scroll-margin-block:1.2rem}
- </style>${btn('salir','← Paseos')} <small>Cierre libro uno · Piloto editorial</small> ${btn("plano","Diagrama del paseo ↗")} ${btn("minired","Minigrafo ↗")} ${btn("consultas","Consultas IA ↗")}
- <h1 tabindex="-1">De obedecer a decidir</h1>
- ${guiaFedro(i)}
- ${herramientas()}
- ${i<0?intro()+btn('sig','Empezar · En la palestra'):`<section>
- <small>Parada ${i+1} de 4 · Ejemplo nuestro · §${s[1]}</small><h2 tabindex="-1" data-episodio="${['lucha','reposo','apetito','decision'][i]}">${s[0]}</h2>
- ${i===1?segunda():i===2?tercera():i===3?cuarta():`<p>${s[2]}</p>
- <h3>En el lugar del maestro, ¿qué le dirías a Fedro?</h3><p>Probá las tres respuestas. Podés volver a cualquiera para compararlas.</p>${fuente(45)}
- <div class="opciones" role="group" aria-label="Respuestas">${s[3].map((t,j)=>`<button type="button" class="btn" data-cierre="op${j}" aria-pressed="${respuestas[i]===j}">${esc(t)}</button>`).join('')}</div>
- <div aria-live="polite" id="reflexion">${reflexion()}</div>
- <div id="lectura45">${balance()}</div>
- <details><summary>Decisiones filológicas · §${s[1]}</summary><p>${s[5]}</p>${fuente(25)}</details>
- `}
-
- ${btn('ant','← Anterior')}${i<3?btn('sig','Siguiente · §'+pasos[i+1][1]+' →'):btn('inicio','Volver al comienzo')}</section>`}
- ${btn("plano","El paseo de un vistazo · Diagrama SVG ↗")}<details><summary>Hipótesis abierta · ${esc(vueltaFedro.titulo)}</summary><p>${esc(vueltaFedro.texto)}</p><ul>${vueltaFedro.cambios.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul><p><strong>${esc(vueltaFedro.limite)}</strong></p>${btn("consultas","Discutir la hipótesis · Consultas IA")}</details><details><summary>Versión textual · Hipótesis de formación</summary><div class="flujo"><b>Fedro imita a los mayores y escucha al maestro</b>↓ ¿Qué reconoce el elogio?<b>Volver a la lucha · La obra visible · §45</b>↓ ¿Qué permanece al dejar de actuar?<b>La disposición ⇄ La actividad · §32</b><small>La disposición facilita el ejercicio y este podría afianzarla.</small><br>↓ ¿Qué cambia en el deseo? · §51<div class="doble"><b>Obedecer con resistencia</b><b>Concordar con la razón</b></div>↓ ¿Qué aprende a valorar?<b>λόγος · ἀρετή · ἐνέργεια</b>↻ Una nueva posibilidad de obrar<b>Decidir por lo noble mismo · El carácter · §52</b>↓ ¿Qué puede objetar el compañero herido?<b>El reparto de las tareas</b>↓ ¿Por qué retrocedió Fedro ante la piedra?<b>Disentir por amor a la verdad · §13</b>↓ ¿Qué razones propias somete a examen?<b>Fedro en el lugar del maestro</b>↻ Otro muchacho empieza a escuchar</div></details>
- <details><summary>Explorar las conexiones · Versión por enlaces</summary>${btn("minired","Minigrafo · 19 conceptos y Cypher ↗")}<p>Elegí un nodo vecino. Las conexiones son caminos de lectura. La virtud permite preguntar por la calidad de la actividad en cada caso.</p><div id="red26" aria-live="polite">${grafo()}</div></details></main>`
+ </style>${btn('salir','← Paseos')} <small>${esc(paseo.coleccion)} · Edición Ágora</small>
+ ${btn("plano","Diagrama del paseo ↗")} ${r?btn("minired","Minigrafo ↗"):''} ${sesionFedro?btn("consultas","Consultas IA ↗"):''}
+ <h1 tabindex="-1">${esc(paseo.titulo)}</h1>
+ ${guia()}${herramientas()}
+ ${i<0?bloques(paseo.presentacion)+btn('sig',paseo.inicio):`<section>
+ <small>Parada ${i+1} de ${paradas.length} · §${s.parrafo}</small><h2 tabindex="-1" data-episodio="${esc(s.id)}">${esc(s.titulo)}</h2>
+ ${bloques(s.bloques)}
+ ${btn('ant','← Anterior')}${i+1<paradas.length?btn('sig','Siguiente · §'+paradas[i+1].parrafo+' →'):btn('inicio','Volver al comienzo')}</section>`}
+ ${r?pie():''}</main>`
  el.querySelector(i<0?'h1':'h2').focus()
  }
+ function pie(){
+ const h=r.hipotesis
+ return `<details><summary>Hipótesis abierta · ${esc(h.titulo)}</summary><p>${esc(h.pregunta)}</p><p>${esc(h.texto)}</p><small>${esc(h.limite)}</small></details>
+ ${btn("plano","El paseo de un vistazo · Diagrama SVG ↗")}<details><summary>Hipótesis abierta · ${esc(vueltaFedro.titulo)}</summary><p>${esc(vueltaFedro.texto)}</p><ul>${vueltaFedro.cambios.map(c=>"<li>"+esc(c)+"</li>").join("")}</ul><p><strong>${esc(vueltaFedro.limite)}</strong></p>${btn("consultas","Discutir la hipótesis · Consultas IA")}</details><details><summary>Versión textual · Hipótesis de formación</summary>${bloques(r.flujo)}</details>
+ <details><summary>Explorar las conexiones · Versión por enlaces</summary>${btn("minired","Minigrafo · 19 conceptos y Cypher ↗")}<p>Elegí un nodo vecino. Las conexiones son caminos de lectura. La virtud permite preguntar por la calidad de la actividad en cada caso.</p><div id="red26" aria-live="polite">${grafo()}</div></details>`
+}
  function reflexion(){
   const j=respuestas[i]
   if(j==null)return ''
-  const ideas=pasos[i][4]
+  const ideas=lucha.alternativas.map(a=>a[1])
   const anteriores=[...vistos].filter(k=>k!==j)
-  const card=k=>'<p><strong>'+['El carácter','La obra','La obediencia'][k]+'</strong></p><p>'+ideas[k]+'</p>'
+  const card=k=>'<p><strong>'+esc(r.reflexiones[k])+'</strong></p><p>'+esc(ideas[k])+'</p>'
   return '<aside>'+card(j)+'<small>'+vistos.size+' de 3 respuestas exploradas</small></aside>'+
    (anteriores.length?'<details><summary>Comparar con lo que exploraste</summary>'+anteriores.map(card).join('')+'</details>':'')
  }
@@ -661,34 +362,34 @@ function cierreUno(el,data,volver,herramientas=controlesTamanoLector,signal,actu
  function click(e){
  const b=e.target.closest('[data-cierre]');if(!b)return
  const k=b.dataset.cierre
- if(/^tramo-[0-5]$/.test(k)){
-  const n=Number(k.at(-1))
-  if(n===5){irAEpisodio('p7');return}
+ if(/^tramo-\d+$/.test(k)){
+  const n=Number(k.slice(6))
+  if(n>paradas.length){if(r)irAEpisodio(r.historia.nodos.find(n=>n.destino===r.desenlace).id);return}
   i=n-1;pintar();return
  }
  if(k==='consultas'){abrirConsultaFedro(el,data,fuente,esc,sesionFedro,signal,actualizarCupo);return}
  if(k==='plano'){abrirPlanoFedro(el,data,fuente,esc,estadoPlano,signal,irAEpisodio);return}
  if(k==='minired'){abrirFedro(el,data,fuente,esc,mini,signal);return}
  if(k==='salir'){el.removeEventListener('click',click);volver();return}
- if(i===2&&/^clave-[012]$/.test(k)){
+ if(r&&i===2&&/^clave-[012]$/.test(k)){
   clave=Number(k.at(-1))
   el.querySelectorAll('[data-cierre^="clave-"]').forEach((b,t)=>b.setAttribute('aria-pressed',String(t===clave)))
   el.querySelector('#pista51').textContent=claves[clave][1]
   if(clave===2){abierta=true;el.querySelector('#pasaje51').hidden=false}
   return
  }
- if(i===3&&/^releer-[012]$/.test(k)){
+ if(r&&i===3&&/^releer-[012]$/.test(k)){
   revision=Number(k.at(-1))
   el.querySelectorAll('[data-cierre^="releer-"]').forEach((boton,t)=>boton.setAttribute('aria-pressed',String(t===revision)))
   el.querySelector('#reconsiderar').innerHTML=segundaMirada()
   const balanceFinal=el.querySelector('.balance26'),estabaAbierto=balanceFinal.open
-  balanceFinal.outerHTML=cierreFedro(vistos,revision,pasos[0][3],esc)
+  balanceFinal.outerHTML=cierreFedro(vistos,revision,frases,esc)
   el.querySelector('.balance26').open=estabaAbierto
   return
  }
- if(/^caso-[0-5]-[0-3]$/.test(k)){
+ if(/^caso-\d+-\d+$/.test(k)){
   const [,n,j]=k.split('-').map(Number)
-  if(i!==Math.floor(n/2)+1||j>=escenas[n].opciones.length)return
+  if(!escenas[n]||j>=escenas[n].opciones.length)return
   const estado=elecciones[n]
   estado.actual=j
   estado.vistas.add(j)
@@ -703,221 +404,9 @@ function cierreUno(el,data,volver,herramientas=controlesTamanoLector,signal,actu
  el.querySelector('#reflexion').innerHTML=reflexion();return}
  if(['sig','ant','inicio'].includes(k)){i=k==='inicio'?-1:i+(k==='sig'?1:-1);pintar();return}
  if(k==='raiz')camino=['obra'];else if(k==='atras')camino.pop();else camino.push(k.slice(3))
- const r=el.querySelector('#red26');r.innerHTML=grafo();r.querySelector('h3').tabIndex=-1;r.querySelector('h3').focus()
+ const panel=el.querySelector('#red26');panel.innerHTML=grafo();panel.querySelector('h3').tabIndex=-1;panel.querySelector('h3').focus()
  }
  el.addEventListener('click',click);pintar()
-}
-
-// M2.6e.1 · Minigrafo de Fedro
-// Universo editorial del paseo. Los nombres de los campos también son públicos en Cypher.
-function redFedro(){
- const nodes=new Map(),edges=new Map()
- const n=(key,nombre,griego,familia,x,y,p,tema,ficha)=>{
-  nodes.set(key,{key,label:'Concepto',position:{x:x*186,y:y*139},props:{id:key,nombre,griego,familia,parrafo:p,pregunta:'h_'+tema,ficha}})
- }
- n('vegetal','Vegetativo','φυτικόν','Alma',0,3,51,'razon_participacion','Mientras Fedro duerme, sigue nutriéndose. En la distinción de §51 esta función carece de participación en la razón.')
- n('irracional','Irracional','ἄλογον','Alma',0,2,51,'razon_participacion','¿En qué sentido llamamos irracional tanto a lo que nutre como a lo que desea? La posibilidad de escuchar obliga a distinguir.')
- n('alma','Alma','ψυχή','Naturaleza',1,2,47,'instituciones_caracter','Al formar a los ciudadanos, el político necesita conocer algo del alma. ¿Qué debería conocer de Fedro quien lo educa?')
- n('naturaleza','Naturaleza','φύσις','Naturaleza',1,3,26,'ergon_phusis','Aristóteles pregunta si el hombre habría nacido sin función alguna. En Fedro exploramos qué puede empezar por naturaleza y continuar mediante la educación.')
- n('potencia','Capacidad','δύναμις','Formación',2,3,32,'hexis_capacidad','Fedro aprendió a organizar turnos. Ahora puede revisar una distribución que él mismo propuso. ¿Qué nueva capacidad ha adquirido? Leemos §32 a la luz de De anima II.5.')
- n('placer','Placer','ἡδονή','Formación',2,1,33,'placer_naturaleza','A Fedro le duele el hombro y lo alegra haber relevado al compañero. Conviene precisar qué le produce placer.')
- n('deseo','Deseo','ὀρεκτικόν','Alma',1,1,51,'consonancia_deseo','Aquí miramos la parte desiderativa. Puede resistir a la razón, acatarla o concordar con ella. ¿Qué desea Fedro cuando deja el pan?')
- n('razon','Razón','λόγον ἔχον','Alma',2,2,26,'escuchar_decidir','Lo que tiene razón puede poseerla y pensar o estar dispuesto a obedecerla. El muchacho que escucha podrá un día ofrecer razones al maestro.')
- n('verdad','Verdad','ἀλήθεια','Razón',3,2,13,'verdad_desocultar','Fedro recuerda la piedra y también su miedo. Explorar lo que seguía oculto es nuestra manera de volver sobre el examen de lo propio.')
- n('recta','Recta razón','ὀρθὸς λόγος','Razón',0,1,51,'verdad','¿Cómo determinar lo que conviene hacer en estas circunstancias? Anticipación de II.2 y VI. La expresión «recta razón» no aparece en §51.')
- n('decidir','Decisión','προαίρεσις','Acción',1,0,50,'decidir_por_si','Aun cuando decidimos mover un miembro, puede desviarse. ¿Qué separa la decisión de Fedro de su realización?')
- n('ejercicio','Actividad','ἐνέργεια','Acción',3,1,32,'ejercicio_adquisicion','Tener una disposición y ejercerla son cosas distintas. El que duerme puede conservar su virtud. Volvamos a la palestra al despertar.')
- n('disposicion','Disposición','ἕξις','Formación',4,2,32,'decisiones_disposicion','Algo permanece cuando termina el ejercicio. ¿En qué se apoya la posibilidad de volver a actuar de modo semejante mañana?')
- n('caracter','Carácter','ἦθος','Formación',2,0,52,'habito_caracter','Llamamos a alguien apacible o templado al hablar de su carácter. ¿Qué revela una sola acción de Fedro acerca de su modo de ser?')
- n('elogio','Elogio','ἔπαινος','Acción',3,0,45,'medida_elogio','Recordá las palabras del maestro. ¿Reconocen una obra o atribuyen ya una virtud al muchacho?')
- n('obra','Obra','ἔργον','Acción',4,0,45,'obras_signos','Fedro volvió a la lucha. En §45 miramos la obra visible. En §25 el mismo término invita a investigar la función propia del hombre.')
- n('virtud','Virtud','ἀρετή','Acción',4,1,52,'elogio_excelencia','Las disposiciones dignas de elogio se llaman virtudes. Preguntamos por la excelencia que permite realizar bien una actividad.')
- n('felicidad','Felicidad','εὐδαιμονία','Horizonte',4,3,27,'habituacion_felicidad','La consideración de una vida entera impide decidir por una sola victoria si Fedro es feliz. ¿Qué continuidad buscamos en sus actividades?')
- n('divino','Lo divino','τὸ θεῖον','Horizonte',3,3,45,'actividad_divina','El principio y la causa de los bienes se consideran dignos de honor y divinos. La alegría de Fedro al acompañar al muchacho es solo un indicio que proponemos investigar.')
- const T='Texto',I='Interpretación',H='Hipótesis'
- function e(from,to,type,nombre,estado,ref,tema,ficha){
-  const key=from+'_'+to
-  if(edges.has(key)||!nodes.has(from)||!nodes.has(to))throw Error('Revisar '+key)
-  edges.set(key,{key,from,to,type,props:{id:key,tipo:type,nombre,estado,referencia:ref,pregunta:'h_'+tema,ficha}})
- }
- e('naturaleza','alma','ORIENTA','Una pregunta por la vida humana',I,'§§26–27','ergon_phusis','Al buscar lo propio del hombre, la pregunta por su naturaleza conduce al examen de las actividades del alma.')
- e('alma','irracional','DISTINGUE','Lo que carece de razón',T,'§§48–51','razon_participacion','En el examen del alma se distingue lo irracional. La distinción deja abierta la cuestión de la separación de las partes.')
- e('irracional','vegetal','DISTINGUE','Nutrirse sin escuchar razones',T,'§51','razon_participacion','Lo vegetativo es una de las dos dimensiones de lo irracional. No participa en absoluto de la razón.')
- e('irracional','deseo','DISTINGUE','Desear y poder escuchar',T,'§51','phusis_deseo','Lo desiderativo pertenece aquí a lo irracional y sin embargo participa de la razón en cierto modo.')
- e('alma','razon','DISTINGUE','Dos maneras de tener razón',T,'§§26 y 51','razon_participacion','La distinción vuelve a aparecer al final del libro. Aristóteles considera en qué sentido se puede incluir a quien escucha.')
- e('razon','deseo','PERSUADE','La razón puede persuadir',T,'§51','educar_apetito','La amonestación y la exhortación muestran que algo en nosotros puede atender a razones.')
- e('deseo','razon','ESCUCHA','Del acatamiento a la concordancia',T,'§51','consonancia_deseo','En el continente el deseo acata el mando. En el templado y el valiente concuerda al unísono con la razón.')
- e('naturaleza','potencia','POSIBILITA','Una receptividad inicial',H,'§§26 y 51 · II.1','phusis_deseo','La formación de Fedro podría apoyarse en una capacidad natural para escuchar. Falta precisar qué aporta la habituación.')
- e('potencia','ejercicio','SE_ACTUALIZA','De poder a ejercer',I,'§§26 y 32 · De anima II.5','posible_actividad','Al relevar al compañero, Fedro pone en ejercicio una posibilidad. Todavía podemos preguntar por la calidad de lo que hizo.')
- e('ejercicio','disposicion','FORMA','El ejercicio puede formar una disposición',I,'§32 · II.1 y II.4','ejercicio_adquisicion','Guiado al principio por el maestro, Fedro realiza acciones semejantes a las de quien posee la virtud. Importa cómo las realiza.')
- e('disposicion','ejercicio','FACILITA','La disposición facilita el ejercicio',I,'§§32 y 52 · De anima II.5','hexis_capacidad','Quien duerme conserva la disposición. Al despertar puede ejercerla con una facilidad que quizá le faltaba cuando aprendía.')
- e('disposicion','virtud','SE_CALIFICA','Disposiciones dignas de elogio',T,'§52','elogio_excelencia','La calificación es decisiva. Solo las disposiciones dignas de elogio reciben aquí el nombre de virtudes.')
- e('virtud','ejercicio','PERFECCIONA','Hacer bien lo que nos es propio',T,'§§27 y 45','ergon_excelencia','La virtud propia permite cumplir bien la función. El ejemplo del citarista invita a preguntar qué significa esto para el hombre.')
- e('ejercicio','felicidad','CONSTITUYE','Actividad según la virtud',T,'§§27 y 32','virtud_medio_ejercicio','La caracterización del bien humano exige actividad del alma según virtud completa en una vida entera. No basta una actividad cualquiera.')
- e('felicidad','divino','APUNTA_A','Un horizonte de semejanza',H,'§§36 y 45 · X.7–8','actividad_divina','En el entusiasmo de Fedro sugerimos un anticipo. Queda por investigar la relación entre la vida feliz y la actividad divina.')
- e('ejercicio','placer','AGRADA','El gozo de relevar al compañero',T,'§33','noble_dolor','Las acciones según la virtud son placenteras por sí mismas para quienes aman lo noble. El caso de Fedro permite preguntar por el dolor que las acompaña.')
- e('placer','deseo','EDUCA','Aprender a querer volver a hacerlo',H,'§33 · II.3','placer_consolida','La alegría por el descanso del compañero podría orientar lo que Fedro desee hacer cuando llegue el siguiente turno.')
- e('deseo','decidir','INTERVIENE','Desear lo que se reconoce como bueno',I,'§§8 y 51 · VI.2','decision_deseo','El deseo interviene en la decisión. Al dejar el pan, Fedro podría perseguir la aprobación del maestro o el bien del compañero.')
- e('razon','recta','EXAMINA','¿Qué hace recto al juicio?',I,'§51 · II.2 y VI.1','eficacia_nobleza','Fedro puede defender con habilidad su regla de turnos. Debe examinar si conviene mantenerla ante una lesión.')
- e('recta','decidir','GUIA','Orientar la decisión',I,'§§50–51 · VI.2','verdad','Una decisión excelente exige razón verdadera y deseo recto. Distingamos dar razones de dar buenas razones.')
- e('decidir','ejercicio','ORIENTA','La decisión busca realizarse',I,'§50','desear_decidir_obrar','Entre decidir y obrar cabe resistencia. El ejemplo del miembro paralizado permite pensar ese posible desvío.')
- e('ejercicio','verdad','DESCUBRE','Lo que la práctica deja ver',H,'§§13 y 32','verdad_desocultar','Al guardar el pan, Fedro descubre la distribución desigual del trabajo. ¿Qué le permitía advertir su propia intervención?')
- e('verdad','razon','INTERPELA','Revisar la propia explicación',I,'§13','razones_propias','El amor a la verdad invita a examinar incluso lo propio. Fedro vuelve sobre el temor que había callado al explicar su retroceso.')
- e('razon','potencia','ABRE','Comprender abre nuevas posibilidades',H,'§§26 y 51','logos_bienes','Distinguir el reparto del pan del reparto del trabajo permite imaginar una nueva tarea compartida.')
- e('ejercicio','obra','SE_MANIFIESTA','Lo que otros pueden ver',I,'§§1 y 45','ergon_obra','En la palestra otros ven volver a Fedro. La distinción entre actividad y producto separado requiere atención al contexto.')
- e('obra','elogio','SUSCITA','La obra suscita una pregunta',I,'§45 · Retórica I.9','elogio_encomio','La obra da pie a preguntar por la virtud. Distingamos el encomio de la obra del elogio de la disposición.')
- e('elogio','razon','INVITA','Otra generación aprende a escuchar',H,'§§45 y 51','escuchar_decidir','Fedro, antes discípulo, puede dirigir ahora la atención de otro a las razones para actuar. Al cerrar la vuelta cambia quien escucha.')
- e('elogio','caracter','INFLUYE','¿Qué se aprende a valorar?',H,'§§45 y 52','medida_elogio','Elogiar a destiempo podría enseñar a buscar el aplauso. ¿Qué efecto tendrá reconocer el esfuerzo sin anticipar un juicio sobre el carácter?')
- e('caracter','decidir','ORIENTA','Una decisión con historia',I,'§52 · II.4','obrar_virtuoso','La manera habitual de responder puede pesar en la decisión de hoy. Queda por discernir qué ha arraigado en Fedro.')
- e('caracter','placer','SE_REVELA','Lo que nos alegra como signo',I,'§§33 y 52 · II.3','placer_signo','La alegría por el alivio del compañero da una pista sobre el carácter. Hay que averiguar qué alegró al agente.')
- const guias=[
- ['De la naturaleza a la excelencia','¿Cómo se desarrollan nuestras capacidades naturales?','naturaleza potencia ejercicio disposicion virtud'],
- ['La educación del deseo','¿Cómo llega el deseo a concordar con la razón?','placer deseo razon recta decidir'],
- ['De la actividad a la disposición','¿Cómo adquirimos aquello que luego ejercemos?','ejercicio disposicion virtud ejercicio obra'],
- ['De obedecer a decidir','¿Cómo aprendemos a dar razón de nuestras decisiones?','elogio razon deseo decidir ejercicio verdad'],
- ['Hacia lo divino','¿Hasta dónde puede desarrollarse la excelencia humana?','virtud ejercicio felicidad divino'],
- ['Formación','¿Qué diferencia el ejercicio que forma del ejercicio de lo adquirido?','ejercicio disposicion ejercicio'],
- ['Educación del deseo','¿Cómo vuelve a la actividad el gozo que nació de ella?','ejercicio placer deseo decidir ejercicio'],
- ['Investigación','¿Qué podemos hacer después de comprender algo nuevo?','ejercicio verdad razon potencia ejercicio'],
- ['Educación intergeneracional','Fedro pasa a ser maestro. Al volver a la escucha, ¿quién escucha ahora?','razon deseo decidir ejercicio obra elogio razon']
- ].map(([nombre,pregunta,linea],i)=>{
-   const pasos=linea.split(' '),tramos=pasos.slice(1).map((k,j)=>pasos[j]+'_'+k)
-   if(tramos.some(k=>!edges.has(k))||(i>=5&&pasos.at(-1)!==pasos[0]))throw Error(nombre)
-   return {nombre,pregunta,pasos,tramos}
- })
- return {nodes,edges,guias,schema:{labels:['Concepto'],relations:[...new Set([...edges.values()].map(e=>e.type))]}}
-}
-const consultasFedro=[
- ['Las dos direcciones de la formación',"MATCH (a)-[r]->(b)-[s]->(a) WHERE a.id = 'ejercicio' RETURN a.nombre, r.nombre, b.nombre, s.nombre"],
- ['Los vecinos del deseo',"MATCH (a)-[r]->(b) WHERE a.id = 'deseo' RETURN a.nombre, r.tipo, b.nombre"],
- ['Hipótesis abiertas',"MATCH (a)-[r]->(b) WHERE r.estado = 'Hipótesis' RETURN a.nombre, r.nombre, b.nombre"],
- ['Los 19 conceptos',"MATCH (n:Concepto) RETURN n.id, n.nombre, n.griego LIMIT 19"],
- ['Un ciclo de investigación',"MATCH (a)-[:DESCUBRE]->(b)-[r]->(c)-[s]->(d)-[t]->(a) RETURN a.nombre, b.nombre, c.nombre, d.nombre"]
-]
-
-// Las respuestas cerradas se refieren a un pasaje, una distinción o el caso.
-// La pregunta de investigación permanece abierta aun después del acierto.
-const fichasFedro={
- inicio:{
-  titulo:'¿Qué ocurre con el deseo?',refs:[51,33],
-  escena:'Fedro deja en la cesta el último trozo de pan. Sigue teniendo hambre. ¿Qué nos permitiría distinguir un apetito dominado de un deseo que empieza a concordar con la razón?',
-  lectura:'Partí del deseo y seguí las dos flechas que lo unen a la razón. En un sentido preguntamos cómo puede persuadir la palabra del maestro. En el otro, qué significa estar dispuesto a escucharla. Compará el acatamiento del continente con la concordancia del templado. Después mirá el placer y la decisión. La alegría de Fedro admite más de una explicación.',
-  abierta:'Si nadie fuera a enterarse, ¿qué podría seguir alegrándole a Fedro?',
-  quiz:['Según §51, ¿qué puede escuchar a la razón?',1,
-   ['La parte vegetativa.','El texto excluye de ella toda participación en la razón.'],
-   ['La parte desiderativa.','Participa en cierto modo de la razón porque puede escucharla y obedecerla.'],
-   ['Solo aquello que razona por sí mismo.','En la comparación con el padre hay alguien que escucha sin ser quien formula la razón.']]
- },
- completo:{
-  titulo:'Una obra, varias preguntas',refs:[45,32,52,27],
-  escena:'Vimos a Fedro regresar a la lucha. La obra es visible. Para comprenderla podemos preguntar por la decisión que la precedió, por la disposición de quien actuó o por el bien al que se dirigía.',
-  lectura:'Buscá Actividad y seguí primero la flecha hacia Obra. Volvé a Actividad y mirá su doble relación con Disposición. Por último, seguí la flecha hacia Felicidad y leé la condición de una vida entera. Las líneas continuas señalan apoyo textual, las discontinuas una interpretación y las punteadas una hipótesis nuestra. La cercanía de dos nodos en el plano la podés cambiar sin alterar la relación.',
-  abierta:'¿Qué tendríamos que conocer de la vida de Fedro para pasar del elogio de su conducta al juicio sobre su felicidad?',
-  quiz:['¿Qué permite afirmar por sí sola la vuelta de Fedro a la arena?',0,
-   ['Que volvió a luchar.','Es la obra que presenciamos. El motivo y la firmeza de su disposición exigen otras pruebas.'],
-   ['Que ya posee el coraje.','Una sola obra es compatible con el temor a desagradar al maestro.'],
-   ['Que actuó por lo noble mismo.','Podría haber buscado un elogio. Ver el resultado deja abierta la cuestión del fin.']]
- },
- 0:{
-  refs:[26,32,52],
-  escena:'La primera vez que Fedro organiza los turnos necesita ayuda. Más adelante puede advertir una dificultad y revisar su propuesta. En ambos casos decimos que «puede» hacerlo. ¿Significa lo mismo?',
-  lectura:'De la naturaleza a la capacidad proponemos una hipótesis sobre lo que hace posible educar. En el ejercicio intervienen las indicaciones del maestro. Lo que queda al terminar puede facilitar otro ejercicio. El último paso exige un juicio sobre su calidad. En §52 solo algunas disposiciones merecen el nombre de virtudes.',
-  abierta:'¿Qué podría hacer ahora Fedro que al comienzo ni siquiera se le ocurría intentar?',
-  quiz:['¿Qué distingue §52 entre las disposiciones?',2,
-   ['Todas las adquiridas son virtudes.','Haber adquirido algo no garantiza que sea digno de elogio.'],
-   ['Solo cuentan las disposiciones del carácter.','Aristóteles también elogia al sabio por su disposición.'],
-   ['Llamamos virtudes a las dignas de elogio.','El pasaje da este criterio. Queda por examinar qué hace a una disposición digna de elogio.']]
- },
- 1:{
-  refs:[33,51,50],
-  escena:'Dos muchachos dejan el mismo pan al compañero. Uno lucha con su apetito y el otro se alegra al imaginar que el compañero podrá comer.',
-  lectura:'El recorrido comienza por lo que agrada. En §33 preguntamos por la relación entre el placer y lo que amamos. En §51 comparamos dos modos de atender a la razón. Al pasar a la recta razón y la decisión anticipamos una pregunta de VI.2. Hace falta examinar la verdad del juicio y la rectitud del deseo.',
-  abierta:'¿Cómo aprendemos a disfrutar de aquello que es placentero por naturaleza?',
-  quiz:['¿Qué diferencia marca §51?',1,
-   ['El continente ya no siente resistencia.','Acatar el mando deja abierta la posibilidad de una pugna.'],
-   ['Acatar una indicación y concordar con ella pueden diferir.','El texto compara la obediencia del continente con la consonancia del templado y el valiente.'],
-   ['Quien siente hambre no puede ser templado.','El caso invita a distinguir sentir hambre de desear tomar el pan ajeno.']]
- },
- 2:{
-  refs:[32,45,52],
-  escena:'Fedro duerme. A la mañana siguiente vuelve a la palestra. Algo ha permanecido durante la noche y algo vuelve a ocurrir al despertar.',
-  lectura:'En la primera aparición de Actividad miramos los ejercicios de quien aprende. Desde Disposición preguntamos por lo adquirido. Al pasar por Virtud introducimos la excelencia. Cuando vuelve Actividad, miramos cómo ejerce lo adquirido. El recorrido termina en la obra, donde un observador encuentra indicios de aquello que no ve directamente.',
-  abierta:'¿Qué cambia en dos acciones exteriormente semejantes cuando una forma la virtud y la otra la ejerce?',
-  quiz:['Durante el sueño, ¿qué puede conservar Fedro según el argumento de §32?',0,
-   ['Una disposición que en ese momento no ejerce.','El ejemplo del durmiente permite distinguir poseer una disposición de estar actuando.'],
-   ['El ejercicio ininterrumpido de la lucha.','El ejercicio ha cesado, aunque pueda reanudarlo al despertar.'],
-   ['La victoria por el solo hecho de ser un buen luchador.','En la comparación con Olimpia hace falta competir.']]
- },
- 3:{
-  refs:[45,51,13],
-  escena:'El maestro le dice a Fedro que vuelva y deje descansar al otro. Tiempo después, el propio Fedro pregunta por qué siempre trabaja el mismo muchacho.',
-  lectura:'Seguí el elogio hasta la razón que el niño puede escuchar. Preguntá después qué llega a querer, qué decide y qué hace. La actividad deja ver algo que la primera explicación omitía. Así se llega a la verdad como problema de investigación. Aplicar a la palestra el examen de lo propio de §13 es una lectura nuestra.',
-  abierta:'¿Cuándo puede disentir del maestro ser una manera de honrar lo que aprendió de él?',
-  quiz:['Fedro objeta que a veces conviene retroceder. ¿Qué examina después en nuestro relato?',2,
-   ['El número de victorias del maestro.','La conversación se detiene en un retroceso concreto.'],
-   ['Únicamente la posición de la piedra.','Saber que había una piedra todavía no aclara por qué retrocedió.'],
-   ['Su propia explicación y el miedo que sentía.','Ahora también somete a examen las razones que lo favorecen.']]
- },
- 4:{
-  refs:[27,32,45],
-  escena:'Una victoria en la palestra puede durar un instante. Al ayudar al muchacho a juzgar por sí mismo, Fedro entrevé un bien que le parece de más peso.',
-  lectura:'Leé juntas la excelencia y la actividad. Antes de pasar a la felicidad, detenete en «una vida entera». En §45 el principio y la causa de los bienes se consideran dignos de honor y divinos. La última flecha es punteada. Sugerimos una posible semejanza y reservamos para el Libro X la investigación de la contemplación.',
-  abierta:'¿Qué deja entrever el entusiasmo de Fedro acerca de la vida que empieza a reconocer como propia?',
-  quiz:['¿Qué estatuto tiene la última flecha del recorrido?',1,
-   ['Demuestra que Fedro ya alcanzó la contemplación.','El relato deja abierto ese horizonte.'],
-   ['Es una hipótesis del proyecto.','El trazo punteado distingue nuestra sugerencia de lo que se afirma en §45.'],
-   ['Es una cita literal de §27.','Allí se caracteriza el bien humano. La aplicación a Fedro es nuestra.']]
- },
- 5:{
-  refs:[32,52],
-  escena:'Un maestro hace practicar a Fedro algo que todavía no sabe hacer bien. Si necesitara ya la virtud para ejercitarse, ¿cómo podría adquirirla?',
-  lectura:'Seguí las dos flechas por separado. En la ida, las actividades guiadas pueden formar una disposición. En la vuelta, la disposición facilita un nuevo ejercicio. Esa vuelta ocurre después y el agente ha cambiado. Distinguimos el ejemplo del durmiente en §32 de la explicación de la adquisición que anticipamos desde II.1 y II.4.',
-  abierta:'¿Qué impediría que la repetición consolidara una mala disposición?',
-  quiz:['¿Qué cambia al dar una vuelta al circuito?',0,
-   ['El agente puede contar con una disposición que antes estaba adquiriendo.','El segundo ejercicio puede apoyarse en el aprendizaje anterior.'],
-   ['Las dos flechas afirman exactamente lo mismo.','Una pregunta por cómo adquirimos y la otra por cómo ejercemos.'],
-   ['Todo ejercicio produce necesariamente excelencia.','Importa también de qué modo se actúa.']]
- },
- 6:{
-  refs:[33,51],
-  escena:'Fedro pierde el combate. Mientras se levanta ve al compañero descansando y se alegra. Al día siguiente le toca decidir si vuelve a relevarlo.',
-  lectura:'A diferencia del recorrido que parte del placer, aquí empezamos por una actividad y volvemos a otra. Detenete en el paso del placer al deseo. La alegría podría favorecer una nueva decisión. También podría ser la expectativa de un premio lo que lo lleva a repetir la acción.',
-  abierta:'¿Qué permitiría distinguir el placer de obrar bien del placer de verse admirado?',
-  quiz:['Si Fedro sonríe después de la lucha, ¿qué queda por averiguar?',2,
-   ['Si ganó el combate.','El relato ya dice que perdió.'],
-   ['Si es imposible alegrarse cuando duele el hombro.','En la escena el dolor y la alegría tienen objetos diferentes.'],
-   ['Qué le alegra y qué querrá hacer la próxima vez.','Una sonrisa no identifica por sí sola el motivo ni garantiza la continuidad del ejercicio.']]
- },
- 7:{
-  refs:[13,26,32],
-  escena:'«Todos recibimos pan». La frase era verdadera y, sin embargo, ocultaba una diferencia. Mientras los demás comían, siempre el mismo muchacho seguía recogiendo los objetos.',
-  lectura:'La actividad abre una pregunta por la verdad. El λόγος distingue entonces dos repartos, el del alimento y el de las tareas. Esa distinción permite imaginar turnos y ensayarlos. Al volver a la actividad aparece la mano lastimada. Una solución abre un nuevo enigma. Este circuito expresa nuestra hipótesis sobre el desocultamiento.',
-  abierta:'¿Qué nuevo bien se vuelve realizable cuando Fedro puede formular mejor el problema?',
-  quiz:['¿Qué descubrimiento permitió proponer los turnos?',1,
-   ['Que todos habían recibido una cantidad distinta de pan.','La diferencia descubierta estaba en la carga de trabajo.'],
-   ['Que distribuir el alimento y distribuir las tareas son dos problemas distintos.','Ahora Fedro puede revisar una práctica que antes se limitaba a compensar.'],
-   ['Que exigir siempre la misma tarea resuelve toda dificultad.','La mano lastimada abre precisamente una dificultad para esa regla.']]
- },
- 8:{
-  refs:[45,51,13],
-  escena:'Al comienzo es Fedro quien escucha al maestro. Al final, otro muchacho le pregunta a Fedro qué debe hacer mañana. Fedro espera antes de responder.',
-  lectura:'Seguí el paso de una razón escuchada al deseo, la decisión y la obra. Al reconocer una obra, el educador puede llamar la atención sobre el bien logrado para otro. Cuando el circuito vuelve a la razón, ha cambiado quien escucha. Imaginamos que Fedro aprendió también a hacer preguntas.',
-  abierta:'¿Qué tendría que hacer Fedro para que algún día ese muchacho pudiera decidir bien sin preguntárselo?',
-  quiz:['¿Por qué hablamos de un circuito intergeneracional?',0,
-   ['El antiguo discípulo puede orientar ahora la atención de otro.','La capacidad de escuchar adquirida por uno abre un comienzo para otro.'],
-   ['El muchacho debe repetir para siempre las decisiones de Fedro.','La pregunta final deja lugar al juicio del muchacho.'],
-   ['Todo elogio garantiza una virtud en quien lo recibe.','El paseo comenzó precisamente preguntando qué conviene elogiar.']]
- },
- cypher:{
-  titulo:'¿Qué muestra una consulta?',refs:[32],
-  escena:'Elegí «Las dos direcciones de la formación». El patrón comienza en Actividad, atraviesa una relación y regresa al mismo nodo por otra.',
-  lectura:'La variable repetida (a) exige volver al punto de partida. Las variables r y s permiten comparar los nombres de las dos flechas. El motor consulta los 19 nodos, aunque algunos hayan quedado ocultos en la exploración libre. Las fichas explican por qué propusimos esos vínculos.',
-  abierta:'¿Qué tendrías que examinar en los textos para defender la interpretación que dibujan las dos flechas?'
- }
-}
-
-// Vista portátil. Las fichas y los textos se resuelven contra la edición local.
-const formatoFedro='agora/fedro/19-30/v1'
 function guardarFedro(g,s,cy){
  const pan=cy.pan(),zoom=cy.zoom()
  return {
@@ -1058,7 +547,7 @@ async function abrirFedro(el,data,fuente,esc,s,signal){
  .fedro26 .faviso{display:block;color:var(--verde);font-weight:600}
  @container ayuda (max-width:560px){.ci26 .fedro26 .fayuda .lectura26b{grid-template-columns:1fr}}
  </style>
- <div class="fhead fbar"><span class="ftitle">De obedecer a decidir</span><div class="fbar">${Object.entries(modos).map(([k,t])=>boton(k,t)).join('')}</div>${boton('salir','Cerrar ×')}</div>
+ <div class="fhead fbar"><span class="ftitle">${esc(paseo.titulo)}</span><div class="fbar">${Object.entries(modos).map(([k,t])=>boton(k,t)).join('')}</div>${boton('salir','Cerrar ×')}</div>
  <div class="fbody"><div>
  <div class="fbar fcontrols"></div><div class="fguide"></div>
  <div class="fquery" hidden>
@@ -1413,34 +902,10 @@ async function abrirFedro(el,data,fuente,esc,s,signal){
 
 // M2.6f · Diagrama de Fedro
 // Una lectura de las escenas. Las correspondencias con los pasajes son editoriales.
-function historiaFedro(){
- const nodos=[
- ['Escuchar al maestro','La indicación',51,'«Es tu turno. Vuelve y deja descansar a tu compañero». Fedro puede oír una orden y también una razón para cumplirla. Todavía ignoramos a cuál de las dos atiende.','¿Cuándo empieza Fedro a hacer suya la razón de otro?'],
- ['Volver a la lucha','La obra · ἔργον',45,'Fedro vuelve a la arena. El compañero descansa. El maestro puede reconocer lo que hizo y preguntarse qué buscaba al hacerlo.','¿Qué cambiaría si el maestro lo llamara ya valiente?'],
- ['Fedro duerme','La disposición · ἕξις',32,'Fedro y el maestro duermen. Suponemos que el maestro conserva la virtud adquirida. Queda por averiguar qué ha adquirido Fedro. Años después, en Olimpia, ambos ven a un excelente luchador que no puede competir.','¿Qué diferencia hay entre tener una disposición y ejercerla?'],
- ['El pan y el relevo','El placer · ἡδονή',33,'Fedro deja el último trozo de pan. En la palestra, aun dolorido, se alegra al ver que el otro descansa. El gesto y la sonrisa todavía admiten varias lecturas.','¿Lo alegra el alivio del compañero o la perspectiva de recibir un elogio?'],
- ['Acatar o concordar','El deseo · ὀρεκτικόν',51,'Uno quiere quedarse con el pan y se domina. Otro desea que su compañero coma. En ambos casos el pan queda en la cesta. §51 permite comparar la resistencia con la concordancia.','¿Qué tiene que cambiar para que el deseo acompañe al juicio?'],
- ['Decidir por lo noble','El carácter · ἦθος',52,'Imaginemos que, sin esperar la orden, Fedro releva al compañero porque lo considera justo. §52 habla de disposiciones dignas de elogio. La pregunta por decidir la acción por ella misma anticipa II.4.','¿Qué nos permitiría reconocer la firmeza de esa decisión?'],
- ['Repartir las tareas','Una dificultad',52,'Fedro pregunta por qué siempre trabaja el mismo muchacho. El maestro le propone organizar turnos. Cuando un compañero se lastima una mano, Fedro ofrece reemplazarlo. El herido replica «¿Y cómo voy a aprender si lo haces tú?».','¿Qué bien puede ahora proponerse realizar junto con los demás?'],
- ['Disentir del maestro','La verdad · ἀλήθεια',13,'El maestro dice que el valiente nunca retrocede. Fedro recuerda que dio un paso atrás para evitar que su compañero cayera sobre una piedra. Cuando el maestro le pregunta si sentía miedo, admite que aún no comprende del todo su propio motivo.','¿Cómo pasa Fedro de discutir la afirmación del maestro a examinar su propia explicación?'],
- ['Fedro enseña','Una nueva escucha',51,'Un muchacho le pregunta qué hacer si mañana le ordenan mantenerse firme. Fedro le devuelve la pregunta. «¿Qué crees que deberías tener en cuenta antes de decidirlo?» Quizá la alegría de ayudarlo a juzgar le deje entrever un bien mayor.','¿Qué tendría que aprender el discípulo para poder disentir también de Fedro?']
- ].map(([titulo,sub,ref,texto,pregunta],i)=>({id:'p'+i,titulo,sub,refs:i===8?[51,13,45,27]:i===6?[52,13]:[ref],texto,pregunta}))
- const enlaces=[
- ['De la palabra a la obra','La indicación del maestro da a Fedro una razón para volver. Que haya vuelto deja abierta la cuestión de si la comprendió.','¿Es posible obedecer sin haber comprendido el bien que se procura?',[51,45]],
- ['Cuando cesa la acción','Para distinguir la obra de la disposición, dejemos que Fedro duerma. Ya no vemos la actividad que nos llevó a preguntar por su carácter.','¿Qué podría permanecer al suspenderse el ejercicio?',[45,32]],
- ['Un signo al despertar','Al volver a ejercitarse, Fedro muestra algo más que lo que sabe hacer. Importa también el placer o el dolor que acompaña a su acción.','¿De qué puede ser signo su alegría?',[32,33]],
- ['Dos maneras de dejar el pan','Una misma conducta visible puede ir acompañada de lucha interior o de concordancia. La diferencia exige prestar atención a lo que Fedro desea.','¿Basta la conducta exterior para distinguir al continente del templado?',[33,51]],
- ['Hacer propia una razón','El deseo puede acompañar una indicación recibida. Queda por saber si Fedro puede reconocer en otro caso qué conviene hacer y decidirlo por sí mismo.','¿Cómo interviene el juicio en el paso de escuchar a decidir?',[51,52]],
- ['Del compañero al grupo','El cuidado de un compañero descubre un problema compartido. Si todos merecen descanso, hay que examinar quién carga habitualmente con el trabajo.','¿En qué momento la pregunta por una acción se convierte en una pregunta por una regla?',[52,13]],
- ['Pedir razones','El herido le devuelve a Fedro su propia pregunta por el aprendizaje. Años después, Fedro se atreve a interrogar al maestro sobre el coraje. En ambos casos, quien debía obedecer pide razones.','¿Qué le debe al maestro cuando cree que se equivoca?',[13]],
- ['Aprender a ser corregido','Fedro admite ante el maestro que desconoce parte de lo que lo movió. Cuando le toca orientar a otro, espera antes de dar una orden. ¿Qué puede enseñar esa pausa?','¿Cómo enseñar a escuchar sin desalentar el disenso?',[13,51]]
- ].map(([titulo,texto,pregunta,refs],i)=>({id:'a'+i,de:'p'+i,a:'p'+(i+1),titulo,texto,pregunta,refs}))
- return {nodos,enlaces}
-}
 function planosFedro(g,fichas,pendientes){
  const historia=historiaFedro()
  const preguntas=new Map(pendientes.map(p=>[p.id,p.pregunta]))
- const vueltas=[[2,1,'Otro ejercicio'],[5,3,'Otra alegría'],[7,6,'Revisar la regla'],[8,0,'Otro discípulo']]
+ const vueltas=r.vueltas
  const planos=g.guias.slice(5).map((r,j)=>{
   const intro=fichas[5+j], [de,a,retorno]=vueltas[j]
   historia.enlaces.push({id:'v'+j,de:'p'+de,a:'p'+a,titulo:r.nombre,texto:intro.lectura,pregunta:r.pregunta,refs:intro.refs,retorno,circuito:j+1})
@@ -1461,10 +926,10 @@ function planosFedro(g,fichas,pendientes){
 
 function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
  if(signal?.aborted||el.querySelector('.mapa26'))return
- const planos=planosFedro(redFedro(),fichasFedro,data.pilot.horizontes_abiertos)
+ const planos=r?planosFedro(redFedro(),fichasFedro,data.pilot.horizontes_abiertos):planoDeParadas()
  const dlg=document.createElement('dialog')
  dlg.className='mapa26'
- dlg.setAttribute('aria-label','Diagrama del paseo De obedecer a decidir')
+ dlg.setAttribute('aria-label','Diagrama del paseo '+paseo.titulo)
  const oscuro=(getComputedStyle(el).color.match(/\d+/g)||[]).slice(0,3).reduce((a,v)=>a+Number(v),0)>425
  if(oscuro)dlg.classList.add('m26noche')
  const $=sel=>dlg.querySelector(sel)
@@ -1527,7 +992,7 @@ function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
  .mapa26 .mmodos{max-height:98px;overflow:auto}
  }
  </style>
- <div class="mbarra mcab"><strong>De obedecer a decidir</strong>${accion('salir','Cerrar ×')}</div>
+ <div class="mbarra mcab"><strong>${esc(paseo.titulo)}</strong>${accion('salir','Cerrar ×')}</div>
  <div class="marea">
  <div class="mbarra mmodos" role="group" aria-label="Escenas y circuitos">${planos.map((p,i)=>'<button type="button" style="--tono:'+(i?colores[i]:'var(--mar)')+'" data-p="'+i+'">'+(i?i+' · '+esc(p.titulo):'El paseo')+'</button>').join('')}</div>
  <div class="mcols"><div class="mvisor">
@@ -1550,8 +1015,11 @@ function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
   arrastre=null
   clave=(mini?'m':'a')+j
   const cant=p.nodos.length
-  ancho=mini?380:910;alto=mini?cant*136+28:j?480:590
-  const lugares=j===0?[[174,100],[458,100],[742,100],[742,260],[458,260],[174,260],[174,420],[458,420],[742,420]]:
+  ancho=mini?380:910;alto=mini?cant*136+28:j?480:r?590:Math.ceil(cant/3)*160+40
+  const lugares=!r?Array.from({length:cant},(_,k)=>{
+    const fila=Math.floor(k/3),col=fila%2?2-k%3:k%3
+    return [174+284*col,100+160*fila]
+  }):j===0?[[174,100],[458,100],[742,100],[742,260],[458,260],[174,260],[174,420],[458,420],[742,420]]:
    cant===2?[[245,240],[665,240]]:cant===4?[[229,112],[681,112],[681,365],[229,365]]:
    [[165,112],[455,112],[745,112],[745,365],[455,365],[165,365]]
   if(reiniciar||!mem[clave])mem[clave]=Object.fromEntries(p.nodos.map((n,k)=>[n.id,mini?[172,82+k*136]:lugares[k]]))
@@ -1559,7 +1027,7 @@ function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
   lista=p.nodos.flatMap((n,k)=>[n,p.enlaces[k]]).filter(Boolean).concat(p.enlaces.slice(cant))
   menu.innerHTML=lista.map(o=>'<option value="'+o.id+'">'+esc((o.de?'→ ':'')+o.titulo)+'</option>').join('')
   dlg.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===j)))
-  $('.mpreg').innerHTML='<small>'+(j?'Circuito '+j+' · '+esc(p.pregunta):'El paseo de un vistazo · Hipótesis de formación')+'</small>'+esc(p.escena)
+  $('.mpreg').innerHTML='<small>'+(j?'Circuito '+j+' · '+esc(p.pregunta):r?'El paseo de un vistazo · Hipótesis de formación':'Paradas del paseo')+'</small>'+esc(p.escena)
   const defs=colores.map((color,i)=>'<marker id="mflecha'+i+'" markerWidth="11" markerHeight="11" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path fill="'+color+'" d="M0 0L11 5L0 10L2 5Z"/></marker>').join('')
   const arcos=p.enlaces.map(e=>'<g role="button" tabindex="0" aria-label="'+esc(e.titulo)+'" data-a="'+e.id+'"><title>'+esc(e.titulo)+'</title><path class="linea26" fill="none"/><path fill="none" stroke="transparent" stroke-width="23"/><g class="meta26"></g></g>').join('')
   const nodos=p.nodos.map((n,k)=>`<g data-n="${n.id}" role="button" tabindex="0" aria-label="${esc(n.titulo)}"><rect class="marco26" x="-111" y="-46" width="222" height="92" rx="11"/><text text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" y="-23" font-weight="600">${dos(k+1)}${j?'':'   ·   §'+n.refs[0]}</text><text y="5" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="bold">${esc(n.titulo)}</text><text y="29" text-anchor="middle" font-family="Georgia,serif" font-size="16">${esc(n.sub)}</text></g>`).join('')
@@ -1629,7 +1097,7 @@ function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
   menu.value=mem['sel'+idx]=id
   dibujar()
   const nombre=o.de?titulo(o.de)+' → '+titulo(o.a):o.sub
-  const tipo=o.de?(idx?o.sub:o.retorno?'Vuelta '+o.circuito+' · Lectura nuestra':'Entre escenas'):idx?'Concepto':'Escena '+(p.nodos.indexOf(o)+1)+' · Ejemplo nuestro'
+  const tipo=o.de?(idx?o.sub:o.retorno?'Vuelta '+o.circuito+' · Lectura nuestra':'Entre escenas'):idx?'Concepto':(r?'Escena ':'Parada ')+(p.nodos.indexOf(o)+1)
   const extra=!idx&&o.retorno?accion('abrir','Explorar este circuito ↗'):idx?accion('volver','← Ver la vuelta en el paseo'):''
   $('.minfo').innerHTML=`<small>${esc(tipo)}</small><h3>${esc(o.titulo)}</h3><div class="msub">${esc(nombre)}</div><p>${esc(o.texto)}</p><p class="mcita">${esc(o.pregunta)}</p><div class="mbarra">${extra}${!idx&&!o.de?accion('escena','Ir a la escena →'):''}${accion('leer','Leer en paralelo ↓')}</div><small>${esc(o.referencia||'EN I · '+o.refs.map(n=>'§'+n).join(' · '))}</small>`
   $('.mfuentes').innerHTML=o.refs.map(fuente).join('')+accion('arriba','↑ Volver al diagrama')
@@ -1677,10 +1145,10 @@ function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
  function guardar(){
   const copia=svg.cloneNode(true)
   copia.setAttribute('width',ancho);copia.setAttribute('height',alto)
-  copia.insertAdjacentHTML('afterbegin','<title>De obedecer a decidir · '+esc(p.titulo)+'</title><rect width="100%" height="100%" fill="'+tono('base')+'"/>')
+  copia.insertAdjacentHTML('afterbegin','<title>'+esc(paseo.titulo)+' · '+esc(p.titulo)+'</title><rect width="100%" height="100%" fill="'+tono('base')+'"/>')
   copia.querySelectorAll('[role=button]').forEach(n=>{for(const k of ['role','tabindex','aria-pressed'])n.removeAttribute(k)})
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copia)],{type:'image/svg+xml;charset=utf-8'}))
-  const a=document.createElement('a');a.href=url;a.download='Fedro-'+(idx?'circuito-'+idx:'paseo')+'.svg'
+  const a=document.createElement('a');a.href=url;a.download=paseo.id+'-'+(idx?'circuito-'+idx:'paseo')+'.svg'
   dlg.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
  }
  function ubicar(){
@@ -1697,7 +1165,7 @@ function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
   const k=t.dataset.mapa
   if(!k){seleccionar(t);if(mini&&(!t.dataset.n||!desplazado))dlg.scrollTop+=$('.mficha').getBoundingClientRect().top-dlg.getBoundingClientRect().top-dlg.clientHeight*.48;return}
   if(k==='salir')return cerrar()
-  if(k==='escena'&&!idx&&/^p[0-8]$/.test(menu.value)){
+  if(k==='escena'&&!idx&&/^p[0-9]+$/.test(menu.value)){
    const escenaId=menu.value
    cerrar();irAEpisodio(escenaId);return
   }
@@ -1725,34 +1193,24 @@ function abrirPlanoFedro(el,data,fuente,esc,mem,signal,irAEpisodio){
 
 // M2.6g · Consultas IA
 // Decisiones editoriales del piloto. Cada grupo recupera una pregunta ya trabajada.
-const repasoFedro=[
- {tema:'La obra y la disposición',fichas:['completo',2,0]},
- {tema:'El deseo y el placer',fichas:['inicio',1,6]},
- {tema:'El juicio y la enseñanza',fichas:[7,8]}
-]
-const vueltaFedro={
- titulo:'Al volver, ¿qué ha cambiado?',
- texto:'En cada circuito volvemos al mismo concepto. ¿Podría esa vuelta dejarnos ver una transformación de quien actúa o de la relación con los demás?',
- cambios:[
- 'Formación · Fedro vuelve a ejercitarse. Esta vez puede contar con una disposición que antes estaba adquiriendo.',
- 'Educación del deseo · Vuelve a relevar al compañero. Ahora podría alegrarlo el descanso del otro, incluso si nadie lo elogia.',
- 'Investigación · Vuelve a repartir las tareas. Advertir la mano lastimada de un compañero le permite revisar el criterio que él mismo propuso.',
- 'Educación intergeneracional · Vuelve a oírse la pregunta por el turno. Ahora es otro muchacho quien espera de Fedro una razón.'
- ],
- limite:'Una repetición también puede consolidar un vicio. ¿Cómo distinguir una vuelta que nos acerca a la excelencia de otra que nos aleja de ella?'
-}
 function contextoFedro(parrafos){
  const v=vueltaFedro
  let texto=[
- 'Sos un interlocutor filosófico de Ágora. Conversá en castellano con quien acaba de recorrer «De obedecer a decidir». Respondé a su pregunta libre, con precisión y de manera accesible. Podés discutir críticamente la hipótesis. No tomes otro examen. Si hacés una pregunta, dejá lugar para que el lector responda.',
+ 'Sos un interlocutor filosófico de Ágora. Conversá en castellano con quien acaba de recorrer «'+paseo.titulo+'». Respondé a su pregunta libre, con precisión y de manera accesible. Podés discutir críticamente la hipótesis. No tomes otro examen. Si hacés una pregunta, dejá lugar para que el lector responda.',
  'Separá pasaje, interpretación y conjetura. Citá por § solo los textos adjuntos y distinguí las paráfrasis. Para otros libros señalá los límites de lo que podés verificar. No inventes palabras griegas ni citas. No presentes como tesis de Aristóteles la lectura de ἀλήθεια como desocultamiento ni nuestro itinerario de formación.',
- 'Caso creado por el equipo. Fedro obedece al maestro, vuelve a la lucha y deja descansar al compañero. El maestro considera qué elogiar. Fedro duerme. La escena del pan explora alternativas. Para continuar el relato suponemos que deja el último trozo. Importa distinguir el acatamiento de la concordancia del deseo con la razón. El paseo pregunta cuándo decide por lo noble mismo. Todos reciben pan, pero el mismo muchacho recoge siempre los objetos. El maestro propone a Fedro organizar turnos. Cuando un muchacho se lastima una mano, pregunta cómo aprenderá si Fedro lo reemplaza. Años después, el maestro afirma que el valiente nunca retrocede. Fedro recuerda que retrocedió para evitar que un compañero cayera sobre una piedra. Admite que sentía miedo y no sabe qué habría hecho sin la piedra. Un muchacho pregunta qué hacer si mañana le ordenan mantenerse firme. Fedro le pregunta qué debería tener en cuenta antes de decidir. Ocupa así el lugar del maestro. §13 habla de los amigos y la verdad. El traslado al maestro es nuestro.',
+
+ 'Caso creado por el equipo. Las fichas describen una ficción y preguntas de lectura. Las alternativas no indican qué escogió el lector.',
+ ...(r?[...historiaFedro().nodos.map(n=>n.titulo+' · '+n.texto),
+ 'En el episodio del pan exploramos alternativas. Para continuar suponemos que deja el último trozo. §13 habla de amigos y verdad. El traslado al maestro es nuestro.',
+ r.hipotesis.pregunta+' '+r.hipotesis.limite,
  'Hipótesis abierta del proyecto. '+v.texto,...v.cambios,v.limite,
  'Exploramos las relaciones entre λόγος, ἀρετή y ἐνέργεια. El ejercicio podría revelar nuevas posibilidades de acción. El entusiasmo de Fedro solo sugiere un horizonte de semejanza con lo divino.',
+ ]:paseo.repaso.map(g=>g.tema+' · '+g.escena)),
  'Ética nicomáquea, Libro I. Traducción del proyecto con glosas griegas.'
  ].join('\n')
+ texto=texto.slice(0,9000)
  const incluidos=[]
- for(const n of [45,32,51,52,13,33,27]){
+ for(const n of new Set([...paradas.map(p=>p.parrafo),...(r?[13,33,27]:paseo.repaso.flatMap(g=>g.refs))])){
   const p=parrafos.get(n)
   if(!p?.es)continue
   const linea='\n§'+n+' '+p.es
@@ -1817,7 +1275,7 @@ function abrirConsultaFedro(el,data,fuente,esc,s,signal,actualizarCupo){
  .ci26 .fedroIA textarea{white-space:pre-wrap;display:block;width:100%;min-height:90px;margin:8px 0;resize:vertical}
  .ci26 .fedroIA details{margin:14px 0;padding:12px}
  .fedroIA [data-ia=enviar]{margin-left:auto}
- </style><div class="ia-bar ia-top"><div><small>De obedecer a decidir</small><h2 id="ia-titulo">Consultas IA</h2></div>${boton('cerrar','Cerrar ×')}</div><div class="ia-body"></div>`
+ </style><div class="ia-bar ia-top"><div><small>${esc(paseo.titulo)}</small><h2 id="ia-titulo">Consultas IA</h2></div>${boton('cerrar','Cerrar ×')}</div><div class="ia-body"></div>`
  el.querySelector('.ci26').append(d)
  const cuerpo=$('.ia-body')
  function cerrar(){
@@ -1850,7 +1308,7 @@ function abrirConsultaFedro(el,data,fuente,esc,s,signal,actualizarCupo){
   ${!n?'<div class="ia-bar"><label for="ia-modelo">Modelo</label><select id="ia-modelo" '+(s.ocupado||!s.perfiles.length?'disabled':'')+'>'+s.perfiles.map(p=>'<option value="'+p.id+'" '+(s.perfil===p.id?'selected':'')+'>'+esc(p.nombre)+'</option>').join('')+'</select></div>':''}
   <p class="ia-note">${esc(perfil?(n?perfil.nombre+' · ':'')+perfil.modelo:'')}${nota}</p>
   ${!n?'<p class="ia-note">Elegí el modelo antes de enviar. Se mantiene durante las dos repreguntas. Cada envío usa el cupo de Ágora y puede generar cargos del proveedor.</p>':''}
-  <details><summary>Qué recibe el modelo</summary><p>Tu pregunta, el historial de este diálogo, el caso de Fedro, nuestra hipótesis y la traducción de los §§ '+s.contexto.incluidos.join(', ')+'. Las respuestas del repaso quedan en el navegador. El diálogo usa la memoria temporal del banco de bots.</p></details>
+  <details><summary>Qué recibe el modelo</summary><p>Tu pregunta, el historial de este diálogo, las fichas del paseo${s.contexto.incluidos.length?' y la traducción de los §§ '+s.contexto.incluidos.join(', '):''}. Las respuestas del repaso quedan en el navegador. El diálogo usa la memoria temporal del banco de bots.</p></details>
   <div class="ia-hilo">${s.turnos.map((t,i)=>'<div class="ia-mensaje"><b>Vos · '+(i+1)+'</b>\n'+esc(t.pregunta)+'</div><small>'+esc(t.nombre)+' · Respuesta de IA sin validación editorial</small><div class="ia-respuesta">'+renderLLMMarkdown(t.texto)+'</div>').join('')}</div>
   ${s.error?'<p role="alert">'+esc(s.error)+'</p>':''}
   ${s.cupo===0&&!listo?'<p role="alert">Se agotó el cupo general de esta sesión.</p>':''}
@@ -1937,17 +1395,6 @@ function abrirConsultaFedro(el,data,fuente,esc,s,signal,actualizarCupo){
 }
 
 // M2.6h · Lectura y revisión de Fedro
-// Identificadores narrativos independientes de la numeración de párrafos.
-// El orden p0...p8 coincide con historiaFedro. El enlace se limita al paseo actual.
-const hitosFedro=[
- ['escucha',-1],['lucha',0],['sueno',1],['pan',2],['deseo',2],
- ['decision',3],['turnos',3],['piedra',3],['maestro',3]
-]
-function guiaFedro(i){
- const partes=['Planteo','1 · La obra','2 · La disposición','3 · El deseo','4 · La decisión','Desenlace']
- return '<nav class="itinerario26" aria-label="Paradas de Fedro">'+partes.map((s,k)=>
- '<button class="btn" type="button" data-cierre="tramo-'+k+'"'+(i===k-1?' aria-current="step"':'')+'>'+s+'</button>').join('')+'</nav>'
-}
 function cierreFedro(vistos,revision,frases,esc){
  const primera=vistos.values().next().value
  const opcion=n=>'<blockquote>'+esc(frases[n])+'</blockquote>'
@@ -1956,8 +1403,9 @@ function cierreFedro(vistos,revision,frases,esc){
  ${primera==null?'':opcion(primera)}
  ${revision==null?'':('<p>Al reconsiderar el elogio exploraste esta respuesta.</p>'+opcion(revision))}
  <p>${primera!=null&&primera===revision?'Volviste a las mismas palabras. ¿Las dirías por las mismas razones?':'¿Qué sabés ahora de Fedro que entonces solo podías conjeturar? ¿Qué seguís sin saber?'}</p>
- <p><strong>Probá tu criterio en otro caso.</strong> Mañana el muchacho se mantiene firme. Al preguntarle por qué, responde «Porque Fedro me enseñó a decidir por mí mismo». ¿Qué le preguntarías para averiguar si ha aprendido a juzgar el peligro?</p>
- <p>Volvé a la piedra. El hecho de que hubiera peligro para el compañero y la posibilidad de que Fedro temiera por sí mismo pueden ser verdaderos a la vez. ¿Qué explicación de su acción estarías dispuesto a revisar?</p>
+${bloques(r.cierre)}
  <button type="button" class="btn" data-cierre="tramo-1">Volver a la lucha · §45</button>
  <button type="button" class="btn" data-cierre="consultas">Consultas IA · Repaso y diálogo</button></details>`
+}
+
 }

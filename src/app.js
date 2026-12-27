@@ -1,3 +1,5 @@
+import {instalarPaseos} from './labo/paseos-m27.mjs'
+import {getPool as poolPaseos} from './utils/db.js'
 import { servicioCorpus } from './labo/instancia.js';
 import { instalarEdicion } from './labo/edicion-m1.js';
 import express from 'express';
@@ -15,6 +17,7 @@ export function createApp({ servicioLabo } = {}) {
   app.use(express.json({ limit: '5mb' }));
   // N1-U.17: antes del router general, cuyo final responde 404 para rutas desconocidas.
   app.use('/api/llm', crearLLMRouter({ servicio: servicioLabo }));
+  instalarPaseos(app,poolPaseos)
   app.use('/api', servicioLabo ? crearApiRouter({ servicio: servicioLabo }) : apiRouter);
   instalarEdicion(app, servicioLabo ?? servicioCorpus, config.publicDir);
   app.use(express.static(config.publicDir));
