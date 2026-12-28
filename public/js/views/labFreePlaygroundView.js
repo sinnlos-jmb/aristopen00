@@ -1,3 +1,4 @@
+import {mountEntityGuide} from '../lab/entityGuide.js';
 import {ejemploTiempo} from '../lab/duracionI0727.js';
 import {loadArgumentPilot} from './labArgumentView.js';
 import {fetchLabJSON} from '../lab/revisionI0727.js';
@@ -87,6 +88,12 @@ export function mountFreeGraph(host,graph,signal,options={}){
   if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;
   buttons.set(model,btn);
  }
+ mountEntityGuide(root,graph,(query,guide,launch)=>{
+  if(closed)return;
+  if(launch)run(query,guide);
+  else {prepare(query);feedback.textContent='Consulta lista para editar. Ejecutá para ver el resultado.';}
+  area.focus();area.scrollIntoView?.({block:'nearest'});
+ });
  const form=add(root,'div',null,'first-editor');
  const label=add(form,'label','Consulta Cypher');
  const area=add(label,'textarea');

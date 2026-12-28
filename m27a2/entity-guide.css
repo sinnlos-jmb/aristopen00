@@ -1,0 +1,33 @@
+/* M2.7a.2 · Sólo afecta al inventario del Playground libre. */
+.first-queries .entity-guide {margin:.65rem 0; color:var(--fg); border:1px solid var(--border); border-radius:.65rem; background:var(--bg-elevated); overflow-wrap:anywhere}
+.first-queries .entity-guide summary {cursor:pointer;color:var(--fg);font-weight:650;line-height:1.5}
+.entity-guide .eg-body {container-type:inline-size;padding:.55rem .18rem .25rem;line-height:1.55}
+.entity-guide .eg-body p {margin:.42rem 0 .7rem;line-height:1.55}
+.entity-guide .eg-body :is(.eg-total,.eg-note) {font-size:.9em;color:var(--fg-muted,var(--fg))}
+.entity-guide .eg-body .eg-kicker {color:var(--fg);font-size:.86em;font-weight:600;letter-spacing:.025em}
+.entity-guide .eg-body h3 {margin:.2rem 0;font-size:1.34em;line-height:1.3}
+.entity-guide .eg-body h4 {margin:1.1rem 0 .3rem;font-size:1.05em}
+.entity-guide .eg-body .eg-actions {display:flex;flex-wrap:wrap;gap:.5rem;margin:.45rem 0 .75rem}
+.entity-guide .eg-body button {font:inherit;font-size:.91em;line-height:1.25;color:var(--fg);background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:.45rem;padding:.43rem .75rem;min-height:2.15rem;cursor:pointer;white-space:normal}
+.entity-guide .eg-body button.eg-primary {background:var(--accent-light);border-color:var(--accent);font-weight:650}
+.entity-guide .eg-body button:hover {color:var(--fg);background:var(--gold-light);border-color:var(--gold)}
+.entity-guide :is(button,input,select,summary):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.entity-guide .eg-body .eg-filters {display:grid;grid-template-columns:1fr 1.06fr 1.35fr;gap:.7rem;margin:.9rem 0}
+.entity-guide .eg-body label {display:grid;gap:.25rem;min-width:0;font-size:.92em;color:var(--fg);font-weight:600}
+.entity-guide .eg-body :is(select,input) {width:100%;box-sizing:border-box;min-width:0;max-width:100%;color:var(--fg);background:var(--bg-elevated);font:inherit;font-weight:400;text-overflow:ellipsis;border-radius:.38rem;border:1px solid var(--border-strong);padding:.43rem}
+.entity-guide .eg-body :is(.eg-detail,.eg-example):not(:empty) {border-top:1px solid var(--border);padding-top:.85rem;margin-top:.8rem}
+.entity-guide .eg-body .eg-route {margin:.7rem 0 .4rem;border-inline-start:3px solid var(--gold);padding:.35rem .85rem}
+.entity-guide .eg-body pre {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;margin:.6rem 0;font:inherit;font-size:.91em;color:var(--fg);padding:.7rem .9rem;border-radius:.4rem;background:var(--ei-tint,var(--accent-light))}
+.entity-guide .eg-body code {font:inherit;font-family:var(--font-mono,monospace);white-space:inherit;overflow-wrap:anywhere;background:none;padding:0;color:inherit}
+.entity-guide .eg-body details {border:0;border-top:1px solid var(--border);padding:.55rem 0 0;margin:.7rem 0 .2rem}
+.entity-guide .eg-body details label {margin-top:.5rem}
+.entity-guide .eg-body li {margin:.45rem 0}
+@container (max-width: 43rem) {
+ .entity-guide .eg-body .eg-filters {grid-template-columns:minmax(0,1fr);gap:.5rem}
+ .entity-guide .eg-body .eg-route {padding:.2rem .45rem}
+ .entity-guide .eg-actions button {flex:auto}
+}
+.entity-guide .eg-body .eg-filters :is(input,select) {margin:0;min-height:2.55rem;height:2.55rem}
+.entity-guide .eg-body .eg-sample {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.6rem 1rem}
+.entity-guide .eg-body .eg-sample strong {display:block;font-size:.83em;color:var(--fg-muted)}
+.entity-guide .eg-body .eg-sample span {display:block;font-size:.95em}
