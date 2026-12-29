@@ -1,3 +1,4 @@
+import {consultasE} from './ergonEstudio.js';
 import {consultas} from './formacionDeseo.js';
 // M2.7a.2 · El catálogo explica los tipos. La red cargada determina sus cantidades y recorridos.
 const families = {
@@ -29,6 +30,7 @@ const families = {
   Ocurrencia: ['Ocurrencia','Aparición concreta de una forma en un contexto. Seguí su lexema y su localización para cotejar la traducción con el griego.']
  },
  Argumentativa: {
+  Determinacion:['Determinación','Precisión de una proposición. En p04 se distinguen la actividad según virtud, la condición sobre las varias virtudes y la vida entera.'],
   Nucleo: ['Núcleo','¿Qué se sostiene y en qué se funda? Reconstruye una idea y su función en el argumento. Permite revisar evidencias, manifestaciones y límites de la interpretación. Un núcleo puede reunir varias proposiciones y dejar abierta su conexión.'],
   Proposicion: ['Proposición','Enunciado que podemos analizar por su sujeto, predicado, fuente y fundamento. Puede intervenir en más de una reconstrucción. Su papel como premisa, antecedente o resultado depende de la articulación.'],
   Articulacion: ['Articulación','Reconstrucción de cómo se enlazan proposiciones en un argumento. Revisá de quién es la lectura y qué pasos propone. Una articulación abierta puede registrar dos extremos mientras se investiga el nexo entre ellos.'],
@@ -181,7 +183,7 @@ export function mountEntityGuide(root,graph,openQuery){
   function routesExist(...keys){return keys.every(k=>list.some(t=>t.routes.some(r=>r.type===k)));}
   if(has('ficha.ergon.texto')&&routesExist('USA_ARTICULACION','CONTIENE_PROPOSICION')){
    add(teaching,'strong','2 · De la función al bien humano');
-   add(teaching,'p','Seguí la proposición sobre la función humana. Una articulación procura explicarla y la otra parte de ella. ¿Qué falta justificar para llegar al bien humano?');
+   add(teaching,'p','Seguí la proposición sobre la función humana. La primera articulación procura explicarla. Las demás parten de ella. ¿Qué falta justificar para llegar al bien humano?');
    queryBox(teaching,"MATCH (f:Ficha)-[:USA_ARTICULACION]->(a:Articulacion)\n      -[r:CONTIENE_PROPOSICION]->(p:Proposicion)\nWHERE f.id = 'ficha.ergon.texto'\nRETURN a.titulo, r.rol, p.formulacion LIMIT 50",'Elegí una arista de cada articulación. Compará el rol de la misma proposición en ambas.');
   }
   if(types.get('Articulacion')?.nodes.some(n=>n.props.id==='art.deseo.a')){
@@ -190,6 +192,14 @@ export function mountEntityGuide(root,graph,openQuery){
    for(const [i,c] of consultas.entries()){
     const entry=disclosure(rec,(i+1)+' · '+c.title);
     add(entry,'p',c.guide);queryBox(entry,c.query,c.guide);
+   }
+  }
+  if(types.get('Articulacion')?.nodes.some(n=>n.props.id==='art.ergon.lectura_b')){
+   const rec=disclosure(pane,'El argumento del érgon · Ocho consultas y tres ampliaciones');
+   add(rec,'p','Compará las remisiones con la localización. Después, seguí p03 y examiná qué aportan los nexos a p04. Las dos lecturas conservan abierto el problema.');
+   for(const [i,c] of consultasE.entries()){
+    const item=disclosure(rec,(i+1)+' · '+c.title);
+    add(item,'p',c.guide);queryBox(item,c.query,c.guide);
    }
   }
   const filters=add(pane,'div',null,'eg-filters');

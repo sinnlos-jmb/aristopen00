@@ -1,3 +1,4 @@
+import {ampliar} from './ergonEstudio.js';
 import {buildGrammar,inspectErgonConditional} from './propositionGrammar.js';
 const need=(ok,msg)=>{if(!ok)throw Error(msg);};
 const str=x=>typeof x==='string'&&!!x.trim();
@@ -50,6 +51,6 @@ export function buildArgumentPilot({extension,base,documentary,anchorMatches}){
  // Contrato específico del ejemplo: las dos premisas de Achtenberg deben mantenerse juntas.
  const syll=articulations.get('art.ach89.silogismo');need(syll?.nexos.length===1&&syll.nexos[0].tipo==='inferencia_propuesta'&&syll.nexos[0].hacia==='prop.ach89.conclusion'&&['prop.ach89.mayor','prop.ach89.menor'].every(p=>syll.nexos[0].desde.includes(p)),'Se perdió el apoyo conjunto del silogismo.');
  const open=articulations.get('art.ergon.abierto');need(open?.tipo==='argumento_abierto'&&open.miembros.some(m=>m.proposicionId==='prop.ergon.p03')&&open.miembros.some(m=>m.proposicionId==='prop.ergon.p04'),'Se perdió la reconstrucción abierta.');
- return {revision:base.revision,textHash:base.textHash,sources,props,articulations,uses,grammar};
+ return ampliar({revision:base.revision,textHash:base.textHash,sources,props,articulations,uses,grammar},base,documentary,anchorMatches,buildGrammar);
 }
 export function articulationsByProposition(model,id){return model.uses.get(id)||[];}

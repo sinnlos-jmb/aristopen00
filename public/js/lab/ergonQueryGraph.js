@@ -2,9 +2,9 @@
 import {addBookContext} from './bookContext.js';
 import {projectErgonSheet} from './ergonComparativeSheet.js';
 const labels={ficha:'Ficha',articulacion:'Articulacion',proposicion:'Proposicion',nucleo:'Nucleo',nexo:'Nexo'};
-const componentTypes={nucleo:'NUCLEO_GRAMATICAL',atributo:'ATRIBUTO',complemento_nombre:'COMPLEMENTO_NOMBRE',determinante:'DETERMINANTE',modificador:'MODIFICADOR',termino:'TERMINO',predicado:'PREDICADO',auxiliar:'AUXILIAR',clitico:'CLITICO',relativo:'RELATIVO',complemento_directo:'COMPLEMENTO_DIRECTO',alternativa:'ALTERNATIVA',conector:'CONECTOR',negador:'NEGADOR',alcance:'ALCANCE'};
+const componentTypes={miembro:'MIEMBRO_GRAMATICAL',pronombre:'PRONOMBRE',complemento:'COMPLEMENTO',sujeto:'SUJETO',nucleo:'NUCLEO_GRAMATICAL',atributo:'ATRIBUTO',complemento_nombre:'COMPLEMENTO_NOMBRE',determinante:'DETERMINANTE',modificador:'MODIFICADOR',termino:'TERMINO',predicado:'PREDICADO',auxiliar:'AUXILIAR',clitico:'CLITICO',relativo:'RELATIVO',complemento_directo:'COMPLEMENTO_DIRECTO',alternativa:'ALTERNATIVA',conector:'CONECTOR',negador:'NEGADOR',alcance:'ALCANCE'};
 export const NODE_LABELS=['Libro','Macrounidad','Ficha','Articulacion','Proposicion','Nucleo','Nexo','Lexema','Sintagma','Ocurrencia','Fuente','Evidencia','Subunidad','Momento','Unidad','Manifestacion','Concepto','Sentido'];
-export const REL_TYPES=['CONTIENE_MACROUNIDAD','CONTIENE_UNIDAD','SUBFICHA','USA_ARTICULACION','REMITE_A_NUCLEO','CONTIENE_PROPOSICION','CONTIENE_NEXO','ENTRADA','SALIDA','SUJETO','PREDICADO','USA_LEXEMA','TIENE_LEXEMA','ALINEADO_CON','FUNDAMENTADO_EN','PROCEDE_DE','LOCALIZADO_EN','CONTIENE_MOMENTO','CONTIENE_SUBUNIDAD','CONTIENE_MANIFESTACION','MANIFIESTA','TIENE_SENTIDO','RELACION_CONTEXTUAL','REUTILIZA_MANIFESTACION',...new Set(Object.values(componentTypes))];
+export const REL_TYPES=['CONTIENE_MACROUNIDAD','CONTIENE_UNIDAD','SUBFICHA','USA_ARTICULACION','REMITE_A_NUCLEO','CONTIENE_PROPOSICION','CONTIENE_NEXO','ENTRADA','SALIDA','SUJETO','SEGUNDO_MIEMBRO','PREDICADO','USA_LEXEMA','TIENE_LEXEMA','ALINEADO_CON','FUNDAMENTADO_EN','PROCEDE_DE','LOCALIZADO_EN','CONTIENE_MOMENTO','CONTIENE_SUBUNIDAD','CONTIENE_MANIFESTACION','MANIFIESTA','TIENE_SENTIDO','RELACION_CONTEXTUAL','REUTILIZA_MANIFESTACION',...new Set(Object.values(componentTypes))];
 const identity=(...parts)=>JSON.stringify(parts);
 export function buildErgonQueryGraph(net,{scope='catalogo',state}={}){
  if(!['catalogo','visible'].includes(scope))throw Error('Ámbito desconocido.');
@@ -17,8 +17,8 @@ export function buildErgonQueryGraph(net,{scope='catalogo',state}={}){
   if(projection&&!projection.nodes.has(n.id))continue;
   const r=n.record,p=n.kind==='proposicion'?r.p:r;
   const props={id:n.kind==='nucleo'?r.id:n.id,titulo:n.label};
-  if(n.kind==='proposicion')Object.assign(props,{formulacion:p.formulacion,modalidad:p.forma.modalidad,polaridad:p.forma.polaridad,alcance:p.forma.alcance,voz:p.voz,fuenteId:r.sourceId,estado:p.estado,limite:p.limite});
-  if(n.kind==='ficha')Object.assign(props,{fuenteId:r.fuenteId,interpretacion:r.interpretacion,limite:r.limite});
+  if(n.kind==='proposicion')Object.assign(props,{...(p.corchetes!==undefined?{corchetes:p.corchetes?'sí':'no'}:{}),formulacion:p.formulacion,modalidad:p.forma.modalidad,polaridad:p.forma.polaridad,alcance:p.forma.alcance,voz:p.voz,fuenteId:r.sourceId,estado:p.estado,limite:p.limite});
+  if(n.kind==='ficha')Object.assign(props,{fuenteId:r.fuenteId,interpretacion:r.interpretacion,limite:r.limite,...(m.estudio&&n.id==='ficha.ergon.texto'?{hipotesis:m.estudio.hipotesis,pregunta:m.estudio.pregunta,estado_hipotesis:'abierta'}:{})});
   if(n.kind==='articulacion')Object.assign(props,{tipo:r.tipo,fuenteId:r.fuenteId,alcance:r.alcance,limite:r.limite,estado:r.estado,pendiente:r.pendiente??null});
   if(n.kind==='nucleo')Object.assign(props,{formulacion:r.formulacion,voz:r.voz,estado:r.estado,limite:r.limite});
   if(n.kind==='nexo')Object.assign(props,{tipo:r.tipo,articulacionId:n.articulationId,desde:[...r.desde],hacia:r.hacia,justificacion:r.justificacion,estado:'propuesto'});
@@ -29,7 +29,9 @@ export function buildErgonQueryGraph(net,{scope='catalogo',state}={}){
   const from=net.nodes.get(e.source).kind,to=net.nodes.get(e.target).kind;
   const type=e.kind==='entrada'?'ENTRADA':e.kind==='salida'?'SALIDA':from==='ficha'?({ficha:'SUBFICHA',articulacion:'USA_ARTICULACION',nucleo:'REMITE_A_NUCLEO'})[to]:to==='nexo'?'CONTIENE_NEXO':'CONTIENE_PROPOSICION';
   if(!type)throw Error('Arista de ficha no reconocida.');
-  edge(e.source,e.target,type,{rol:e.label,scope:e.scope},e.id);
+  const nexo=from==='nexo'?net.nodes.get(e.source):to==='nexo'?net.nodes.get(e.target):null;
+  const extra=nexo?{tipo:nexo.record.tipo,justificacion:nexo.record.justificacion,voz:'nuestra',estado:'propuesto'}:{};
+  edge(e.source,e.target,type,{rol:e.codigo||e.label,scope:e.scope,...extra},e.id);
  }
  if(scope==='catalogo'){
   const g=m.grammar;
@@ -41,7 +43,7 @@ export function buildErgonQueryGraph(net,{scope='catalogo',state}={}){
   for(const s of g.phrases.values())for(const [orden,c] of s.componentes.entries())edge(s.id,c.refId,componentTypes[c.rol],{rol:c.rol,orden});
   const unit=net.base.unit;const unitKey='unidad:'+unit.id;node(unitKey,'Unidad',{id:unit.id,titulo:unit.titulo??unit.id});
   for(const mo of net.base.moments){const mk='momento:'+unit.id+':'+mo.id;node(mk,'Momento',{id:mo.id,titulo:mo.titulo,unidad:unit.id});edge(unitKey,mk,'CONTIENE_MOMENTO');for(const sid of mo.subs){const sub=unit.subunidades.find(s=>s.id===sid);const sk='subunidad:'+unit.id+':'+sid;node(sk,'Subunidad',{id:sid,titulo:sub?.titulo??sid,bekker:sub?.bekker??null});edge(mk,sk,'CONTIENE_SUBUNIDAD');}}
-  for(const [id,r] of m.props){const p=r.p;edge(id,r.sourceId,'PROCEDE_DE');edge(id,p.forma.sujetoId,'SUJETO');edge(id,p.forma.predicadoId,'PREDICADO');const gr=g.byProp.get(id);
+  for(const [id,r] of m.props){const p=r.p;edge(id,r.sourceId,'PROCEDE_DE');edge(id,p.forma.sujetoId,'SUJETO');edge(id,p.forma.predicadoId,'PREDICADO');if(p.forma.paraleloId)edge(id,p.forma.paraleloId,'SEGUNDO_MIEMBRO');const gr=g.byProp.get(id);
    // Índice derivado de ocurrencias/alineaciones, no equivalencia conceptual.
    for(const lid of gr.lexemaIds)edge(id,lid,'USA_LEXEMA',{castellano:gr.tokens.some(o=>o.lexemaId===lid),alineacion_griega:gr.aligns.some(a=>a.lexemaGrId===lid)});
    for(const a of gr.aligns)edge(a.ocurrenciaId,a.lexemaGrId,'ALINEADO_CON',{formaGr:a.formaGr,evidencia:a.evidencia});

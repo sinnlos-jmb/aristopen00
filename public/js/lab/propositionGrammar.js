@@ -4,8 +4,11 @@ const str=x=>typeof x==='string'&&!!x.trim();
 const arr=x=>Array.isArray(x)?x:[];
 const categories=new Set(['sustantivo','adjetivo','articulo','determinante','relativo','verbo','pronombre','preposicion','conjuncion','adverbio']);
 const roleTypes={
+ pronominal:{nucleo:'ocurrencia',modificador:'ocurrencia'},eliptico:{determinante:'ocurrencia',modificador:'ocurrencia',complemento_nombre:'sintagma'},
+ copulativo:{miembro:'sintagma',conector:'ocurrencia'},adjetival:{nucleo:'ocurrencia',modificador:'sintagma'},adverbial:{nucleo:'ocurrencia'},
+ paralelo:{conector:'ocurrencia',complemento:'sintagma',sujeto:'sintagma'},
  nominal:{determinante:'ocurrencia',nucleo:'ocurrencia',modificador:'ambos',complemento_nombre:'sintagma'},
- verbal:{auxiliar:'ocurrencia',nucleo:'ocurrencia',clitico:'ocurrencia',complemento_directo:'sintagma',atributo:'sintagma',modificador:'sintagma'},
+ verbal:{pronombre:'ocurrencia',auxiliar:'ocurrencia',nucleo:'ocurrencia',clitico:'ocurrencia',complemento_directo:'sintagma',atributo:'sintagma',modificador:'sintagma'},
  preposicional:{nucleo:'ocurrencia',termino:'sintagma'},
  relativa_semilibre:{determinante:'ocurrencia',relativo:'ocurrencia',predicado:'sintagma'},
  coordinado:{alternativa:'sintagma',conector:'ocurrencia'},
@@ -37,13 +40,19 @@ export function buildGrammar(pilot){
    need((c.tipo==='ocurrencia'?occurrences:phrases).has(c.refId),`Referencia gramatical ausente: ${c.refId}`);
   }
   if(['nominal','verbal','preposicional'].includes(s.tipo)){count(s,'nucleo',1);category(byRole(s,'nucleo')[0],{nominal:['sustantivo'],verbal:['verbo'],preposicional:['preposicion']}[s.tipo]);}
+  if(['pronominal','adjetival','adverbial'].includes(s.tipo)){count(s,'nucleo',1);category(byRole(s,'nucleo')[0],[{pronominal:'pronombre',adjetival:'adjetivo',adverbial:'adverbio'}[s.tipo]])}
+  if(s.tipo==='eliptico'){count(s,'determinante',1);need(children(s).length===2,'Elipsis incompleta')}
+  if(s.tipo==='verbal')for(const c of byRole(s,'pronombre'))category(c,['pronombre']);
+  if(['copulativo','paralelo'].includes(s.tipo)){
+   need(children(s).map(c=>c.rol).join(',')===(s.tipo==='copulativo'?'miembro,conector,miembro':'conector,complemento,sujeto')&&lexOf(byRole(s,'conector')[0]).id==='lex.es.y','Coordinación o elipsis inválida');
+  }
   if(s.tipo==='nominal'){
    need(byRole(s,'determinante').length<=1,`Determinantes repetidos: ${s.id}`);
    for(const c of byRole(s,'determinante'))category(c,['articulo','determinante']);
    for(const c of byRole(s,'modificador').filter(c=>c.tipo==='ocurrencia'))category(c,['adjetivo']);
    for(const c of byRole(s,'complemento_nombre'))need(phrases.get(c.refId).tipo==='preposicional',`Complemento del nombre no preposicional: ${s.id}`);
   }
-  if(s.tipo==='preposicional'){count(s,'termino',1);need(['nominal','relativa_semilibre'].includes(phrases.get(byRole(s,'termino')[0].refId).tipo),`Término preposicional inválido: ${s.id}`);}
+  if(s.tipo==='preposicional'){count(s,'termino',1);need(['nominal','relativa_semilibre','pronominal'].includes(phrases.get(byRole(s,'termino')[0].refId).tipo),`Término preposicional inválido: ${s.id}`);}
   if(s.tipo==='verbal'){
    for(const c of byRole(s,'auxiliar'))category(c,['verbo']);for(const c of byRole(s,'clitico'))category(c,['pronombre']);
    need(byRole(s,'atributo').length<=1&&byRole(s,'complemento_directo').length<=1,`Complementos repetidos: ${s.id}`);
@@ -52,7 +61,7 @@ export function buildGrammar(pilot){
   if(s.tipo==='relativa_semilibre'){for(const r of ['determinante','relativo','predicado'])count(s,r,1);category(byRole(s,'determinante')[0],['articulo']);category(byRole(s,'relativo')[0],['relativo']);need(phrases.get(byRole(s,'predicado')[0].refId).tipo==='verbal',`Predicado relativo inválido: ${s.id}`);}
   if(s.tipo==='coordinado'){need(s.operador==='disyuncion_no_especificada'&&children(s).map(c=>c.rol).join(',')==='alternativa,conector,alternativa',`Coordinación inválida: ${s.id}`);need(lexOf(byRole(s,'conector')[0]).id==='lex.es.o',`Conector inválido: ${s.id}`);}
   if(s.tipo==='negacion'){count(s,'negador',1);count(s,'alcance',1);need(lexOf(byRole(s,'negador')[0]).id==='lex.es.no',`Negador inválido: ${s.id}`);}
-  if(s.contraccion!==undefined){need(s.tipo==='preposicional'&&s.contraccion==='de_el'&&lexOf(byRole(s,'nucleo')[0]).id==='lex.es.de',`Contracción inválida: ${s.id}`);const term=phrases.get(byRole(s,'termino')[0].refId);const first=children(term)[0];need(term.tipo==='nominal'&&first.rol==='determinante'&&lexOf(first)?.id==='lex.es.articulo_definido'&&occurrences.get(first.refId).forma==='el',`Contracción sin artículo el: ${s.id}`);}
+  if(s.contraccion!==undefined){need(s.tipo==='preposicional'&&['de_el','a_el'].includes(s.contraccion)&&lexOf(byRole(s,'nucleo')[0]).id===(s.contraccion==='a_el'?'lex.es.a':'lex.es.de'),`Contracción inválida: ${s.id}`);const term=phrases.get(byRole(s,'termino')[0].refId);const first=children(term)[0];need(term.tipo==='nominal'&&first.rol==='determinante'&&lexOf(first)?.id==='lex.es.articulo_definido'&&occurrences.get(first.refId).forma==='el',`Contracción sin artículo el: ${s.id}`);}
  }
  // Las apariciones y sintagmas pertenecen a una ocurrencia proposicional; los lemas se reutilizan.
  // Validación de ciclos ANTES de cualquier recorrido recursivo para renderizar.
@@ -60,13 +69,15 @@ export function buildGrammar(pilot){
  function visit(id){if(done.has(id))return;need(!stack.has(id),`Ciclo sintáctico: ${id}`);stack.add(id);for(const c of children(phrases.get(id)))if(c.tipo==='sintagma')visit(c.refId);stack.delete(id);done.add(id);}
  for(const id of phrases.keys())visit(id);
  const surfaces=new Map();
- function surface(id){if(surfaces.has(id))return surfaces.get(id);const s=phrases.get(id);need(s,`Sintagma no resuelto: ${id}`);let out='';for(const c of children(s)){const t=c.tipo==='ocurrencia'?occurrences.get(c.refId).forma:surface(c.refId);out+=(out&&c.rol!=='clitico'?' ':'')+t;}if(s.contraccion==='de_el'){need(out.startsWith('de el '),`Contracción no realizable: ${id}`);out='del '+out.slice(6);}surfaces.set(id,out);return out;}
+ function surface(id){if(surfaces.has(id))return surfaces.get(id);const s=phrases.get(id);need(s,`Sintagma no resuelto: ${id}`);let out='';for(const c of children(s)){const t=c.tipo==='ocurrencia'?occurrences.get(c.refId).forma:surface(c.refId);out+=(out&&c.rol!=='clitico'?' ':'') +t+(c.tipo==='ocurrencia'&&occurrences.get(c.refId).comaDespues?',':'');}if(s.contraccion==='a_el'){need(out.startsWith('a el '),'Contracción a + el');out='al '+out.slice(5)}else if(s.contraccion==='de_el'){need(out.startsWith('de el '),`Contracción no realizable: ${id}`);out='del '+out.slice(6);}surfaces.set(id,out);return out;}
  const byProp=new Map(),owned=new Set();
  for(const p of arr(pilot.proposiciones)){
-  const f=p.forma;need(phrases.get(f?.sujetoId)?.tipo==='nominal'&&phrases.get(f?.predicadoId)?.tipo==='verbal'&&Array.isArray(f.orden)&&f.orden.length===2&&new Set(f.orden).size===2&&f.orden.every(x=>['sujeto','predicado'].includes(x)),`Funciones sintácticas no resueltas: ${p.id}`);
+  const f=p.forma;
+  const par=p.id==='prop.ergon.p07',suj=p.id==='prop.ergon.p05'?'copulativo':par?'verbal':'nominal';
+  need(phrases.get(f?.sujetoId)?.tipo===suj&&phrases.get(f?.predicadoId)?.tipo==='verbal'&&Array.isArray(f.orden)&&(par?(f.orden.join(',')==='predicado,sujeto,paralelo'&&phrases.get(f.paraleloId)?.tipo==='paralelo'):(f.orden.length===2&&new Set(f.orden).size===2&&f.orden.every(x=>['sujeto','predicado'].includes(x)))),`Funciones sintácticas no resueltas: ${p.id}`);
   const tokens=[],localPhrases=[];
   function walk(id){need(!owned.has(id),`Ocurrencia o sintagma compartido indebidamente: ${id}`);owned.add(id);localPhrases.push(id);for(const c of children(phrases.get(id))){if(c.tipo==='sintagma')walk(c.refId);else{need(!owned.has(c.refId),`Ocurrencia compartida indebidamente: ${c.refId}`);owned.add(c.refId);tokens.push(occurrences.get(c.refId));}}}
-  walk(f.sujetoId);walk(f.predicadoId);
+  for(const rol of f.orden)walk(f[rol+'Id']);
   const rendered=f.orden.map(r=>surface(f[r+'Id'])).join(' ')+'.';need(norm(rendered)===norm(p.formulacion),`Formulación no coincide con su estructura: ${p.id}`);
   const tokenIds=new Set(tokens.map(o=>o.id));const aligns=arr(p.alineaciones);need(Array.isArray(p.alineaciones),`Faltan alineaciones editoriales: ${p.id}`);
   const seenAlign=new Set();for(const a of aligns){need(tokenIds.has(a.ocurrenciaId)&&lex.get(a.lexemaGrId)?.idioma==='grc'&&str(a.formaGr)&&Number.isInteger(a.evidencia)&&a.evidencia>=0&&a.evidencia<arr(p.evidencias).length,`Alineación léxica inválida: ${p.id}`);const k=JSON.stringify([a.ocurrenciaId,a.lexemaGrId,a.evidencia,a.formaGr]);need(!seenAlign.has(k),`Alineación repetida: ${p.id}`);seenAlign.add(k);}

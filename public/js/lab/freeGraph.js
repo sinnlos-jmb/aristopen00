@@ -107,6 +107,7 @@ export function addPilots({graph,node,link},education,ergon){
   for(const {key,label,props} of g.nodes.values()){
    let target=key;
    if(label==='Subunidad')target=sub(props.id);
+   else if(g===erg&&label==='Evidencia'&&key.startsWith('evidencia:nucleo:')&&graph.nodes.has(key.replace('evidencia:nucleo:','evidencia:')))target=key.replace('evidencia:nucleo:','evidencia:');
    else if(label==='Manifestacion'&&g===edu)target=mk(props.nucleo,props.local);
    else if(label==='Momento')target='momento:registrado:'+props.unidad+':'+props.id;
    else if(!graph.nodes.has(key)){
@@ -159,7 +160,13 @@ export function buildFreeGraph({corpus,check,structure,education,ergon,editorial
    if(!item)throw Error('Falta el destino editorial '+id);
    Object.assign(item.props,structuredClone(props));
   }
-  for(const {id,tipo,props} of nodos)node(id,tipo,structuredClone(props));
+  for(const {id,tipo,props} of nodos){
+   if(id==='lex.grc.kalos_adv'&&graph.nodes.has(id)){
+    const n=graph.nodes.get(id);
+    if(n.label!==tipo||n.props.lema!==props.lema||n.props.categoria!==props.categoria)throw Error('Revisá καλῶς');
+    Object.assign(n.props,structuredClone(props));
+   }else node(id,tipo,structuredClone(props));
+  }
   for(const {de,a,rel,props} of aristas)link(de,a,rel,props);
  }else if(lectura.edicion_lectura?.id==='EN.I.7.27.r01')agregarDuracion(b);
  addReadings(b,readings);addMaps(b,maps);

@@ -1,6 +1,13 @@
 import {lecturas,papeles} from './formacionDeseo.js';
 // M2.7a.3. Lecturas editoriales. La inversa no introduce otra arista.
 export const dictionary={
+ SE_PRECISA_EN:{"family": "Argumentación", "readings": ["se precisa en", "precisa"]},
+ DESARROLLADA_EN:{"family": "Argumentación", "readings": ["se desarrolla en", "desarrolla"]},
+ MIEMBRO_GRAMATICAL:{"family": "Léxico y gramática", "readings": ["coordina", "forma parte de la coordinación de"]},
+ PRONOMBRE:{"family": "Léxico y gramática", "readings": ["se construye con", "es pronombre de"]},
+ COMPLEMENTO:{"family": "Léxico y gramática", "readings": ["lleva el complemento", "complementa"]},
+ SEGUNDO_MIEMBRO:{"family": "Léxico y gramática", "readings": ["se completa con", "es el segundo miembro de"]},
+
  INCLUYE_LIBRO:{"family": "Estructura textual", "readings": ["agrupa", "forma parte de"], "pairs": ["Superunidad>Libro"]},
  CONTIENE_MACROUNIDAD:{"family": "Estructura textual", "readings": ["se divide en", "es un tramo de"], "pairs": ["Libro>Macrounidad"]},
  CONTIENE_UNIDAD:{"family": "Estructura textual", "readings": ["agrupa", "forma parte de"], "pairs": ["Macrounidad>Unidad"]},
@@ -104,6 +111,13 @@ const variants={
 };
 
 export const meanings = {
+ SE_PRECISA_EN:'Separa una determinación de la conclusión conservando la proposición completa.',
+ DESARROLLADA_EN:'Conduce de la etapa de una definición a su estudio argumentativo.',
+ MIEMBRO_GRAMATICAL:'Conserva el alcance de los miembros coordinados.',
+ PRONOMBRE:'Reconoce un pronombre antepuesto al verbo.',
+ COMPLEMENTO:'Recupera un complemento del miembro elíptico.',
+ SEGUNDO_MIEMBRO:'Recupera el segundo término de la comparación.',
+
  INCLUYE_LIBRO:'Agrupa este libro dentro de una superunidad.',
  CONTIENE_MACROUNIDAD:'Sitúa un tramo propuesto en el libro.',
  CONTIENE_UNIDAD:'Agrupa una unidad bajo el problema de la macrounidad.',
@@ -242,6 +256,22 @@ export function readRelation(graph,edge){
  if(type==='ABRE_PREGUNTA')caution='Una pregunta abre una investigación. Las hipótesis que la acompañan siguen sujetas a examen.';
  if(type==='SUBFICHA')caution='La inclusión es editorial. Una ficha puede participar en varias composiciones.';
  if(type==='CONTINUA_CON')caution='El orden de lectura no garantiza que la segunda tesis se siga de la primera.';
+ if(type==='REMITE_A_NUCLEO'&&a.key==='ficha.ergon.texto')pair=get({
+  determinacion:['retoma la determinación de','precisa el punto de partida de'],distincion:['recurre a la distinción de','aporta una distinción a'],
+  premisa:['se apoya en la premisa de','aporta una premisa a'],conclusion:['examina la conclusión de','ofrece el resultado que examina']
+ },p.rol)||pair;
+ if(type==='CONTIENE_PROPOSICION'&&a.key?.startsWith('art.ergon.lectura_'))pair=get({
+  identidad:['afirma la identidad en género de','formula la identidad que examina'],criterio:['propone como criterio','aporta un criterio a'],
+  ejemplo:['se ilustra con','ilustra'],reformulacion:['retoma la formulación de','reformula un supuesto de'],
+  calificacion:['distingue el modo de ejercicio en','califica el ejercicio en'],regla_propia:['recurre a la regla de','expresa la regla usada en']
+ },p.rol)||pair;
+ if(type==='SALIDA')pair=get({ilustra:['ilustra','se ilustra mediante'],aplica:['aplica las razones al caso de','resulta de la aplicación propuesta en'],reformula:['reformula en','explicita lo retomado en'],apoyo_parcial:['fundamenta parcialmente','recibe apoyo parcial de']},a.props?.tipo)||pair;
+ if(type==='ENTRADA'&&b.props?.articulacionId?.startsWith('art.ergon.lectura_'))pair=p.rol==='apoyo conjunto'?['contribuye a','requiere como apoyo conjunto']:['aporta una razón a','parte de'];
+ if(type==='CONTIENE_NEXO'&&a.key?.startsWith('art.ergon.lectura_'))pair=['explica la conexión mediante','explica un paso de'];
+ if(type==='FUNDAMENTADO_EN'&&a.key?.startsWith('prop.ergon.'))pair=['encuentra apoyo textual en','aporta evidencia textual para'];
+ if(type==='USA_ARTICULACION'&&a.key==='ficha.ergon.texto')pair=['desarrolla su lectura mediante','articula la lectura de'];
+ if(type==='SUBFICHA'&&a.key==='ficha.ergon.comparativa')pair=['incorpora la interpretación de','aporta su interpretación a'];
+ if(p.tipo==='apoyo_parcial')caution='La comparación ofrece un apoyo parcial. La mejor virtud y la vida entera exigen examen adicional.';
  const [direct,inverse]=pair||base?.readings||['se vincula con','se vincula con'];
  const roles=Array.isArray(p.roles)?p.roles.map(x=>[x.paso,pick(x.rol)].filter(Boolean).join(' · ')).join(', '):'';
  const voice=value(p.voz)||value(p.source?.voz);

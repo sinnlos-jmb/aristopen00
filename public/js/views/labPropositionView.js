@@ -24,10 +24,10 @@ const labels={determinacion:'Determinación',determinacion_metodologica:'Determi
 function node(tag,value,cls){const n=document.createElement(tag);if(value!=null)n.textContent=value;if(cls)n.className=cls;return n;}
 function detail(parent,title,text){const d=node('details'),s=node('summary',title);d.append(s,node('p',text));parent.append(d);return d;}
 const roleLabels={nucleo:'Núcleo gramatical',complemento_nombre:'Complemento del nombre',complemento_directo:'Complemento directo',relativo:'Relativo',determinante:'Determinante',modificador:'Modificador',predicado:'Predicado',atributo:'Atributo',termino:'Término',auxiliar:'Auxiliar',clitico:'Clítico',alternativa:'Alternativa',conector:'Conector',negador:'Negador',alcance:'Alcance de negación'};
-const typeLabels={nominal:'Sintagma nominal',verbal:'Sintagma verbal',preposicional:'Sintagma preposicional',relativa_semilibre:'Relativa semilibre (análisis propuesto)',coordinado:'Coordinación disyuntiva',negacion:'Negación local'};
+const typeLabels={copulativo:'Coordinación copulativa',paralelo:'Segundo miembro con elipsis',pronominal:'Pronombre',adverbial:'Adverbio',adjetival:'Sintagma adjetival',eliptico:'Nombre elidido',nominal:'Sintagma nominal',verbal:'Sintagma verbal',preposicional:'Sintagma preposicional',relativa_semilibre:'Relativa semilibre (análisis propuesto)',coordinado:'Coordinación disyuntiva',negacion:'Negación local'};
 export function phraseTree(g,id,label,choose,depth=0){
  const s=g.phrases.get(id),d=node('details'),summary=node('summary',`${label} · ${g.surface(id)} — ${typeLabels[s.tipo]}`);d.append(summary,node('p',s.id,'hint'));d.open=depth===0;
- if(s.contraccion)d.append(node('p','Contracción de + el → del; ambas unidades se conservan.','hint'));
+ if(s.contraccion==='a_el')d.append(node('p','Contracción a + el → al.','hint'));else if(s.contraccion)d.append(node('p','Contracción de + el → del; ambas unidades se conservan.','hint'));
  if(s.operador)d.append(node('p','Disyunción sin fijar exclusividad lógica.','hint'));
  const ul=node('ul');for(const c of s.componentes){const li=node('li'),role=roleLabels[c.rol]||c.rol;
   if(c.tipo==='sintagma')li.append(phraseTree(g,c.refId,role,choose,depth+1));
