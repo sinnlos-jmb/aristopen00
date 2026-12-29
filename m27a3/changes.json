@@ -1,0 +1,100 @@
+{
+ "entityGuide": {
+  "sha": "5b641145dd968ee3e81eee3da56b6979daf5b45964f81dee74760a9cedc5cc16",
+  "pairs": [
+   [
+    "const meanings = {\n INCLUYE_LIBRO:'Agrupa este libro dentro de una superunidad.',\n CONTIENE_MACROUNIDAD:'Sitúa un tramo propuesto en el libro.',\n CONTIENE_UNIDAD:'Agrupa una unidad bajo el problema de la macrounidad.',\n CONTIENE_MOMENTO:'Distingue un paso de la investigación dentro de la unidad.',\n CONTIENE_SUBUNIDAD:'Reúne los recortes que desarrollan ese momento.',\n INCLUYE_PARRAFO:'Indica qué párrafos abarca la unidad.',\n EN_PARRAFO:'Ubica el recorte en la numeración de la lectura.',\n LOCALIZADO_EN:'Indica dónde buscar en el texto la entidad de origen.',\n CONTIENE_MODULO:'Incorpora un módulo al desarrollo del proemio.',\n REGISTRA_RELACION:'Recoge una relación anotada al leer este pasaje.',\n EXTREMO:'Identifica un concepto que interviene en la relación. El campo de la arista indica su papel.',\n REMITE_A:'Invita a consultar la referencia de destino.',\n VINCULO_MAPA:'Permite saltar al lugar indicado en el mapa de lectura.',\n RELACION_PROEMIO:'Enlaza dos recortes del proemio según la lectura editorial.',\n JERARQUIA:'Va del concepto subordinado a su superior en el árbol. Consultá el campo rel para distinguir los criterios de agrupación.',\n ARISTA_FUNCIONAL:'Expresa la función de un concepto respecto de otro. El campo rel precisa el vínculo.',\n CATEGORIA_EXPLICITA:'Indica la categoría asignada en el árbol.',\n COMPARTE_ID:'Vincula entradas de los dos árboles que comparten identificador. Conviene comparar sus sentidos.',\n REMISION_EDITORIAL:'Señala otra entrada o acepción relacionada por los editores.',\n TAG_PARRAFO:'Identifica un concepto marcado en el párrafo.',\n TAG_SUBUNIDAD:'Identifica un concepto clave del recorte.',\n TAG_SENTIDO:'Indica qué acepción se anotó al leer el pasaje.',\n USA_CLAVE:'Señala una pista para interpretar la subunidad.',\n USA_PILAR:'Relaciona el recorte con una idea que orienta la lectura.',\n DEFINICION_DE:'Identifica el concepto definido.',\n REMITE_A_CONCEPTO:'Invita a explorar el concepto relacionado.',\n REGISTRA_SENTIDO:'Distingue una acepción dentro del concepto.',\n PROPONE_SENTIDO:'Presenta una acepción aún en estudio.',\n CONTIENE_MANIFESTACION:'Reúne un uso conceptual que interviene en la formulación del núcleo.',\n MANIFIESTA:'Identifica el concepto que aparece en ese uso.',\n TIENE_SENTIDO:'Indica la acepción atribuida a este uso concreto.',\n RELACION_CONTEXTUAL:'Expresa cómo se relacionan dos usos en este argumento. Revisá el tipo y la voz de la arista.',\n REUTILIZA_MANIFESTACION:'Recupera un uso ya estudiado en otro análisis.',\n FUNDAMENTADO_EN:'Ofrece un apoyo para examinar lo afirmado. Evaluá si la evidencia lo justifica.',\n ANCLADA_EN:'Permite cotejar la evidencia con el párrafo original.',\n CONTINUA_CON:'Propone seguir la investigación en otro núcleo.',\n REMITE_A_NUCLEO:'Señala el núcleo que conviene examinar para entender el punto de partida.',\n REMITE_A_PROPOSICION:'Identifica un enunciado relevante para esta lectura.',\n USA_ARTICULACION:'Adopta una reconstrucción argumentativa en la ficha.',\n CONTIENE_PROPOSICION:'Incorpora un enunciado a esa reconstrucción.',\n CONTIENE_NEXO:'Incluye un paso entre proposiciones de la reconstrucción.',\n ENTRADA:'Indica qué proposición se toma como punto de partida de un nexo.',\n SALIDA:'Indica qué proposición se obtiene al completar el paso.',\n SUJETO:'Identifica aquello de lo que se predica algo.',\n PREDICADO:'Señala lo que se afirma del sujeto.',\n USA_LEXEMA:'Vincula el análisis con una palabra de su formulación o de su correlato griego.',\n TIENE_LEXEMA:'Permite pasar de una forma concreta a su entrada léxica.',\n CONTIENE_OCURRENCIA:'Registra una aparición concreta de la palabra en este contexto.',\n ALINEADO_CON:'Vincula una forma y su correspondencia en la otra lengua. El contexto determina el alcance de esa equivalencia.',\n NUCLEO_GRAMATICAL:'Indica qué componente organiza el sintagma.',\n ATRIBUTO:'Asigna una propiedad mediante una construcción atributiva.',\n COMPLEMENTO_NOMBRE:'Precisa el significado del sustantivo.',\n DETERMINANTE:'Delimita la referencia del nombre.',\n MODIFICADOR:'Precisa o restringe el significado de otro elemento.',\n TERMINO:'Identifica el término de una construcción.',\n AUXILIAR:'Contribuye a formar la expresión verbal.',\n CLITICO:'Señala una forma átona ligada a otro elemento.',\n RELATIVO:'Introduce una construcción de relativo.',\n COMPLEMENTO_DIRECTO:'Identifica el objeto directo del verbo.',\n ALTERNATIVA:'Presenta una opción dentro de una disyunción.',\n CONECTOR:'Vincula dos componentes del enunciado.',\n NEGADOR:'Marca aquello que se niega.',\n ALCANCE:'Delimita la parte a la que se aplica una expresión.',\n SUBFICHA:'La ficha de origen incorpora la de destino. Una misma subficha puede formar parte de varias fichas.',\n ADAPTA:'La ficha de origen reelabora la de destino para una lectura particular.',\n RELACION_EDITORIAL:'Conecta fichas según el recorrido que propone el equipo editorial. La arista conserva los detalles de la relación.',\n CONTEXTO_EDITORIAL:'Sitúa la interpretación en un tramo de la obra.',\n SE_APOYA_EN:'Indica qué pasaje o material sostiene la lectura propuesta.',\n PROCEDE_DE:'Permite atribuir la formulación o el testimonio a su fuente.',\n COMENTA:'Añade una interpretación al núcleo de destino.',\n DOCUMENTA:'Identifica la obra documentada por esta fuente.',\n REUNE_FUENTE:'Incluye el documento en la biblioteca.',\n CONTIENE_SECCION:'Ubica la sección dentro de la fuente.',\n CONTIENE_COMENTARIO:'Ordena un fragmento del comentarista dentro de su sección.',\n TIENE_MAPA:'Abre una representación de esta lectura.',\n EN_MAPA:'Ubica el punto dentro del mapa de un intérprete.',\n DOCUMENTA_LECTURA:'Remite al comentario en que se apoya esa interpretación.',\n RELACION_INTERPRETE:'Enlaza dos puntos según la lectura de un intérprete. Revisá el rol y la voz.',\n EXPLICADA_POR:'La ficha de destino contribuye a responder la pregunta.',\n RESPONDIDA_POR:'Orienta al lector hacia un trayecto publicado para esta pregunta.',\n PASAJE_FAQ:'Indica el pasaje asociado a la pregunta.',\n FOCO_FAQ:'Identifica su concepto central.',\n REMITE_A_FAQ:'Permite continuar la lectura desde una pregunta frecuente.',\n CONTIENE_PASO:'Incorpora una parte de la explicación. Cuando hay orden, se registra en la arista.',\n CONTIENE_ETAPA:'Ordena el desarrollo de una lectura.',\n EXAMINA:'Propone un ejercicio para comprobar lo comprendido.',\n TIENE_NOTA:'Añade una aclaración o un punto de vista al recorrido principal.',\n RECORRE:'Señala una parada del itinerario. El campo orden permite reconstruir la secuencia.',\n ABRE_PREGUNTA:'Indica qué investigación queda abierta a partir de esta lectura.',\n EXPLICA:'Ofrece una explicación para la entidad de destino.',\n RETOMA:'Vuelve sobre un planteo anterior para desarrollarlo.',\n SE_COMPARA_CON:'Invita a contrastar dos formulaciones.',\n SE_APLICA_A:'Aplica el criterio de la evidencia de origen al caso documentado en el destino.'\n};\n\n",
+    "import {meanings,showRelation,readRelation} from './relationGuide.js';\n"
+   ],
+   [
+    "first:[graph.nodes.get(e.from),graph.nodes.get(e.to)]",
+    "first:[graph.nodes.get(e.from),graph.nodes.get(e.to)],samples:new Map()"
+   ],
+   [
+    "  routes.get(key).count++;",
+    "  const route=routes.get(key);\n  route.count++;\n  const d=readRelation(graph,e);\n  if(!route.samples.has(d.direct))route.samples.set(d.direct,e);"
+   ],
+   [
+    "...t.routes.map(r=>r.type)",
+    "...t.routes.flatMap(r=>[r.type,...r.samples.keys()])"
+   ],
+   [
+    "norm(r.type).includes(needle)",
+    "[r.type,...r.samples.keys()].some(v=>norm(v).replace(/\\s+/g,'_').includes(needle))"
+   ],
+   [
+    "    add(path,'p',r.description);\n    const sample=add(path,'div',null,'eg-sample');\n    const short=n=>{const value=title(n);return value.length>93?value.slice(0,92)+'…':value;};\n    for(const [caption,n] of [['Origen',r.first[0]],['Destino',r.first[1]]]){\n     const line=add(sample,'div');\n     add(line,'strong',caption+' · '+n.label);\n     add(line,'span',short(n));\n    }\n",
+    "    const sample=add(path,'div',null,'eg-sample');\n    for(const [caption,n] of [['Origen',r.first[0]],['Destino',r.first[1]]]){\n     const line=add(sample,'div');add(line,'strong',caption);add(line,'span',n.label);\n    }\n    const examples=Array.from(r.samples);\n    let selector;\n    if(examples.length>1){\n     selector=field(path,'Lectura del ejemplo');\n     examples.forEach(([verb],i)=>opt(selector,String(i),verb));\n     const i=examples.findIndex(([verb])=>needle&&norm(verb).replace(/\\s+/g,'_').includes(needle));\n     if(i>=0)selector.selectedIndex=i;\n     add(path,'p','Cada opción muestra un caso. La consulta recupera todos los roles de este tipo de relación.','eg-note');\n    }\n    const examplePane=add(path,'div');\n    function display(){\n     examplePane.replaceChildren();\n     showRelation(examplePane,graph,examples[selector?.selectedIndex??0][1],{sample:true});\n    }\n    selector?.addEventListener('change',display);display();\n"
+   ],
+   [
+    "  const filters=add(pane,'div',null,'eg-filters');",
+    "  const teaching=disclosure(pane,'Leer las flechas · Dos casos del Libro I');\n  add(teaching,'p','Leé cada vínculo desde el origen y luego desde el destino. Al seleccionar una flecha, abrí «Rol, voz y procedencia» para revisar la interpretación y su respaldo.');\n  const has=id=>types.get('Ficha')?.nodes.some(n=>n.props.id===id);\n  if(has('ficha:piloto.educacion-ciudad.deseo')&&routesExist('SUBFICHA','CONTIENE_PASO')){\n   add(teaching,'strong','1 · Formación del deseo');\n   add(teaching,'p','¿Qué diferencia hay entre incorporar la ficha «Formación del oyente», recurrir a un núcleo y desarrollar la exposición en el paso «Educar el deseo»?');\n   queryBox(teaching,\"MATCH (a:Ficha)-[:SUBFICHA]->(f:Ficha)-[r]->(x)\\nWHERE f.id = 'ficha:piloto.educacion-ciudad.deseo'\\nRETURN a, f, r, x LIMIT 50\",'Compará las flechas que salen de la ficha con la que llega a ella.');\n  }\n  function routesExist(...keys){return keys.every(k=>list.some(t=>t.routes.some(r=>r.type===k)));}\n  if(has('ficha.ergon.texto')&&routesExist('USA_ARTICULACION','CONTIENE_PROPOSICION')){\n   add(teaching,'strong','2 · De la función al bien humano');\n   add(teaching,'p','Seguí la proposición sobre la función humana. Una articulación procura explicarla y la otra parte de ella. ¿Qué falta justificar para llegar al bien humano?');\n   queryBox(teaching,\"MATCH (f:Ficha)-[:USA_ARTICULACION]->(a:Articulacion)\\n      -[r:CONTIENE_PROPOSICION]->(p:Proposicion)\\nWHERE f.id = 'ficha.ergon.texto'\\nRETURN a.titulo, r.rol, p.formulacion LIMIT 50\",'Elegí una arista de cada articulación. Compará el rol de la misma proposición en ambas.');\n  }\n  const filters=add(pane,'div',null,'eg-filters');"
+   ],
+   [
+    "Permite revisar evidencias, manifestaciones y límites de la interpretación.",
+    "Permite revisar evidencias, manifestaciones y límites de la interpretación. Un núcleo puede reunir varias proposiciones y dejar abierta su conexión."
+   ],
+   [
+    "Puede intervenir en más de una reconstrucción.",
+    "Puede intervenir en más de una reconstrucción. Su papel como premisa, antecedente o resultado depende de la articulación."
+   ],
+   [
+    "Revisá de quién es la lectura y qué pasos propone.",
+    "Revisá de quién es la lectura y qué pasos propone. Una articulación abierta puede registrar dos extremos mientras se investiga el nexo entre ellos."
+   ],
+   [
+    "Momento de una explicación del piloto de educación.",
+    "Etapa de nuestra explicación en el piloto de educación. El momento textual organiza el desarrollo de la obra y el paso organiza cómo se lo presentamos al lector."
+   ]
+  ]
+ },
+ "graphResult": {
+  "sha": "b2e32a7e05b946c98463f47e1f01f23993baa716ababa770a2c6757b9bd882d6",
+  "pairs": [
+   [
+    "const labels={\n REMITE_A_NUCLEO:'núcleo',REMITE_A_PROPOSICION:'proposición',ABRE_PREGUNTA:'abre',EXAMINA:'examina',SE_APOYA_EN:'apoyo',\n TAG_SENTIDO:'sentido',INCLUYE_LIBRO:'incluye',REGISTRA_SENTIDO:'sentido',TIENE_SENTIDO:'uso',EN_PARRAFO:'texto',\n CONTIENE_MACROUNIDAD:'tramo',CONTIENE_UNIDAD:'unidad',CONTIENE_MOMENTO:'momento',CONTIENE_SUBUNIDAD:'pasaje',\n SUBFICHA:'contiene',CONTIENE_PASO:'incluye',CONTIENE_MANIFESTACION:'manifiesta',\n FUNDAMENTADO_EN:'fundamento',USA_ARTICULACION:'articula',USA_LEXEMA:'usa',\n ENTRADA:'entrada',SALIDA:'salida',LOCALIZADO_EN:'ubicación'\n};\n",
+    "import {graphVerb,readRelation,showRelation} from './relationGuide.js';\n"
+   ],
+   [
+    " const name=e.props.rol||labels[e.type]||e.props.titulo||e.type.toLowerCase().replaceAll('_',' ');",
+    " const name=graphVerb(graph,e);"
+   ],
+   [
+    "label:short(name,19)",
+    "label:name"
+   ],
+   [
+    "label:'data(label)','font-size':10",
+    "label:'data(label)','text-wrap':'wrap','text-max-width':124,'font-size':10"
+   ],
+   [
+    "  if(beginner){\n   const p=item.props;\n   add(inspector,'strong',node?(names[item.label]||item.label)+' · '+caption(item):\n    caption(graph.nodes.get(item.from))+' → '+(labels[item.type]||item.type)+' → '+caption(graph.nodes.get(item.to)));",
+    "  if(!node){\n   showRelation(inspector,graph,item,{context});\n  }else if(beginner){\n   const p=item.props;\n   add(inspector,'strong',(names[item.label]||item.label)+' · '+caption(item));"
+   ],
+   [
+    "  if(!beginner){const props=",
+    "  if(!beginner&&node){const props="
+   ],
+   [
+    "   add(picker,'option',(beginner?labels[item.type]||'Relación':item.type)+' · '+short(caption(graph.nodes.get(item.from)),25)+' → '+short(caption(graph.nodes.get(item.to)),25)).value=id;",
+    "   const rel=readRelation(graph,item);\n   add(picker,'option',(beginner?'':item.type+' · ')+short(caption(graph.nodes.get(item.from)),26)+' → '+rel.direct+' → '+short(caption(graph.nodes.get(item.to)),26)).value=id;"
+   ],
+   [
+    " const inspector=add(panel,'div',null,'result-inspector');",
+    " const inspector=add(panel,'div',null,'result-inspector');\n if(!host.ownerDocument.querySelector?.('link[data-m27a3]')){\n  const style=add(host.ownerDocument.head||panel,'link');\n  style.rel='stylesheet';style.href=new URL('../../css/relation-guide.css',import.meta.url).href;\n  style.setAttribute('data-m27a3','');\n }"
+   ],
+   [
+    " const controls=add(panel,'div',null,'tools');",
+    " const controls=add(panel,'div',null,'tools');\n controls.classList.add('rg-controls');"
+   ],
+   [
+    "const names={Manifestacion:",
+    "const names={Articulacion:'Articulación',Proposicion:'Proposición',PasoFicha:'Paso de ficha',PasoTrayecto:'Paso de trayecto',Manifestacion:"
+   ],
+   [
+    "'text-overflow-wrap':'anywhere'",
+    "'text-overflow-wrap':ele=>String(ele.data('label')).split(/\\s+/).some(word=>word.length>Math.floor(182/((size-2)*.61)))?'anywhere':'whitespace'"
+   ]
+  ]
+ }
+}
