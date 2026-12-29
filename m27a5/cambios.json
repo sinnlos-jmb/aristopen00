@@ -1,0 +1,301 @@
+{
+ "js/lab/propositionGrammar.js": {
+  "sha": "5131d73b881cf89f73493780fb59c331caa4928f4e7623b9e927a339392b6acd",
+  "pairs": [
+   [
+    "+t;}if(s.contraccion",
+    " +t+(c.tipo==='ocurrencia'&&occurrences.get(c.refId).comaDespues?',':'');}if(s.contraccion"
+   ],
+   [
+    "const roleTypes={",
+    "const roleTypes={\n pronominal:{nucleo:'ocurrencia',modificador:'ocurrencia'},eliptico:{determinante:'ocurrencia',modificador:'ocurrencia',complemento_nombre:'sintagma'},\n copulativo:{miembro:'sintagma',conector:'ocurrencia'},adjetival:{nucleo:'ocurrencia',modificador:'sintagma'},adverbial:{nucleo:'ocurrencia'},\n paralelo:{conector:'ocurrencia',complemento:'sintagma',sujeto:'sintagma'},"
+   ],
+   [
+    "verbal:{auxiliar:",
+    "verbal:{pronombre:'ocurrencia',auxiliar:"
+   ],
+   [
+    "if(s.tipo==='nominal'){",
+    "if(['pronominal','adjetival','adverbial'].includes(s.tipo)){count(s,'nucleo',1);category(byRole(s,'nucleo')[0],[{pronominal:'pronombre',adjetival:'adjetivo',adverbial:'adverbio'}[s.tipo]])}\n  if(s.tipo==='eliptico'){count(s,'determinante',1);need(children(s).length===2,'Elipsis incompleta')}\n  if(s.tipo==='verbal')for(const c of byRole(s,'pronombre'))category(c,['pronombre']);\n  if(['copulativo','paralelo'].includes(s.tipo)){\n   need(children(s).map(c=>c.rol).join(',')===(s.tipo==='copulativo'?'miembro,conector,miembro':'conector,complemento,sujeto')&&lexOf(byRole(s,'conector')[0]).id==='lex.es.y','Coordinación o elipsis inválida');\n  }\n  if(s.tipo==='nominal'){"
+   ],
+   [
+    "['nominal','relativa_semilibre']",
+    "['nominal','relativa_semilibre','pronominal']"
+   ],
+   [
+    "s.contraccion==='de_el'&&lexOf(byRole(s,'nucleo')[0]).id==='lex.es.de'",
+    "['de_el','a_el'].includes(s.contraccion)&&lexOf(byRole(s,'nucleo')[0]).id===(s.contraccion==='a_el'?'lex.es.a':'lex.es.de')"
+   ],
+   [
+    "if(s.contraccion==='de_el'){need(out.startsWith('de el ')",
+    "if(s.contraccion==='a_el'){need(out.startsWith('a el '),'Contracción a + el');out='al '+out.slice(5)}else if(s.contraccion==='de_el'){need(out.startsWith('de el ')"
+   ],
+   [
+    "const f=p.forma;need(phrases.get(f?.sujetoId)?.tipo==='nominal'",
+    "const f=p.forma;\n  const par=p.id==='prop.ergon.p07',suj=p.id==='prop.ergon.p05'?'copulativo':par?'verbal':'nominal';\n  need(phrases.get(f?.sujetoId)?.tipo===suj"
+   ],
+   [
+    "f.orden.length===2&&new Set(f.orden).size===2&&f.orden.every(x=>['sujeto','predicado'].includes(x))",
+    "(par?(f.orden.join(',')==='predicado,sujeto,paralelo'&&phrases.get(f.paraleloId)?.tipo==='paralelo'):(f.orden.length===2&&new Set(f.orden).size===2&&f.orden.every(x=>['sujeto','predicado'].includes(x))))"
+   ],
+   [
+    "walk(f.sujetoId);walk(f.predicadoId);",
+    "for(const rol of f.orden)walk(f[rol+'Id']);"
+   ]
+  ]
+ },
+ "js/views/labPropositionView.js": {
+  "sha": "c187b9de8294a9948afe4f63cec3efc4a0ec62bfb8d84a026bab6d5e1e3e8afa",
+  "pairs": [
+   [
+    "const typeLabels={",
+    "const typeLabels={copulativo:'Coordinación copulativa',paralelo:'Segundo miembro con elipsis',pronominal:'Pronombre',adverbial:'Adverbio',adjetival:'Sintagma adjetival',eliptico:'Nombre elidido',"
+   ],
+   [
+    "if(s.contraccion)d.append",
+    "if(s.contraccion==='a_el')d.append(node('p','Contracción a + el → al.','hint'));else if(s.contraccion)d.append"
+   ]
+  ]
+ },
+ "js/lab/argumentPilot.js": {
+  "sha": "d56d4d27fdddb31d13d011c7ba1a17d863e2acec99aa67cd15fce055153f4cc1",
+  "pairs": [
+   [
+    "import {buildGrammar,inspectErgonConditional} from './propositionGrammar.js';",
+    "import {ampliar} from './ergonEstudio.js';\nimport {buildGrammar,inspectErgonConditional} from './propositionGrammar.js';"
+   ],
+   [
+    "return {revision:base.revision,textHash:base.textHash,sources,props,articulations,uses,grammar};",
+    "return ampliar({revision:base.revision,textHash:base.textHash,sources,props,articulations,uses,grammar},base,documentary,anchorMatches,buildGrammar);"
+   ]
+  ]
+ },
+ "js/lab/ergonComparativeSheet.js": {
+  "sha": "463aa1cdba83c6545b33c0c8810d45ac95dab67d4f7efe72424f1898eea76b00",
+  "pairs": [
+   [
+    "// 22.7b.3c · Proyección hermenéutica local. Identidades de 3a/3b reutilizadas, sin escrituras.",
+    "import {revisarFicha,nexosE} from './ergonEstudio.js';\n// 22.7b.3c · Proyección hermenéutica local. Identidades de 3a/3b reutilizadas, sin escrituras."
+   ],
+   [
+    "const e={id,source,target,kind,label,scope};",
+    "const texto={identidad:'afirma',criterio:'propone como criterio',ejemplo:'se ilustra con',reformulacion:'retoma',calificacion:'distingue el modo de obrar',regla_propia:'recurre a',antecedente:'parte de',resultado_textual:'examina el resultado',determinacion:'retoma',distincion:'distingue con',premisa:'se apoya en',conclusion:'examina'};\n const e={id,source,target,kind,label,scope,...(m.estudio&&texto[label]&&(source==='ficha.ergon.texto'||source.startsWith('art.ergon.lectura_'))?{codigo:label,label:texto[label]}:{})};"
+   ],
+   [
+    "const kindLabels={",
+    "const kindLabels={...nexosE,"
+   ],
+   [
+    "kind:'nexo',label:kindLabels[e.tipo]||e.tipo",
+    "kind: \"nexo\",label:nexosE[e.tipo]?e.desde.map(k=>k.slice(-3)).join(\" + \")+\" → \"+e.hacia.slice(-3):kindLabels[e.tipo]||e.tipo"
+   ],
+   [
+    "const m=argument;",
+    "const m=argument;data=revisarFicha(data,m);"
+   ],
+   [
+    "['n02','n04'].includes(nid)",
+    "(m.estudio?Object.keys(m.estudio.nucleos):['n02','n04']).includes(nid)"
+   ],
+   [
+    "(nid==='n02'?'Función propia':'Bien humano')",
+    "({n02:'Función propia',n12:'Razón en ejercicio',n03:'Excelencia',n04:'Bien humano'}[nid])"
+   ],
+   [
+    "usedNuclei.size===2",
+    "usedNuclei.size===(m.estudio?4:2)"
+   ],
+   [
+    "id,'estructura','remite a núcleo'",
+    "id,'estructura',m.estudio?.nucleos[id]||'remite a núcleo'"
+   ]
+  ]
+ },
+ "js/lab/ergonQueryGraph.js": {
+  "sha": "c93d4c94e50a6db6748171050b9e7ccd2f4448a6e2ade841d2d321802087f3d2",
+  "pairs": [
+   [
+    "const componentTypes={",
+    "const componentTypes={miembro:'MIEMBRO_GRAMATICAL',pronombre:'PRONOMBRE',complemento:'COMPLEMENTO',sujeto:'SUJETO',"
+   ],
+   [
+    "'SUJETO','PREDICADO'",
+    "'SUJETO','SEGUNDO_MIEMBRO','PREDICADO'"
+   ],
+   [
+    "formulacion:p.formulacion,modalidad",
+    "...(p.corchetes!==undefined?{corchetes:p.corchetes?'sí':'no'}:{}),formulacion:p.formulacion,modalidad"
+   ],
+   [
+    "interpretacion:r.interpretacion,limite:r.limite",
+    "interpretacion:r.interpretacion,limite:r.limite,...(m.estudio&&n.id==='ficha.ergon.texto'?{hipotesis:m.estudio.hipotesis,pregunta:m.estudio.pregunta,estado_hipotesis:'abierta'}:{})"
+   ],
+   [
+    "edge(id,p.forma.predicadoId,'PREDICADO');",
+    "edge(id,p.forma.predicadoId,'PREDICADO');if(p.forma.paraleloId)edge(id,p.forma.paraleloId,'SEGUNDO_MIEMBRO');"
+   ],
+   [
+    "edge(e.source,e.target,type,{rol:e.label,scope:e.scope},e.id);",
+    "const nexo=from==='nexo'?net.nodes.get(e.source):to==='nexo'?net.nodes.get(e.target):null;\n  const extra=nexo?{tipo:nexo.record.tipo,justificacion:nexo.record.justificacion,voz:'nuestra',estado:'propuesto'}:{};\n  edge(e.source,e.target,type,{rol:e.codigo||e.label,scope:e.scope,...extra},e.id);"
+   ]
+  ]
+ },
+ "js/lab/freeGraph.js": {
+  "sha": "8dfc5e03d3297fcbbbba34845f39bd6c6ce11e4347e6489b05a0de9bd5520950",
+  "pairs": [
+   [
+    "if(label==='Subunidad')target=sub(props.id);",
+    "if(label==='Subunidad')target=sub(props.id);\n   else if(g===erg&&label==='Evidencia'&&key.startsWith('evidencia:nucleo:')&&graph.nodes.has(key.replace('evidencia:nucleo:','evidencia:')))target=key.replace('evidencia:nucleo:','evidencia:');"
+   ],
+   [
+    "for(const {id,tipo,props} of nodos)node(id,tipo,structuredClone(props));",
+    "for(const {id,tipo,props} of nodos){\n   if(id==='lex.grc.kalos_adv'&&graph.nodes.has(id)){\n    const n=graph.nodes.get(id);\n    if(n.label!==tipo||n.props.lema!==props.lema||n.props.categoria!==props.categoria)throw Error('Revisá καλῶς');\n    Object.assign(n.props,structuredClone(props));\n   }else node(id,tipo,structuredClone(props));\n  }"
+   ]
+  ]
+ },
+ "js/views/labArgumentView.js": {
+  "sha": "815b6ef4b70808dd6307086056e40ec0ac2e920fe68868ebe6dd34be82b33752",
+  "pairs": [
+   [
+    "import {fetchLabJSON} from '../lab/revisionI0727.js';",
+    "import {nexosE,papelesE} from '../lab/ergonEstudio.js';\nimport {fetchLabJSON} from '../lab/revisionI0727.js';"
+   ],
+   [
+    "const kinds={",
+    "const kinds={reconstruccion_parcial:'Lectura propuesta · apoyo parcial',"
+   ],
+   [
+    "const roleLabels={",
+    "const roleLabels={...papelesE,"
+   ],
+   [
+    "const edgeLabels={",
+    "const edgeLabels={...nexosE,"
+   ],
+   [
+    "rec.original?'reutilizada de 3a-r2':'propuesta de 3b'",
+    "rec.revision||(rec.original?'reutilizada de 3a-r2':'propuesta de 3b')"
+   ],
+   [
+    "   const support=detail(d,",
+    "   if(p.forma.paraleloId)d.append(phraseTree(m.grammar,p.forma.paraleloId,'Segundo miembro',choose));\n   const support=detail(d,"
+   ],
+   [
+    "¿Qué falta para reconstruir los pasos de 1098a8–16 en nuestra propia articulación?",
+    "¿Qué diferencia hay entre las lecturas A y B del §27?"
+   ],
+   [
+    "Ninguna reconstrucción se promueve al catálogo activo.",
+    "El catálogo conserva como propuestas las dos lecturas de §27. La fuerza de sus nexos queda abierta."
+   ]
+  ]
+ },
+ "js/views/labErgonSheetView.js": {
+  "sha": "035dfc9a625f570f44ca123e7f953e4a8194c7d51588b9b401850d8843b23fb0",
+  "pairs": [
+   [
+    "extraStyles:styles});}",
+    "extraStyles:styles});const box=body.querySelector('.sheet-network-canvas');if(box)box.style.minHeight='min(52vh, 420px)';}"
+   ],
+   [
+    "import {loadStructure} from '../lab/bookContext.js';",
+    "import {estudio,papelesE,preguntasE} from '../lab/ergonEstudio.js';\nimport {loadStructure} from '../lab/bookContext.js';"
+   ],
+   [
+    "const roleLabels={",
+    "const roleLabels={...papelesE,"
+   ],
+   [
+    "const kindLabels={",
+    "const kindLabels={reconstruccion_parcial:'Lectura propuesta · apoyo parcial',"
+   ],
+   [
+    "proposiciones reutilizadas · 2 núcleos",
+    "proposiciones · ${m.estudio?4:2} núcleos"
+   ],
+   [
+    "  for(const id of root.subfichas)",
+    "  estudio(body,net,show);\n  for(const id of root.subfichas)"
+   ],
+   [
+    "const sup=detail(parent,",
+    "if(p.forma.paraleloId)parent.append(phraseTree(m.grammar,p.forma.paraleloId,'Segundo miembro',choose));\n  const sup=detail(parent,"
+   ],
+   [
+    "const p=detail(parent,`EN I.7 · ${e.subunidad}`)",
+    "const p=detail(parent,`EN I · §${e.parrafo_local} · ${e.subunidad}`)"
+   ],
+   [
+    "for(const q of net.horizons){",
+    "const qs=preguntasE(net);\n  if(qs.length)add(body,'h3','Ficha textual · Doce preguntas y un enigma complementario');\n  const extra=net.horizons.filter(x=>!qs.some(h=>h.id===x.id));\n  for(const q of [...qs,...extra]){"
+   ],
+   [
+    "add(box,'p',q.suelo);add(box,'p',q.limite,'pending');refs(box,q.referencias);",
+    "add(box,'p',q.suelo||q.eje);if(q.limite)add(box,'p',q.limite,'pending');\n  if(q.suelo)refs(box,q.referencias);else{add(box,'p',q.referencias.join(' · '),'small');if(net.nodes.has('nucleo:'+q.desde))refs(box,['nucleo:'+q.desde])}"
+   ],
+   [
+    "22.7b.3c · propuesta editorial",
+    "M2.7a.5 · propuesta editorial"
+   ]
+  ]
+ },
+ "js/lab/argumentTreeView.js": {
+  "sha": "905620072d2452e04ad6c6c32abd0ddc176988e40892381649fd0f890cf2b079",
+  "pairs": [
+   [
+    "39 preguntas abiertas · Libro I",
+    "43 preguntas abiertas · Libro I"
+   ],
+   [
+    "5 pasos y 59 preguntas abiertas",
+    "5 pasos y 60 preguntas abiertas"
+   ],
+   [
+    "cincuenta y nueve preguntas abiertas",
+    "sesenta preguntas abiertas"
+   ],
+   [
+    "treinta y nueve preguntas sobre",
+    "cuarenta y tres preguntas sobre"
+   ]
+  ]
+ },
+ "js/lab/relationGuide.js": {
+  "sha": "656683f527b3b5620d0f50eaad4ebcbdd403ea21b74bb7cfb8fe733094fd10c4",
+  "pairs": [
+   [
+    "export const dictionary={",
+    "export const dictionary={\n SE_PRECISA_EN:{\"family\": \"Argumentación\", \"readings\": [\"se precisa en\", \"precisa\"]},\n DESARROLLADA_EN:{\"family\": \"Argumentación\", \"readings\": [\"se desarrolla en\", \"desarrolla\"]},\n MIEMBRO_GRAMATICAL:{\"family\": \"Léxico y gramática\", \"readings\": [\"coordina\", \"forma parte de la coordinación de\"]},\n PRONOMBRE:{\"family\": \"Léxico y gramática\", \"readings\": [\"se construye con\", \"es pronombre de\"]},\n COMPLEMENTO:{\"family\": \"Léxico y gramática\", \"readings\": [\"lleva el complemento\", \"complementa\"]},\n SEGUNDO_MIEMBRO:{\"family\": \"Léxico y gramática\", \"readings\": [\"se completa con\", \"es el segundo miembro de\"]},\n"
+   ],
+   [
+    "export const meanings = {",
+    "export const meanings = {\n SE_PRECISA_EN:'Separa una determinación de la conclusión conservando la proposición completa.',\n DESARROLLADA_EN:'Conduce de la etapa de una definición a su estudio argumentativo.',\n MIEMBRO_GRAMATICAL:'Conserva el alcance de los miembros coordinados.',\n PRONOMBRE:'Reconoce un pronombre antepuesto al verbo.',\n COMPLEMENTO:'Recupera un complemento del miembro elíptico.',\n SEGUNDO_MIEMBRO:'Recupera el segundo término de la comparación.',\n"
+   ],
+   [
+    " const [direct,inverse]=pair",
+    " if(type==='REMITE_A_NUCLEO'&&a.key==='ficha.ergon.texto')pair=get({\n  determinacion:['retoma la determinación de','precisa el punto de partida de'],distincion:['recurre a la distinción de','aporta una distinción a'],\n  premisa:['se apoya en la premisa de','aporta una premisa a'],conclusion:['examina la conclusión de','ofrece el resultado que examina']\n },p.rol)||pair;\n if(type==='CONTIENE_PROPOSICION'&&a.key?.startsWith('art.ergon.lectura_'))pair=get({\n  identidad:['afirma la identidad en género de','formula la identidad que examina'],criterio:['propone como criterio','aporta un criterio a'],\n  ejemplo:['se ilustra con','ilustra'],reformulacion:['retoma la formulación de','reformula un supuesto de'],\n  calificacion:['distingue el modo de ejercicio en','califica el ejercicio en'],regla_propia:['recurre a la regla de','expresa la regla usada en']\n },p.rol)||pair;\n if(type==='SALIDA')pair=get({ilustra:['ilustra','se ilustra mediante'],aplica:['aplica las razones al caso de','resulta de la aplicación propuesta en'],reformula:['reformula en','explicita lo retomado en'],apoyo_parcial:['fundamenta parcialmente','recibe apoyo parcial de']},a.props?.tipo)||pair;\n if(type==='ENTRADA'&&b.props?.articulacionId?.startsWith('art.ergon.lectura_'))pair=p.rol==='apoyo conjunto'?['contribuye a','requiere como apoyo conjunto']:['aporta una razón a','parte de'];\n if(type==='CONTIENE_NEXO'&&a.key?.startsWith('art.ergon.lectura_'))pair=['explica la conexión mediante','explica un paso de'];\n if(type==='FUNDAMENTADO_EN'&&a.key?.startsWith('prop.ergon.'))pair=['encuentra apoyo textual en','aporta evidencia textual para'];\n if(type==='USA_ARTICULACION'&&a.key==='ficha.ergon.texto')pair=['desarrolla su lectura mediante','articula la lectura de'];\n if(type==='SUBFICHA'&&a.key==='ficha.ergon.comparativa')pair=['incorpora la interpretación de','aporta su interpretación a'];\n if(p.tipo==='apoyo_parcial')caution='La comparación ofrece un apoyo parcial. La mejor virtud y la vida entera exigen examen adicional.';\n const [direct,inverse]=pair"
+   ]
+  ]
+ },
+ "js/lab/entityGuide.js": {
+  "sha": "1ff592dc6fc11f3eeea55ae5964ab197d23e9c042a6ae41483bc5c30af2ab6b6",
+  "pairs": [
+   [
+    "import {consultas} from './formacionDeseo.js';",
+    "import {consultasE} from './ergonEstudio.js';\nimport {consultas} from './formacionDeseo.js';"
+   ],
+   [
+    " Argumentativa: {",
+    " Argumentativa: {\n  Determinacion:['Determinación','Precisión de una proposición. En p04 se distinguen la actividad según virtud, la condición sobre las varias virtudes y la vida entera.'],"
+   ],
+   [
+    "Una articulación procura explicarla y la otra parte de ella.",
+    "La primera articulación procura explicarla. Las demás parten de ella."
+   ],
+   [
+    "  const filters=add(pane,'div',null,'eg-filters');",
+    "  if(types.get('Articulacion')?.nodes.some(n=>n.props.id==='art.ergon.lectura_b')){\n   const rec=disclosure(pane,'El argumento del érgon · Ocho consultas y tres ampliaciones');\n   add(rec,'p','Compará las remisiones con la localización. Después, seguí p03 y examiná qué aportan los nexos a p04. Las dos lecturas conservan abierto el problema.');\n   for(const [i,c] of consultasE.entries()){\n    const item=disclosure(rec,(i+1)+' · '+c.title);\n    add(item,'p',c.guide);queryBox(item,c.query,c.guide);\n   }\n  }\n  const filters=add(pane,'div',null,'eg-filters');"
+   ]
+  ]
+ }
+}
