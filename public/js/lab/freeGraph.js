@@ -1,3 +1,4 @@
+import {proyectarNotas} from './notasLaterales.js';
 import {agregarDuracion} from './duracionI0727.js';
 import {addBookContext} from './bookContext.js';
 import {buildLibrary,passageText} from '../reader/text.js';
@@ -132,7 +133,7 @@ export function addPilots({graph,node,link},education,ergon){
  if(graph.nodes.has('fuente.en'))link('fuente.en','libro:EN.I','DOCUMENTA');
 }
 
-export function buildFreeGraph({corpus,check,structure,education,ergon,editorial,readings,maps=[],store}){
+export function buildFreeGraph({corpus,check,structure,education,ergon,editorial,readings,maps=[],store,notas}){
  const {lectura,book,catalog}=corpus;
  const b=graphBuilder(lectura.revision,lectura.sha256_texto),{graph,node,link}=b;
  if(catalog.revision_catalogo!==graph.revision||catalog.texto.sha256!==graph.textHash||check.graph.revision!==graph.revision)
@@ -173,5 +174,6 @@ export function buildFreeGraph({corpus,check,structure,education,ergon,editorial
  const library=node('biblioteca','Biblioteca',{titulo:'Fuentes textuales y comentarios'});
  for(const n of graph.nodes.values())if(n.label==='Fuente')link(library,n.key,'REUNE_FUENTE');
  for(const n of catalog.nucleos)if(n.id==='n17')for(const f of n.preguntas||[])if(graph.nodes.has('faq:'+f))link('faq:'+f,nk(n.id),'REMITE_A_NUCLEO');
+ proyectarNotas(b,notas);
  return b.finish();
 }

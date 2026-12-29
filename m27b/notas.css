@@ -1,0 +1,33 @@
+.nl27-ancla:not([hidden]){display:flex;grid-column:1/-1;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin:.45rem 0}
+.nl27-ancla[hidden],.nl27 [hidden]{display:none!important}
+.nl27-ancla .nl27-boton{border:1px solid currentColor;border-radius:1.3em;background:none;color:inherit;font:inherit;font-size:.91rem;cursor:pointer;padding:.45em 1em;display:inline-flex;align-items:center;gap:.6em;white-space:normal}
+.nl27-boton:before{content:"";width:.7em;height:.85em;border:1px solid currentColor;border-right:4px double currentColor;display:inline-block}
+dialog.nl27{--papel:var(--surface,#fbfaf6);--tinta:var(--text,#252621);--verde:#216558;--borde:color-mix(in srgb,currentColor 19%,transparent);--tenue:color-mix(in srgb,currentColor 5%,transparent);position:fixed;inset:0 0 0 auto;margin:0;width:min(37rem,100vw);max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;color:var(--tinta);background:var(--papel);border:0;border-left:1px solid var(--borde);padding:0;border-radius:0;box-shadow:-9px 0 32px #0002;overflow:hidden;font:normal 1rem/1.52 system-ui;text-align:left;white-space:normal}
+dialog.nl27:not([open]){display:none}dialog.nl27[open]{display:block}dialog.nl27::backdrop{background:#10261e55}
+.nl27 *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.nl27 .nl27-wrap{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:0;overflow:auto}
+.nl27 .nl27-wrap>header{display:flex;align-items:flex-start;gap:.8rem;justify-content:space-between;position:static;background:none;height:auto;padding:1.3rem 1.2rem .6rem;border:0}
+.nl27 .nl27-wrap h2{font:600 1.24rem/1.3 system-ui;letter-spacing:normal;margin:.35em 0 0;color:inherit}
+.nl27 .nl27-controles{display:grid;gap:.65rem;border-bottom:1px solid var(--borde);padding:.45rem 1.2rem .7rem}
+.nl27 .nl27-nav,.nl27 .nl27-usos{display:flex;flex-wrap:wrap;gap:.42rem}
+.nl27 .nl27-busca{display:grid;grid-template-columns:1.65fr 1fr;gap:.4rem}
+.nl27 .nl27-wrap :is(button,select,input){font:inherit;font-size:.9rem;line-height:1.35;padding:.48em .68em;border:1px solid var(--borde);border-radius:6px;background:transparent;color:inherit;white-space:normal;height:auto;min-height:2.25rem;width:auto;cursor:pointer;margin:0}
+.nl27 .nl27-wrap input{cursor:text;width:100%}.nl27 select option{background:var(--papel);color:var(--tinta)}
+.nl27 .nl27-wrap>header button{flex:none}
+.nl27 .nl27-wrap button[aria-pressed=true]{color:white;background:var(--verde)}
+.nl27 .nl27-wrap button:hover,.nl27 .nl27-wrap summary:hover,.nl27-ancla .nl27-boton:hover{box-shadow:inset 0 0 0 1px currentColor}
+.nl27 :focus-visible,.nl27-boton:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.nl27 .nl27-lista{overflow:auto;overscroll-behavior:contain;padding:.4rem 1.2rem 3rem}
+.nl27 .nl27-lista details{margin:0;border:0;border-bottom:1px solid var(--borde);padding:0;background:none;color:inherit;border-radius:0}
+.nl27 .nl27-lista summary{cursor:pointer;color:inherit;font:inherit;padding:.95rem .15rem;display:list-item;list-style:revert}
+.nl27 .nl27-lista strong{font-weight:620;color:inherit}
+.nl27 .nl27-tipo{display:inline-block;vertical-align:middle;padding:.16em .55em;background:var(--tenue);border:1px solid var(--borde);font-size:.78rem;margin-right:.6em;border-radius:5px}
+.nl27 .nl27-ficha{padding:.2rem 0 1.3rem}
+.nl27 .nl27-ficha p{font:normal 1.08rem/1.62 Georgia,serif;margin:.75em 0;text-align:left;color:inherit}
+.nl27 .nl27-ficha .nl27-pregunta{border-left:3px solid var(--verde);padding:.3em .75em;font-style:italic}
+.nl27 .nl27-ficha .nl27-motivo{font:500 .95rem/1.45 system-ui}
+.nl27 small{display:block;font:normal .82rem/1.48 system-ui;color:inherit;opacity:.85;white-space:pre-line}
+.nl27 .nl27-ref{border-top:1px solid var(--borde);padding:.7rem 0}
+.nl27 .nl27-usos{margin-top:.8em}.nl27 .nl27-usos small{width:100%}
+@media(max-height:540px){.nl27 .nl27-wrap{display:block}.nl27 .nl27-lista{overflow:visible}}
+@media(max-width:440px){.nl27 .nl27-busca{grid-template-columns:1fr}.nl27 .nl27-wrap>header{padding:.8rem .9rem .25rem}.nl27 .nl27-controles,.nl27 .nl27-lista{padding-inline:.9rem}}

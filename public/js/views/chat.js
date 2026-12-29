@@ -1,3 +1,4 @@
+import {montarNotas} from '../lab/notasLaterales.js';
 import { esc } from '../ui.js';
 import { V } from '../bot/voice.js';
 import { createPassageModal, citationHTML } from '../reader/modal.js';
@@ -199,6 +200,10 @@ resources.innerHTML = `<p>Para ampliar esta explicación, te sugiero revisar el 
 : `<button type="button" class="citation-link" data-citation="${esc(r.reference)}">${esc(r.label)}</button>`}</li>`
 ).join('')}</ul>`;
 li.querySelector('.msg__body').appendChild(resources);
+}
+if(!destroyed&&msg.kind==='step'&&msg.meta?.trayecto==='tr.piloto.educacion-ciudad.v1'){
+ const omitir=(msg.options||[]).filter(x=>x.kind==='nota').map(x=>x.noteId);
+ montarNotas(li.querySelector('.msg__body'),'paso:'+msg.meta.paso,{omitir,titulo:'Otras notas'});
 }
 if (showInteractive && !destroyed) {
 appendInteractive(msg);

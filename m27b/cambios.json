@@ -1,0 +1,176 @@
+{
+ "src/app.js": {
+  "sha": "cf77e4f481e2f1671cae5b4ea348391e712d68df9989f4786b06e11d5e8306b6",
+  "post": "c2719e98a252743bba44962fb4b42050e2ddadc1fd67dd0f05a04dd730241596",
+  "pairs": [
+   [
+    "import {instalarPaseos}",
+    "import {instalarNotas} from './labo/notas-m27b.mjs'\nimport {EDUCATION_PILOT as educacionNotas} from '../public/js/bot/educationPilotData.js'\nimport {instalarPaseos,leer as leerPaseosNotas}"
+   ],
+   [
+    "  instalarPaseos(app,poolPaseos)",
+    "  instalarPaseos(app,poolPaseos)\n  instalarNotas(app,poolPaseos,educacionNotas,leerPaseosNotas)"
+   ]
+  ]
+ },
+ "public/js/views/reading.js": {
+  "sha": "f661046551f7e7a763d244fbbcec4d74bc04c3f0ef0e7f7384251eb66731418f",
+  "post": "9fe115a85281a4a7ad7d4eec60c0dae9e46c66a677658e097888a12426610f18",
+  "pairs": [
+   [
+    "// Biblioteca: capítulos cargados en el DOM sólo cuando el usuario los abre.",
+    "import {montarNotas,notasLector} from '../lab/notasLaterales.js';\n// Biblioteca: capítulos cargados en el DOM sólo cuando el usuario los abre."
+   ],
+   [
+    "      content.dataset.loaded = 'true';",
+    "      notasLector(content,content.dataset.book);\n      content.dataset.loaded = 'true';"
+   ],
+   [
+    "        ${renderSiteFooter()}`;",
+    "        ${renderSiteFooter()}`;\n      montarNotas(el.querySelector('.agora-reading-controls'),'');"
+   ]
+  ]
+ },
+ "public/js/reader/modal.js": {
+  "sha": "2fddc70c0043eff67e065dcc50d91c8fdcc41edbf16934b64d9fc5f76feef77e",
+  "post": "a8be8543afd8852edfbb05be4bf1631559a6a5ac92581078e0bedf5bc3aa08fe",
+  "pairs": [
+   [
+    "import { esc } from '../ui.js';",
+    "import {notasLector} from '../lab/notasLaterales.js';\nimport { esc } from '../ui.js';"
+   ],
+   [
+    "    body.scrollTop = 0;",
+    "    notasLector(body,book.id);\n    body.scrollTop = 0;"
+   ]
+  ]
+ },
+ "public/js/views/chat.js": {
+  "sha": "d6dc786f45a54ec1fccb0f334f734d4fea2540f2eb645b866c1c21c8c23cc3b6",
+  "post": "328c1fa930b4c29a75d5be9b51fcbf9cb2377fd60f2de1fb87ed1683da189a0c",
+  "pairs": [
+   [
+    "import { esc } from '../ui.js';",
+    "import {montarNotas} from '../lab/notasLaterales.js';\nimport { esc } from '../ui.js';"
+   ],
+   [
+    "if (showInteractive && !destroyed) {",
+    "if(!destroyed&&msg.kind==='step'&&msg.meta?.trayecto==='tr.piloto.educacion-ciudad.v1'){\n const omitir=(msg.options||[]).filter(x=>x.kind==='nota').map(x=>x.noteId);\n montarNotas(li.querySelector('.msg__body'),'paso:'+msg.meta.paso,{omitir,titulo:'Otras notas'});\n}\nif (showInteractive && !destroyed) {"
+   ]
+  ]
+ },
+ "public/js/lab/educationIntegratedView.js": {
+  "sha": "40cbf7261a85cf32ae29ba384d1825ce3867adb4773a0343d1a8c8ca9fffcfa9",
+  "post": "9ef5b2f9063f8ba4362467f036b136b207c4562fe80f676d23c252557216cbc9",
+  "pairs": [
+   [
+    "import {mostrarFicha,lecturas} from './formacionDeseo.js';",
+    "import {montarNotas} from './notasLaterales.js';\nimport {mostrarFicha,lecturas} from './formacionDeseo.js';"
+   ],
+   [
+    "for(const id of p.notas_laterales)note(notes,m.notes[id]);",
+    "for(const id of p.notas_laterales)note(notes,m.notes[id]);montarNotas(panel,'paso:'+p.id,{reemplazar:notes});"
+   ]
+  ]
+ },
+ "public/js/lab/formacionDeseo.js": {
+  "sha": "6efc14f01e3b53253706782cff032829551b76a3464aed0d797262779c377428",
+  "post": "20020c284bd5f6a76423fc21aaea17c19bb5fcf30cd77423e12808259425aafd",
+  "pairs": [
+   [
+    "// M2.7a.4 · Proyección del catálogo editorial en Educación y en el Playground libre.",
+    "import {montarNotas} from './notasLaterales.js';\n// M2.7a.4 · Proyección del catálogo editorial en Educación y en el Playground libre."
+   ],
+   [
+    " row(parent,'Nueva dificultad',p.dificultad);",
+    " row(parent,'Nueva dificultad',p.dificultad);\n montarNotas(parent,ID);"
+   ]
+  ]
+ },
+ "public/js/lab/ergonEstudio.js": {
+  "sha": "9dff9d6adc3ec0cd0df06b459256915d50d507258a4804da307e096f8518b834",
+  "post": "7c866fff86f2141830a68c1127491edca6e0fa6241103f5555149c2539512388",
+  "pairs": [
+   [
+    "const ok=(v,msg)=>{if(!v)throw Error('Érgon · '+msg)};",
+    "import {montarNotas} from './notasLaterales.js';\nconst ok=(v,msg)=>{if(!v)throw Error('Érgon · '+msg)};"
+   ],
+   [
+    "for(const ref of caso.referencias)add(refs,'li',ref);",
+    "for(const ref of caso.referencias)add(refs,'li',ref);\n  montarNotas(block,F,{reemplazar:nota});"
+   ]
+  ]
+ },
+ "public/js/views/labPaseosView.js": {
+  "sha": "8f9e7275a467873617bc581bad17fce7b10fc8508db9997f0cb332bdd296fdb2",
+  "post": "8dc36658d8492f32f286997db358bfca391c5ea21794d16b4f09a0f1be0146f8",
+  "pairs": [
+   [
+    "// Piloto de interacción mínima. El motor semántico y el cupo son los existentes.",
+    "import {montarNotas} from '../lab/notasLaterales.js';\n// Piloto de interacción mínima. El motor semántico y el cupo son los existentes."
+   ],
+   [
+    " el.querySelector(i<0?'h1':'h2').focus()",
+    " const tituloNotas=el.querySelector(i<0?'h1':'[data-episodio]');\n if(tituloNotas){\n  const soporte=document.createElement('div');tituloNotas.after(soporte);\n  montarNotas(soporte,i<0?'paseo:'+paseo.id:'parada:'+paseo.id+':'+s.id)\n }\n el.querySelector(i<0?'h1':'h2').focus()"
+   ]
+  ]
+ },
+ "public/js/views/labFreePlaygroundView.js": {
+  "sha": "f6793cc8f954f4b77f07924d5710c2988652c5b0f6122131d35603b5c3fe11a7",
+  "post": "2c07dcddf5cfc983765874a502a5ef43d7920eb3f0c5d50ce2a88ecbfdc81571",
+  "pairs": [
+   [
+    "import {mountEntityGuide} from '../lab/entityGuide.js';",
+    "import {cargarNotas} from '../lab/notasLaterales.js';\nimport {mountEntityGuide} from '../lab/entityGuide.js';"
+   ],
+   [
+    "const [{m,base},data,entries,readings]=await Promise.all([",
+    "const [{m,base},data,entries,readings,notas]=await Promise.all(["
+   ],
+   [
+    "  }))\n ]);",
+    "  })),cargarNotas()\n ]);"
+   ],
+   [
+    "return buildFreeGraph({corpus,check,structure,education,ergon,editorial:",
+    "return buildFreeGraph({corpus,check,structure,education,ergon,notas,editorial:"
+   ]
+  ]
+ },
+ "public/js/lab/freeGraph.js": {
+  "sha": "3bb6ba07b7415aa8d0887f5e73ecfdbce014c6899187be05d546e0e189ded660",
+  "post": "ecb254d9b2975a97a3393e0af285f1aa574e238fbd4db11d86ab33a6885db367",
+  "pairs": [
+   [
+    "import {agregarDuracion} from './duracionI0727.js';",
+    "import {proyectarNotas} from './notasLaterales.js';\nimport {agregarDuracion} from './duracionI0727.js';"
+   ],
+   [
+    "education,ergon,editorial,readings,maps=[],store",
+    "education,ergon,editorial,readings,maps=[],store,notas"
+   ],
+   [
+    " return b.finish();",
+    " proyectarNotas(b,notas);\n return b.finish();"
+   ]
+  ]
+ },
+ "public/js/lab/entityGuide.js": {
+  "sha": "1396108d33e51da18cbc0c9b80201e897d6554111328f233b8d5efd07871f6d9",
+  "post": "bcdc09228b71e34b4f2cf137154eafa0154804299948f35a61b3b832829679ac",
+  "pairs": [
+   [
+    "import {consultasE} from './ergonEstudio.js';",
+    "import {ejemplosNotas} from './notasLaterales.js';\nimport {consultasE} from './ergonEstudio.js';"
+   ],
+   [
+    "  Paso: ['Paso',",
+    "  Paseo: ['Paseo','Recorrido del Laboratorio con notas en la presentación o en sus paradas. Aquí se muestran los paseos vinculados a la edición de notas.'],\n  Parada: ['Parada','Escena o problema de un paseo con una o más notas. RECORRE conserva su posición en el paseo.'],\n  Paso: ['Paso',"
+   ],
+   [
+    "  const filters=add(pane,'div',null,'eg-filters');",
+    "  if(types.get('Nota')?.nodes.some(n=>n.props.revision_notas)){\n   const rec=disclosure(pane,'Notas laterales · Una nota en varios contextos');\n   add(rec,'p','La flecha va desde la lectura hacia la nota. Su motivo explica qué aclara en ese lugar. Las notas conservan su voz, referencia y estado.');\n   for(const [title,query] of ejemplosNotas){\n    const item=disclosure(rec,title);queryBox(item,query,title);\n   }\n  }\n  const filters=add(pane,'div',null,'eg-filters');"
+   ]
+  ]
+ }
+}

@@ -1,3 +1,4 @@
+import {montarNotas} from './notasLaterales.js';
 // M2.7a.4 · Proyección del catálogo editorial en Educación y en el Playground libre.
 export const ID='ficha:piloto.educacion-ciudad.deseo';
 const filter="WHERE f.id = '"+ID+"'\n";
@@ -57,6 +58,7 @@ export function mostrarFicha(parent,p,options={}){
  row(parent,'Primera respuesta',p.respuesta);
  row(parent,'Lectura nuestra',p.interpretacion);
  row(parent,'Nueva dificultad',p.dificultad);
+ montarNotas(parent,ID);
  const hyp=section('Dos hipótesis abiertas · El alma, el deseo y el λόγος');
  row(hyp,'Reciprocidad',p.hipotesis);row(hyp,'El placer y lo noble',p.placer);row(hyp,'Límites',p.limite);
  if(!p.articulaciones)return;

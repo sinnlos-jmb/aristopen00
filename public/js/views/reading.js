@@ -1,3 +1,4 @@
+import {montarNotas,notasLector} from '../lab/notasLaterales.js';
 // Biblioteca: capítulos cargados en el DOM sólo cuando el usuario los abre.
 import { esc } from '../ui.js';
 import { renderChapter } from '../reader/render.js';
@@ -37,6 +38,7 @@ export async function createReadingView(App) {
       for(const article of content.querySelectorAll('.reader-paragraph[data-paragraph]')){
         const button=document.createElement('button');button.type='button';button.className='btn';button.dataset.readerManualParagraph=article.dataset.paragraph;button.textContent='Agregar párrafo al manual';article.append(button);
       }
+      notasLector(content,content.dataset.book);
       content.dataset.loaded = 'true';
     } catch (error) {
       content.textContent = `No se pudo mostrar este capítulo: ${error.message}`;
@@ -80,6 +82,7 @@ export async function createReadingView(App) {
             </details>`).join('')}
         </div>
         ${renderSiteFooter()}`;
+      montarNotas(el.querySelector('.agora-reading-controls'),'');
       actualizarLectura(el);
     } catch (error) {
       el.innerHTML = `<div class="empty reading-catalog__error">

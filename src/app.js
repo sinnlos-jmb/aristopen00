@@ -1,4 +1,6 @@
-import {instalarPaseos} from './labo/paseos-m27.mjs'
+import {instalarNotas} from './labo/notas-m27b.mjs'
+import {EDUCATION_PILOT as educacionNotas} from '../public/js/bot/educationPilotData.js'
+import {instalarPaseos,leer as leerPaseosNotas} from './labo/paseos-m27.mjs'
 import {getPool as poolPaseos} from './utils/db.js'
 import { servicioCorpus } from './labo/instancia.js';
 import { instalarEdicion } from './labo/edicion-m1.js';
@@ -18,6 +20,7 @@ export function createApp({ servicioLabo } = {}) {
   // N1-U.17: antes del router general, cuyo final responde 404 para rutas desconocidas.
   app.use('/api/llm', crearLLMRouter({ servicio: servicioLabo }));
   instalarPaseos(app,poolPaseos)
+  instalarNotas(app,poolPaseos,educacionNotas,leerPaseosNotas)
   app.use('/api', servicioLabo ? crearApiRouter({ servicio: servicioLabo }) : apiRouter);
   instalarEdicion(app, servicioLabo ?? servicioCorpus, config.publicDir);
   app.use(express.static(config.publicDir));

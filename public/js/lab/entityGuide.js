@@ -1,3 +1,4 @@
+import {ejemplosNotas} from './notasLaterales.js';
 import {consultasE} from './ergonEstudio.js';
 import {consultas} from './formacionDeseo.js';
 // M2.7a.2 · El catálogo explica los tipos. La red cargada determina sus cantidades y recorridos.
@@ -55,6 +56,8 @@ const families = {
   Trayecto: ['Trayecto','Secuencia publicada para responder una pregunta frecuente. Los paseos del Laboratorio tienen su propio catálogo.'],
   PasoTrayecto: ['Paso de trayecto','Parte de una respuesta guiada. El orden del vínculo indica dónde se lee y los apoyos permiten volver al texto.'],
   PasoFicha: ['Paso de ficha','Tramo de la explicación de una ficha, asociado a un pasaje que el lector puede cotejar.'],
+  Paseo: ['Paseo','Recorrido del Laboratorio con notas en la presentación o en sus paradas. Aquí se muestran los paseos vinculados a la edición de notas.'],
+  Parada: ['Parada','Escena o problema de un paseo con una o más notas. RECORRE conserva su posición en el paseo.'],
   Paso: ['Paso','Etapa de nuestra explicación en el piloto de educación. El momento textual organiza el desarrollo de la obra y el paso organiza cómo se lo presentamos al lector. Puede vincularse con núcleos, notas laterales y preguntas de examen.'],
   Examen: ['Examen','Pregunta o ejercicio para comprobar la comprensión de una lectura. Buscá qué paso o ficha lo propone.'],
   Recorrido: ['Recorrido','Itinerario que enlaza núcleos en un orden de lectura. Permite abordar un problema desde distintas entradas.'],
@@ -200,6 +203,13 @@ export function mountEntityGuide(root,graph,openQuery){
    for(const [i,c] of consultasE.entries()){
     const item=disclosure(rec,(i+1)+' · '+c.title);
     add(item,'p',c.guide);queryBox(item,c.query,c.guide);
+   }
+  }
+  if(types.get('Nota')?.nodes.some(n=>n.props.revision_notas)){
+   const rec=disclosure(pane,'Notas laterales · Una nota en varios contextos');
+   add(rec,'p','La flecha va desde la lectura hacia la nota. Su motivo explica qué aclara en ese lugar. Las notas conservan su voz, referencia y estado.');
+   for(const [title,query] of ejemplosNotas){
+    const item=disclosure(rec,title);queryBox(item,query,title);
    }
   }
   const filters=add(pane,'div',null,'eg-filters');

@@ -1,0 +1,431 @@
+{
+  "formato": "agora.notas.v1",
+  "notas": [
+    {
+      "id": "piloto.educacion.heraclito-comun",
+      "origen": "educacion",
+      "tipo": "Diálogo",
+      "temas": [
+        "Heráclito",
+        "λόγος",
+        "ciudad"
+      ]
+    },
+    {
+      "id": "piloto.educacion.hesiodo",
+      "origen": "educacion",
+      "tipo": "Diálogo",
+      "temas": [
+        "Hesíodo",
+        "formación"
+      ]
+    },
+    {
+      "id": "piloto.educacion.platon-conversion",
+      "origen": "educacion",
+      "tipo": "Diálogo",
+      "temas": [
+        "Platón",
+        "alma",
+        "educación"
+      ]
+    },
+    {
+      "id": "piloto.educacion.berti",
+      "origen": "educacion",
+      "tipo": "Comentario",
+      "temas": [
+        "Berti",
+        "naturaleza",
+        "virtud"
+      ]
+    },
+    {
+      "id": "piloto.educacion.owens",
+      "origen": "educacion",
+      "tipo": "Comentario",
+      "temas": [
+        "Owens",
+        "Empédocles",
+        "φύσις"
+      ]
+    },
+    {
+      "id": "piloto.educacion.lengua",
+      "origen": "educacion",
+      "tipo": "Léxico",
+      "temas": [
+        "λόγος",
+        "deseo",
+        "ὁμοφωνεῖ",
+        "logos"
+      ]
+    },
+    {
+      "id": "piloto.educacion.colli",
+      "origen": "educacion",
+      "tipo": "Comentario",
+      "temas": [
+        "Colli",
+        "Heráclito",
+        "λόγος"
+      ]
+    },
+    {
+      "id": "piloto.educacion.habito-ley",
+      "origen": "educacion",
+      "tipo": "Léxico",
+      "temas": [
+        "ἔθος",
+        "legislación",
+        "hábito"
+      ]
+    },
+    {
+      "id": "piloto.educacion.platon-retorno",
+      "origen": "educacion",
+      "tipo": "Diálogo",
+      "temas": [
+        "Platón",
+        "educación",
+        "ciudad"
+      ]
+    },
+    {
+      "id": "piloto.educacion.enigma",
+      "origen": "educacion",
+      "tipo": "Interrogante",
+      "temas": [
+        "obediencia",
+        "educación",
+        "deseo"
+      ]
+    },
+    {
+      "id": "fedro.tribunal",
+      "origen": "fedro",
+      "tipo": "Interpretación",
+      "temas": [
+        "Fedro",
+        "justicia",
+        "ἀρετή",
+        "ἐνέργεια"
+      ]
+    },
+    {
+      "id": "fedro.deinotes",
+      "tipo": "Interrogante",
+      "temas": [
+        "δεινότης",
+        "deinotes",
+        "φρόνησις",
+        "prudencia",
+        "λόγος",
+        "Fedro"
+      ],
+      "titulo": "¿Puede Fedro persuadir y equivocarse acerca del bien?",
+      "ref": "EN I.7 §27, I.6 §13 y VI.12, 1144a23–36",
+      "texto": "Fedro podría servirse de su talento para persuadir a los jueces o para descubrir la debilidad de su propia acusación. En VI.12 Aristóteles distingue la habilidad para acertar en el blanco propuesto (δεινότης) de la prudencia (φρόνησις). El valor de esa habilidad depende del blanco.\n\nDejamos abierta una dificultad nuestra. Al enriquecer su λόγος, Fedro adquiere también mejores recursos para justificar ante sí mismo lo que le conviene.",
+      "pregunta": "¿Qué formación le permitiría distinguir el ejercicio eficaz del λόγος de su ejercicio noble, sobre todo cuando está en juego su propio honor?",
+      "estado": "abierta",
+      "voz": "Nuestra"
+    },
+    {
+      "id": "proyecto.maximizar",
+      "tipo": "Interpretación",
+      "temas": [
+        "felicidad",
+        "εὐδαιμονία",
+        "bien supremo",
+        "Estado ético",
+        "bienes públicos",
+        "maximizar",
+        "σῴζειν"
+      ],
+      "titulo": "¿Qué significa «maximizar» en esta situación?",
+      "ref": "EN I.2 §§3–4, I.7 §§23 y 27. Interpretación del proyecto.",
+      "texto": "Al bien supremo no llegamos de un salto. Entendemos por «maximizar» ordenar los demás bienes al bien supremo y discernir, en cada situación concreta, cuánto podemos preservar de lo ya alcanzado y hasta dónde podemos avanzar en su realización efectiva. Llamamos felicidad al horizonte de la vida singular y Estado ético al horizonte colectivo. Esta última expresión pertenece al proyecto.\n\nUna ciudad puede haber aprendido a escuchar a ambas partes. Fedro puede preservar hoy esa conquista corrigiendo su afirmación y ayudando a que se contrasten los testimonios. Aun cuando apenas logre impedir una condena injusta, ejercer la justicia ya podría constituir parte del bien que busca.",
+      "pregunta": "¿Cuándo preservar un bien amenazado es el mayor avance que la situación permite?",
+      "estado": "propuesta",
+      "voz": "Nuestra"
+    },
+    {
+      "id": "proyecto.phusis",
+      "tipo": "Hipótesis",
+      "temas": [
+        "φύσις",
+        "phusis",
+        "physis",
+        "naturaleza",
+        "δύναμις",
+        "ἀρετή",
+        "areté",
+        "ἐνέργεια",
+        "energeia",
+        "virtud completa"
+      ],
+      "titulo": "El «llamado» de la φύσις",
+      "ref": "EN I.7 §§26–27, I.8 §32, I.13 §46 y II.1, 1103a14–b2. Hipótesis del proyecto.",
+      "texto": "Llamamos «llamado» de la φύσις a una orientación formal común a la especie humana. En cada individuo es potencial y queda indeterminado el camino concreto. Cada uno tendrá que aprender a reconocer ese llamado y abrirse camino hacia la virtud completa. ¿Qué bienes puede realizar, con quiénes y en qué circunstancias?\n\nLa excelencia (ἀρετή) y el ejercicio efectivo (ἐνέργεια) son los dos pilares de esta lectura. Fedro comienza siguiendo una indicación. Al aprender a examinar sus propias razones podría descubrir posibilidades que antes ni siquiera advertía. Volver a actuar pone a prueba y transforma las disposiciones adquiridas.",
+      "pregunta": "¿Cómo puede el ejercicio de una capacidad descubrir nuevas posibilidades de obrar y orientar una vida hacia la virtud completa?",
+      "estado": "abierta",
+      "voz": "Nuestra"
+    },
+    {
+      "id": "proyecto.unisono",
+      "tipo": "Hipótesis",
+      "temas": [
+        "ὁμοφωνεῖ",
+        "λόγος",
+        "logos",
+        "deseo",
+        "ἀλήθεια",
+        "educación",
+        "aporía"
+      ],
+      "titulo": "¿Qué empieza a ver quien aprende a desear de otro modo?",
+      "ref": "EN I.8 §33 e I.13 §§50–51. Lectura nuestra de πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ.",
+      "texto": "Fedro empieza por escuchar la razón de otro. Con el tiempo puede dar sus propias razones y admitir que una de ellas era falsa. Tal vez el deseo educado le permita advertir una injusticia que el temor al descrédito le ocultaba.\n\nLlamamos desocultamiento a este aspecto de nuestra lectura. Una dificultad resuelta deja ver otra. Tras reconocer el error, Fedro necesita discernir cómo repararlo sin exponer a un tercero.",
+      "pregunta": "¿En qué medida se enriquecen recíprocamente la formación del deseo y el ejercicio del λόγος?",
+      "estado": "abierta",
+      "voz": "Nuestra"
+    }
+  ],
+  "usos": [
+    {
+      "nota": "piloto.educacion.heraclito-comun",
+      "destino": "paso:p1",
+      "motivo": "¿En qué sentido la ley y la palabra pueden sostener lo común?"
+    },
+    {
+      "nota": "piloto.educacion.hesiodo",
+      "destino": "paso:p2",
+      "motivo": "Escuchar un buen consejo puede ser un primer ejercicio del juicio propio."
+    },
+    {
+      "nota": "piloto.educacion.platon-conversion",
+      "destino": "paso:p2",
+      "motivo": "¿Qué debe cambiar en el alma para que la enseñanza encuentre acogida?"
+    },
+    {
+      "nota": "piloto.educacion.berti",
+      "destino": "paso:p3",
+      "motivo": "La función humana permite preguntar qué nos queda por llegar a ser."
+    },
+    {
+      "nota": "piloto.educacion.owens",
+      "destino": "paso:p3",
+      "motivo": "La formación individual obliga a precisar qué entendemos aquí por naturaleza."
+    },
+    {
+      "nota": "piloto.educacion.lengua",
+      "destino": "paso:p4",
+      "motivo": "Los verbos de §51 permiten distinguir el acatamiento de la concordancia."
+    },
+    {
+      "nota": "piloto.educacion.colli",
+      "destino": "paso:p4",
+      "motivo": "Una palabra difícil puede exigir de quien escucha un trabajo de interpretación."
+    },
+    {
+      "nota": "piloto.educacion.habito-ley",
+      "destino": "paso:p5",
+      "motivo": "La repetición de ciertas acciones permite examinar cómo la ley forma el carácter."
+    },
+    {
+      "nota": "piloto.educacion.platon-retorno",
+      "destino": "paso:p5",
+      "motivo": "¿Qué debe a la ciudad quien se ha formado en ella?"
+    },
+    {
+      "nota": "piloto.educacion.enigma",
+      "destino": "paso:p5",
+      "motivo": "La obediencia a la ley abre la pregunta por la capacidad de juzgarla."
+    },
+    {
+      "nota": "piloto.educacion.heraclito-comun",
+      "destino": "parrafo:4",
+      "motivo": "¿Qué compartimos cuando hablamos del bien de la ciudad?"
+    },
+    {
+      "nota": "piloto.educacion.hesiodo",
+      "destino": "parrafo:9",
+      "motivo": "Pensar por sí mismo y escuchar a otro."
+    },
+    {
+      "nota": "piloto.educacion.platon-conversion",
+      "destino": "parrafo:9",
+      "motivo": "La orientación del alma del oyente."
+    },
+    {
+      "nota": "piloto.educacion.berti",
+      "destino": "parrafo:27",
+      "motivo": "La función humana y el ejercicio excelente."
+    },
+    {
+      "nota": "piloto.educacion.owens",
+      "destino": "parrafo:26",
+      "motivo": "La pregunta por la naturaleza del hombre."
+    },
+    {
+      "nota": "piloto.educacion.lengua",
+      "destino": "parrafo:51",
+      "motivo": "Del escuchar al concordar al unísono."
+    },
+    {
+      "nota": "piloto.educacion.colli",
+      "destino": "parrafo:51",
+      "motivo": "Escuchar una palabra que requiere interpretación."
+    },
+    {
+      "nota": "piloto.educacion.habito-ley",
+      "destino": "parrafo:46",
+      "motivo": "De la tarea del político a la habituación."
+    },
+    {
+      "nota": "piloto.educacion.platon-retorno",
+      "destino": "parrafo:46",
+      "motivo": "La educación y el regreso a la vida política."
+    },
+    {
+      "nota": "piloto.educacion.enigma",
+      "destino": "parrafo:51",
+      "motivo": "¿Cómo educa la obediencia para decidir?"
+    },
+    {
+      "nota": "fedro.tribunal",
+      "destino": "ficha.ergon.texto",
+      "motivo": "La virtud completa y el ejercicio del λόγος."
+    },
+    {
+      "nota": "fedro.tribunal",
+      "destino": "parrafo:46",
+      "motivo": "¿Cómo juzgar una decisión a la luz de una vida entera?"
+    },
+    {
+      "nota": "piloto.educacion.lengua",
+      "destino": "ficha:piloto.educacion-ciudad.deseo",
+      "motivo": "El sentido de ὁμοφωνεῖ."
+    },
+    {
+      "nota": "piloto.educacion.lengua",
+      "destino": "parada:obedecer-decidir:apetito",
+      "motivo": "¿Qué ha cambiado en el deseo de Fedro?"
+    },
+    {
+      "nota": "piloto.educacion.enigma",
+      "destino": "parada:obedecer-decidir:lucha",
+      "motivo": "Obedecer hoy y decidir por sí mismo mañana."
+    },
+    {
+      "nota": "fedro.deinotes",
+      "destino": "ficha.ergon.texto",
+      "motivo": "La capacidad de persuadir y el fin que la orienta."
+    },
+    {
+      "nota": "fedro.deinotes",
+      "destino": "parrafo:27",
+      "motivo": "¿Qué añade καλῶς a εὖ?"
+    },
+    {
+      "nota": "fedro.deinotes",
+      "destino": "parrafo:13",
+      "motivo": "Someter a examen las razones propias."
+    },
+    {
+      "nota": "fedro.deinotes",
+      "destino": "parada:obedecer-decidir:decision",
+      "motivo": "Del éxito de una acción a la excelencia de quien decide."
+    },
+    {
+      "nota": "fedro.deinotes",
+      "destino": "paso:p4",
+      "motivo": "El deseo y la orientación de la habilidad."
+    },
+    {
+      "nota": "proyecto.maximizar",
+      "destino": "ficha.ergon.texto",
+      "motivo": "Qué puede preservar Fedro y qué puede realizar hoy."
+    },
+    {
+      "nota": "proyecto.maximizar",
+      "destino": "parrafo:4",
+      "motivo": "Alcanzar y preservar (λαβεῖν καὶ σῴζειν)."
+    },
+    {
+      "nota": "proyecto.maximizar",
+      "destino": "parrafo:23",
+      "motivo": "Bienes queridos por sí mismos y en vista de la felicidad."
+    },
+    {
+      "nota": "proyecto.maximizar",
+      "destino": "paso:p1",
+      "motivo": "El bien de uno y el de la ciudad."
+    },
+    {
+      "nota": "proyecto.maximizar",
+      "destino": "paso:p5",
+      "motivo": "Qué pueden preservar las leyes."
+    },
+    {
+      "nota": "proyecto.maximizar",
+      "destino": "paseo:obedecer-decidir",
+      "motivo": "De la formación de Fedro a la vida de la ciudad."
+    },
+    {
+      "nota": "proyecto.phusis",
+      "destino": "parrafo:26",
+      "motivo": "¿Qué significa que el hombre tenga por naturaleza una función?"
+    },
+    {
+      "nota": "proyecto.phusis",
+      "destino": "parrafo:32",
+      "motivo": "Adquirir una disposición y ejercerla."
+    },
+    {
+      "nota": "proyecto.phusis",
+      "destino": "parrafo:46",
+      "motivo": "La virtud completa como horizonte."
+    },
+    {
+      "nota": "proyecto.phusis",
+      "destino": "paso:p3",
+      "motivo": "Lo común a la especie y la formación singular."
+    },
+    {
+      "nota": "proyecto.phusis",
+      "destino": "parada:obedecer-decidir:reposo",
+      "motivo": "Las dos direcciones entre disposición y ejercicio."
+    },
+    {
+      "nota": "proyecto.phusis",
+      "destino": "ficha:piloto.educacion-ciudad.deseo",
+      "motivo": "La receptividad del deseo a la razón."
+    },
+    {
+      "nota": "proyecto.unisono",
+      "destino": "parrafo:51",
+      "motivo": "La concordancia del deseo con la razón."
+    },
+    {
+      "nota": "proyecto.unisono",
+      "destino": "parrafo:33",
+      "motivo": "El placer de lo noble."
+    },
+    {
+      "nota": "proyecto.unisono",
+      "destino": "ficha:piloto.educacion-ciudad.deseo",
+      "motivo": "La reciprocidad entre deseo y razón."
+    },
+    {
+      "nota": "proyecto.unisono",
+      "destino": "parada:obedecer-decidir:apetito",
+      "motivo": "El alma, el placer y el deseo."
+    },
+    {
+      "nota": "proyecto.unisono",
+      "destino": "paso:p4",
+      "motivo": "Qué permite reconocer el deseo educado."
+    }
+  ]
+}

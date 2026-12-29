@@ -1,3 +1,4 @@
+import {montarNotas} from '../lab/notasLaterales.js';
 // Piloto de interacción mínima. El motor semántico y el cupo son los existentes.
 import {esc} from '../ui.js';
 import {fetchLabJSON,loadLabCorpus} from '../lab/labCorpus.js';
@@ -334,6 +335,11 @@ function opcionesElogio(){return ` <div class="opciones" role="group" aria-label
  ${bloques(s.bloques)}
  ${btn('ant','← Anterior')}${i+1<paradas.length?btn('sig','Siguiente · §'+paradas[i+1].parrafo+' →'):btn('inicio','Volver al comienzo')}</section>`}
  ${r?pie():''}</main>`
+ const tituloNotas=el.querySelector(i<0?'h1':'[data-episodio]');
+ if(tituloNotas){
+  const soporte=document.createElement('div');tituloNotas.after(soporte);
+  montarNotas(soporte,i<0?'paseo:'+paseo.id:'parada:'+paseo.id+':'+s.id)
+ }
  el.querySelector(i<0?'h1':'h2').focus()
  }
  function pie(){

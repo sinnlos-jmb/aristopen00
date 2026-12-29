@@ -1,3 +1,4 @@
+import {montarNotas} from './notasLaterales.js';
 const ok=(v,msg)=>{if(!v)throw Error('Érgon · '+msg)};
 export const F='ficha.ergon.texto';
 export const papelesE={
@@ -88,6 +89,7 @@ export function estudio(panel,net,show){
   add(nota,'h4','Pasajes para volver a examinar el caso');
   const refs=add(nota,'ul');
   for(const ref of caso.referencias)add(refs,'li',ref);
+  montarNotas(block,F,{reemplazar:nota});
  }
  add(block,'h3','De la función al bien humano');
  add(block,'p','La ficha reúne interpretaciones. Un núcleo identifica qué se sostiene y qué lo respalda. Cada articulación asigna un papel a las proposiciones y cada nexo explica qué apoyo aportan. En la primera articulación procuramos explicar p03. En las siguientes la tomamos como antecedente.');

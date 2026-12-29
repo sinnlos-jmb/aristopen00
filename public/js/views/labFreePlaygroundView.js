@@ -1,3 +1,4 @@
+import {cargarNotas} from '../lab/notasLaterales.js';
 import {mountEntityGuide} from '../lab/entityGuide.js';
 import {ejemploTiempo} from '../lab/duracionI0727.js';
 import {loadArgumentPilot} from './labArgumentView.js';
@@ -15,13 +16,13 @@ import {mountFreeDialogue} from '../lab/freeDialogue.js';
 import {fundamentals,models,readCommand,initialPath,bookInventory} from '../lab/firstQueries.js';
 
 export async function loadFreeGraph(store,signal){
- const [{m,base},data,entries,readings]=await Promise.all([
+ const [{m,base},data,entries,readings,notas]=await Promise.all([
   loadArgumentPilot(signal),fetchLabJSON('/lab/ficha-ergon-comparativa.json',signal),
   Promise.all(Object.entries(editions).map(async ([k,file])=>[k,await fetchLabJSON('/lab/'+file+'.json',signal)])),
   Promise.all(documents.map(async id=>{
    try{return [id,await fetchLabJSON('/grafos/textos/js/data/'+id+'.json',signal)];}
    catch(e){signal.throwIfAborted();return [id,null];}
-  }))
+  })),cargarNotas()
  ]);
  signal.throwIfAborted();
  const {corpus,documentary:{check}}=base;
@@ -29,7 +30,7 @@ export async function loadFreeGraph(store,signal){
  signal.throwIfAborted();
  const education=buildIntegratedEducation({...corpus,data:EDUCATION_PILOT,check});
  const ergon=buildErgonSheet({data,argument:m,base});
- return buildFreeGraph({corpus,check,structure,education,ergon,editorial:Object.fromEntries(entries),readings,maps,store});
+ return buildFreeGraph({corpus,check,structure,education,ergon,notas,editorial:Object.fromEntries(entries),readings,maps,store});
 }
 
 function add(p,tag,text,cls){
