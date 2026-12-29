@@ -48,9 +48,10 @@ export function resolver(ed,educacion,caso,paseos){
 }
 export async function contexto(db,educacion,leerPaseos){
  const [r]=await db.query('SELECT contenido FROM documentos WHERE clave=?',['labo.edicion.EN.I.7.27.v1']);
- const caso=r&&JSON.parse(r.contenido).catalogo?.ergon_revisado?.lectura_fedro;
+ const cat=r&&JSON.parse(r.contenido).catalogo;
+ const caso=cat?.ergon_revisado?.lectura_fedro;
  ok(caso,'Falta M2.7a.5.1');const p=await leerPaseos(db);ok(p,'Falta la edición de Paseos');
- return [educacion,caso,p.edicion];
+ return [educacion,caso,p.edicion,cat];
 }
 export async function leer(db,numero=null){
  const [r]=await db.query('SELECT numero,huella,contenido FROM agora_notas_ediciones '+(numero===null?'ORDER BY numero DESC LIMIT 1':'WHERE numero=?'),numero===null?[]:[numero]);
@@ -60,6 +61,14 @@ export async function leer(db,numero=null){
 }
 export function documento(doc,ctx){
  const datos=resolver(doc.edicion,...ctx);
+ const cat=ctx[3],s=cat?.estudio_51;
+ if(s){
+  datos.estudio51={...s,preguntas:s.preguntas.map(p=>{
+   const h=cat.horizontes_abiertos.find(x=>x.id===p.id);
+   ok(h?.estado==='pendiente'&&datos.notas.some(n=>n.id===p.nota),'Revisá la conexión de '+p.id);
+   return {...p,pregunta:h.pregunta,referencias:h.referencias};
+  })};
+ }
  return {revision:doc.revision,huella:firma(JSON.stringify(datos)),...datos};
 }
 export function instalarNotas(app,pool,edu,leerPaseos){

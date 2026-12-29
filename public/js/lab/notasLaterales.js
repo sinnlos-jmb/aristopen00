@@ -2,7 +2,7 @@
 let peticion;
 const url='/api/labo/notas-laterales';
 export function cargarNotas(){
- if(typeof window==='undefined'&&!globalThis.location)return Promise.resolve(null);
+ if(typeof window==='undefined'&&!globalThis.location&&!globalThis.__verificarNotas51)return Promise.resolve(null);
  if(!peticion)peticion=fetch(url,{cache:'no-store',signal:AbortSignal.timeout(9000)})
   .then(async r=>{
    if(!r.ok)throw Error('HTTP '+r.status);
@@ -56,10 +56,21 @@ export function abrirNotas(origen,d,inicio='',omitir=[]){
  for(const t of [...new Set(d.notas.map(x=>x.tipo))].sort((a,b)=>a.localeCompare(b,'es')))tag(tipo,'option',t);
  const contador=tag(panel,'small');contador.setAttribute('role','status');
  const caja=tag(wrap,'div',null,'nl27-lista');caja.tabIndex=0;
+ const est=d.estudio51;
+ let acceso;
+ if(est)acceso=boton(nav,'Estudio del §51',()=>estudiar());
+ function estudiar(foco){
+  local.setAttribute('aria-pressed','false');global.setAttribute('aria-pressed','false');
+  acceso.setAttribute('aria-pressed','true');buscador.hidden=true;
+  titulo.textContent='Estudio del §51';contador.textContent='Hipótesis abierta · 14 interrogantes';
+  caja.replaceChildren();caja.scrollTop=0;titulo.focus({preventScroll:true});
+  explorar51(caja,d,foco);
+ }
  function mover(k){
   lugar=k;tipo.value='';q.value='';dibujar();titulo.focus({preventScroll:true});
  }
  function dibujar(){
+  buscador.hidden=false;acceso?.setAttribute('aria-pressed','false');
   const excl=lugar===inicio?omitir:[];
   const lista=filtrar(d,lugar,q.value,tipo.value,excl);
   titulo.textContent=d.destinos[lugar]?.titulo||'Todas las notas';
@@ -80,6 +91,7 @@ export function abrirNotas(origen,d,inicio='',omitir=[]){
    for(const t of n.texto.split(/\n\n+/))tag(c,'p',t);
    if(n.pregunta)tag(c,'p',n.pregunta,'nl27-pregunta');
    tag(c,'small',n.ref,'nl27-ref');if(n.aviso)tag(c,'small',n.aviso);
+   if(est?.preguntas.some(p=>p.nota===n.id))boton(c,'Ver interrogantes del §51',()=>estudiar(n.id));
    const otros=usos.filter(u=>u.destino!==lugar);
    if(otros.length){
     const links=tag(c,'div',null,'nl27-usos');
@@ -117,6 +129,7 @@ export function notasLector(host,libro){
  for(const a of host.querySelectorAll('.reader-paragraph[data-paragraph]'))if(!a.querySelector('.nl27-ancla'))montarNotas(a,'parrafo:'+a.dataset.paragraph);
 }
 export const ejemplosNotas=[
+ ['Los catorce interrogantes del §51',"MATCH (n:Nota)-[r:ABRE_PREGUNTA]->(h:Interrogante) WHERE r.estudio = 'I.13 §51' RETURN r.orden, n.titulo, r.formulacion, h.id LIMIT 20"],
  ['Todas las notas laterales',"MATCH (n:Nota) WHERE n.coleccion = 'laterales' RETURN n.id, n.titulo, n.tipo, n.estado LIMIT 50"],
  ['Las notas del argumento del érgon',"MATCH (f:Ficha)-[r:TIENE_NOTA]->(n:Nota) WHERE f.id = 'ficha.ergon.texto' RETURN n.titulo, n.tipo, r.motivo"],
  ['La nota sobre δεινότης en cada contexto',"MATCH (x)-[r:TIENE_NOTA]->(n:Nota) WHERE n.id = 'fedro.deinotes' RETURN r.contexto, x.id, r.motivo"],
@@ -144,5 +157,63 @@ export function proyectarNotas(b,d){
   if(old)Object.assign(old.props,p);
   else if(graph.nodes.has(u.destino))link(u.destino,id,'TIENE_NOTA',p);
   else graph.issues.push({desde:u.destino,hacia:id,tipo:'TIENE_NOTA'});
+ }
+ red51(b,d);
+}
+// El estudio es una lectura de la red. Las variantes se presentan con la pregunta original.
+function explorar51(caja,d,foco){
+ const s=d.estudio51;
+ const intro=tag(caja,'div',null,'nl51');
+ tag(intro,'small','LECTURA NUESTRA · HIPÓTESIS ABIERTA');
+ tag(intro,'h3',s.titulo);
+ tag(intro,'p',s.hipotesis);
+ const vuelta=tag(intro,'details');
+ tag(vuelta,'summary','↻ El circuito de la formación');
+ const lista=tag(vuelta,'ol');
+ for(const paso of s.circuito)tag(lista,'li',paso);
+ tag(vuelta,'p','↻ '+s.vuelta,'nl27-pregunta');
+ const paralelo=tag(intro,'details');
+ tag(paralelo,'summary','Tres expresiones de la concordancia');
+ paralelo.open=!foco;
+ for(const [voz,ref,texto] of s.paralelo){
+  const a=tag(paralelo,'div',null,'nl51-pasaje');
+  tag(a,'strong',voz).lang='el';tag(a,'small',ref);tag(a,'p',texto);
+ }
+ tag(paralelo,'p',s.contraste);
+ tag(paralelo,'small','Los libros III y VI se anticipan para su estudio posterior.');
+ tag(intro,'h3','Fedro ante el tribunal');
+ tag(intro,'p',s.caso);
+ if(s.don){
+  const a=s.don,relato=tag(intro,'details');
+  tag(relato,'summary',a.titulo+' · Enigma en borrador');
+  tag(relato,'p',a.recuerdo);
+  const voz=tag(relato,'div',null,'nl51-pasaje');
+  tag(voz,'p','«'+a.maxima+'»');tag(voz,'p','«'+a.enigma+'»');
+  tag(relato,'strong','El último trozo de pan');tag(relato,'p',a.pan);
+  tag(relato,'strong','La víspera del juicio');tag(relato,'p',a.tribunal);
+  tag(relato,'p',a.abierto);tag(relato,'small',a.alcance);
+ }
+ tag(intro,'small','14 PREGUNTAS ABIERTAS · ★ DESTACADAS');
+ let inicio=null,grupo='';
+ for(const item of s.preguntas){
+  if(grupo!==item.grupo){grupo=item.grupo;tag(intro,'h3',grupo)}
+  const p=tag(intro,'details'),t=tag(p,'summary',(item.destacada?'★ ':'')+item.orden+'. '+(item.formulacion||item.pregunta));
+  if(item.nota===foco&&!inicio){inicio=t;p.open=true}
+  if(item.formulacion){
+   tag(p,'small','Otra formulación de la pregunta ya registrada');
+   tag(p,'p',item.pregunta);
+  }
+  const n=d.notas.find(x=>x.id===item.nota);
+  tag(p,'p','Nota de partida · '+n.titulo);
+  tag(p,'small',item.referencias.join(' · '));tag(p,'small',item.id);
+ }
+ if(inicio){inicio.focus({preventScroll:true});inicio.scrollIntoView({block:'nearest'})}
+}
+function red51(b,d){
+ if(!d.estudio51)return;
+ for(const p of d.estudio51.preguntas){
+  const from='nota:'+p.nota,to='horizonte:'+p.id;
+  if(!b.graph.nodes.has(to)){b.graph.issues.push({desde:from,hacia:to,tipo:'ABRE_PREGUNTA'});continue}
+  b.link(from,to,'ABRE_PREGUNTA',{estudio:'I.13 §51',orden:p.orden,grupo:p.grupo,voz:'nuestra',formulacion:p.formulacion||p.pregunta,justificacion:p.formulacion||p.pregunta});
  }
 }

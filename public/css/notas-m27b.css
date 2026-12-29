@@ -31,3 +31,17 @@ dialog.nl27:not([open]){display:none}dialog.nl27[open]{display:block}dialog.nl27
 .nl27 .nl27-usos{margin-top:.8em}.nl27 .nl27-usos small{width:100%}
 @media(max-height:540px){.nl27 .nl27-wrap{display:block}.nl27 .nl27-lista{overflow:visible}}
 @media(max-width:440px){.nl27 .nl27-busca{grid-template-columns:1fr}.nl27 .nl27-wrap>header{padding:.8rem .9rem .25rem}.nl27 .nl27-controles,.nl27 .nl27-lista{padding-inline:.9rem}}
+.nl27 .nl27-busca[hidden]{display:none!important}
+.nl27 .nl51 h3{font-size:1.1rem;line-height:1.32;margin:1rem 0 .55rem;color:inherit}
+.nl27 .nl51 p,.nl27 .nl51 li{font-size:1rem;line-height:1.57;text-align:left;color:inherit}
+.nl27 .nl51 p{margin:.55rem 0 .9rem}
+.nl27 .nl51 ol{padding-inline-start:1.6em}
+.nl27 .nl51 li{padding:.32em .2em}
+.nl27 .nl51 li::marker{font-weight:700}
+.nl27 .nl51-pasaje{border-inline-start:3px solid var(--verde);padding:.6em 1em;background:var(--tenue);margin:.6rem 0}
+.nl27 .nl51-pasaje strong{font-size:1.18rem}
+.nl27 .nl51-pasaje p{margin-bottom:.2rem}
+.nl27 .nl51 details[open]{padding-bottom:.7rem}
+.nl27 .nl51 details[open]>summary{font-weight:bold}
+.nl27 .nl51 details>summary:focus-visible{outline:2px solid currentColor}
+@media(max-height:660px){.nl27 .nl27-wrap{display:block}.nl27 .nl27-lista{overflow:visible}}

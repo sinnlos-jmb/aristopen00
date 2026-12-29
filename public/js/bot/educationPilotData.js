@@ -169,14 +169,14 @@ export const EDUCATION_PILOT = {
       "texto": "Owens interpreta que Aristóteles entiende phúsis en el fragmento 8 de Empédocles como naturaleza estable: forma en la categoría de sustancia, irreductible a los elementos y fuerzas. Esto permite preguntar, desde nuestra perspectiva, cómo se realiza la forma propia del viviente. No atribuimos una teoría educativa a Empédocles u Owens. Fuente: owens-empedocles.json, V, 29–30."
     },
     "piloto.educacion.lengua": {
-      "titulo": "Escuchar, persuadir, concordar",
-      "ref": "EN I.13, 1102b25–1103a1",
-      "texto": "κατήκοον: dispuesto a escuchar; πειθαρχικόν: dispuesto a obedecer una autoridad; πείθεται: se deja persuadir u obedece. ὁμοφωνεῖ, de ὁμός (mismo) y φωνή (voz), expresa concordar, sonar al unísono. πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ: todo concuerda al unísono con la razón. La imagen de la concordancia abre una comprensión de la formación como armonización, no mera imposición."
+      "titulo": "Escuchar, obedecer, concordar",
+      "ref": "EN I.13 §51, 1102b25–1103a3. Anticipación de III.12, 1119b13–18. Traducción provisional nuestra del Libro III.",
+      "texto": "Aristóteles distingue entre estar dispuesto a escuchar (κατήκοον), estar dispuesto a obedecer (πειθαρχικόν) y dejarse persuadir en cierto modo (πείθεταί πως).\n\nEn el continente, la parte desiderativa acata el mando de la razón (πειθαρχεῖ τῷ λόγῳ). En el templado y valiente acaso esté aún más dispuesta a escucharla (εὐηκοώτερον), «pues en todo concuerda al unísono con la razón» (πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ).\n\nLeemos πάντα como «en todo». Entendemos que el sujeto tácito sigue siendo la parte del alma de la que se venía hablando. En ὁμοφωνεῖν resuenan ὁμός (mismo) y φωνή (voz). ¿Qué significa que dos voces suenen al unísono?\n\nEn III.12, al examinar la templanza, Aristóteles compara al niño que sigue las indicaciones del pedagogo con la parte apetitiva que sigue a la razón. Al hablar de su concordancia (συμφωνεῖν), añade «pues el blanco de ambos es lo noble» (σκοπὸς γὰρ ἀμφοῖν τὸ καλόν). ¿Cómo llega el alma a desear lo que reconoce como noble?"
     },
     "piloto.educacion.colli": {
       "titulo": "Colli y la palabra enigmática",
-      "ref": "Heráclito DK 22 B93; Colli, El nacimiento de la filosofía",
-      "texto": "Heráclito dice que el señor del oráculo de Delfos no dice ni oculta, sino que indica mediante signos. Colli investiga la palabra oracular y el enigma en relación con la sabiduría y la dialéctica. Podemos confrontar la exhortación que orienta el deseo con el enigma que solicita la interpretación del oyente: dos eficacias diferentes del lógos. Apertura nuestra inspirada en Colli; referencia a su obra pendiente de cotejo detallado."
+      "ref": "EN I.13 §51. Heráclito, DK 22 B93. Giorgio Colli, El nacimiento de la filosofía. Referencia orientativa. Quedan pendientes la lectura detenida y el cotejo de la edición y los pasajes.",
+      "texto": "Aristóteles menciona la amonestación (νουθέτησις), la reprensión (ἐπιτίμησις) y la exhortación (παράκλησις). La eficacia de estas palabras le permite reconocer en el alma cierta receptividad a la razón.\n\nHeráclito dice del señor del oráculo de Delfos que ni dice ni oculta, sino que da señales (σημαίνει). Dejamos apuntada para otro estudio la investigación de Giorgio Colli sobre el enigma y los orígenes de la dialéctica en la cultura griega arcaica.\n\nImaginemos que, en la palestra, el maestro pregunta a Fedro «Si todos hicieran lo que acabas de hacer, ¿podrían seguir ejercitándose juntos?». Al buscar la respuesta, Fedro acaso advierta algo de su acción que antes se le escapaba.\n\nLa escena y la pregunta pedagógica son nuestras. Queda abierta incluso la diferencia entre una pregunta de este tipo y un enigma en sentido estricto. ¿Puede la resolución de enigmas ayudar a quien escucha las razones de otros a encontrar y examinar las propias?"
     },
     "piloto.educacion.habito-ley": {
       "titulo": "Ética, hábito y legislación",
@@ -189,9 +189,9 @@ export const EDUCATION_PILOT = {
       "texto": "Quienes han ascendido hacia el conocimiento del Bien deben retornar a la caverna y participar en el gobierno: la ley procura el bien del conjunto, no solo el de una clase. Comparemos la formación platónica de los gobernantes con el propósito aristotélico de formar ciudadanos capaces de acciones nobles, sin reducir a Platón a intelectualismo ni a Aristóteles a práctica sin contemplación."
     },
     "piloto.educacion.enigma": {
-      "titulo": "Enigma de la obediencia · apertura",
-      "ref": "EN I.13, 1102b25–33; 1102a7–12",
-      "texto": "Deseo : razón :: ciudadano : ley. Si el deseo puede pasar de la resistencia a la obediencia y de la obediencia a la concordancia, ¿podría acontecer algo análogo entre el ciudadano y la ley? ¿En qué difieren un ciudadano obediente y uno verdaderamente bueno? ¿Qué ocurre cuando la ley no es buena? La analogía es un enigma de investigación, no una demostración. EN II.4, V y X.9 ofrecen horizontes de lectura."
+      "titulo": "El enigma de la obediencia",
+      "ref": "EN I.13 §§46–47 y 51. I.6 §13. Anticipaciones de EN II.1, III.12 y Política III.4, 1276b–1277b. Analogía e interpretación política nuestras.",
+      "texto": "La parte desiderativa escucha a la razón. El niño escucha a quienes lo educan. El ciudadano escucha las prescripciones de la ley. ¿Hasta dónde llega la semejanza entre estas tres relaciones?\n\n¿Podría la educación política conducir al ciudadano a reconocer y querer por sí mismo lo que prescribe una ley justa? ¿Qué ocurre si el maestro se equivoca o la ley es injusta? El ciudadano también puede deliberar con otros, juzgar y participar en la reforma de las leyes.\n\nEn nuestro proyecto, hablar de un Estado ético exige leyes justas, tribunales imparciales y ciudadanos virtuosos o encaminados hacia la virtud, sobre todo mediante la formación (παιδεία) desde la niñez. Cuando faltan estas condiciones, la injusticia y la degradación pueden adquirir grados y formas distintos según las circunstancias y el régimen político.\n\n¿En qué circunstancias podría manifestarse la excelencia de la educación recibida precisamente en el desacuerdo del discípulo con su maestro? ¿Podría suceder algo semejante entre el ciudadano y la ciudad?"
     }
   }
 };
