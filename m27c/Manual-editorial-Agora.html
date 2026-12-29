@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ágora · Manual editorial y protocolo de tagueo</title>
+<style>
+:root{color-scheme:light;--ink:#212e2e;--teal:#155c55;--muted:#526362;--red:#984226;--paper:#fbf9f3;--panel:#fffefa;--line:#d7d9ce;--wash:#e8f1eb;--sand:#f5ebdd;--code:#173333;--light:#f6f6eb}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#f6f3e8;--teal:#90d8c7;--muted:#b6c4be;--red:#efaa88;--paper:#161f20;--panel:#202b2c;--line:#465451;--wash:#1f3834;--sand:#392d25;--code:#0f1718}}
+*{box-sizing:border-box}html{scroll-padding-top:1rem}body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.62 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:.2em}button,.btn,input,textarea,select{color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--panel);font:inherit;padding:.6em .8em}
+button,.btn{display:inline-block;color:var(--teal);font-size:.86rem;font-weight:650;text-decoration:none;cursor:pointer}
+button:hover,.btn:hover,nav a:hover,nav a[aria-current]{background:var(--wash);color:var(--teal)}
+button.strong{background:var(--teal);color:var(--paper)}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+body>header{border-top:5px solid var(--teal);border-bottom:1px solid var(--line)}
+.bar,.layout{width:min(94%,1210px);margin:auto;display:flex;gap:1rem;align-items:center;justify-content:space-between}
+.bar{padding:1rem 0;flex-wrap:wrap}.bar b{font:700 1.53rem Georgia,serif;color:var(--teal);letter-spacing:.13em}.bar small{margin-left:.8rem}
+.tools{display:flex;gap:.55em;align-items:center;flex-wrap:wrap}.layout{align-items:flex-start;gap:clamp(2rem,5vw,6rem);padding:2.4rem 0 6rem}
+aside{width:248px;flex:none;position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto;padding:4px}
+nav{margin-top:1.3rem}nav a{display:flex;gap:.7em;text-decoration:none;font-size:.92rem;color:var(--ink);border-radius:5px;padding:.52rem;font-weight:550;align-items:baseline}nav span{flex:none;white-space:nowrap;font: .78rem monospace;color:var(--red)}
+label,small,.label{font-size:.86rem;color:var(--muted)}.label{display:block;font:700 .79rem/1.5 system-ui;letter-spacing:.11em;color:var(--red);text-transform:uppercase;margin-bottom:.5rem}
+input:not([type=checkbox]),textarea,select{width:100%;margin:.3rem 0;font-size:1rem}textarea{resize:vertical}
+main{min-width:0;flex:1;max-width:850px;margin-right:auto;padding-right:.65em}h1,h2,h3,blockquote{font-family:Georgia,'Times New Roman',serif;text-wrap:pretty}
+h1,h2,h3{line-height:1.13;letter-spacing:-.025em;margin:0 0 .64em}h1{font-size:clamp(2.3rem,4.4vw,3.7rem)}h2{font-size:clamp(1.9rem,3.3vw,2.65rem)}h3{font-size:1.5rem;margin-top:1.5em;color:var(--teal)}
+p{margin:.8rem 0 1.05rem}.lead{font:1.32rem/1.5 Georgia,serif}section{border-top:1px solid var(--line);padding:2.1rem 0}section:first-of-type{border:none;padding-top:0}
+ul,ol{padding-left:1.45rem}li{margin:.65rem 0}li::marker{color:var(--red);font-weight:650}
+blockquote,.box{margin:1.2rem 0;padding:1rem 1.3rem;border-left:4px solid var(--teal);background:var(--wash)}
+blockquote{font-size:1.35rem;line-height:1.5}.box{font-size:1rem}.own{background:var(--sand);border-color:var(--red)}
+.box p:last-child{margin-bottom:0}table{border-collapse:collapse;width:100%;font-size:1rem;margin:1.2rem 0}td,th{padding:.74em .65em;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--wash);color:var(--teal);font-size:.89rem}td:first-child{width:29%;font-weight:600}
+[lang=el]{font-family:Georgia,serif;font-size:1.08em}.pair{display:grid;grid-template-columns:3fr 2fr;gap:1rem;border-block:1px solid var(--line);padding:1rem 0;margin:1rem 0;font:1.22rem/1.55 Georgia,serif}.pair [lang=el]{font-size:calc(1em - 1pt)}
+code{font: .89em/1.55 ui-monospace,monospace;color:var(--teal)}pre{background:var(--code);color:var(--light);padding:1rem;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;margin:.7rem 0}pre code{color:inherit;font-size:.89rem}
+.query{margin:1.25rem 0 2rem}.query .tools{justify-content:space-between}details{border:1px solid var(--line);padding:.85rem 1rem;background:var(--panel);border-radius:7px;margin:1rem 0}summary{cursor:pointer;font-weight:650;color:var(--teal)}.mark{background:var(--sand);color:var(--red);padding:0 .2rem}
+#check label{cursor:pointer;display:flex;align-items:baseline;gap:.7rem;font-size:1rem;color:var(--ink);border-bottom:1px solid var(--line);padding:.62rem 0}
+input[type=checkbox]{accent-color:var(--teal);width:1rem;height:1rem;flex:none}form{padding:1.2em;background:var(--wash);border-radius:8px}form label{display:block;color:var(--ink);font-weight:580;margin:0 0 .7em}form input,form textarea,form select{font-weight:400}
+[hidden]{display:none!important}output{color:var(--teal);font-size:.9rem}footer{border-top:1px solid var(--line);padding-top:1rem;font-size:.85rem;color:var(--muted)}
+@media(max-width:850px){.layout{display:block;padding-top:1rem}aside{width:auto;position:static;max-height:none}nav{display:grid;grid-template-columns:1fr 1fr;margin:.55rem 0}nav a{font-size:.83rem;padding:.38rem}main{padding:1.35rem .4rem 0}body{font-size:16px}.bar small{display:none}td,th{padding:.55em .35em}.bar{gap:.6rem}}
+@media(max-width:530px){.pair{grid-template-columns:1fr}.pair [lang=el]{border-top:1px solid var(--line);padding-top:.7em}table{font-size:.92rem}form{padding:.75em}.tools{gap:.35rem}nav a{line-height:1.35}pre{padding:.72rem}}
+@media print{@page{margin:16mm}body{background:white;color:#161616;font-size:10.5pt;--muted:#333;--teal:#154740;--red:#762f19;--line:#ccc;--wash:white;--sand:white;--panel:white}
+aside,button,.tools,.noprint,#msg,output,.app-only{display:none!important}main,section[hidden],.layout,.bar{display:block!important;max-width:none;padding:0;width:100%}section{padding:1rem 0}tr,blockquote,.pair,pre,.box,.query,details,form label{break-inside:avoid}h2,h3,.label,summary{break-after:avoid}pre,pre code{color:black;background:#fff;border:none}pre{border:1px solid #ccc}h1{font-size:28pt}h2{font-size:21pt}td,th,#check label,form label{font-size:10pt}textarea{height:3em}.bar{padding:.5rem 0}}
+</style></head>
+<body id="inicio">
+<header><div class="bar"><div><b>ÁGORA</b><small>Ética nicomáquea · Libro I</small></div><div class="tools"><a class="btn app-only" href="/#/lab" hidden>← Laboratorio</a><button id="print" type="button">Imprimir manual</button><a class="btn" href="#propuesta">Preparar un aporte</a></div></div></header>
+<div class="layout"><aside aria-label="Buscar y recorrer">
+<label class="label" for="buscar">Buscar en el manual</label><input type="search" placeholder="λόγος, flecha, p09…" id="buscar" autocomplete="off">
+<div class="tools"><output id="hits" aria-live="polite"></output><button id="clear" type="button" hidden>Limpiar</button></div>
+<nav aria-label="Índice"></nav>
+<small>Podés buscar en griego sin acentos ni espíritus.</small>
+</aside>
+<main>
+<p id="msg" hidden>Probá otra palabra, una referencia Bekker o el identificador de una entidad.</p>
+<section id="entrada" data-name="Por dónde empezar">
+<span class="label">Cuaderno de trabajo · M2.7c</span>
+<h1>Manual editorial y protocolo de tagueo</h1>
+<p class="lead">Dos personas leen el mismo pasaje. Una encuentra allí una afirmación de Aristóteles. La otra reconoce una hipótesis de quien lo interpreta. ¿Cómo podrían examinar juntas el desacuerdo?</p>
+<p>En Ágora, taguear consiste en dejar un camino que otro lector pueda recorrer desde una interpretación hasta el texto que la motiva. A veces, el mejor resultado de la revisión es precisar qué falta para justificarla.</p>
+<div class="tools"><a class="btn" href="#deseo">I · Formación del deseo</a><a class="btn" href="#ergon">II · El argumento del érgon</a></div>
+<h3>Tu primer aporte</h3>
+<ol><li>Elegí una frase que te haya hecho dudar. Copiá el texto y anotá su ubicación.</li>
+<li>Separá lo que leés de lo que inferís. Buscá en el catálogo una formulación anterior de tu idea.</li>
+<li>Proponé una sola modificación y probala en los dos sentidos. Desde la frase, ¿a qué interpretación llegás? Desde la interpretación, ¿podés volver a esa frase?</li>
+<li>Dejá una <a href="#propuesta">ficha de revisión</a> con el motivo del cambio y la dificultad que queda abierta.</li></ol>
+<div class="box"><strong>Para orientarte</strong><p>Los identificadores y las consultas corresponden a M2.7b.1. Los criterios de este manual guían la próxima edición. La ficha de revisión produce un archivo local para discutir con el equipo. La publicación se realiza por separado.</p></div>
+</section>
+<section id="texto" data-name="Texto y traducción">
+<span class="label">01 · Fijar el pasaje</span><h2>¿Qué palabras tenemos delante?</h2>
+<p>Partí de la edición griega de trabajo. Consigná obra, libro, capítulo, § local, referencia Bekker y fuente. El número de párrafo orienta dentro de Ágora. La referencia Bekker permite a otro lector localizar el pasaje en su edición.</p>
+<div class="pair"><div>pues en todo concuerda al unísono con la razón</div><div lang="el">πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ</div></div>
+<small>EN I.13 §51 · Fragmento de nuestra traducción · 1102b25–28</small>
+<ol><li><b>Recortá por sentido.</b> Incluí el antecedente de un pronombre o la condición de una conclusión cuando haga falta. Si el recorte queda largo, enlazá dos subunidades y explicá por qué se leen juntas.</li>
+<li><b>Fijá dos anclas.</b> Copiá del corpus una secuencia distintiva en cada lengua. Verificá que señalen el mismo lugar y que la selección no termine en mitad de una palabra. Conservá los diacríticos. Si el lector solo muestra el párrafo paralelo, queda pendiente revisar el ancla.</li>
+<li><b>Traducí y cotejá.</b> Registrá tu primera versión. Contrastá primero con Crisp e Irwin, después con Ross si aporta una diferencia. Indicá edición y página cuando atribuyas una opción. Si falta el texto para cotejarla, dejá la atribución pendiente.</li>
+<li><b>Guardá la decisión.</b> Anotá la alternativa descartada, la razón y los lugares afectados. Revisá el lector, el léxico y las evidencias que citan la frase.</li></ol>
+<h3>Convenciones de lectura</h3>
+<table><thead><tr><th>Decisión</th><th>Práctica del proyecto</th></tr></thead><tbody>
+<tr><td>Griego entre paréntesis</td><td>Glosa breve junto al término decisivo. «Decisión (προαίρεσις)». El original completo está a la derecha.</td></tr>
+<tr><td>Corchetes</td><td>En castellano pueden señalar una restitución nuestra, como «tampoco son [el fin que buscamos]» (§12). En el griego del §27 respetá la delimitación transmitida por la edición de trabajo. Documentá su función en cada caso.</td></tr>
+<tr><td>Alcance</td><td>Conservá las reservas del autor. En §51, «acaso» recoge ἴσως. Explicá si una paráfrasis deja de expresar esa cautela.</td></tr>
+<tr><td>Presentación</td><td>En pantalla amplia, castellano a la izquierda (60 %) y griego a la derecha (40 %), un punto menor. En pantallas estrechas, ambas versiones deben poder leerse completas.</td></tr>
+</tbody></table>
+<details><summary>Vocabulario acordado para el paso al Libro II</summary>
+<p>En §52 llamamos <b>disposición</b> a ἕξις y <b>carácter</b> a ἦθος. Reservamos <b>hábito</b> para ἔθος (§9) y <b>habituación</b> para ἐθισμός (§29). Al proponer otra traducción, explicá qué diferencia permite conservar.</p>
+<p>Para προαίρεσις preferimos «decisión». En §46, al retomar el propósito de la investigación, conservamos «propósito inicial». En §23 distinguimos lo que merece ser elegido (αἱρετόν) de lo que elegimos (αἱρούμεθα).</p>
+<p>Para ἐνέργεια cotejá «en ejercicio» en §26 y «actividad» en §32. Leé ἀρετή como «virtud» atendiendo a la excelencia de la actividad. Al explicar el resultado del argumento, preservá la fórmula del proyecto «virtud completa en una vida entera» y volvé a las determinaciones de §27.</p>
+</details>
+</section>
+<section id="unidades" data-name="Unidades y léxico">
+<span class="label">02 · Delimitar y reconocer</span><h2>Del tramo del libro a la palabra</h2>
+<table><thead><tr><th>Escala</th><th>Qué registramos</th></tr></thead><tbody>
+<tr><td>Superunidad y libro</td><td>La primera agrupa libros desde una propuesta de lectura. El libro conserva su identidad aunque participe en distintas investigaciones.</td></tr>
+<tr><td>Macrounidad</td><td>Un problema amplio organiza varias unidades. Explicitá la pregunta común y el cambio que marca el final del tramo. Las cuatro divisiones del Libro I pertenecen a nuestra edición.</td></tr>
+<tr><td>Unidad</td><td>Un tema con desarrollo propio. En I.7 §§25–27, la unidad <code>ergon</code> reúne la investigación sobre la función humana.</td></tr>
+<tr><td>Momento</td><td>Un avance dentro de esa investigación. Por ejemplo, pasar de preguntar si hay una función propia a examinar qué actividad podría serlo. Señalá el giro y su apoyo textual.</td></tr>
+<tr><td>Subunidad</td><td>Un recorte bilingüe recuperable, como <code>1098a12-16</code>. Conservá su identificador al mejorar la traducción si sigue siendo el mismo recorte.</td></tr>
+<tr><td>Párrafo</td><td>División local de lectura. Puede contener varios recortes. Cuando cambie el libro, incluí su identidad en cualquier propuesta de nueva referencia.</td></tr>
+</tbody></table>
+<h3>Cómo registrar una palabra</h3>
+<p>En §27, <span lang="el">καλῶς</span> es la forma que encontramos. La ocurrencia <code>oc.ergon.p09.13</code> la sitúa en ese pasaje. El lexema <code>lex.grc.kalos_adv</code> reúne usos del adverbio. El sintagma conserva las palabras que conviene interpretar juntas, como <span lang="el">εὖ ταῦτα καὶ καλῶς</span>.</p>
+<p>Si una forma aparece dos veces, buscá sus vecinos y comprobá cada posición. En §27, «ἔργον ἀνθρώπου» y «ἔργον εἶναι τῷ γένει» comparten el recorte 1098a7–8 y requieren dos ocurrencias distintas.</p>
+<div class="box"><b>Sentido en contexto.</b> Un concepto reúne una cuestión filosófica. Un sentido propone una acepción. Una manifestación documenta cómo aparece el concepto en un argumento particular. El ἔργον puede leerse como obra en §45 y como función en §25. Indicá el fundamento local de la lectura.</div>
+<p>Cuando inferimos una capacidad sin que el pasaje diga δύναμις, podemos proponer una manifestación implícita con motivo y estado abierto. Una ocurrencia griega exige una forma efectivamente leída. Si dos sentidos siguen siendo plausibles, conservá la alternativa y la pregunta que permitiría decidir.</p>
+</section>
+<section id="argumento" data-name="Fichas y argumentos">
+<span class="label">03 · Reconstruir</span><h2>¿Qué se sostiene y en qué se funda?</h2>
+<p>Una ficha puede recorrer capítulos distantes para estudiar un problema. La macrounidad, en cambio, organiza un tramo de la obra. Si tu selección reúne §§33, 50, 51 y 52 para preguntar cómo se forma el deseo, empezá por una ficha.</p>
+<table><thead><tr><th>Entidad</th><th>Qué tiene que poder revisar un colega</th></tr></thead><tbody>
+<tr><td>Ficha</td><td>El problema, la respuesta provisional, sus fundamentos y sus límites. Indicá qué subfichas, núcleos, FAQ y pasos utiliza y para qué.</td></tr>
+<tr><td>Núcleo</td><td>La tesis que articula un argumento, sus fundamentos y su función. En n03 la comparación con el citarista permite pensar la excelencia en el ejercicio de una función.</td></tr>
+<tr><td>Proposición</td><td>Una afirmación identificable. Separá sujeto, predicado, complementos, condiciones, negación y modalidad. Vinculá las palabras griegas y marcá los elementos que reponés.</td></tr>
+<tr><td>Articulación</td><td>Una reconstrucción ordenada de cómo intervienen varias proposiciones. Reutilizá una misma proposición si cambia su papel. El rol se guarda en cada vínculo.</td></tr>
+<tr><td>Nexo</td><td>Una transición argumentativa. Enumerá entradas, salida, clase de paso y justificación. Si quedan premisas por reconstruir, explicá qué falta.</td></tr>
+<tr><td>Evidencia</td><td>Un apoyo verificable. Identificá procedencia, localización, ancla y qué parte de la afirmación respalda. Una evidencia puede servir a distintas lecturas.</td></tr>
+<tr><td>Paso, FAQ y paseo</td><td>El paso orienta una actividad del lector, como «Educar el deseo». Una FAQ responde una pregunta recurrente. Un paseo ordena una experiencia en paradas. Referenciá la ficha de estudio cuando corresponda.</td></tr>
+</tbody></table>
+<h3>Quién habla y con qué grado de certeza</h3>
+<p>Separá la cita, la traducción del equipo, la paráfrasis del pasaje, la lectura de un comentarista, la reconstrucción propia y la ficción pedagógica. Registrá además el estado. Una paráfrasis de voz textual puede seguir propuesta y una hipótesis nuestra puede estar publicada y seguir abierta.</p>
+<div class="box own"><strong>Prueba editorial.</strong> Quitá por un instante la escena de Fedro. ¿Sigue habiendo un pasaje para sostener tu afirmación? Si lo único que la respalda es la escena, explicá qué posibilidad ayuda a imaginar y dejá pendiente su fundamentación.</div>
+</section>
+<section id="flechas" data-name="Cómo leer las aristas">
+<span class="label">04 · Vincular</span><h2>Una flecha que se pueda leer</h2>
+<p>Antes de elegir un código escribí una oración con dos extremos identificables. Volvé a leerla en sentido inverso. Comprobá en el diccionario del Playground qué combinaciones admite la relación.</p>
+<table><thead><tr><th>Pregunta</th><th>Lectura directa e inversa de una sola arista</th></tr></thead><tbody>
+<tr><td>¿Dónde está?</td><td><code>LOCALIZADO_EN</code> · La evidencia se localiza en la subunidad. La subunidad permite localizar esa evidencia.</td></tr>
+<tr><td>¿Qué lo respalda?</td><td><code>FUNDAMENTADO_EN</code> · La proposición se apoya en la evidencia. La evidencia ofrece un fundamento para la proposición.</td></tr>
+<tr><td>¿Qué consulta?</td><td><code>REMITE_A_NUCLEO</code> · La ficha recurre a n16. El núcleo n16 se utiliza en esa ficha. En un paso puede leerse «desarrolla».</td></tr>
+<tr><td>¿Cómo se organiza?</td><td><code>USA_ARTICULACION</code> · La ficha se articula mediante A. A organiza el argumento de la ficha.</td></tr>
+<tr><td>¿Qué papel cumple?</td><td><code>CONTIENE_PROPOSICION</code> · La lectura B recoge p04 como resultado textual. p04 es resultado textual en B.</td></tr>
+<tr><td>¿Qué queda abierto?</td><td><code>ABRE_PREGUNTA</code> · La nota abre un interrogante. El interrogante se plantea a partir de esa nota.</td></tr>
+</tbody></table>
+<p>Para proponer una arista, anotá los identificadores y tipos de ambos extremos, dirección, código, rol si corresponde, lectura directa, lectura inversa, voz, estado, motivo y respaldo. La lectura inversa no requiere duplicar la arista. Si falla en un segundo caso, revisá primero los tipos y el rol. Documentá cualquier código nuevo antes de usarlo.</p>
+<details><summary>Ejercicio · ¿Qué pierde la etiqueta «contiene»?</summary><p>«La ficha contiene la proposición p09» oculta una decisión textual. En la ficha del érgon, solo la lectura B incorpora p09. Conviene conservar los dos vínculos, entre la ficha y B y entre B y p09, con el rol <code>calificacion</code> en el segundo. Así otro lector podrá reconstruir A sin p09.</p></details>
+</section>
+<section id="deseo" data-name="Caso I · Deseo">
+<span class="label">05 · Caso I / Formación del deseo</span><h2>¿Cómo llega el alma a desear lo que reconoce como noble?</h2>
+<p class="lead">Un muchacho deja el último trozo de pan para su compañero. El gesto se ve. ¿Podemos ver también qué lo movió a dejarlo?</p>
+<p>En <b>Laboratorio → Ficha filosófica integrada → Educar el deseo</b>, desplegá «Formación del deseo · Ficha de estudio». La ficha <code>ficha:piloto.educacion-ciudad.deseo</code> recurre a n16, Palabra y deseo, y n07, Virtudes.</p>
+<div class="tools app-only" hidden><a class="btn" href="/#/lab/ficha-educacion" target="_blank" rel="noopener">Ver la ficha ↗</a></div>
+<h3>Primera operación · Precisar el sujeto</h3>
+<p>En §33 atribuimos al alma el sentir placer. En §50 vemos la resistencia a la razón y en §51 distinguimos obediencia y concordancia. §52 introduce la distinción de las virtudes. Por eso preguntamos cómo llega <em>el alma</em> a desear lo noble. Dejamos abierta la manera en que lo reconoce y la relación entre el placer y el deseo.</p>
+<h3>Segunda operación · Examinar el salto entre dos afirmaciones</h3>
+<p>La ficha tiene tres articulaciones. La primera estudia la posibilidad de educar el deseo. La segunda compara obediencia y concordancia. La tercera investiga el vínculo con la virtud. Detengámonos en la segunda, <code>art.deseo.b</code>.</p>
+<table><thead><tr><th>Proposición y rol</th><th>Qué autoriza la lectura</th></tr></thead><tbody>
+<tr><td>06 · primer caso</td><td>En el continente, la parte desiderativa acata el mando de la razón (πειθαρχεῖ). Paráfrasis textual.</td></tr>
+<tr><td>07 · segundo caso</td><td>En el templado y el valiente se destaca la concordancia (ὁμοφωνεῖ). Volvé al «acaso» de la comparación sobre la escucha.</td></tr>
+<tr><td>08 · distinción</td><td>Distinguimos dominar un deseo contrario de desear de acuerdo con la razón. Es una interpretación del equipo.</td></tr>
+<tr><td>09 · hipótesis</td><td>«La educación podría contribuir a transformar nuestra manera de desear». La comparación de casos abre una investigación acerca de la formación.</td></tr>
+</tbody></table>
+<div class="query" data-rows="2"><b>Volver desde la hipótesis a las evidencias</b>
+<pre><code>MATCH (p:Proposicion)-[:FUNDAMENTADO_EN]->(e:Evidencia)
+      -[:LOCALIZADO_EN]->(s:Subunidad)
+WHERE p.id = 'prop.deseo.09'
+RETURN p.formulacion, e.ancla, s.id</code></pre>
+<small>Dos resultados. En 1102b25–28 compará las dos actitudes. En 1102b33–1103a1 buscá la amonestación, la reprensión y la exhortación.</small></div>
+<div class="box own"><b>¿Hasta dónde llega la evidencia?</b> Podemos reconocer la receptividad a la palabra y comparar modos de responder a la razón. Para afirmar que una persona pasa de un modo al otro mediante la habituación hace falta otro argumento. Esa es una tarea para el Libro II.</div>
+<h3>Tercera operación · Seguir una relación en contexto</h3>
+<div class="query" data-rows="5"><b>Las manifestaciones de lo desiderativo y del λόγος</b>
+<pre><code>MATCH (d:Manifestacion)-[r:RELACION_CONTEXTUAL]->(l:Manifestacion)
+WHERE d.nucleo = 'n16' AND d.concepto = 'estatico:orektikon'
+AND l.concepto = 'estatico:logos'
+RETURN d.titulo, r.tipo, r.justificacion, l.titulo</code></pre>
+<small>Cinco resultados. Compará las justificaciones antes de agrupar participación, oposición, obediencia, persuasión y concordancia.</small></div>
+<details><summary>Para discutir · ¿Qué podría cambiar en cada vuelta?</summary>
+<p>La formación del deseo podría enriquecer el ejercicio del λόγος. A su vez, una comprensión más verdadera de la situación podría transformar lo que el alma desea. Volvé al pan. ¿Cambió lo que Fedro ve, lo que le da placer, lo que considera justo o las tres cosas? Indicá qué observación te permitiría distinguirlas.</p></details>
+</section>
+<section id="ergon" data-name="Caso II · Érgon">
+<span class="label">06 · Caso II / El argumento del érgon</span><h2>¿Cuándo se ejerce bien una función?</h2>
+<p class="lead">El citarista y el buen citarista tocan la cítara. ¿Qué añade «bien»? ¿Qué añade «noblemente» cuando hablamos del hombre?</p>
+<p>Abrí <b>Laboratorio → Ficha comparativa · argumento del érgon</b>. Distinguí la ficha comparativa <code>ficha.ergon.comparativa</code> de la ficha textual <code>ficha.ergon.texto</code>. La unidad <code>ergon</code> comprende once recortes. La ficha textual recurre a cuatro núcleos.</p>
+<div class="tools app-only" hidden><a class="btn" href="/#/lab/ficha-ergon" target="_blank" rel="noopener">Ver la ficha ↗</a></div>
+<table><thead><tr><th>Núcleo</th><th>Papel en esta lectura</th></tr></thead><tbody>
+<tr><td>n02 · Función propia</td><td>Determinar qué actividad puede ser propia del hombre.</td></tr>
+<tr><td>n12 · Razón en ejercicio</td><td>Distinguir modos de tener razón y precisar en qué sentido tomamos la vida en ejercicio.</td></tr>
+<tr><td>n03 · Excelencia</td><td>Examinar la premisa que vincula una función y su ejercicio excelente.</td></tr>
+<tr><td>n04 · Bien humano</td><td>Recoger el resultado y distinguir sus determinaciones.</td></tr>
+</tbody></table>
+<h3>Dos articulaciones, un mismo resultado textual</h3>
+<p>Ambas parten de p03, la función humana entendida como actividad del alma según razón o no sin razón. Pasan por la identidad en género, el criterio de excelencia y el ejemplo del citarista (p05–p07). Ambas conservan p04 como resultado textual.</p>
+<div class="box"><b>A · Cinco intervenciones.</b> Dejamos en suspenso 1098a12–16. Examiná qué justifica por sí solo el ejemplo del citarista y qué se necesita todavía para llegar al bien humano.</div>
+<div class="box"><b>B · Ocho intervenciones.</b> Leemos también el tramo entre corchetes. Se agregan la reformulación de la función (p08), la calificación de su ejercicio (p09) y la regla acerca de la virtud propia (p10).</div>
+<div class="query" data-rows="3"><b>Localizar las tres proposiciones que distinguen B de A</b>
+<pre><code>MATCH (a:Articulacion)-[r:CONTIENE_PROPOSICION]->(p:Proposicion)
+WHERE a.id = 'art.ergon.lectura_b' AND p.corchetes = 'sí'
+RETURN p.id, r.rol, p.formulacion</code></pre>
+<small>Tres filas en la edición de referencia. Verificá en la ficha que las tres están ausentes en A.</small></div>
+<h3>Cómo taguear p09 · 1098a12–16</h3>
+<div class="pair"><div>El hombre ejemplar realiza esas mismas actividades bien y noblemente.</div><div lang="el">σπουδαίου δ᾽ ἀνδρὸς εὖ ταῦτα καὶ καλῶς</div></div>
+<small>Reconstrucción proposicional del equipo junto al ancla griega. El lector conserva el pasaje entre corchetes.</small>
+<ul><li><b>Sujeto.</b> «El hombre ejemplar» recoge σπουδαίου ἀνδρὸς. Documentá el paso de la construcción griega al sujeto castellano.</li>
+<li><b>Predicado.</b> Reponemos «realiza». Señalá que ταῦτα retoma lo anterior. Evitá crear una ocurrencia griega para el verbo suplido.</li>
+<li><b>Modificadores.</b> Alineá εὖ y καλῶς por separado. La coordinación motiva la pregunta por la nobleza del ejercicio.</li>
+<li><b>Registro.</b> <code>prop.ergon.p09</code> · voz nuestra · estado propuesto · rol en B <code>calificacion</code>.</li></ul>
+<div class="box own"><b>Revisá el nexo b5.</b> Las entradas p09 y p10 ofrecen apoyo parcial a p04. Podemos explicar por qué se ejerce bien una función según su virtud propia. Todavía debemos justificar qué ocurre si hay varias virtudes y por qué importa una vida entera.</div>
+<div class="query" data-rows="3"><b>Recuperar lo que pide explicación en p04</b>
+<pre><code>MATCH (p:Proposicion)-[:SE_PRECISA_EN]->(d:Determinacion)
+      -[:SE_APOYA_EN]->(s:Subunidad)
+WHERE p.id = 'prop.ergon.p04'
+RETURN d.titulo, d.gr, s.id</code></pre>
+<small>Tres determinaciones. Cotejá la actividad según virtud, la condición sobre la mejor y más completa de las virtudes y la vida entera.</small></div>
+</section>
+<section id="notas" data-name="Notas e interrogantes">
+<span class="label">07 · Dejar abierta una investigación</span><h2>¿Dónde guardar una dificultad?</h2>
+<p>Una nota lateral permite seguir un desvío sin perder el hilo de la lectura. Un interrogante conserva un problema que queremos volver a estudiar. Una hipótesis formula una respuesta que merece ser puesta a prueba.</p>
+<ol><li><b>Buscá primero.</b> Probá la palabra griega, su lema, una expresión castellana y una formulación alternativa. Leé las preguntas cercanas y compará sus objetos.</li>
+<li><b>Decidí la identidad.</b> Si la dificultad central es la misma, conservá el ID y anotá la variante en el vínculo. Si cambia lo que hay que explicar, creá otro interrogante y justificá su relación con el anterior.</li>
+<li><b>Ubicá la pregunta.</b> Proponé un núcleo de partida, un eje si corresponde, los recortes y las referencias. Un pasaje futuro puede figurar como anticipación bibliográfica. Esperá a contar con su texto para crear un ancla local.</li>
+<li><b>Escribí la nota una sola vez.</b> Definí tipo, título, texto, fuente, voz, estado y términos de búsqueda. Explicá en cada destino por qué conviene leerla allí. Comprobá cómo se lee desde los otros lugares antes de corregirla.</li></ol>
+<div class="query" data-rows="14"><b>Comparar la pregunta de la red con su formulación en el estudio del §51</b>
+<pre><code>MATCH (n:Nota)-[r:ABRE_PREGUNTA]->(h:Interrogante)
+WHERE r.estudio = 'I.13 §51'
+RETURN r.orden, r.formulacion, h.pregunta, h.id LIMIT 20</code></pre>
+<small>En M2.7b.1 hay catorce preguntas. Compará las posiciones 6 y 11 con las versiones ya existentes. Las otras doce se incorporaron a la red en ese incremento.</small></div>
+<details><summary>Ejemplo · Tres expresiones de la concordancia</summary>
+<p>En §51 se lee ὁμοφωνεῖ. El estudio propone compararlo con συμφωνεῖν en III.12 y ὁμολόγως en VI.2. Distinguí el modo de escuchar, el blanco común de lo noble y la cuestión de la verdad práctica en relación con el deseo recto. La proximidad léxica motiva el cotejo. La equivalencia filosófica sigue abierta.</p>
+<p>Si proponés una lectura de un comentarista, anotá obra, edición y página. Conservá como propia toda extrapolación. Este cuidado vale especialmente para la futura lectura de Giorgio Colli sobre el enigma.</p></details>
+</section>
+<section id="fedro" data-name="Fedro y la ficción">
+<span class="label">08 · Voz del proyecto</span><h2>La pausa de Fedro</h2>
+<blockquote>—¿Cómo lo sabes?<br>—Porque tú me lo dijiste, Fedro.</blockquote>
+<p>El amigo parece corroborar una acusación. Al escucharlo, Fedro reconoce en boca ajena su propia equivocación. La pregunta cambia. ¿Cuántas personas vieron el hecho? ¿Cómo evitar una injusticia sin exponer a un tercero?</p>
+<h3>Tres preguntas para escribir la escena</h3>
+<ul><li><b>λόγος.</b> ¿Qué indicio le permite revisar sus razones? Dos voces pueden depender de un solo testimonio. ¿A quién más podría consultar?</li>
+<li><b>ἀρετή.</b> ¿Qué exigiría aquí la excelencia de su juicio y de su carácter? Si estuviera en peligro el honor de otra familia, ¿pondría el mismo empeño en buscar una salida justa?</li>
+<li><b>ἐνέργεια.</b> ¿Qué bien sigue siendo efectivamente realizable antes del juicio? Distinguir lo oído de lo visto y deliberar con otros puede alterar las posibilidades de reparación.</li></ul>
+<div class="box own"><span class="label">Hipótesis narrativa abierta</span>
+<p>Al ejercitar conjuntamente sus capacidades de razonar, juzgar y obrar con excelencia, Fedro podría descubrir un pasaje donde creía que todas las salidas estaban cerradas. La posibilidad de realizar un bien antes inadvertido podría devolverle fuerzas y confianza. ¿Qué se vuelve posible ahora que ha cambiado su manera de ver la situación?</p>
+<p>Dejamos abierta la relación entre el bien supremo en la vida singular, la felicidad, y lo que el proyecto llama Estado ético en la vida común. Esta última expresión supone leyes justas, tribunales imparciales y ciudadanos virtuosos o encaminados a la virtud desde la niñez mediante la παιδεία.</p>
+<p>¿En qué sentido podría asomar lo divino (τὸ θεῖον) en el ejercicio excelente de capacidades naturales, en medio de los asuntos ordinarios de la ciudad?</p></div>
+<p>El sueño de Apolo Lýkeios pertenece a nuestra ficción. Conservá la pausa, los signos y la responsabilidad de Fedro. La escena termina sin veredicto. La futura participación del lector en el enigma del Atlas queda pendiente de estudiar a Colli y cotejar las fuentes antiguas.</p>
+<p>En futuros relatos, distinguí un acontecimiento atestiguado, una circunstancia verosímil y una invención. Para una ciudad, un rito o un discurso, registrá la fuente y revisá la cronología. Indicá qué decisión vuelve inteligible ese detalle.</p>
+</section>
+<section id="control" data-name="Revisión y Cypher">
+<span class="label">09 · Contrastar</span><h2>De la lista al grafo</h2>
+<p>En Laboratorio → Playground libre, usá la guía de entidades para consultar el tipo y las dos lecturas de una relación. Copiá las consultas de este manual al editor. Los recuentos ayudan a reproducir la edición de referencia. Una diferencia invita a revisar la versión y las filas concretas.</p>
+<div class="tools app-only" hidden><a class="btn" href="/#/lab/playground-libre" target="_blank" rel="noopener">Abrir Playground libre ↗</a></div>
+<div class="query" data-rows="4"><b>1 · Enumerar los núcleos de la ficha textual</b>
+<pre><code>MATCH (f:Ficha)-[:REMITE_A_NUCLEO]->(n:Nucleo)
+WHERE f.id = 'ficha.ergon.texto'
+RETURN n.id, n.titulo</code></pre>
+<small>Cuatro filas. Comprobá las funciones de n02, n12, n03 y n04 en la ficha.</small></div>
+<div class="query" data-rows="4"><b>2 · Explorar esas mismas relaciones</b>
+<pre><code>MATCH (f:Ficha)-[r:REMITE_A_NUCLEO]->(n:Nucleo)
+WHERE f.id = 'ficha.ergon.texto'
+RETURN f, r, n LIMIT 20</code></pre>
+<small>La devolución de nodos y aristas permite explorar el grafo. Para comparar, reemplazá el ID por <code>ficha:piloto.educacion-ciudad.deseo</code>. Deberías recuperar n16 y n07.</small></div>
+<h3>Antes de entregar una revisión</h3>
+<p>Marcá los controles que ya hiciste. Si alguno queda pendiente o no corresponde, explicalo en el aporte.</p>
+<div id="check">
+<label><input type="checkbox">Volví a la fuente, cotejé las dos lenguas y anoté la referencia.</label>
+<label><input type="checkbox">Verifiqué lema, forma, sentido y ubicación sin duplicar ocurrencias.</label>
+<label><input type="checkbox">Distinguí cita, paráfrasis, interpretación, hipótesis y ficción.</label>
+<label><input type="checkbox">Identifiqué la entidad existente y el alcance del cambio.</label>
+<label><input type="checkbox">Leí la arista en ambos sentidos y revisé su rol en un segundo caso.</label>
+<label><input type="checkbox">Expliqué qué respalda la evidencia y qué queda sin justificar.</label>
+<label><input type="checkbox">Busqué preguntas anteriores y conservé las alternativas.</label>
+<label><input type="checkbox">Revisé el impacto en el lector, fichas, notas y grafo.</label>
+</div><output id="score" aria-live="polite"></output>
+<p><b>Para quien publica.</b> Revisá el cambio con otra persona cuando sea posible. En una migración simulá primero, cotejá el resultado y el respaldo, aplicá y volvé a comprobar. Registrá la revisión, las pruebas y las dificultades pendientes. Un control técnico exitoso deja a salvo la discusión filosófica.</p>
+</section>
+<section id="propuesta" data-name="Preparar un aporte">
+<span class="label">10 · Hoja de trabajo</span><h2>Proponer una revisión</h2>
+<p>Podés completar esta hoja sin iniciar sesión. Son obligatorios la referencia, la dificultad, el cambio y el fundamento. Incluye los controles marcados arriba. Descargala antes de cerrar o recargar la página. El contenido queda en esta pestaña hasta entonces y solo vos decidís con quién compartir el archivo.</p>
+<form autocomplete="off">
+<label>Clase de aporte<select name="clase"><option>Traducción o ancla</option><option>Léxico o concepto</option><option>Proposición o argumento</option><option>Entidad o relación</option><option>Nota lateral</option><option>Interrogante o hipótesis</option><option>Ficción pedagógica</option><option>Problema de funcionamiento</option></select></label>
+<label>Referencia y contexto<input required name="ref" placeholder="EN I.13 §51 · 1102b25–28 · Formación del deseo"></label>
+<label>Identificador, enlace o lugar en la aplicación<input name="id" placeholder="prop.deseo.09"></label>
+<label>Qué figura hoy y qué dificultad encontraste<textarea required name="problema" rows="3"></textarea></label>
+<label>Qué proponés cambiar<textarea required name="cambio" rows="3"></textarea></label>
+<label>Fundamento, fuente, voz y límites<textarea required name="apoyo" rows="3" placeholder="Ancla griega y castellana, edición, motivo y alcance de la interpretación"></textarea></label>
+<label>Relación, si corresponde<textarea name="arista" rows="2" placeholder="Origen → código y rol → destino. Lectura directa e inversa."></textarea></label>
+<label>Prueba realizada y cuestiones abiertas<textarea name="prueba" rows="3" placeholder="Consulta, resultado, alternativas y controles pendientes"></textarea></label>
+<label>Firma opcional<input name="firma"></label>
+<button class="strong" type="submit">Descargar aporte en Markdown</button>
+<output id="result" aria-live="polite"></output></form>
+</section>
+<footer>Ágora · M2.7c · Edición de referencia M2.7b.1 · <a href="#inicio">Volver al índice</a></footer>
+</main></div>
+<script>
+'use strict';
+const one=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+if(/^https?:$/.test(location.protocol)) all('.app-only').forEach(e=>e.hidden=false);
+const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('ς','σ');
+const sections=all('main section'),search=one('#buscar');
+const items=sections.map((s,i)=>{
+ const a=document.createElement('a'),num=document.createElement('span');
+ num.textContent=String(i).padStart(2,'0');a.append(num,s.dataset.name);a.href='#'+s.id;one('nav').append(a);
+ return {s,a,words:norm(s.textContent+' '+s.dataset.name)};
+});
+function filter(){
+ const v=norm(search.value.trim()).split(/\s+/).filter(Boolean);let n=0;
+ for(const it of items){it.s.hidden=it.a.hidden=!v.every(w=>it.words.includes(w));if(!it.s.hidden)n++}
+ one('#hits').textContent=n+' de '+items.length+' secciones';one('#clear').hidden=!v.length;one('#msg').hidden=n>0;
+}
+function show(){search.value='';filter()}
+search.oninput=filter;one('#clear').onclick=()=>{show();search.focus()};
+search.onkeydown=e=>{if(e.key==='Enter')items.find(it=>!it.s.hidden)?.a.click()};
+all('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(!a.closest('nav'))show()}));
+function locate(){
+ const dest=document.getElementById(location.hash.slice(1));
+ if(dest?.hidden){show();dest.scrollIntoView()}
+ for(const it of items){if(it.s===dest)it.a.setAttribute('aria-current','location');else it.a.removeAttribute('aria-current')}
+}
+window.addEventListener('hashchange',locate);filter();locate();
+all('.query').forEach(q=>{
+ const bar=document.createElement('div'),btn=document.createElement('button'),out=document.createElement('output');
+ bar.className='tools noprint';btn.textContent='Copiar Cypher';bar.append(btn,out);q.append(bar);
+ btn.onclick=async()=>{
+ const c=q.querySelector('code');
+ try{await navigator.clipboard.writeText(c.textContent);out.textContent='Consulta copiada.'}
+ catch{const r=document.createRange();r.selectNodeContents(c);const a=getSelection();a.removeAllRanges();a.addRange(r);out.textContent='Texto seleccionado. Usá Ctrl+C o ⌘C.'}
+ };
+});
+const checks=all('#check input');
+function count(){one('#score').textContent=checks.filter(c=>c.checked).length+' de '+checks.length+' controles revisados'}
+checks.forEach(c=>c.onchange=count);count();
+one('form').onsubmit=e=>{
+ e.preventDefault();const f=e.currentTarget;
+ const lines=['# Ágora · Propuesta editorial','Manual M2.7c · '+new Date().toLocaleDateString('es-AR')];
+ for(const el of f.elements){
+ if(!el.name)continue;
+ const v=el.value.trim();
+ if(el.required&&!v){el.focus();one('#result').textContent='Completá los campos obligatorios.';return}
+ lines.push('## '+el.labels[0].firstChild.textContent,v||'Sin consignar');
+ }
+ lines.push('## Controles',checks.map(c=>'- ['+(c.checked?'x':' ')+'] '+c.parentNode.textContent.trim()).join('\n'));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n\n')+'\n'],{type:'text/markdown;charset=utf-8'}));
+ a.download='aporte-agora-'+new Date().toISOString().slice(0,10)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ one('#result').textContent='Descarga solicitada. El borrador sigue disponible en esta página.';
+};
+let closed=[];
+addEventListener('beforeprint',()=>{closed=all('details:not([open])');closed.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
+one('#print').onclick=()=>window.print();
+</script></body></html>

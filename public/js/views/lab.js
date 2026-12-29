@@ -159,6 +159,10 @@ export function createLabCatalogView() {
         title: 'Laboratorio de Aristóteles',
         description: 'Exploración, investigación y elaboración filosófica. Elegí un ámbito y abrí sus instrumentos.',
       })}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px;align-items:center" data-manual="M2.7c">
+        <a class="btn btn--secondary" style="white-space:normal;line-height:1.4" href="/Manual-editorial-Agora.html" target="_blank" rel="noopener">Manual editorial y protocolo de tagueo ↗</a>
+        <a class="btn btn--ghost" href="/Manual-editorial-Agora.html" download>Descargar HTML</a>
+      </div>
       <section class="section catalog-section">
         <div class="card-grid card-grid--catalog lab-groups" role="list">${cardsHtml}</div>
       </section>
