@@ -1,3 +1,4 @@
+import {lecturas,papeles} from './formacionDeseo.js';
 // M2.7a.3. Lecturas editoriales. La inversa no introduce otra arista.
 export const dictionary={
  INCLUYE_LIBRO:{"family": "Estructura textual", "readings": ["agrupa", "forma parte de"], "pairs": ["Superunidad>Libro"]},
@@ -210,6 +211,11 @@ export function readRelation(graph,edge){
  if(type==='CONTIENE_PROPOSICION')qualifier=p.rol;
  const special=get(variants,type);
  let pair=special&&get(special,qualifier);
+ if(type==='RELACION_CONTEXTUAL'&&get(lecturas,qualifier))pair=lecturas[qualifier];
+ if(type==='CONTIENE_PROPOSICION'&&get(papeles,qualifier))pair=papeles[qualifier];
+ if(type==='CONTINUA_CON'&&p.tipo==='abre')pair=['abre la cuestión de','se plantea a partir de'];
+ if(type==='SUBFICHA'&&p.rol==='condición de la escucha')pair=['incorpora para estudiar la escucha','ayuda a estudiar la escucha en'];
+ if(type==='SUBFICHA'&&p.rol==='mediación educativa')pair=['incorpora como mediación','media en la explicación de'];
  let explanation=get(meanings,type)||'Tipo pendiente de revisión. Consultá el registro de la arista antes de interpretar el vínculo.';
  let caution='';
  if(type==='REMITE_A_NUCLEO'){
@@ -240,7 +246,7 @@ export function readRelation(graph,edge){
  const roles=Array.isArray(p.roles)?p.roles.map(x=>[x.paso,pick(x.rol)].filter(Boolean).join(' · ')).join(', '):'';
  const voice=value(p.voz)||value(p.source?.voz);
  const meta=[
-  ['Rol',roles||pick(p.rol)],['Matiz',pick(p.rel||p.tipo)],['Nombre registrado',value(p.nombre)||value(p.label)],
+  ['Procedencia',value(p.procedencia)],['Rol',roles||pick(p.rol)],['Matiz',pick(p.rel||p.tipo)],['Nombre registrado',value(p.nombre)||value(p.label)],
   ['Voz del vínculo',voice||'Sin atribución explícita'],['Estado del vínculo',value(p.estado)||'Sin estado explícito'],
   ['Referencia',value(p.ref)||value(p.source?.ref)],['Fuente del vínculo',value(p.fuenteId)||value(p.fuente)],
   ['Justificación',value(p.justificacion)||value(p.fundamento)||value(p.explicacion)],
@@ -258,7 +264,7 @@ export function readRelation(graph,edge){
  return {type,from:a.label,to:b.label,family:base?.family||'En revisión',direct,inverse,
   explanation,caution,meta:meta.filter(([,val])=>!!val),known:!!base,fits,
   review:!base?'Tipo sin definición editorial.':!fits?'Combinación de tipos pendiente de revisión.':'',
-  left:excerpt(a),right:excerpt(b)};
+  left:excerpt(a),right:b.props?.nucleo==='n16'&&b.props?.sentido==='razon'&&b.props?.concepto==='estatico:logos'?'razón (λόγος)':excerpt(b)};
 }
 export function graphVerb(graph,edge){
  const verb=readRelation(graph,edge).direct;

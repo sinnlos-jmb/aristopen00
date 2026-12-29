@@ -1,3 +1,4 @@
+import {incorporar,consultas} from './formacionDeseo.js';
 import {addBookContext,structureExample,structureLabels,structureRelations} from './bookContext.js';
 import {projectSheetNetwork,nucleusId} from './educationSheetNetwork.js';
 import {mountGraphPlayground} from './graphPlayground.js';
@@ -8,8 +9,8 @@ const types={
  relacion:'RELACION_CONTEXTUAL',transicion:'CONTINUA_CON'
 };
 const schema={
- labels:[...Object.values(labels),'Paso','Concepto','Evidencia',...structureLabels],
- relations:[...Object.values(types),'CONTIENE_PASO','MANIFIESTA','FUNDAMENTADO_EN',...structureRelations,'SE_APOYA_EN']
+ labels:[...Object.values(labels),'Paso','Concepto','Evidencia','Articulacion','Proposicion','Interrogante',...structureLabels],
+ relations:[...Object.values(types),'CONTIENE_PASO','MANIFIESTA','FUNDAMENTADO_EN',...structureRelations,'SE_APOYA_EN','USA_ARTICULACION','CONTIENE_PROPOSICION','ABRE_PREGUNTA']
 };
 export const EDUCATION_EXAMPLES=[
  {title:'1 · Subfichas compartidas',guide:'Buscá los dos caminos que llegan a Formación del oyente en la ficha completa.',
@@ -48,8 +49,10 @@ export function buildEducationQueryGraph(net,m,{scope='catalogo',state}={}){
  for(const e of net.edges.values()){
   if(projection&&!projection.edges.has(e.id))continue;
   const r=e.record,props={tipo:e.label};
+  if(e.rol)Object.assign(props,{rol:e.rol,justificacion:e.justificacion,voz:'nuestra',estado:'propuesto'});
+  if(e.roles)Object.assign(props,{procedencia:'derivada de los pasos',nota:'La ficha resume las referencias de sus pasos. Cada referencia se cuenta una sola vez.'});
   if(e.roles)props.roles=e.roles.map(({step,role})=>({paso:step,rol:role}));
-  if(r)Object.assign(props,{voz:r.voz,estado:r.estado,justificacion:r.justificacion,pregunta:r.pregunta});
+  if(r)Object.assign(props,{tipo:r.rel||r.tipo||e.label,voz:r.voz,estado:r.estado,justificacion:r.justificacion,pregunta:r.pregunta});
   link(e.source,e.target,types[e.kind],props,e.id);
  }
  if(!projection){
@@ -78,6 +81,7 @@ export function buildEducationQueryGraph(net,m,{scope='catalogo',state}={}){
    link(n.id,evidenceId(n.nucleus.id,v.evidencia),'FUNDAMENTADO_EN');
   }
  }
+ if(!projection)incorporar(m,add,link,nodes);
  const graph={nodes,edges,schema,scope,origin:'educacion',revision:m.revision,textHash:m.textHash};
  return projection?graph:addBookContext(graph,m.structure,m.check.nodes.values(),'educacion');
 }
@@ -102,7 +106,7 @@ export function revealEducationNode(net,state,id){
 
 export function mountEducationCypher(root,net,m,state,session,back){
  return mountGraphPlayground(root,session,{
-  name:'Educación',collection:'educacion',schema,examples:m.structure?[...EDUCATION_EXAMPLES,structureExample]:EDUCATION_EXAMPLES,
+  name:'Educación',collection:'educacion',schema,examples:[...EDUCATION_EXAMPLES,...(m.structure?[structureExample]:[]),...(m.deseo?consultas:[])],
   scopes:[
    {id:'catalogo',title:'Ficha completa de Educación',note:'Incluye pasos, núcleos, manifestaciones, conceptos, evidencias y apoyos textuales de esta ficha. '+(m.structure?'Incluye su contexto estructural.':'Arquitectura no disponible. '+(m.structureError||''))},
    {id:'visible',title:'Grafo actualmente desplegado',note:'Solo se consultan las ramas y aristas que dejaste visibles en Red de fichas.'}

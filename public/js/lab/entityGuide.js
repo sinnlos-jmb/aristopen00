@@ -1,3 +1,4 @@
+import {consultas} from './formacionDeseo.js';
 // M2.7a.2 · El catálogo explica los tipos. La red cargada determina sus cantidades y recorridos.
 const families = {
  Textual: {
@@ -175,13 +176,21 @@ export function mountEntityGuide(root,graph,openQuery){
   if(has('ficha:piloto.educacion-ciudad.deseo')&&routesExist('SUBFICHA','CONTIENE_PASO')){
    add(teaching,'strong','1 · Formación del deseo');
    add(teaching,'p','¿Qué diferencia hay entre incorporar la ficha «Formación del oyente», recurrir a un núcleo y desarrollar la exposición en el paso «Educar el deseo»?');
-   queryBox(teaching,"MATCH (a:Ficha)-[:SUBFICHA]->(f:Ficha)-[r]->(x)\nWHERE f.id = 'ficha:piloto.educacion-ciudad.deseo'\nRETURN a, f, r, x LIMIT 50",'Compará las flechas que salen de la ficha con la que llega a ella.');
+   queryBox(teaching,"MATCH (a:Ficha)-[:SUBFICHA]->(f:Ficha)-[r]->(x)\nWHERE f.id = 'ficha:piloto.educacion-ciudad.deseo'\nRETURN a.titulo, f.titulo, r, x LIMIT 50",'La vista incluye las tres articulaciones y los once interrogantes. Para estudiar una rama por vez, abrí las seis consultas guiadas.');
   }
   function routesExist(...keys){return keys.every(k=>list.some(t=>t.routes.some(r=>r.type===k)));}
   if(has('ficha.ergon.texto')&&routesExist('USA_ARTICULACION','CONTIENE_PROPOSICION')){
    add(teaching,'strong','2 · De la función al bien humano');
    add(teaching,'p','Seguí la proposición sobre la función humana. Una articulación procura explicarla y la otra parte de ella. ¿Qué falta justificar para llegar al bien humano?');
    queryBox(teaching,"MATCH (f:Ficha)-[:USA_ARTICULACION]->(a:Articulacion)\n      -[r:CONTIENE_PROPOSICION]->(p:Proposicion)\nWHERE f.id = 'ficha.ergon.texto'\nRETURN a.titulo, r.rol, p.formulacion LIMIT 50",'Elegí una arista de cada articulación. Compará el rol de la misma proposición en ambas.');
+  }
+  if(types.get('Articulacion')?.nodes.some(n=>n.props.id==='art.deseo.a')){
+   const rec=disclosure(pane,'Formación del deseo · Seis consultas guiadas');
+   add(rec,'p','Podés comenzar por la ficha, cotejar el griego y seguir una hipótesis hasta sus fundamentos. ¿Cómo llega el alma a desear lo que reconoce como noble?');
+   for(const [i,c] of consultas.entries()){
+    const entry=disclosure(rec,(i+1)+' · '+c.title);
+    add(entry,'p',c.guide);queryBox(entry,c.query,c.guide);
+   }
   }
   const filters=add(pane,'div',null,'eg-filters');
   const family=field(filters,'Familia'),search=field(filters,'Buscar en la familia','input'),choose=field(filters,'Tipo de entidad');

@@ -1,0 +1,208 @@
+{
+ "js/bot/educationPilotData.js": {
+  "sha": "bafb568c1c3eec1ebf31418f5716455ecf405aaa77cfebcb93d8cf091403e8ad",
+  "pairs": [
+   [
+    "bien criado en los hábitos",
+    "bien formado en sus hábitos"
+   ],
+   [
+    "      \"id\": \"p4\",\n      \"titulo\": \"Educar el deseo\",\n      \"subunidades\": [\n        \"1102b28-31\",\n        \"1102b25-28\",\n        \"1102b31-33\",\n        \"1102b33-1103a1\",\n        \"1103a1-3\",\n        \"1103a3-7\"\n      ],\n      \"bekker\": [\n        \"1102b28\",\n        \"1102b31\"\n      ],\n      \"transicion_entrante\": \"¿Cómo puede intervenir la educación en la realización excelente de la naturaleza humana?\",\n      \"exposicion\": \"La parte desiderativa del alma participa de la razón en cuanto puede escucharla y obedecerla. La amonestación, la reprensión y la exhortación muestran que puede dejarse persuadir por ella (1102b28–1103a1). En el continente, el deseo acata a la razón pese a su oposición; en el templado y el valiente, Aristóteles señala una concordancia más profunda: todo concuerda al unísono con la razón (1102b25–28).\\n\\nLa formación ética no se reduce a conseguir obediencia exterior. Puede contribuir a transformar nuestra manera de desear. Esta posibilidad no implica que toda exhortación produzca virtud, ni que la palabra sustituya el ejercicio. La distinción entre modos de participar del lógos prepara la distinción de virtudes éticas y dianoéticas (1103a1–7).\",\n      \"notas_laterales\": [\n        \"piloto.educacion.lengua\",\n        \"piloto.educacion.colli\"\n      ],\n      \"nucleos\": [\n        \"n16\",\n        \"n07\"\n      ],\n      \"pendiente\": \"Distinguir obediencia, concordancia y formación de disposiciones; revisar el anclaje de la exhortación en n16.\"",
+    "      \"id\": \"p4\",\n      \"titulo\": \"Educar el deseo\",\n      \"subunidades\": [\n        \"1102b13-14\",\n        \"1102b14-18\",\n        \"1102b18-21\",\n        \"1102b21-25\",\n        \"1102b25-28\",\n        \"1102b28-31\",\n        \"1102b31-33\",\n        \"1102b33-1103a1\",\n        \"1103a1-3\",\n        \"1103a3-7\",\n        \"1103a7-10\",\n        \"1099a7-11\"\n      ],\n      \"bekker\": [\n        \"1102b13\",\n        \"1103a10\"\n      ],\n      \"transicion_entrante\": \"¿Cómo puede intervenir la educación en la realización excelente de la naturaleza humana?\",\n      \"exposicion\": \"¿Cómo llega el alma a desear lo que reconoce como noble?\\n\\nEn el continente y en el incontinente hay algo en el alma que se opone a la razón (§50). La parte desiderativa puede, sin embargo, escucharla. En el continente acata su mando. En el templado y el valiente «en todo concuerda al unísono con la razón» (πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ, §51). ¿Qué diferencia hay entre hacer lo que conviene a pesar de lo que deseamos y desear hacerlo?\\n\\nLa amonestación, la reprensión y la exhortación muestran que lo irracional se deja persuadir en cierto modo. Queda por explicar cómo llega a formarse una disposición estable. El §52 distingue las virtudes dianoéticas y las éticas y llama virtudes a las disposiciones dignas de elogio.\\n\\nVolvamos al §33. «El sentir placer es cosa del alma» (τὸ μὲν γὰρ ἥδεσθαι τῶν ψυχικῶν). A cada uno le resulta placentero aquello de lo que es amante. Cuando Fedro vuelve a la palestra, ¿le alegra la aprobación del maestro, la perspectiva de vencer o el hecho de obrar noblemente?\\n\\nProponemos investigar si el placer que el alma encuentra en lo noble puede despertar el deseo de unirse a ese bien al realizarlo. Y también si aprender a amar lo noble transforma lo que nos da placer.\",\n      \"notas_laterales\": [\n        \"piloto.educacion.lengua\",\n        \"piloto.educacion.colli\"\n      ],\n      \"nucleos\": [\n        \"n16\",\n        \"n07\"\n      ],\n      \"pendiente\": \"Examinar la reciprocidad entre la formación del deseo y el desarrollo del λόγος. La comparación entre caracteres deja abierta la cuestión de cómo se adquieren las virtudes.\""
+   ]
+  ]
+ },
+ "js/lab/educationIntegrated.js": {
+  "sha": "fcc1c26ca872b6706a030deb8b991a4bb87d9aa1a96544ae61f4a5ecedb5427f",
+  "pairs": [
+   [
+    "return {faq:faqs[0],steps,",
+    "const deseo=catalog.formacion_deseo;\n const preguntasDeseo=(deseo?.preguntas||[]).map(id=>catalog.horizontes_abiertos.find(h=>h.id===id));\n if(deseo){\n  need(preguntasDeseo.length===11&&new Set(deseo.preguntas).size===11&&preguntasDeseo.every(h=>h?.estado==='pendiente'),'Revisá los once interrogantes sobre el deseo');\n  need(deseo.articulaciones.length===3&&deseo.articulaciones.flatMap(a=>a.miembros).length===13,'Revisá las articulaciones sobre el deseo');\n  for(const h of preguntasDeseo)if(!horizons.includes(h))horizons.push(h);\n }\n return {deseo,preguntasDeseo,faq:faqs[0],steps,"
+   ]
+  ]
+ },
+ "js/lab/educationSheetNetwork.js": {
+  "sha": "5a6aac412202970188a0a15c10d47899fd3c3c5c2a336e385c692e2362f66409",
+  "pairs": [
+   [
+    "interpretation:s.interpretation",
+    "interpretation:m.deseo?.id===s.id?m.deseo.interpretacion:s.interpretation"
+   ],
+   [
+    "link('composicion',s.id,id,'contiene');",
+    "link('composicion',s.id,id,'contiene',\n  s.id.endsWith('.deseo')?{rol:'condición de la escucha',justificacion:'¿Cómo se aprende a escuchar razones si una buena formación ya parece necesaria para escucharlas?'}:{rol:'mediación educativa',justificacion:'La formación inicial permite examinar cómo se ejercen las capacidades naturales.'});"
+   ]
+  ]
+ },
+ "js/lab/educationCypher.js": {
+  "sha": "b6304eeefe0d31aee855b36d48e9a37cdaa22218d087f0b9ec3133b73e11379b",
+  "pairs": [
+   [
+    "import {addBookContext,structureExample,structureLabels,structureRelations} from './bookContext.js';",
+    "import {incorporar,consultas} from './formacionDeseo.js';\nimport {addBookContext,structureExample,structureLabels,structureRelations} from './bookContext.js';"
+   ],
+   [
+    "'Paso','Concepto','Evidencia',",
+    "'Paso','Concepto','Evidencia','Articulacion','Proposicion','Interrogante',"
+   ],
+   [
+    "...structureRelations,'SE_APOYA_EN'",
+    "...structureRelations,'SE_APOYA_EN','USA_ARTICULACION','CONTIENE_PROPOSICION','ABRE_PREGUNTA'"
+   ],
+   [
+    "  if(e.roles)props.roles=",
+    "  if(e.rol)Object.assign(props,{rol:e.rol,justificacion:e.justificacion,voz:'nuestra',estado:'propuesto'});\n  if(e.roles)Object.assign(props,{procedencia:'derivada de los pasos',nota:'La ficha resume las referencias de sus pasos. Cada referencia se cuenta una sola vez.'});\n  if(e.roles)props.roles="
+   ],
+   [
+    "  if(r)Object.assign(props,{voz:r.voz,",
+    "  if(r)Object.assign(props,{tipo:r.rel||r.tipo||e.label,voz:r.voz,"
+   ],
+   [
+    " const graph={nodes,edges,schema,scope,origin:",
+    " if(!projection)incorporar(m,add,link,nodes);\n const graph={nodes,edges,schema,scope,origin:"
+   ],
+   [
+    "examples:m.structure?[...EDUCATION_EXAMPLES,structureExample]:EDUCATION_EXAMPLES",
+    "examples:[...EDUCATION_EXAMPLES,...(m.structure?[structureExample]:[]),...(m.deseo?consultas:[])]"
+   ]
+  ]
+ },
+ "js/lab/educationIntegratedView.js": {
+  "sha": "9e558ac229cd129fb380e2e497069047aa7c97d4831550bb2106fc5d178e4638",
+  "pairs": [
+   [
+    "import {loadStructure} from './bookContext.js';",
+    "import {mostrarFicha,lecturas} from './formacionDeseo.js';\nimport {loadStructure} from './bookContext.js';"
+   ],
+   [
+    "`— ${r.rel} →`",
+    "`— ${lecturas[r.rel]?.[0]||r.rel} →`"
+   ],
+   [
+    "add(parent,'p',n.interpretation);",
+    "if(n.id===m.deseo?.id)mostrarFicha(parent,m.deseo,m);else add(parent,'p',n.interpretation);"
+   ],
+   [
+    "add(panel,'p',p.exposicion);const docs=",
+    "if(p.id==='p4'&&m.deseo){\n  for(const t of p.exposicion.split('\\n\\n'))add(panel,'p',t);\n  mostrarFicha(detail(panel,'Formación del deseo · Ficha de estudio'),m.deseo,m);\n }else add(panel,'p',p.exposicion);const docs="
+   ],
+   [
+    "for(const n of s.nuclei){add(h,'p',",
+    "if(p.id==='p4'&&m.deseo){for(const q of m.preguntasDeseo)question(h,q);}else for(const n of s.nuclei){add(h,'p',"
+   ],
+   [
+    "add(parent,'p',n.root?'Ficha integrada · propuesta editorial':'Subficha reutilizable · propuesta editorial local','small');",
+    "add(parent,'p',n.root?'Ficha integrada · propuesta editorial':n.id===m.deseo?.id?'Subficha reutilizable · catálogo editorial':'Subficha reutilizable · propuesta editorial local','small');"
+   ]
+  ]
+ },
+ "js/lab/educationSheetNetworkView.js": {
+  "sha": "d5ad6544e46e0d3834af45a3a3611a43136555020a77f242be206da4711d798b",
+  "pairs": [
+   [
+    "// Vista independiente del catálogo. Cytoscape es opcional: lista navegable siempre disponible.",
+    "import {lecturas} from './formacionDeseo.js';\n// Vista independiente del catálogo. Cytoscape es opcional: lista navegable siempre disponible."
+   ],
+   [
+    "target:e.target,label:e.label,kind:e.kind",
+    "target:e.target,label:lecturas[e.label]?.[0]||(e.rol?e.rol:e.kind==='composicion'?'incorpora':e.kind==='uso'&&e.label==='utiliza'?'recurre a':e.kind==='transicion'&&e.label==='abre'?'abre la cuestión de':e.label),kind:e.kind"
+   ],
+   [
+    "Las subfichas son propuestas editoriales locales, no pasos renombrados ni nuevas identidades canónicas.",
+    "Las subfichas organizan interpretaciones reutilizables. Cada paso presenta una parte de la explicación."
+   ]
+  ]
+ },
+ "js/lab/entityGuide.js": {
+  "sha": "bbd98281325729279f96e88fb4613d376c0fc5861b0ed47ab98df5201bdb8180",
+  "pairs": [
+   [
+    "// M2.7a.2 · El catálogo explica los tipos. La red cargada determina sus cantidades y recorridos.",
+    "import {consultas} from './formacionDeseo.js';\n// M2.7a.2 · El catálogo explica los tipos. La red cargada determina sus cantidades y recorridos."
+   ],
+   [
+    "  const filters=add(pane,'div',null,'eg-filters');",
+    "  if(types.get('Articulacion')?.nodes.some(n=>n.props.id==='art.deseo.a')){\n   const rec=disclosure(pane,'Formación del deseo · Seis consultas guiadas');\n   add(rec,'p','Podés comenzar por la ficha, cotejar el griego y seguir una hipótesis hasta sus fundamentos. ¿Cómo llega el alma a desear lo que reconoce como noble?');\n   for(const [i,c] of consultas.entries()){\n    const entry=disclosure(rec,(i+1)+' · '+c.title);\n    add(entry,'p',c.guide);queryBox(entry,c.query,c.guide);\n   }\n  }\n  const filters=add(pane,'div',null,'eg-filters');"
+   ],
+   [
+    "MATCH (a:Ficha)-[:SUBFICHA]->(f:Ficha)-[r]->(x)\\nWHERE f.id = 'ficha:piloto.educacion-ciudad.deseo'\\nRETURN a, f, r, x LIMIT 50",
+    "MATCH (a:Ficha)-[:SUBFICHA]->(f:Ficha)-[r]->(x)\\nWHERE f.id = 'ficha:piloto.educacion-ciudad.deseo'\\nRETURN a.titulo, f.titulo, r, x LIMIT 50"
+   ],
+   [
+    "Compará las flechas que salen de la ficha con la que llega a ella.",
+    "La vista incluye las tres articulaciones y los once interrogantes. Para estudiar una rama por vez, abrí las seis consultas guiadas."
+   ]
+  ]
+ },
+ "js/lab/graphResult.js": {
+  "sha": "ef6207b282ab838969d6557f300c8a1ea44a7eedf58a7c6b23e52708f4d15dd7",
+  "pairs": [
+   [
+    "// Proyección transitoria. El resultado de la consulta y la red fuente permanecen intactos.",
+    "import {mostrarFicha,ID} from './formacionDeseo.js';\n// Proyección transitoria. El resultado de la consulta y la red fuente permanecen intactos."
+   ],
+   [
+    "   if(typeof detail==='string'&&",
+    "   if(item.key===ID&&p.dificultad)mostrarFicha(inspector,p);\n   else if(typeof detail==='string'&&"
+   ],
+   [
+    "   if(node&&p.tipo==='enigma_abierto'",
+    "   if(p.clase)add(inspector,'p',p.clase+' · '+p.estado,'small');\n   if(item.label==='Articulacion'&&p.pendiente)add(inspector,'p','Por justificar · '+p.pendiente);\n   if(item.label==='Interrogante'&&p.hipotesis)add(inspector,'p','Hipótesis abierta · '+p.hipotesis);\n   if(node&&p.tipo==='enigma_abierto'"
+   ],
+   [
+    " // Una palabra con varios sentidos",
+    " if(result.nodes.length===2&&result.edges.length>=3&&children.size===1&&targets.size===1){\n  positions.set([...children.keys()][0],{x:0,y:0});\n  positions.set([...targets][0],{x:480,y:0});\n  if(positions.size===2)return positions;\n  positions.clear();\n }\n // Una palabra con varios sentidos"
+   ],
+   [
+    "target:nodeId(e.to),label:name",
+    "target:nodeId(e.to),label:name,desire:e.type==='RELACION_CONTEXTUAL'&&graph.nodes.get(e.from)?.props.nucleo==='n16'?1:0"
+   ],
+   [
+    " {selector:'node.context'",
+    " {selector:'edge[desire = 1]',style:{'control-point-step-size':98,'text-max-width':180}},\n {selector:'node.context'"
+   ]
+  ]
+ },
+ "js/lab/relationGuide.js": {
+  "sha": "cd150eb7f264fcdb2148f20ed26caa055777bbc8f56912c3d29a37e16be3304c",
+  "pairs": [
+   [
+    "// M2.7a.3. Lecturas editoriales. La inversa no introduce otra arista.",
+    "import {lecturas,papeles} from './formacionDeseo.js';\n// M2.7a.3. Lecturas editoriales. La inversa no introduce otra arista."
+   ],
+   [
+    " let explanation=get(meanings,type)",
+    " if(type==='RELACION_CONTEXTUAL'&&get(lecturas,qualifier))pair=lecturas[qualifier];\n if(type==='CONTIENE_PROPOSICION'&&get(papeles,qualifier))pair=papeles[qualifier];\n if(type==='CONTINUA_CON'&&p.tipo==='abre')pair=['abre la cuestión de','se plantea a partir de'];\n if(type==='SUBFICHA'&&p.rol==='condición de la escucha')pair=['incorpora para estudiar la escucha','ayuda a estudiar la escucha en'];\n if(type==='SUBFICHA'&&p.rol==='mediación educativa')pair=['incorpora como mediación','media en la explicación de'];\n let explanation=get(meanings,type)"
+   ],
+   [
+    "['Rol',roles||pick(p.rol)]",
+    "['Procedencia',value(p.procedencia)],['Rol',roles||pick(p.rol)]"
+   ],
+   [
+    "left:excerpt(a),right:excerpt(b)",
+    "left:excerpt(a),right:b.props?.nucleo==='n16'&&b.props?.sentido==='razon'&&b.props?.concepto==='estatico:logos'?'razón (λόγος)':excerpt(b)"
+   ]
+  ]
+ },
+ "js/lab/argumentTreeView.js": {
+  "sha": "3fd2de1bb05757594daf46cb42b7d6b43f33470de0dcaba3061be63206430f2c",
+  "pairs": [
+   [
+    "36 preguntas abiertas · Libro I",
+    "39 preguntas abiertas · Libro I"
+   ],
+   [
+    "5 pasos y 52 preguntas abiertas",
+    "5 pasos y 59 preguntas abiertas"
+   ],
+   [
+    "cincuenta y dos preguntas abiertas",
+    "cincuenta y nueve preguntas abiertas"
+   ],
+   [
+    "treinta y seis preguntas sobre",
+    "treinta y nueve preguntas sobre"
+   ]
+  ]
+ }
+}

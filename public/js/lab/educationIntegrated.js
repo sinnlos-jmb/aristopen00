@@ -33,5 +33,12 @@ export function buildIntegratedEducation({data,catalog,lectura,check,contractIss
  const horizons=arr(catalog.horizontes_abiertos).filter(h=>usedNuclei.has(h.desde)&&h.estado==='pendiente');
  const transitions=[...check.transitions.values()].filter(t=>usedNuclei.has(t.de)&&usedNuclei.has(t.a));
  const enigmaId='piloto.educacion.enigma';need(usedNotes.has(enigmaId),'Enigma editorial no localizado.');
- return {faq:faqs[0],steps,notes,horizons,transitions,enigmaId,usedNuclei,revision:lectura.revision,textHash:lectura.sha256_texto,check};
+ const deseo=catalog.formacion_deseo;
+ const preguntasDeseo=(deseo?.preguntas||[]).map(id=>catalog.horizontes_abiertos.find(h=>h.id===id));
+ if(deseo){
+  need(preguntasDeseo.length===11&&new Set(deseo.preguntas).size===11&&preguntasDeseo.every(h=>h?.estado==='pendiente'),'Revisá los once interrogantes sobre el deseo');
+  need(deseo.articulaciones.length===3&&deseo.articulaciones.flatMap(a=>a.miembros).length===13,'Revisá las articulaciones sobre el deseo');
+  for(const h of preguntasDeseo)if(!horizons.includes(h))horizons.push(h);
+ }
+ return {deseo,preguntasDeseo,faq:faqs[0],steps,notes,horizons,transitions,enigmaId,usedNuclei,revision:lectura.revision,textHash:lectura.sha256_texto,check};
 }

@@ -22,11 +22,12 @@ export function buildSheetNetwork(m,labels={},definitions=SHEETS){
  const steps=new Map(m.steps.map(s=>[s.step.id,s]));require(steps.size===m.steps.length,'Pasos ambiguos.');
  const owned=new Set();
  add({id:ROOT,kind:'ficha',label:m.faq.pregunta,interpretation:SUMMARY,steps:[...steps.keys()],root:true});
- for(const s of definitions){require(s.id.startsWith('ficha:')&&s.title&&s.interpretation&&s.steps.length&&Array.isArray(s.children),'Subficha incompleta.');for(const id of s.steps){require(steps.has(id)&&!owned.has(id),'Paso no resuelto o repetido: '+id);owned.add(id);}add({id:s.id,kind:'ficha',label:s.title,interpretation:s.interpretation,steps:[...s.steps],root:false});}
+ for(const s of definitions){require(s.id.startsWith('ficha:')&&s.title&&s.interpretation&&s.steps.length&&Array.isArray(s.children),'Subficha incompleta.');for(const id of s.steps){require(steps.has(id)&&!owned.has(id),'Paso no resuelto o repetido: '+id);owned.add(id);}add({id:s.id,kind:'ficha',label:s.title,interpretation:m.deseo?.id===s.id?m.deseo.interpretacion:s.interpretation,steps:[...s.steps],root:false});}
  require(owned.size===steps.size,'Hay pasos sin subficha.');
  for(const id of m.usedNuclei){const n=m.check.nodes.get(id);require(n&&n.id===id,'Núcleo no resuelto: '+id);add({id:nucleusId(id),kind:'nucleo',label:labels[id]||id,record:n});for(const v of n.manifestaciones){const c=m.check.concepts.get(v.concepto);require(c,'Concepto no resuelto: '+v.concepto);add({id:manifestationId(id,v.id),kind:'manifestacion',label:`${c.label} · ${v.id}`,record:v,nucleus:n,concept:c});}}
  const childIds=new Set(definitions.flatMap(s=>s.children));
- for(const s of definitions){if(!childIds.has(s.id))link('composicion',ROOT,s.id,'contiene');for(const id of s.children){require(nodes.get(id)?.kind==='ficha'&&id!==ROOT,'Subficha no resuelta: '+id);link('composicion',s.id,id,'contiene');}
+ for(const s of definitions){if(!childIds.has(s.id))link('composicion',ROOT,s.id,'contiene');for(const id of s.children){require(nodes.get(id)?.kind==='ficha'&&id!==ROOT,'Subficha no resuelta: '+id);link('composicion',s.id,id,'contiene',
+  s.id.endsWith('.deseo')?{rol:'condición de la escucha',justificacion:'¿Cómo se aprende a escuchar razones si una buena formación ya parece necesaria para escucharlas?'}:{rol:'mediación educativa',justificacion:'La formación inicial permite examinar cómo se ejercen las capacidades naturales.'});}
   const uses=new Map();for(const id of s.steps){const step=steps.get(id);for(const n of step.nuclei){const entry=uses.get(n.id)||[];entry.push({step:id,role:step.antecedent?'antecedente':'referencia'});uses.set(n.id,entry);}}
   for(const [id,roles] of uses)link('uso',s.id,nucleusId(id),roles.every(r=>r.role==='antecedente')?'antecedente':'utiliza',{roles});
  }

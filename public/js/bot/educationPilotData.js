@@ -42,7 +42,7 @@ export const EDUCATION_PILOT = {
         "1095b8"
       ],
       "transicion_entrante": "Si la ciudad procura el bien humano, ¿qué formación necesita quien quiere comprenderlo y realizarlo?",
-      "exposicion": "El fin de la investigación ética no es el conocimiento sino la acción. Los razonamientos parten de las acciones de la vida y versan sobre ellas. El oyente sin experiencia o dominado por sus pasiones no obtiene necesariamente provecho del discurso (1095a2–11).\n\nPor eso quien escucha acerca de lo noble y lo justo debe haber sido bien criado en los hábitos. El principio es el hecho, τὸ ὅτι: quien reconoce inicialmente lo noble y lo justo puede partir de esa experiencia sin exigir antes el porqué, τὸ διότι (1095b4–8). No se renuncia a comprender las razones; la educación prepara el punto de partida vital de la investigación práctica.",
+      "exposicion": "El fin de la investigación ética no es el conocimiento sino la acción. Los razonamientos parten de las acciones de la vida y versan sobre ellas. El oyente sin experiencia o dominado por sus pasiones no obtiene necesariamente provecho del discurso (1095a2–11).\n\nPor eso quien escucha acerca de lo noble y lo justo debe haber sido bien formado en sus hábitos. El principio es el hecho, τὸ ὅτι: quien reconoce inicialmente lo noble y lo justo puede partir de esa experiencia sin exigir antes el porqué, τὸ διότι (1095b4–8). No se renuncia a comprender las razones; la educación prepara el punto de partida vital de la investigación práctica.",
       "notas_laterales": [
         "piloto.educacion.hesiodo",
         "piloto.educacion.platon-conversion"
@@ -86,19 +86,25 @@ export const EDUCATION_PILOT = {
       "id": "p4",
       "titulo": "Educar el deseo",
       "subunidades": [
-        "1102b28-31",
+        "1102b13-14",
+        "1102b14-18",
+        "1102b18-21",
+        "1102b21-25",
         "1102b25-28",
+        "1102b28-31",
         "1102b31-33",
         "1102b33-1103a1",
         "1103a1-3",
-        "1103a3-7"
+        "1103a3-7",
+        "1103a7-10",
+        "1099a7-11"
       ],
       "bekker": [
-        "1102b28",
-        "1102b31"
+        "1102b13",
+        "1103a10"
       ],
       "transicion_entrante": "¿Cómo puede intervenir la educación en la realización excelente de la naturaleza humana?",
-      "exposicion": "La parte desiderativa del alma participa de la razón en cuanto puede escucharla y obedecerla. La amonestación, la reprensión y la exhortación muestran que puede dejarse persuadir por ella (1102b28–1103a1). En el continente, el deseo acata a la razón pese a su oposición; en el templado y el valiente, Aristóteles señala una concordancia más profunda: todo concuerda al unísono con la razón (1102b25–28).\n\nLa formación ética no se reduce a conseguir obediencia exterior. Puede contribuir a transformar nuestra manera de desear. Esta posibilidad no implica que toda exhortación produzca virtud, ni que la palabra sustituya el ejercicio. La distinción entre modos de participar del lógos prepara la distinción de virtudes éticas y dianoéticas (1103a1–7).",
+      "exposicion": "¿Cómo llega el alma a desear lo que reconoce como noble?\n\nEn el continente y en el incontinente hay algo en el alma que se opone a la razón (§50). La parte desiderativa puede, sin embargo, escucharla. En el continente acata su mando. En el templado y el valiente «en todo concuerda al unísono con la razón» (πάντα γὰρ ὁμοφωνεῖ τῷ λόγῳ, §51). ¿Qué diferencia hay entre hacer lo que conviene a pesar de lo que deseamos y desear hacerlo?\n\nLa amonestación, la reprensión y la exhortación muestran que lo irracional se deja persuadir en cierto modo. Queda por explicar cómo llega a formarse una disposición estable. El §52 distingue las virtudes dianoéticas y las éticas y llama virtudes a las disposiciones dignas de elogio.\n\nVolvamos al §33. «El sentir placer es cosa del alma» (τὸ μὲν γὰρ ἥδεσθαι τῶν ψυχικῶν). A cada uno le resulta placentero aquello de lo que es amante. Cuando Fedro vuelve a la palestra, ¿le alegra la aprobación del maestro, la perspectiva de vencer o el hecho de obrar noblemente?\n\nProponemos investigar si el placer que el alma encuentra en lo noble puede despertar el deseo de unirse a ese bien al realizarlo. Y también si aprender a amar lo noble transforma lo que nos da placer.",
       "notas_laterales": [
         "piloto.educacion.lengua",
         "piloto.educacion.colli"
@@ -107,7 +113,7 @@ export const EDUCATION_PILOT = {
         "n16",
         "n07"
       ],
-      "pendiente": "Distinguir obediencia, concordancia y formación de disposiciones; revisar el anclaje de la exhortación en n16."
+      "pendiente": "Examinar la reciprocidad entre la formación del deseo y el desarrollo del λόγος. La comparación entre caracteres deja abierta la cuestión de cómo se adquieren las virtudes."
     },
     {
       "id": "p5",

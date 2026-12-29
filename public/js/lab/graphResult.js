@@ -1,3 +1,4 @@
+import {mostrarFicha,ID} from './formacionDeseo.js';
 // Proyección transitoria. El resultado de la consulta y la red fuente permanecen intactos.
 const nodeId=k=>'node:'+k, edgeId=k=>'edge:'+k;
 import {graphVerb,readRelation,showRelation} from './relationGuide.js';
@@ -55,6 +56,12 @@ export function resultPositions(result){
   targets.add(e.to);
   if(!children.has(e.from))children.set(e.from,[]);
   children.get(e.from).push(e.to);
+ }
+ if(result.nodes.length===2&&result.edges.length>=3&&children.size===1&&targets.size===1){
+  positions.set([...children.keys()][0],{x:0,y:0});
+  positions.set([...targets][0],{x:480,y:0});
+  if(positions.size===2)return positions;
+  positions.clear();
  }
  // Una palabra con varios sentidos se lee mejor entre dos columnas.
  if(result.origin==='libre'&&children.size===1&&result.nodes.length>=5&&
@@ -131,6 +138,7 @@ const styles=[
  {selector:'edge',style:{label:'data(label)','text-wrap':'wrap','text-max-width':124,'font-size':10,width:1.8,'curve-style':'bezier',
   'target-arrow-shape':'triangle','line-color':'#66817d','target-arrow-color':'#66817d',
   'text-background-color':'#fffef9','text-background-opacity':.94,'text-background-padding':2,color:'#24403e'}},
+ {selector:'edge[desire = 1]',style:{'control-point-step-size':98,'text-max-width':180}},
  {selector:'node.context',style:{'border-style':'dashed','border-width':2.5,'border-color':'#a56132'}},
  {selector:'edge.context',style:{'line-style':'dashed','line-color':'#bc7948','target-arrow-color':'#bc7948'}},
  {selector:'node.active',style:{'border-color':'#2360a3','border-width':4}},
@@ -159,7 +167,7 @@ function element(graph,model,key,isNode,positions,beginner=false){
  const e=graph.edges.get(key);
  const name=graphVerb(graph,e);
  return {group:'edges',classes:model.baseEdges.has(key)?'':'context',
-  data:{id:edgeId(key),key,source:nodeId(e.from),target:nodeId(e.to),label:name}};
+  data:{id:edgeId(key),key,source:nodeId(e.from),target:nodeId(e.to),label:name,desire:e.type==='RELACION_CONTEXTUAL'&&graph.nodes.get(e.from)?.props.nucleo==='n16'?1:0}};
 }
 
 export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onProjection,onFocus,beginner=false,expandAlong}){
@@ -226,7 +234,11 @@ export function mountResultGraph(host,result,graph,{load,reveal,auto=false,onPro
    const p=item.props;
    add(inspector,'strong',(names[item.label]||item.label)+' · '+caption(item));
    const detail=p.def||p.determinacion||p.resumen||p.problema||p.formulacion||p.interpretacion||p.justificacion||p.texto||p.t;
-   if(typeof detail==='string'&&(!node||detail!==caption(item))&&!['Subunidad','Parrafo','Comentario','NodoInterprete'].includes(item.label))add(inspector,'p',detail);
+   if(item.key===ID&&p.dificultad)mostrarFicha(inspector,p);
+   else if(typeof detail==='string'&&(!node||detail!==caption(item))&&!['Subunidad','Parrafo','Comentario','NodoInterprete'].includes(item.label))add(inspector,'p',detail);
+   if(p.clase)add(inspector,'p',p.clase+' · '+p.estado,'small');
+   if(item.label==='Articulacion'&&p.pendiente)add(inspector,'p','Por justificar · '+p.pendiente);
+   if(item.label==='Interrogante'&&p.hipotesis)add(inspector,'p','Hipótesis abierta · '+p.hipotesis);
    if(node&&p.tipo==='enigma_abierto'&&p.pregunta&&p.pregunta!==caption(item))add(inspector,'p',p.pregunta);
    if(node&&item.label==='Sentido'){
     if(p.ref)add(inspector,'p',p.ref);

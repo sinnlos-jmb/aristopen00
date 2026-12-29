@@ -1,3 +1,4 @@
+import {lecturas} from './formacionDeseo.js';
 // Vista independiente del catálogo. Cytoscape es opcional: lista navegable siempre disponible.
 import {projectSheetNetwork} from './educationSheetNetwork.js';
 import {cargarCytoscape} from './cytoscapeLoader.js';
@@ -6,7 +7,7 @@ const add=(p,tag,text,cls)=>{const x=p.ownerDocument.createElement(tag);if(text!
 const button=(p,text,fn)=>{const b=add(p,'button',text);b.type='button';b.addEventListener('click',fn);return b;};
 export function mountSheetNetwork(root,network,state,{inspect,load=cargarCytoscape,project=projectSheetNetwork,labels={},extraStyles=[]}={}){
  let cy=null,disposed=false,visible,lastTap=null;const positions=state.positions??=new Map();
- add(root,'h2',labels.title??'Red de fichas · Formación humana');add(root,'p',labels.description??'Seleccioná un nodo y desplegá o retraé su rama. Las subfichas son propuestas editoriales locales, no pasos renombrados ni nuevas identidades canónicas.');
+ add(root,'h2',labels.title??'Red de fichas · Formación humana');add(root,'p',labels.description??'Seleccioná un nodo y desplegá o retraé su rama. Las subfichas organizan interpretaciones reutilizables. Cada paso presenta una parte de la explicación.');
  const tools=add(root,'div',null,'tools');button(tools,'Restablecer',()=>{state.expanded=new Set([network.root]);state.selected=network.root;sync();});button(tools,labels.expand??'Expandir subfichas',()=>{for(const n of network.nodes.values())if(n.kind==='ficha'&&network.branches.has(n.id))state.expanded.add(n.id);sync();});const fit=button(tools,'Centrar grafo',()=>{if(cy){cy.fit(undefined,36);captureSheetViewport(cy,state);}});fit.disabled=true;
  const l=add(tools,'label');const cb=add(l,'input');cb.type='checkbox';cb.checked=state.semantic; l.append(' '+(labels.semantic??'Mostrar aristas semánticas registradas'));cb.addEventListener('change',()=>{state.semantic=cb.checked;sync();});
  const status=add(root,'p','Cargando visor gráfico…','small');status.setAttribute('role','status');
@@ -24,7 +25,7 @@ export function mountSheetNetwork(root,network,state,{inspect,load=cargarCytosca
   if(cy.nodes().length)captureSheetViewport(cy,state);
   const viewport=state.viewport;
   allocateSheetPositions(network,visible,positions);
-  cy.batch(()=>{cy.edges().filter(e=>!visible.edges.has(e.id())).remove();cy.nodes().filter(n=>!visible.nodes.has(n.id())).remove();for(const id of visible.nodes){const n=network.nodes.get(id),label=(network.branches.has(id)?(state.expanded.has(id)?'− ':'+ '):'')+n.label;let e=cy.getElementById(id);if(!e.length){const position=positions.get(id);e=cy.add({group:'nodes',data:{id,label,kind:n.kind},...(position?{position}:{})});}e.data('label',label);e.toggleClass('chosen',id===state.selected);}for(const id of visible.edges){if(cy.getElementById(id).length)continue;const e=network.edges.get(id);cy.add({group:'edges',data:{id:e.id,source:e.source,target:e.target,label:e.label,kind:e.kind}});}});
+  cy.batch(()=>{cy.edges().filter(e=>!visible.edges.has(e.id())).remove();cy.nodes().filter(n=>!visible.nodes.has(n.id())).remove();for(const id of visible.nodes){const n=network.nodes.get(id),label=(network.branches.has(id)?(state.expanded.has(id)?'− ':'+ '):'')+n.label;let e=cy.getElementById(id);if(!e.length){const position=positions.get(id);e=cy.add({group:'nodes',data:{id,label,kind:n.kind},...(position?{position}:{})});}e.data('label',label);e.toggleClass('chosen',id===state.selected);}for(const id of visible.edges){if(cy.getElementById(id).length)continue;const e=network.edges.get(id);cy.add({group:'edges',data:{id:e.id,source:e.source,target:e.target,label:lecturas[e.label]?.[0]||(e.rol?e.rol:e.kind==='composicion'?'incorpora':e.kind==='uso'&&e.label==='utiliza'?'recurre a':e.kind==='transicion'&&e.label==='abre'?'abre la cuestión de':e.label),kind:e.kind}});}});
   // La primera apertura establece la cámara inicial; las demás no ejecutan layout ni fit.
   if(initial&&!viewport)cy.fit(undefined,36);else restoreSheetViewport(cy,viewport);
   captureSheetViewport(cy,state);
