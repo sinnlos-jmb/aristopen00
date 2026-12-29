@@ -72,7 +72,23 @@ export function estudio(panel,net,show){
  const detail=(p,t)=>{const d=add(p,'details');add(d,'summary',t);return d};
  const block=add(panel,'section',null,'panel');
  add(block,'p','I.7 · §§25–27 · Estudio de la ficha textual','eyebrow');
- add(block,'h2',R.pregunta);add(block,'p','Caso nuestro · '+R.fedro);
+ add(block,'h2',R.pregunta);
+ const caso=R.lectura_fedro;
+ if(!caso)add(block,'p','Caso nuestro · '+R.fedro);
+ else{
+  add(block,'h3',caso.titulo+' · Caso nuestro');
+  for(const parrafo of R.fedro.split('\n\n')){
+   const p=add(block,'p',parrafo);
+   p.style.whiteSpace='pre-line';
+  }
+  add(block,'p',caso.criterio);
+  const nota=detail(block,'Nota nuestra · La virtud completa y el ejercicio del λόγος');
+  add(nota,'p',caso.propuesta);
+  add(nota,'p',caso.alcance);
+  add(nota,'h4','Pasajes para volver a examinar el caso');
+  const refs=add(nota,'ul');
+  for(const ref of caso.referencias)add(refs,'li',ref);
+ }
  add(block,'h3','De la función al bien humano');
  add(block,'p','La ficha reúne interpretaciones. Un núcleo identifica qué se sostiene y qué lo respalda. Cada articulación asigna un papel a las proposiciones y cada nexo explica qué apoyo aportan. En la primera articulación procuramos explicar p03. En las siguientes la tomamos como antecedente.');
  const tools=add(block,'div',null,'tools'),out=add(block,'div');
