@@ -14,6 +14,10 @@ export const LAB_GROUPS = Object.freeze([
     "desc": "Seguí una pregunta, elegí un camino o poné a prueba una respuesta.",
     "items": [
       [
+        "puente-i-ii",
+        "Del Libro I al II · La adquisición de la virtud"
+      ],
+      [
         "paseos",
         "Paseos · recorridos guiados"
       ],
