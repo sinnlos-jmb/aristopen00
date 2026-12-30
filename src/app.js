@@ -1,3 +1,11 @@
+import {consultaEN} from './services/consultaEN.js'
+import {claveII} from './services/biblioteca.js'
+import {snapshotEnConexion} from './labo/snapshot.js'
+import {leerTablas} from './repositories/evidencias.repository.mjs'
+import {leer as notasEN} from './labo/notas-m27b.mjs'
+import {asyncHandler} from './utils/async-handler.js'
+import * as lectorEN from '../public/js/reader/text.js'
+import {validarRemisiones} from '../public/js/lab/entreLibros.js'
 import {instalarNotas} from './labo/notas-m27b.mjs'
 import {EDUCATION_PILOT as educacionNotas} from '../public/js/bot/educationPilotData.js'
 import {instalarPaseos,leer as leerPaseosNotas} from './labo/paseos-m27.mjs'
@@ -21,6 +29,9 @@ export function createApp({ servicioLabo } = {}) {
   app.use('/api/llm', crearLLMRouter({ servicio: servicioLabo }));
   instalarPaseos(app,poolPaseos)
   instalarNotas(app,poolPaseos,educacionNotas,leerPaseosNotas)
+  app.get('/api/consulta/EN',asyncHandler(consultaEN(poolPaseos,{
+    snapshotEnConexion,leerTablas,notas:notasEN,paseos:leerPaseosNotas,lector:lectorEN,validarRemisiones,claveII
+  })))
   app.use('/api', servicioLabo ? crearApiRouter({ servicio: servicioLabo }) : apiRouter);
   instalarEdicion(app, servicioLabo ?? servicioCorpus, config.publicDir);
   app.use(express.static(config.publicDir));

@@ -1,3 +1,5 @@
+import {cargarConjunta,cobertura,lectorConjunto} from '../lab/consultaConjunta.js';
+import {ejemplosEN} from '../lab/entreLibros.js';
 import {cargarNotas} from '../lab/notasLaterales.js';
 import {mountEntityGuide} from '../lab/entityGuide.js';
 import {ejemploTiempo} from '../lab/duracionI0727.js';
@@ -43,7 +45,7 @@ function inventory(host,graph,info){
  const box=add(host,'details',null,'first-menu');
  add(box,'summary','Cómo se organiza la obra');
  const {groups,books,complete}=info;
- add(box,'p',groups.length
+ add(box,'p',graph.revisiones?cobertura(graph):groups.length
   ? 'En la base cargada hay '+groups.length+' superunidades que agrupan '+books+' libros. El texto bilingüe disponible corresponde al Libro I.'
   : 'Esta lectura no trajo superunidades. Podés explorar el Libro I y los sentidos.');
  if(groups.length&&!complete)add(box,'p','La distribución recibida difiere del mapa de seis grupos y diez libros. Revisá los libros listados.');
@@ -80,10 +82,17 @@ export function mountFreeGraph(host,graph,signal,options={}){
  const catalog=bookInventory(graph);
  let view=null,closed=false,lastQuery='',lastGuide='';
  const gallery=add(root,'div',null,'first-gallery');
- add(gallery,'h2','Grafos para explorar');
+ add(gallery,'h2',graph.revisiones?'Referencias entre libros':'Grafos para explorar');
+ if(graph.revisiones){
+  add(gallery,'p',cobertura(graph));
+  const revisions=add(gallery,'details');
+  add(revisions,'summary','Revisiones de la consulta');
+  const pre=add(revisions,'pre',JSON.stringify({conjunta:graph.revision,...graph.revisiones},null,2));
+  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';
+ }
  const links=add(gallery,'div',null,'tools');
  const buttons=new Map();
- const galleryItems=graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
+ const galleryItems=graph.revisiones?ejemplosEN:graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
  for(const model of galleryItems){
   const btn=button(links,model.title,()=>run(model.query,model.guide));
   if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;
@@ -119,7 +128,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
  const rows=add(root,'div');
  const talk=add(root,'details',null,'first-menu');
  add(talk,'summary','Preguntar a la IA sobre este grafo');
- const chat=mountFreeDialogue(talk,graph,{signal,request:options.request});
+ const chat=mountFreeDialogue(talk,graph,{signal,request:options.request,verificar:options.verificar});
  inventory(root,graph,catalog);
  function reset(){
   view?.destroy();view=null;chat.update(null);
@@ -153,7 +162,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
    button(box,'Ver ejemplos',()=>run('ejemplos'));
   }else{
    add(box,'h2','Ejemplos para adaptar');
-   for(const m of models){
+   for(const m of graph.revisiones?[...ejemplosEN,...models]:models){
     if(m===fundamentals[2]&&!catalog.groups.length)continue;
     const item=add(box,'article');add(item,'h3',m.title);add(item,'p',m.guide);
     add(item,'pre',m.query);button(item,'Probar y editar',()=>{run(m.query,m.guide);area.focus();});
@@ -169,6 +178,10 @@ export function mountFreeGraph(host,graph,signal,options={}){
   if(!q){feedback.textContent='Elegí un grafo o escribí ejemplos para empezar.';return;}
   try{
    const r=runGraphQuery(q,graph);
+   if(!r.rows.length&&graph.revisiones&&ejemplosEN.some(m=>m.query===q)){
+    feedback.textContent=q===ejemplosEN[1].query?'El Libro II solo tiene índice.':'Todavía no hay referencias publicadas para esta consulta.';
+    return;
+   }
    if(!r.rows.length){feedback.textContent='Sin resultados. Revisá el identificador y las mayúsculas o probá otro ejemplo.';return;}
    const match=galleryItems.find(m=>m.query===q);
    if(match)buttons.get(match).setAttribute('aria-pressed','true');
@@ -177,6 +190,33 @@ export function mountFreeGraph(host,graph,signal,options={}){
     (lastGuide||'Clic para leer. Doble clic para abrir o cerrar conexiones.');
    view=mountResultGraph(output,r,graph,{auto:true,beginner:true,expandAlong:initialPath(graph,r),
     load:options.load||cargarCytoscape,onProjection:snapshot=>chat.update(snapshot)});
+   if(options.leer){
+    const refs=new Set(r.nodes.filter(n=>n.label==='Parrafo'||n.label==='Evidencia'||n.label==='Parada').map(n=>n.props.ref).filter(k=>/^EN:[12]:p[1-9]\d*$/.test(k)));
+    if(refs.size){
+     const bar=add(rows,'div',null,'tools');
+     add(bar,'span','Abrir texto bilingüe');
+     for(const ref of refs){
+      const btn=button(bar,ref,()=>options.leer(ref,btn));
+     }
+    }
+   }
+   if(graph.revisiones){
+    const parrafos=r.nodes.filter(n=>n.label==='Parrafo');
+    if(parrafos.length===2&&parrafos[0].props.libro!==parrafos[1].props.libro){
+     const lectura=add(rows,'details',null,'first-menu');
+     add(lectura,'summary','Cotejar los dos párrafos completos');
+     for(const {props:p} of parrafos.sort((a,b)=>a.props.libro-b.props.libro)){
+      add(lectura,'h3',p.titulo);
+      const par=add(lectura,'div');
+      par.style.cssText='display:flex;flex-wrap:wrap;gap:1.25rem;line-height:1.6';
+      for(const lang of ['es','gr']){
+       const texto=add(par,'p',p[lang]);
+       texto.lang=lang==='es'?'es':'grc';
+       texto.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:'+(lang==='es'?'3 1 18rem':'2 1 12rem;font-size:calc(1em - 1pt)');
+      }
+     }
+    }
+   }
    rowsView(rows,r);talk.hidden=false;
   }catch(e){reset();feedback.textContent='No se pudo ejecutar. '+e.message+' Escribí ? para ver la ayuda.';}
  }
@@ -186,7 +226,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
    e.preventDefault();execute();
   }
  });
- run(fundamentals[0].query);
+ run(galleryItems[0].query);
  return {prepare,execute,destroy(){if(!closed){closed=true;win?.removeEventListener('agora:reading-size',fitEditor);reset();}}};
 }
 export function createLabFreePlaygroundView(App){
@@ -194,15 +234,44 @@ export function createLabFreePlaygroundView(App){
  const content=add(el,'div',null,'ei-content free-playground');
  add(content,'h1','Playground libre');
  const status=add(content,'p','Comprobando las fuentes…','status');status.setAttribute('role','status');
+ const toolbar=add(content,'div',null,'tools');
  const panel=add(content,'section'),controller=new AbortController(),{signal}=controller;
- let mounted=null;
+ let mounted=null,session;
  const ready=loadFreeGraph(App.S,signal).then(graph=>{
   if(signal.aborted)return;
-  mounted=mountFreeGraph(panel,graph,signal);
-  status.hidden=true;
+  const uno=button(toolbar,'Libro I',()=>mostrar(null));
+  const ambos=button(toolbar,'Consulta conjunta I–II',async()=>{
+   ambos.disabled=true;
+   status.hidden=false;status.textContent='Contrastando las revisiones…';
+   try{
+    const datos=await cargarConjunta(graph,App.S,signal);
+    if(!signal.aborted)mostrar(datos);
+   }catch(e){
+    if(signal.aborted)return;
+    status.hidden=false;status.textContent='No se pudo abrir la consulta conjunta. '+e.message;
+    ambos.disabled=false;
+   }
+  });
+  function mostrar(datos){
+   const next=new AbortController();
+   const child=add(panel,'div');
+   let nueva;
+   try{
+    nueva=mountFreeGraph(child,datos?.graph||graph,next.signal,datos?{
+     verificar:datos.verificar,leer:lectorConjunto(datos,next.signal)
+    }:{});
+   }catch(e){child.remove();next.abort();throw e;}
+   session?.abort();mounted?.destroy();
+   for(const prev of [...panel.children])if(prev!==child)prev.remove();
+   mounted=nueva;session=next;
+   status.hidden=true;
+   uno.disabled=!datos;ambos.disabled=!!datos;
+   uno.setAttribute('aria-pressed',String(!datos));ambos.setAttribute('aria-pressed',String(!!datos));
+  }
+  mostrar(null);
  }).catch(e=>{
   if(signal.aborted)return;
   panel.replaceChildren();status.textContent='No se pudo abrir el catálogo. '+e.message;status.setAttribute('role','alert');
  });
- return {el,ready,destroy(){controller.abort();mounted?.destroy();panel.replaceChildren();}};
+ return {el,ready,destroy(){controller.abort();session?.abort();mounted?.destroy();panel.replaceChildren();}};
 }

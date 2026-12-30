@@ -1,3 +1,4 @@
+import {montarReferencias} from '../lab/consultaConjunta.js';
 import {loadFreeGraph} from './labFreePlaygroundView.js';
 import {fetchLabJSON} from '../lab/revisionI0727.js';
 import {prepareTreeData} from '../lab/argumentTreeData.js';
@@ -31,6 +32,9 @@ export function createLabArgumentTreeView(App){
   const pack=prepareTreeData(graph,model);
   const footer=doc.querySelector?.('.foot span');
   if(footer&&model.edicion_lectura)footer.textContent='Edición de lectura · I.7 §27 revisado · Libro I';
+  const refs=document.createElement('div');
+  el.insertBefore(refs,frame);
+  montarReferencias(refs,graph,App.S,signal);
   status.remove();frame.style.visibility='visible';
   mountArgumentTree(doc,pack);
  }).catch(e=>{

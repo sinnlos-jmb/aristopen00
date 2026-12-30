@@ -62,6 +62,7 @@ export function buildSemanticContext(result,check,question=''){
  const q=String(question).trim();if(q.length>1000)throw Error('Pregunta demasiado larga.');
  const paragraphs=new Map();
  for(const row of result.rows)for(const e of [...row.evidencias,...(row.evidencias_destino||[])]){
+  if(e.obra!=='EN'||e.libro!==1||e.identidad_parrafo!=='EN:1:p'+e.parrafo_local)throw Error('El piloto histórico solo admite EN I. Usá la consulta conjunta para otros libros.');
   const p=check.paragraphs.get(e.parrafo_local);if(!p?.gr||!p?.es)throw Error('Falta un párrafo bilingüe.');
   paragraphs.set(e.identidad_parrafo,{id:e.identidad_parrafo,gr:p.gr,es:p.es});
  }

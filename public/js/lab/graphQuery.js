@@ -51,5 +51,5 @@ export function runGraphQuery(source,graph,schema=graph.schema){
  }
  for(const n of graph.nodes.values())visit(0,n,new Map(),[],[]);
  const nodeKeys=new Set(out.flatMap(r=>r.nodeKeys)),edgeKeys=new Set(out.flatMap(r=>r.edgeKeys));
- return {query:source,origin:graph.origin,perspective:graph.perspective,scope:graph.scope,revision:graph.revision,textHash:graph.textHash,columns:ast.returns.map(r=>r.key),rows:out.map(r=>r.row),total,truncated:total>out.length,nodes:[...nodeKeys].map(k=>graph.nodes.get(k)),edges:[...edgeKeys].map(k=>graph.edges.get(k)),paths:out.map(r=>({nodes:r.nodeKeys,edges:r.edgeKeys}))};
+ return {query:source,origin:graph.origin,perspective:graph.perspective,scope:graph.scope,revision:graph.revision,textHash:graph.textHash,...(graph.revisiones?{revisiones:{...graph.revisiones}}:{}),columns:ast.returns.map(r=>r.key),rows:out.map(r=>r.row),total,truncated:total>out.length,nodes:[...nodeKeys].map(k=>graph.nodes.get(k)),edges:[...edgeKeys].map(k=>graph.edges.get(k)),paths:out.map(r=>({nodes:r.nodeKeys,edges:r.edgeKeys}))};
 }
