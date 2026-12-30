@@ -10,7 +10,7 @@ const refs=sources=>[...new Set(sources.map(s=>[s.label?'['+s.label+']':'',ref(s
 export function readerManualMaterial(book,chapter,paragraph){
  need(book?.id!=null&&chapter?.number!=null&&paragraph?.number!=null&&book.chapters?.includes(chapter)&&chapter.paragraphs?.includes(paragraph),'Párrafo del lector no localizado.');
  const reference=`EN · Libro ${book.id} · Capítulo ${chapter.number} · § ${paragraph.number}`;
- return validateMaterial({kind:'reading',title:title('Ética nicomáquea · '+reference),body:paragraph.es,greek:paragraph.gr,source:{id:`EN:${book.id}:c${chapter.number}:p${paragraph.number}`,origin:'Aristóteles · lector bilingüe de Ágora',state:'Párrafo íntegro de la edición mostrada; el lector no expone huella de revisión',reference,coverage:'Párrafo bilingüe completo'}});
+ return validateMaterial({kind:'reading',title:title('Ética nicomáquea · '+reference),body:paragraph.es,greek:paragraph.gr,source:{id:`EN:${book.id}:c${chapter.number}:p${paragraph.number}`,origin:'Aristóteles · lector bilingüe de Ágora',...identities(book),state:book.revision?'Párrafo íntegro de la edición consultada':'Párrafo íntegro de la edición mostrada; el lector no expone huella de revisión',reference,coverage:'Párrafo bilingüe completo'}});
 }
 export function paseoReadingMaterial(s,identity){
  need(s?.id&&s.truncated!==true,'No se incorpora un pasaje recortado como párrafo íntegro.');

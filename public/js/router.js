@@ -4,6 +4,7 @@ export function createRouter({ routes, notFound, onChange }) {
   const parse = () => {
     let h = location.hash.replace(/^#/, '') || '/';
     // Solo estas rutas admiten parámetros de consulta; el resto conserva su contrato.
+    if (h.startsWith('/reading?')) return '/reading';
     if (/^\/lab\/labo-(buscar|vectorial)(?:\?|$)/.test(h)) h = h.split('?')[0];
     return h.startsWith('/') ? h : '/' + h;
   };

@@ -24,8 +24,15 @@ const App = {
   bot: null,
   _G: null,
   _library: null,
-  getLibrary() {
-    if (!this._library) this._library = loadLibrary(this.S).catch(error => { this._library = null; throw error; });
+  getLibrary(refresh = false) {
+    if (refresh) this._library = null;
+    if (!this._library) {
+      const pending = loadLibrary(this.S).catch(error => {
+        if (this._library === pending) this._library = null;
+        throw error;
+      });
+      this._library = pending;
+    }
     return this._library;
   },
   getGraph() {

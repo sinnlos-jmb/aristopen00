@@ -1,7 +1,7 @@
 import {montarNotas} from '../lab/notasLaterales.js';
 import { esc } from '../ui.js';
 import { V } from '../bot/voice.js';
-import { createPassageModal, citationHTML } from '../reader/modal.js';
+import { createPassageModal, citationHTML as renderCitation } from '../reader/modal.js';
 import { createGraphModal } from '../graphs/modal.js';
 import { controlesTamanoLector, actualizarLectura, cambiarTamanoLector } from '../reader/fontPreferences.js';
 // Velocidad del streaming en ms POR PALABRA (los espacios ya no suman pausa).
@@ -20,6 +20,9 @@ default: 24,
 export function createChatView(App) {
 const bot = App.getBot();
 const passageModal = createPassageModal(App);
+let biblioteca=null;
+if(App.getLibrary)App.getLibrary().then(lib=>{biblioteca=lib}).catch(()=>{});
+const citationHTML=text=>renderCitation(text,biblioteca);
 const graphModal = createGraphModal();
 const el = document.createElement('div');
 el.className = 'view-chat';
@@ -310,7 +313,7 @@ messagesEl.addEventListener('click', async (e) => {
 const graph = e.target.closest('[data-graph]');
 if (graph) { e.preventDefault(); graphModal.open(graph.dataset.graph, graph); return; }
 const citation = e.target.closest('[data-citation]');
-if (citation) { await passageModal.open(citation.dataset.citation, citation); return; }
+if (citation) { await passageModal.open(citation.dataset.enLibro?{obra:'EN',libro:Number(citation.dataset.enLibro),ref:citation.dataset.citation}:citation.dataset.citation, citation); return; }
 if (busy) return;
 const opt = e.target.closest('[data-option]');
 if (opt) {

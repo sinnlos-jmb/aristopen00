@@ -72,7 +72,7 @@ export function createLandingView(App) {
                 <h3 class="card__title">Lectura Bekker</h3>
                 <p class="card__text">Leé el texto griego y su traducción en columnas paralelas con anclas Bekker precisas. Abrí citas desde el chat o el lab directamente en el pasaje correspondiente.</p>
               </div>
-              <div class="card__footer"><span class="card__meta">Libro I · Paralelo GR/ES · Anclas exactas</span><a href="#/reading" class="btn btn--primary btn--sm">Leer</a></div>
+              <div class="card__footer"><span class="card__meta">Biblioteca · Castellano y griego</span><a href="#/reading" class="btn btn--primary btn--sm">Leer</a></div>
             </article>
             <article class="card card--funcionalidad" role="listitem">
               <div class="card__media"><div class="card__icon" aria-hidden="true">✎</div></div>
@@ -114,7 +114,7 @@ export function createLandingView(App) {
             <article class="card card--proyecto" role="listitem">
               <div class="card__media"><div class="card__icon" aria-hidden="true">📚</div></div>
               <div class="card__body"><p class="card__eyebrow">Corpus tagueado</p><h3 class="card__title">Texto estructurado</h3><p class="card__text">La <em>Ética</em> está segmentada en unidades, sub-unidades, momentos y conceptos con referencias Bekker precisas. Cada pasaje tiene rol (contexto, responde, matiza) y relaciones argumentativas.</p></div>
-              <div class="card__footer"><span class="card__meta">1094a–1181b · Libro I–X</span></div>
+              <div class="card__footer"><span class="card__meta">Mapa de la obra · Libros I–X</span></div>
             </article>
             <article class="card card--proyecto" role="listitem">
               <div class="card__media"><div class="card__icon" aria-hidden="true">🧭</div></div>
@@ -198,7 +198,7 @@ function panelMetricas(repo) {
     <header class="section__header"><div>
       <p class="section__eyebrow">Estado del proyecto</p>
       <h2 class="section__title" id="estado-corpus">Ética nicomáquea · Libro ${esc(repo.libroTagueado())}</h2>
-      <p class="section__description">Explorá el texto, los argumentos y las preguntas que siguen abiertas.</p>
+      <p class="section__description">Los recuentos corresponden al Libro I. <a href="#/reading" data-en-index>Ver la biblioteca bilingüe</a></p>
     </div></header>
     <div class="card-grid card-grid--catalog" role="list">
     ${fichaMetricas('proyecto','📖','Lectura bilingüe',cantidad(s.parrafos,'párrafo','párrafos'),cantidad(s.unidades,'unidad','unidades')+' · '+cantidad(s.subunidades,'subunidad','subunidades')+ultimo,'reading','Leer en paralelo','lectura')}
@@ -235,6 +235,11 @@ function completarMetricas(el) {
       abort.signal.removeEventListener('abort',cancelar);
     }
   }
+  fetch('/api/biblioteca',{signal:abort.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+    if(!data?.libros||abort.signal.aborted)return;
+    const dos=data.libros.find(b=>b.libro===2);
+    el.querySelector('[data-en-index]').textContent='Biblioteca · Libro I completo'+(dos?.estado==='parcial'?' · Libro II en edición ('+cantidad(dos.parrafos,'párrafo','párrafos')+')':dos?.estado==='indice'?' · Libro II en preparación':'');
+  }).catch(()=>{});
   cargar('/lab/n1u1935e-nucleos-semanticos.json',['argumentos','preguntas'],cat=>{
     const ns=cat.nucleos, hs=cat.horizontes_abiertos;
     if(!Array.isArray(ns)||!Array.isArray(hs)||!ns.every(n=>Array.isArray(n.evidencias))||!hs.every(q=>q.id&&q.estado))throw Error();

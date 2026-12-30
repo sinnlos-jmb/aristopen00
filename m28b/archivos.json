@@ -1,0 +1,46 @@
+{
+  "public/css/lectura-agora.css": [
+    "6693e5fad4be387a75c0bcf831e7f0729d19a2bbe6e40adb1e52f0e0bb303651",
+    "43ee9de82f0169e77d1170a660312f45601b2abe8616789f89c677b145f9f4f4"
+  ],
+  "public/js/lab/personalManualExternalSources.js": [
+    "66f84193da0a2277b5e56438840e624a68629f4656a97e8d75be0d51b6b6e046",
+    "6fe36496ae5ed51caf651e32882d87222f8520c2f3e54b80f67faa5842c4524a"
+  ],
+  "public/js/main.js": [
+    "3283dfadb0a830043bcdc1cdef45c53f5aabb1bd6e35e379f5443e031b7861f3",
+    "31da6d6156fec871d31e48c855c8c6a1013b7aa05d1477ddadcdd6918adb4194"
+  ],
+  "public/js/reader/modal.js": [
+    "a8be8543afd8852edfbb05be4bf1631559a6a5ac92581078e0bedf5bc3aa08fe",
+    "bd7cf50e4e6d7448a038d11135de4f945b9c6c4b176d9fe79a58552457553d4d"
+  ],
+  "public/js/reader/text.js": [
+    "2514bd450aa83258beffd81f7659232924f65d1d2f4ffa13e387a0914449e1b9",
+    "2265975ec6f7c4859605d5590eaf02703713db45f79fe6790d03f0792dc97533"
+  ],
+  "public/js/router.js": [
+    "67952d741657a8243a3a478355cb5e3ae31d9ee0ca88b504a4d18518663e97ed",
+    "b440fa03b97f0102920da21e3ebbcd330a71d276cc3b84c95bbad75e73568ee9"
+  ],
+  "public/js/views/chat.js": [
+    "328c1fa930b4c29a75d5be9b51fcbf9cb2377fd60f2de1fb87ed1683da189a0c",
+    "6dee27e233e7acf22fc4dc7b3ae54d1897e9d349e913659c179775fd964ea05d"
+  ],
+  "public/js/views/landing.js": [
+    "9bf0edc67be3b8e28881ef45eb2329d6829f2c440ce1f6d0cf4fa2312069081d",
+    "62e40c2adfcc40e1c5f509e82ba0c3917360f297db0b670f1453f817227a232d"
+  ],
+  "public/js/views/reading.js": [
+    "9fe115a85281a4a7ad7d4eec60c0dae9e46c66a677658e097888a12426610f18",
+    "94c1b542562c3306b7d952cc81812be7dbfb66a9159256b1548a4f5af0f52eda"
+  ],
+  "src/routes/index.js": [
+    "639b87d77721f29c4a547e07f437048cdffacc8327bb34e65296720dd3d7f6db",
+    "5fd0003bcc44fec641c6e541e1922ced5a7b8b600949bc15b9a4cd07e32b0b68"
+  ],
+  "src/services/biblioteca.js": [
+    null,
+    "dfbdab8d96ff4b0de828f8cc92820958d731f6a2a921689d58447104b0f4c506"
+  ]
+}
