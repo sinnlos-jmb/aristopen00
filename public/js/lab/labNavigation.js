@@ -28,6 +28,22 @@ export function renderLabNavigation(context, esc) {
 export function createLabNavigation(app, esc) {
   let bar = null, previous = null;
   return function update(path) {
+    // La apertura se consulta en otra pestaña para conservar las notas del puente.
+    if (path === '/lab' || path === '/lab/puente-i-ii') {
+      const target = app.querySelector(path === '/lab' ? '[data-manual]' : '.p29-main');
+      if (target && !target.querySelector('[data-apertura-ii]')) {
+        const link = app.ownerDocument.createElement('a');
+        link.href = '/Agora-Libro-II.html';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.dataset.aperturaIi = 'M3.0';
+        link.className = 'btn btn--ghost';
+        link.style.cssText = 'white-space:normal;line-height:1.4';
+        link.textContent = 'Libro II · Apertura y triángulo de la virtud ↗';
+        if (path === '/lab') target.append(link);
+        else target.prepend(link);
+      }
+    }
     const context = labNavigationContext(path);
     const returning = path === '/lab' ? previous?.group.id : null;
     if (!context) {

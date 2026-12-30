@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Ágora · Libro II · Cómo se forma la virtud</title>
+<style>
+:root{color-scheme:light dark;--papel:#f8f6ef;--tinta:#182e32;--suave:#495e60;--fondo:#fffefa;--borde:#c6ceca;--mar:#11615a;--tono:#e1eeea;--oro:#8c411e;--arena:#f4e8da;--serif:Georgia,"Times New Roman",serif}
+@media(prefers-color-scheme:dark){:root{--papel:#132125;--tinta:#edf4ee;--suave:#c2d0cd;--fondo:#1b2c31;--borde:#445f61;--mar:#87daca;--tono:#213f40;--oro:#ffc39c;--arena:#402f25}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:1rem/1.6 system-ui,sans-serif}
+main,nav{width:min(1100px,92%);margin:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.35rem;padding:1rem 0;border-bottom:1px solid var(--borde);font-size:.92rem}
+nav strong{margin-right:auto;font:700 1.3rem var(--serif);letter-spacing:.15em}
+a{color:var(--mar);text-underline-offset:.22em}nav a{text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,summary{font-family:var(--serif);line-height:1.13;margin:.55rem 0;text-wrap:balance}
+h1{font-size:clamp(2.5rem,5vw,4.4rem);font-weight:500}h2{font-size:clamp(2rem,4vw,2.8rem);font-weight:500}h3,summary{font-size:1.38rem}
+p{margin:.6rem 0 1rem}header,section{padding:clamp(1.7rem,4vw,3rem) 0;border-bottom:1px solid var(--borde)}
+.k{font:700 .77rem/1.45 system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--oro)}
+.lead{font:1.36rem/1.46 var(--serif);max-width:62ch}
+.muted,small,figcaption{color:var(--suave);font-size:.92rem}
+.dos,.mapa,.fuentes,.campos,.ejemplo{display:grid;gap:1rem}
+.dos{grid-template-columns:1.08fr 1fr;align-items:center;gap:clamp(1rem,4vw,3rem)}
+.mapa{grid-template-columns:repeat(3,minmax(0,1fr));margin:1.4rem 0}
+.campos,.fuentes,.ejemplo{grid-template-columns:repeat(2,minmax(0,1fr))}
+article,aside,details,figure{padding:1.25rem;border-radius:12px;background:var(--fondo);border:1px solid var(--borde);margin:0;min-width:0}
+article p:last-child,aside p:last-child{margin-bottom:0}
+aside,.ejemplo article{background:var(--tono);border:0}
+.mapa article{border-radius:0;border-width:2px 0 0;border-color:var(--mar)}
+.mapa b{font:700 .82rem system-ui;letter-spacing:.1em;color:var(--mar)}
+details{margin-top:1rem}summary{cursor:pointer}summary::marker{color:var(--mar)}
+li+li{margin-top:.55rem}ol,ul{padding-left:1.4rem}
+[lang=grc]{font-family:var(--serif);font-size:1.13em}
+figure{text-align:center}svg{width:100%;max-width:560px;height:auto;display:block;margin:auto}
+svg text{text-anchor:middle;fill:var(--tinta);font:22px var(--serif)}
+svg .destino{font:bold 27px var(--serif);fill:var(--mar)}
+svg .trazo{fill:none;stroke:var(--mar);stroke-width:2}
+svg .eje{stroke:var(--oro);stroke-width:2.3;stroke-dasharray:6 6}
+svg .nodo{fill:var(--mar)}
+svg .indef{fill:var(--arena);stroke:var(--oro);stroke-width:2}
+label{display:block;font-weight:650;margin-top:.6rem}
+button,select,textarea,.archivo{font:inherit;color:inherit;background:var(--fondo);border-radius:7px;border:1px solid var(--borde);padding:.64rem .9rem}
+textarea,select{display:block;width:100%;margin-top:.35rem;resize:vertical;font-weight:400}
+textarea{min-height:6.8rem}
+button,.archivo{cursor:pointer;display:inline-block;margin:0;font-size:.94rem;font-weight:600}
+button:hover,.archivo:hover{border-color:var(--mar)}
+button[aria-pressed=true],.primario{background:var(--mar);color:var(--papel)}
+:focus-visible,.archivo:focus-within{outline:3px solid var(--oro);outline-offset:3px}
+.barra{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;align-items:center}
+.archivo input{position:absolute;width:1px;height:1px;opacity:0}
+.hip{background:var(--arena);padding:1rem 1.25rem;border-radius:8px}
+#reto{padding:.8rem 1.1rem;border-left:3px solid var(--mar);background:var(--tono)}
+#estado{font-size:.92rem;color:var(--mar);min-height:1.5em}
+footer{padding:2rem 0 4rem}
+[hidden]{display:none!important}
+@media(max-width:790px){.mapa,.dos,.campos,.fuentes,.ejemplo{grid-template-columns:1fr}.mapa{gap:.7rem}.mapa article{padding:.8rem 1rem}nav strong{width:100%}figure{padding:.6rem}}
+@media print{nav,.barra,footer{display:none}body{background:white;color:black;font-size:10pt}article,aside,figure{break-inside:avoid}section{padding:1rem 0}}
+</style>
+</head>
+<body>
+<nav aria-label="Secciones"><strong>ÁGORA</strong><a href="#plan">Alcance</a><a href="#fuentes">Fuentes</a><a href="#triangulo">Triángulo</a><a href="#fichas">Fichas de lectura</a></nav>
+<main>
+<header class="dos">
+<div><div class="k">Ética nicomáquea · M3.0</div>
+<h1>Libro II<br>Cómo se forma la virtud</h1>
+<p class="lead">Si la virtud nos permite obrar bien, ¿cómo pueden formarnos las acciones que hacemos cuando todavía nos falta esa virtud?</p>
+<p>El final del Libro I distingue las virtudes dianoéticas y las éticas. Abrimos el II preguntando cómo se adquiere cada una y qué lugar ocupa la naturaleza en ese proceso.</p>
+<div id="app" hidden><a href="/#/lab/puente-i-ii" target="_blank" rel="noopener">Volver al puente I–II ↗</a> · <a href="/#/reading?ref=EN:1:p52" target="_blank" rel="noopener">Leer I.13 §52 ↗</a></div>
+</div>
+<aside><div class="k">Próxima lectura · II.1</div><h3>De la distinción a la adquisición</h3>
+<p><b>1103a14–26</b> · Corte propuesto para el §1. Desde <span lang="grc">Διττῆς δὴ τῆς ἀρετῆς</span> hasta <span lang="grc">διὰ τοῦ ἔθους</span>. El siguiente párrafo comenzaría con <span lang="grc">Ἔτι ὅσα</span>, al entrar en la comparación de las capacidades y sus actividades.</p>
+<p>Leamos juntos la distinción inicial, los ejemplos de la piedra y el fuego, y la conclusión sobre nuestra aptitud para recibir las virtudes.</p>
+<small id="edicion">Apertura editorial. La traducción y el tagueo del §1 quedan para M3.1.</small></aside>
+</header>
+<section id="plan">
+<div class="k">01 · Programa de lectura</div>
+<h2>Nueve capítulos, tres problemas</h2>
+<p>El agrupamiento es nuestro. Primero investigaremos la formación, luego la definición y por último el juicio sobre los casos particulares.</p>
+<div class="mapa">
+<article><b>II.1 · Formación</b><h3>¿Qué recibimos por naturaleza?</h3>Enseñanza, experiencia, tiempo y hábito. Confrontar la formación del carácter con la tarea del legislador.</article>
+<article><b>II.2 · Práctica</b><h3>¿Cómo se conserva una disposición?</h3>Seguir la relación entre los actos que producen una disposición y los que la fortalecen o destruyen.</article>
+<article><b>II.3 · Placer y dolor</b><h3>¿De qué nos alegramos?</h3>Volver al §33 del I. Distinguir el placer como indicio del carácter y su papel en la educación.</article>
+<article><b>II.4 · La dificultad</b><h3>¿Hacer lo justo o ser justo?</h3>Examinar qué sabe el agente, por qué decide y con qué firmeza actúa. Retomar la analogía del citarista.</article>
+<article><b>II.5 · Género</b><h3>¿Qué clase de cosa es la virtud?</h3>Distinguir pasiones, capacidades y disposiciones. Relacionar la respuesta con el §52 del I.</article>
+<article><b>II.6 · Definición</b><h3>¿Medio respecto de quién?</h3>Estudiar la decisión, el λόγος y el prudente. Distinguir la medida de la cosa del medio relativo a nosotros.</article>
+<article><b>II.7 · Casos</b><h3>¿Qué varía en cada virtud?</h3>Identificar el campo de acción, las pasiones y las diferencias de nombre. Registrar también los casos que resisten el esquema.</article>
+<article><b>II.8 · Oposición</b><h3>¿Son simétricos los extremos?</h3>Comparar qué se opone más al medio por la índole de la acción y qué se aleja más de él por nuestras inclinaciones.</article>
+<article><b>II.9 · Juicio</b><h3>¿Qué cambia aquí y ahora?</h3>Examinar los particulares, los sesgos del agente y los límites de una regla general.</article>
+</div>
+<details open><summary>Agenda de cotejo para II.1 §1</summary>
+<ol>
+<li><span lang="grc">τὸ πλεῖον</span> · ¿Qué alcance tiene la reserva «principalmente» respecto de la enseñanza? Distinguir el origen y el crecimiento de la virtud dianoética.</li>
+<li><span lang="grc">ἠθική / ἔθος</span> · Conservar el juego de palabras. Cuidar la diferencia entre hábito (<span lang="grc">ἔθος</span>), carácter (<span lang="grc">ἦθος</span>), habituación (<span lang="grc">ἐθισμός</span>) y disposición (<span lang="grc">ἕξις</span>). Este vocabulario de trabajo abarca más que el primer párrafo.</li>
+<li><span lang="grc">φύσει / παρὰ φύσιν</span> · ¿Qué demuestran los ejemplos de la piedra y del fuego? ¿Hasta dónde se aplica la comparación a nosotros?</li>
+<li><span lang="grc">πεφυκόσι … δέξασθαι / τελειουμένοις</span> · ¿Quién recibe y quién se perfecciona? Cotejar con la receptividad del deseo estudiada en I.13 §51. Conservar la pregunta aunque la analogía deba revisarse.</li>
+</ol>
+<p><b>Tres pasos en el argumento.</b> En la p. 18 de Irwin, la distinción entre las dos clases de virtud (§1) da paso al ejemplo de la piedra y el fuego (§2). La conclusión (§3) obliga a precisar qué aporta la naturaleza a la adquisición de las virtudes. Conservamos juntos estos tres pasos para discutir el alcance de la conclusión.</p>
+<p><b>Pregunta para nuestra lectura.</b> Si en I.13 §51 el deseo puede escuchar a la razón, ¿qué añade el hábito a esa receptividad? Queda por investigar si la aptitud de II.1 y la receptividad de I.13 se refieren a lo mismo.</p>
+<p><b>Secuencia editorial.</b> Establecer el texto griego y sus límites. Proponer la traducción completa y discutir variantes. Solo tras revisarla, fijar recortes, léxico, usos conceptuales, evidencias y conexiones. La numeración es local a cada libro.</p>
+</details>
+</section>
+<section id="fuentes">
+<div class="k">02 · Fuentes y atribuciones</div><h2>Qué vamos a cotejar</h2>
+<div class="fuentes">
+<article><div class="k">Griego · Base propuesta</div><h3>Ingram Bywater, Oxford, 1894</h3>
+<p>En el documento de trabajo <em>Aristotle - Nicomachean Ethic</em> se distingue el bloque griego continuo «Βιβλίο 2ο» de la copia bilingüe con glosas intercaladas. Partimos del primero. Sus marcas de línea ayudan a localizar el pasaje.</p>
+<p>El primer párrafo coincide en la secuencia de letras normalizadas con la transcripción del Centro de la Lengua Griega. Quedan por revisar puntuación, acentuación, variantes y segmentación editorial.</p>
+<a href="https://www.greek-language.gr/digitalResources/ancient_greek/library/browse.html?page=14&amp;text_id=78" target="_blank" rel="noopener">Consultar II.1 ↗</a> · <a href="https://atlas.perseus.tufts.edu/library/urn%3Acts%3AgreekLit%3Atlg0086.tlg010/" target="_blank" rel="noopener">Catálogo Perseus ↗</a></article>
+<article><div class="k">Cotejos prioritarios</div><h3>Roger Crisp y Terence Irwin</h3>
+<p><b>Crisp</b> · Cambridge, 2000, II.1, p. 23. En el primer párrafo, su formulación destaca el proceso de habituación y la capacidad natural de adquirir las virtudes. La versión inglesa anotada del documento de trabajo coincide en el arranque. Contamos ese testimonio una sola vez.</p>
+<p><b>Irwin</b> · <em>Nicomachean Ethics</em>, 2.ª edición, II.1, p. 18. El §1 que proponemos en Ágora (1103a14–26) abarca los §§1–3 de Irwin. El §4 comienza con la comparación entre capacidad y actividad.</p>
+<p>Irwin distingue la virtud del pensamiento y la del carácter. Al cerrar el §3, atribuye a nuestra naturaleza la capacidad de adquirir las virtudes. Somos nosotros quienes nos perfeccionamos por el hábito.</p>
+<a href="https://www.cambridge.org/core/books/abs/aristotle-nicomachean-ethics/book-ii/FCD6130C815EFDE5040AE0CDD7F2D0F5" target="_blank" rel="noopener">Crisp ↗</a></article>
+<article><div class="k">Tercer cotejo</div><h3>David Ross, revisión de Lesley Brown</h3>
+<p>Oxford World’s Classics, 2009, II.1. En el cierre del primer párrafo, la versión de Ross revisada por Brown habla de la aptitud para recibir las virtudes y del perfeccionamiento por hábito. Conviene contrastar «recibir» y «adquirir» al fijar nuestra traducción.</p></article>
+<article><div class="k">Comentario · Lectura complementaria</div><h3>Richard Bodéüs</h3>
+<p><em>The Political Dimensions of Aristotle’s Ethics</em>, capítulo sobre la justificación de una enseñanza política, apartado «The Limits of Discourse in Education», en la compilación <em>books on Aristotle</em>. Volver al comentario de 1103a23 para estudiar qué papel conserva la naturaleza en la educación política.</p></article>
+</div>
+</section>
+<section id="triangulo">
+<div class="k">03 · Hipótesis de Ágora · En elaboración</div><h2>El triángulo de la virtud</h2>
+<div class="dos">
+<figure><svg viewBox="0 0 480 315" role="img" aria-labelledby="titulo desc">
+<title id="titulo">Triángulo de la virtud</title><desc id="desc">La felicidad en el vértice superior orienta la pregunta por la respuesta virtuosa entre defecto y exceso. El signo de interrogación no indica una distancia.</desc>
+<text class="destino" x="240" y="30">Felicidad</text><text x="240" y="56" lang="grc">εὐδαιμονία</text>
+<path d="M240 78 L50 242 H430 Z" class="trazo"/>
+<path d="M240 78 L207 242" class="eje"/>
+<g class="nodo"><circle cx="240" cy="78" r="7"/><circle cx="50" cy="242" r="7"/><circle cx="430" cy="242" r="7"/></g>
+<circle class="indef" cx="207" cy="242" r="18"/><text x="207" y="249">?</text>
+<text x="55" y="281">Defecto</text><text x="425" y="281">Exceso</text><text x="240" y="306">Virtud · medio relativo a nosotros</text>
+</svg><figcaption>Esquema de investigación sin escala. El lugar del signo de pregunta queda abierto a discusión.</figcaption></figure>
+<div><h3>¿Qué aporta mirar hacia arriba?</h3>
+<p>En la base preguntamos en qué podríamos quedarnos cortos o excedernos. Desde el vértice superior preguntamos de qué manera esta acción, elegida por sí misma, podría formar parte de una vida lograda. La comparación nos obliga a explicar qué bien está en juego.</p>
+<p><b>Una cuestión pendiente.</b> ¿Pensar en la felicidad cambia lo que juzgamos adecuado en este caso, o ayuda a entender por qué vale la pena obrar así?</p>
+<p class="muted">Nuestra propuesta vincula I.7 §27, I.8 §32 e I.12 §45 con II.6–9. La figura triangular y su uso como guía de lectura son nuestros.</p></div>
+</div>
+<p class="hip"><b>El límite del dibujo.</b> En II.6 (1106a26–1107a8), el término medio (<span lang="grc">μεσότης</span>) es relativo a nosotros (<span lang="grc">πρὸς ἡμᾶς</span>) y se determina por la razón según el juicio del prudente. Hay que considerar cuándo, respecto de qué, ante quién, para qué y cómo. El propio texto llama a la virtud un extremo (<span lang="grc">ἀκρότης</span>) respecto de lo mejor y del obrar bien. Conviene distinguir esa excelencia del vértice de la felicidad que proponemos aquí.</p>
+<p>II.6 también excluye acciones que ya implican obrar mal (1107a8 ss.). II.7 muestra que el valor concierne al temor y a la confianza. El mismo agente puede temer demasiado y confiar demasiado poco. Por eso en cada ficha podremos revisar si una sola base alcanza para describir el problema.</p>
+<a href="https://www.greek-language.gr/digitalResources/ancient_greek/library/browse.html?page=19&amp;text_id=78" target="_blank" rel="noopener">Releer II.6 ↗</a> · <a href="https://www.greek-language.gr/digitalResources/ancient_greek/library/browse.html?page=20&amp;text_id=78" target="_blank" rel="noopener">Releer II.7 ↗</a>
+<details open><summary>Un caso para probar la idea · Dar dinero</summary>
+<p>Una persona puede costear el aprendizaje de un joven. Ambos quieren que aprenda el oficio. Mantené fijos el importe, la persona destinataria y el propósito. Cambiá un hecho.</p>
+<div class="barra" role="group" aria-label="Variar un hecho del caso"><button type="button" id="libre" aria-pressed="true">Recursos disponibles</button><button type="button" id="deuda" aria-pressed="false">Un pago comprometido</button></div>
+<div class="ejemplo" aria-live="polite"><article><div class="k">Hecho relevante</div><p id="hecho">El dinero está disponible después de cumplir las obligaciones asumidas.</p></article><article><div class="k">Pregunta para el juicio</div><p id="juicio">¿Qué haría de esta ayuda una acción liberal? ¿Importa que el joven pueda elegir libremente el oficio?</p></article></div>
+<p><b>Volver al vértice.</b> ¿Qué vida quisiera llevar quien da? ¿Qué oportunidades abre o cierra su acción para otras personas? ¿Qué cambia si la misma suma compromete una obligación de justicia?</p>
+<small>Ejemplo nuestro a partir del problema de dar en II.9. Los hechos pertinentes pueden cambiar incluso qué virtud conviene examinar.</small>
+</details>
+</section>
+<section id="fichas">
+<div class="k">04 · Cuaderno editorial</div><h2>Una pregunta para cada virtud</h2>
+<p>La hipótesis del triángulo acompaña cada ficha. Podemos dejarla abierta, reformularla o explicar por qué no encaja. Los nombres son provisionales. Los casos límite sirven para poner a prueba el alcance del esquema.</p>
+<div class="campos">
+<label>Ficha de trabajo<select id="virtud"></select></label>
+<label>Otro asunto o virtud<input type="text" id="nombre" maxlength="80" placeholder="Escribí un nombre para agregar una ficha" style="display:block;width:100%;font:inherit;color:inherit;background:var(--fondo);border:1px solid var(--borde);border-radius:7px;padding:.64rem;margin:.35rem 0"></label>
+</div>
+<div class="barra"><button id="agregar" type="button">Agregar ficha</button><a href="#triangulo">Revisar el triángulo ↑</a></div>
+<div id="reto" aria-live="polite"></div>
+<div class="campos" id="campos"></div>
+<p class="muted">Todos los campos son opcionales. Cambiar de ficha conserva lo escrito mientras esta página siga abierta. Descargá el cuaderno antes de cerrarla o recargarla. Los apuntes no se envían al servidor.</p>
+<div class="barra">
+<button class="primario" id="guardar" type="button">Guardar cuaderno (.json)</button>
+<label class="archivo">Abrir cuaderno (.json)<input type="file" id="abrir" accept=".json,application/json"></label>
+<button type="button" id="exportar">Descargar fichas (.md)</button>
+</div>
+<div id="estado" role="status"></div>
+</section>
+<footer><a href="#plan">Volver al programa ↑</a> · Ágora · Libro II · M3.0</footer>
+</main>
+<script>
+'use strict'
+const temas=[
+ ['Valentía · ἀνδρεία','¿Cómo se relacionan el temor y la confianza ante este peligro? ¿Qué bien justifica afrontarlo?'],
+ ['Templanza · σωφροσύνη','¿Qué placeres están en juego y qué nos dice la manera de desearlos acerca de una vida lograda?'],
+ ['Liberalidad · ἐλευθεριότης','¿Qué diferencia hay entre dar mucho y dar bien? Considerá también cómo se adquiere y recibe lo que se da.'],
+ ['Magnificencia · μεγαλοπρέπεια','¿Cómo se relacionan los recursos disponibles, la ocasión y la obra que se quiere realizar?'],
+ ['Magnanimidad · μεγαλοψυχία','¿Qué relación hay entre merecer un honor, reclamarlo y hacer algo digno de él?'],
+ ['Honores de menor escala','Si falta un nombre estable para el medio, ¿qué permite reconocerlo al buscar o rehusar un honor?'],
+ ['Mansedumbre · πραότης','¿Cuándo dejar pasar una ofensa sin indignarse perjudicaría a quien la sufrió?'],
+ ['Veracidad · ἀλήθεια','Al hablar de uno mismo, ¿qué puede perderse al exagerar o disminuir lo que se ha hecho?'],
+ ['Ingenio en el trato · εὐτραπελία','¿Qué cambia en una broma si la persona aludida no puede responder en pie de igualdad?'],
+ ['Afabilidad en el trato','¿Cuándo ceder para agradar comprometería el bien de otro? Distinguir este uso de φιλία del estudio posterior de la amistad.'],
+ ['Vergüenza · caso límite','II.7 menciona una medida en esta pasión, aunque allí no la clasifica como virtud. ¿Qué límite plantea esto al triángulo?'],
+ ['Indignación · caso límite','¿Qué describimos cuando nos duele la prosperidad inmerecida de otro? Distinguir una pasión de una disposición.'],
+ ['Justicia · para revisar en V','¿Qué significará aquí un medio? Dejar abierta la forma de la figura hasta estudiar los sentidos de lo justo.'],
+ ['Prudencia · para revisar en VI','¿Qué papel desempeña quien juzga el medio? Examinar si corresponde aplicar la misma figura a una virtud dianoética.']
+]
+const campos=[
+ ['fuente','Pasaje y voz','Referencia Bekker, palabras del texto y atribución.'],
+ ['contexto','Hechos pertinentes','¿Quién actúa, con quién, cuándo, en qué circunstancias? ¿Qué falta saber?'],
+ ['extremos','Defecto y exceso','¿En qué se queda corto o se excede el agente? ¿Hay más de una dimensión?'],
+ ['medio','Medio relativo a nosotros','¿Qué respuesta consideraríamos adecuada y por qué?'],
+ ['fin','Felicidad · hipótesis de Ágora','¿Cómo participa esta acción de una vida lograda? ¿Qué bien está en juego para los demás?'],
+ ['revision','Pregunta abierta','Cambiá un hecho. ¿Se modifica el juicio? ¿Qué habría que revisar del triángulo?']
+]
+const formato='agora.virtudes.m30.v1'
+const libre='¿Qué aspecto de esta virtud ilumina el triángulo? ¿Qué deja fuera?'
+const textoValido=s=>typeof s==='string'&&s.trim()===s&&s.length>0&&s.length<=80&&!/[\r\n\u0000-\u001f]/.test(s)
+const nueva=nombre=>({nombre,...Object.fromEntries(campos.map(([k])=>[k,'']))})
+const guia=nombre=>temas.find(t=>t[0]===nombre)?.[1]||libre
+function validar(d){
+ if(d?.formato!==formato||!Array.isArray(d.fichas)||!d.fichas.length||d.fichas.length>120)throw Error('Formato de cuaderno incompatible.')
+ const nombres=new Set()
+ return d.fichas.map(f=>{
+  if(!textoValido(f?.nombre)||nombres.has(f.nombre))throw Error('Nombre de ficha inválido o repetido.')
+  nombres.add(f.nombre)
+  const r=nueva(f.nombre)
+  for(const [k] of campos){
+   if(typeof f[k]!=='string'||f[k].length>6000)throw Error('Campo inválido en '+f.nombre)
+   r[k]=f[k]
+  }
+  return r
+ })
+}
+function combinar(base,extra){
+ const salida=base.map(f=>({...f}))
+ for(const f of extra){
+  const v=salida.find(t=>t.nombre===f.nombre)
+  if(!v){salida.push({...f});continue}
+  for(const [k] of campos){
+   if(v[k]&&f[k]&&v[k]!==f[k])throw Error('Dos versiones de «'+f.nombre+'». Abrí el otro cuaderno en una pestaña nueva. Se conserva la versión actual.')
+   if(f[k])v[k]=f[k]
+  }
+ }
+ return validar({formato,fichas:salida})
+}
+function markdown(fichas){
+ const partes=['# Ágora · Libro II · Cuaderno de virtudes','Hipótesis nuestra, abierta a revisión en cada caso. El bien supremo orienta el examen del medio relativo a nosotros. El contexto puede exigir reformular el esquema.','Referencias de trabajo · EN I.7 §27, I.8 §32, I.12 §45 y II.6–9.']
+ for(const f of fichas){
+  partes.push('## '+f.nombre.replace(/[<>]/g,''),guia(f.nombre))
+  for(const [k,n,t] of campos)partes.push('### '+n,t,f[k].trim()?f[k].split(/\r?\n/).map(v=>'    '+v).join('\n'):'Pendiente.')
+ }
+ return partes.join('\n\n')+'\n'
+}
+function montar(){
+ const el=id=>document.getElementById(id),select=el('virtud'),entradas=new Map()
+ const aviso=t=>el('estado').textContent=t
+ let fichas=temas.map(([n])=>nueva(n)),indice=0
+ function mostrar(i){
+  indice=i;select.replaceChildren()
+  fichas.forEach((f,j)=>select.add(new Option(f.nombre,String(j))))
+  select.value=String(i)
+  el('reto').textContent=guia(fichas[i].nombre)
+  for(const [k,input] of entradas)input.value=fichas[i][k]
+ }
+ for(const [k,n,t] of campos){
+  const label=document.createElement('label'),input=document.createElement('textarea')
+  label.textContent=n;input.placeholder=t;input.maxLength=6000
+  label.append(input);el('campos').append(label);entradas.set(k,input)
+  input.oninput=()=>{fichas[indice][k]=input.value;aviso('Cambios en memoria. Descargá el cuaderno para conservarlos.')}
+ }
+ select.onchange=()=>mostrar(Number(select.value))
+ el('agregar').onclick=()=>{
+  const n=el('nombre').value.trim()
+  if(!textoValido(n)||fichas.some(t=>t.nombre===n)||fichas.length>=120)return aviso('Elegí un nombre nuevo de hasta 80 caracteres. El límite es de 120 fichas por cuaderno.')
+  fichas.push(nueva(n));mostrar(fichas.length-1);el('nombre').value='';aviso('Ficha agregada en memoria.')
+ }
+ function descargar(nombre,mime,contenido){
+  const a=document.createElement('a')
+  a.download=nombre;a.href=URL.createObjectURL(new Blob([contenido],{type:mime+';charset=utf-8'}))
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  aviso('Descarga solicitada · '+nombre+' · '+fichas.length+' fichas')
+ }
+ el('guardar').onclick=()=>descargar('Agora-virtudes.json','application/json',JSON.stringify({formato,fichas},null,2))
+ el('exportar').onclick=()=>descargar('Agora-virtudes.md','text/markdown',markdown(fichas))
+ el('abrir').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return
+  e.target.value=''
+  try{
+   if(f.size>60000000)throw Error('Archivo demasiado grande.')
+   const extra=validar(JSON.parse(await f.text()))
+   fichas=combinar(fichas,extra);mostrar(indice);aviso('Cuaderno abierto · '+fichas.length+' fichas.')
+  }catch(err){aviso(err instanceof SyntaxError?'El archivo no es JSON válido.':err.message)}
+ }
+ function cambiar(deuda){
+  el('libre').setAttribute('aria-pressed',String(!deuda))
+  el('deuda').setAttribute('aria-pressed',String(deuda))
+  el('hecho').textContent=deuda?'El dinero se debe hoy a una persona que ya terminó el trabajo contratado.':'El dinero está disponible después de cumplir las obligaciones asumidas.'
+  el('juicio').textContent=deuda?'¿Podemos llamar liberal a la ayuda si quien la ofrece dispone de lo que debe a otra persona? ¿Qué habría que averiguar sobre el acuerdo?':'¿Qué haría de esta ayuda una acción liberal? ¿Importa que el joven pueda elegir libremente el oficio?'
+ }
+ el('libre').onclick=()=>cambiar(false);el('deuda').onclick=()=>cambiar(true)
+ mostrar(0)
+ if(location.pathname==='/Agora-Libro-II.html'&&/^https?:$/.test(location.protocol)){
+  el('app').hidden=false
+  fetch('/api/biblioteca',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
+   const ii=d.obra==='EN'&&d.libros.find(x=>x.id==='II'&&x.libro===2)
+   if(ii?.estado==='indice')el('edicion').textContent='Biblioteca activa · Libro II en índice. El §1 sigue pendiente de edición.'
+   else if(ii?.estado==='parcial'&&ii.parrafos>0)el('edicion').textContent='Biblioteca activa · Libro II con '+ii.parrafos+' párrafos publicados.'
+   else throw Error()
+  }).catch(()=>{el('edicion').textContent='No se pudo confirmar el estado de la biblioteca. El programa de lectura sigue disponible.'})
+ }
+}
+montar()
+</script>
+</body></html>
