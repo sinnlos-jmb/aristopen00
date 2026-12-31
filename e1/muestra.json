@@ -1,0 +1,2083 @@
+{
+ "nodes": [
+  {
+   "key": "ficha:piloto.educacion-ciudad.deseo",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.deseo",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "problema": "¿Cómo puede educarse aquello que en nosotros carece de razón?",
+    "respuesta": "La parte desiderativa participa en cierto modo de la razón en cuanto está dispuesta a escucharla y a obedecerla (§51).",
+    "interpretacion": "La educación podría transformar nuestra manera de desear. Quien vuelve a la lucha por indicación de su maestro puede aún querer retirarse. ¿Qué cambia cuando él mismo desea continuar porque reconoce que hacerlo es noble en esas circunstancias?",
+    "dificultad": "¿Cómo llega el alma a desear lo que reconoce como noble?",
+    "hipotesis": "La receptividad natural del deseo a la razón podría permitir una primera formación mediante la palabra, la imitación y el ejercicio. Al adquirir virtudes éticas podríamos comprender razones que antes no apreciábamos. A su vez, el desarrollo del λόγος podría permitirnos reconocer y desear bienes que antes no advertíamos. Queda abierta la reciprocidad entre ambas formas de excelencia.",
+    "estado_hipotesis": "abierta",
+    "placer": "Si el alma encuentra placer en lo noble, ¿podría ese placer despertar en ella el deseo de unirse a ese bien realizándolo en la acción? En sentido inverso, aprender a amar lo noble podría transformar aquello en lo que el alma se complace. El §33 deja por investigar cómo nace ese amor.",
+    "limite": "Los §§50–52 distinguen formas de relación con la razón. Queda abierto si describen etapas de formación, cómo intervienen el hábito y la experiencia y en qué medida el reconocimiento de lo noble es discursivo o noético. También queda por examinar la rectitud de la razón con la que concuerda el deseo.",
+    "uid": "ficha:piloto.educacion-ciudad.deseo"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:3",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:3",
+    "uid": "evidencia:n16:3"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:0",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:0",
+    "uid": "evidencia:n16:0"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:1",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:1",
+    "uid": "evidencia:n16:1"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:2",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:2",
+    "uid": "evidencia:n16:2"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:4",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:4",
+    "uid": "evidencia:n16:4"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:6",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:6",
+    "uid": "evidencia:n16:6"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:7",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:7",
+    "uid": "evidencia:n16:7"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n16:9",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:9",
+    "uid": "evidencia:n16:9"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n07:0",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n07:0",
+    "uid": "evidencia:n07:0"
+   },
+   "graphId": null
+  },
+  {
+   "key": "evidencia:n07:1",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n07:1",
+    "uid": "evidencia:n07:1"
+   },
+   "graphId": null
+  },
+  {
+   "key": "art.deseo.a",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.a",
+    "titulo": "La posibilidad de educar el deseo",
+    "pendiente": "¿Hasta dónde llega el testimonio de la persuasión?",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "uid": "art.deseo.a"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.01",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.01",
+    "orden": 1,
+    "formulacion": "Algo en el alma carece de razón y participa de ella en cierto modo.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.01"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.02",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.02",
+    "orden": 2,
+    "formulacion": "La parte desiderativa está dispuesta a escuchar y obedecer a la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.02"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.03",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.03",
+    "orden": 3,
+    "formulacion": "La amonestación, la reprensión y la exhortación revelan que lo irracional se deja persuadir en cierto modo por la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.03"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.04",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.04",
+    "orden": 4,
+    "formulacion": "La razón puede intervenir en la orientación del deseo.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "clase": "interpretación nuestra",
+    "uid": "prop.deseo.04"
+   },
+   "graphId": null
+  },
+  {
+   "key": "art.deseo.b",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.b",
+    "titulo": "De la obediencia a la concordancia",
+    "pendiente": "¿Qué permitiría pasar de un contraste entre caracteres a una historia de la formación del carácter?",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "uid": "art.deseo.b"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.05",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.05",
+    "orden": 5,
+    "formulacion": "El deseo puede oponerse a la razón.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "clase": "interpretación nuestra",
+    "uid": "prop.deseo.05"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.06",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.06",
+    "orden": 6,
+    "formulacion": "En el continente, la parte desiderativa acata el mando de la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.06"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.07",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.07",
+    "orden": 7,
+    "formulacion": "En el templado y el valiente, todo concuerda al unísono con la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.07"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.08",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.08",
+    "orden": 8,
+    "formulacion": "Cabe distinguir entre dominar un deseo contrario y desear de acuerdo con la razón.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "clase": "interpretación nuestra",
+    "uid": "prop.deseo.08"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.09",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.09",
+    "orden": 9,
+    "formulacion": "La educación podría contribuir a transformar nuestra manera de desear.",
+    "voz": "nuestra",
+    "estado": "abierta",
+    "clase": "hipótesis nuestra",
+    "uid": "prop.deseo.09"
+   },
+   "graphId": null
+  },
+  {
+   "key": "art.deseo.c",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.c",
+    "titulo": "De la concordancia a la virtud",
+    "pendiente": "¿Cómo adquiere el alma las disposiciones que le permiten obrar bien?",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "uid": "art.deseo.c"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.10",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.10",
+    "orden": 10,
+    "formulacion": "Si atribuimos razón también a lo que la escucha, lo que tiene razón se dice de dos maneras.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.10"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.11",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.11",
+    "orden": 11,
+    "formulacion": "La virtud se distingue conforme a esa diferencia en dianoética y ética.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.11"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.12",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.12",
+    "orden": 12,
+    "formulacion": "A las disposiciones dignas de elogio las llamamos virtudes.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual",
+    "uid": "prop.deseo.12"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.deseo.13",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.13",
+    "orden": 13,
+    "formulacion": "La formación del deseo podría intervenir en la adquisición de disposiciones éticas excelentes.",
+    "voz": "nuestra",
+    "estado": "abierta",
+    "clase": "hipótesis nuestra",
+    "uid": "prop.deseo.13"
+   },
+   "graphId": null
+  },
+  {
+   "key": "art.ergon.determinacion",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.determinacion",
+    "titulo": "Determinación de la función humana",
+    "tipo": "explicacion",
+    "fuenteId": "fuente.en",
+    "alcance": "Reconstrucción local de la secuencia de la criba, el ejercicio y la formulación condicional.",
+    "limite": "Explicación textual, no deducción ni afirmación de una causa.",
+    "estado": "propuesto",
+    "pendiente": null,
+    "uid": "art.ergon.determinacion"
+   },
+   "graphId": null
+  },
+  {
+   "key": "art.ergon.abierto",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.abierto",
+    "titulo": "Del érgon al bien humano: reconstrucción abierta",
+    "tipo": "argumento_abierto",
+    "fuenteId": "fuente.en",
+    "alcance": "Se señalan los extremos del razonamiento, no un argumento completo.",
+    "limite": "La conclusión textual conserva su condición y no se deriva de p03 sin más.",
+    "estado": "propuesto",
+    "pendiente": "Compará las lecturas A y B. Queda abierto qué justifica el paso desde la función hasta la mejor virtud y una vida entera.",
+    "uid": "art.ergon.abierto"
+   },
+   "graphId": null
+  },
+  {
+   "key": "art.ergon.lectura_a",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.lectura_a",
+    "titulo": "A · Dejando en suspenso el pasaje entre corchetes",
+    "tipo": "reconstruccion_parcial",
+    "fuenteId": "fuente.en",
+    "alcance": "Tomamos el supuesto de §27 y el ejemplo del citarista a la luz del paradigma de §25. La identidad en género comienza ya en 1098a7–8.",
+    "limite": "Lectura nuestra. El apoyo parcial deja abierto el paso al bien humano. Los corchetes se conservan sin resolver aquí la historia del texto.",
+    "estado": "propuesto",
+    "pendiente": "¿Qué justifica aplicar a la vida humana la comparación con el citarista?",
+    "uid": "art.ergon.lectura_a"
+   },
+   "graphId": null
+  },
+  {
+   "key": "art.ergon.lectura_b",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.lectura_b",
+    "titulo": "B · Con la reformulación de 1098a12–16",
+    "tipo": "reconstruccion_parcial",
+    "fuenteId": "fuente.en",
+    "alcance": "Examinamos qué hacen explícito las acciones con razón, el obrar bien y noblemente y la virtud propia de cada realización.",
+    "limite": "Lectura nuestra. El apoyo parcial deja abierto el paso al bien humano. Los corchetes se conservan sin resolver aquí la historia del texto.",
+    "estado": "propuesto",
+    "pendiente": "¿Cómo se pasa de la excelencia propia de cada realización a la mejor y más completa de las virtudes?",
+    "uid": "art.ergon.lectura_b"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p01",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p01",
+    "titulo": "ergon.p01 · Resta cierta vida práctica de lo que tiene razón.",
+    "formulacion": "Resta cierta vida práctica de lo que tiene razón.",
+    "modalidad": "determinacion",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "uid": "prop.ergon.p01"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p02",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p02",
+    "titulo": "ergon.p02 · La vida de lo que tiene razón debe tomarse en ejercicio.",
+    "formulacion": "La vida de lo que tiene razón debe tomarse en ejercicio.",
+    "modalidad": "determinacion_metodologica",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "uid": "prop.ergon.p02"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p03",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p03",
+    "titulo": "ergon.p03 · Si la función humana es actividad del alma según razón o no …",
+    "formulacion": "La función humana es actividad del alma según razón o no sin razón.",
+    "modalidad": "antecedente_condicional",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "uid": "prop.ergon.p03"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p04",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p04",
+    "titulo": "ergon.p04 · El bien humano es actividad del alma según la virtud complet…",
+    "formulacion": "El bien humano es actividad del alma según la virtud completa en una vida entera.",
+    "modalidad": "consecuente_condicional",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "uid": "prop.ergon.p04"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p05",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p05",
+    "titulo": "ergon.p05 · La función de alguien y la de alguien ejemplar son la misma …",
+    "corchetes": "no",
+    "formulacion": "La función de alguien y la de alguien ejemplar son la misma en género.",
+    "modalidad": "identidad_generica",
+    "polaridad": "afirmativa",
+    "alcance": "Se sobreentiende «función» en el segundo miembro y en el atributo.",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "limite": "La identidad en género permite distinguir la calidad de las ejecuciones.",
+    "uid": "prop.ergon.p05"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p06",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p06",
+    "titulo": "ergon.p06 · La virtud añade superioridad al ejercicio de una función.",
+    "corchetes": "no",
+    "formulacion": "La virtud añade superioridad al ejercicio de una función.",
+    "modalidad": "criterio",
+    "polaridad": "afirmativa",
+    "alcance": "«Ejercicio» explicita nuestra interpretación. La expresión griega habla de la superioridad según virtud.",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "limite": "Queda por determinar la virtud correspondiente al hombre.",
+    "uid": "prop.ergon.p06"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p07",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p07",
+    "titulo": "ergon.p07 · Es propio del citarista tocar la cítara y del buen citarista…",
+    "corchetes": "no",
+    "formulacion": "Es propio del citarista tocar la cítara y del buen citarista tocarla bien.",
+    "modalidad": "ejemplo",
+    "polaridad": "afirmativa",
+    "alcance": "El segundo miembro elide «es propio». El pronombre «la» retoma la cítara.",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "limite": "El ejemplo ilustra la distinción. Su aplicación a la vida humana queda abierta.",
+    "uid": "prop.ergon.p07"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p08",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p08",
+    "titulo": "ergon.p08 · La función humana consiste en cierta vida, actividad del alm…",
+    "corchetes": "sí",
+    "formulacion": "La función humana consiste en cierta vida, actividad del alma y acciones con razón.",
+    "modalidad": "reformulacion",
+    "polaridad": "afirmativa",
+    "alcance": "«Actividad del alma y acciones con razón» desarrolla en aposición «cierta vida».",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "limite": "Entre corchetes. Queda abierta la relación entre μετὰ λόγου y κατὰ λόγον.",
+    "uid": "prop.ergon.p08"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p09",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p09",
+    "titulo": "ergon.p09 · El hombre ejemplar realiza esas mismas actividades bien y no…",
+    "corchetes": "sí",
+    "formulacion": "El hombre ejemplar realiza esas mismas actividades bien y noblemente.",
+    "modalidad": "calificacion",
+    "polaridad": "afirmativa",
+    "alcance": "ταῦτα remite a lo anterior. «Realiza» repone el verbo.",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "limite": "Entre corchetes. Queda abierto lo que añade καλῶς a εὖ.",
+    "uid": "prop.ergon.p09"
+   },
+   "graphId": null
+  },
+  {
+   "key": "prop.ergon.p10",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p10",
+    "titulo": "ergon.p10 · Cada cosa se realiza bien según su virtud propia.",
+    "corchetes": "sí",
+    "formulacion": "Cada cosa se realiza bien según su virtud propia.",
+    "modalidad": "regla_propia",
+    "polaridad": "afirmativa",
+    "alcance": "Se afirma la relación entre realizar bien y la virtud propia.",
+    "voz": "nuestra",
+    "fuenteId": "fuente.en",
+    "estado": "propuesto",
+    "limite": "Entre corchetes. No determina por sí sola la mejor virtud.",
+    "uid": "prop.ergon.p10"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.determinacion:e1",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.determinacion:e1",
+    "titulo": "contextualiza",
+    "tipo": "contextualiza",
+    "articulacionId": "art.ergon.determinacion",
+    "desde": [
+     "prop.ergon.p01"
+    ],
+    "hacia": "prop.ergon.p03",
+    "justificacion": "La vida que tiene razón es el resultado local de la criba.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.determinacion:e1"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.determinacion:e2",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.determinacion:e2",
+    "titulo": "precisa",
+    "tipo": "precisa",
+    "articulacionId": "art.ergon.determinacion",
+    "desde": [
+     "prop.ergon.p02"
+    ],
+    "hacia": "prop.ergon.p03",
+    "justificacion": "La investigación toma esa vida en ejercicio.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.determinacion:e2"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_a:a1",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_a:a1",
+    "titulo": "p07 → p05",
+    "tipo": "ilustra",
+    "articulacionId": "art.ergon.lectura_a",
+    "desde": [
+     "prop.ergon.p07"
+    ],
+    "hacia": "prop.ergon.p05",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_a:a1"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_a:a2",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_a:a2",
+    "titulo": "p07 → p06",
+    "tipo": "ilustra",
+    "articulacionId": "art.ergon.lectura_a",
+    "desde": [
+     "prop.ergon.p07"
+    ],
+    "hacia": "prop.ergon.p06",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_a:a2"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_a:a3",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_a:a3",
+    "titulo": "p03 + p05 + p06 → p04",
+    "tipo": "apoyo_parcial",
+    "articulacionId": "art.ergon.lectura_a",
+    "desde": [
+     "prop.ergon.p03",
+     "prop.ergon.p05",
+     "prop.ergon.p06"
+    ],
+    "hacia": "prop.ergon.p04",
+    "justificacion": "La identidad del género y la diferencia de ejecución orientan la aplicación al hombre. El §25 ya vincula el bien con la función. El ejemplo por sí solo no determina la excelencia humana.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_a:a3"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_b:b1",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_b:b1",
+    "titulo": "p07 → p05",
+    "tipo": "ilustra",
+    "articulacionId": "art.ergon.lectura_b",
+    "desde": [
+     "prop.ergon.p07"
+    ],
+    "hacia": "prop.ergon.p05",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_b:b1"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_b:b2",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_b:b2",
+    "titulo": "p07 → p06",
+    "tipo": "ilustra",
+    "articulacionId": "art.ergon.lectura_b",
+    "desde": [
+     "prop.ergon.p07"
+    ],
+    "hacia": "prop.ergon.p06",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_b:b2"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_b:b3",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_b:b3",
+    "titulo": "p03 → p08",
+    "tipo": "reformula",
+    "articulacionId": "art.ergon.lectura_b",
+    "desde": [
+     "prop.ergon.p03"
+    ],
+    "hacia": "prop.ergon.p08",
+    "justificacion": "Se pasa de «según razón o no desprovista de razón» a «acciones con razón». La equivalencia de ambas fórmulas requiere examen.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_b:b3"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_b:b4",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_b:b4",
+    "titulo": "p05 + p06 + p08 → p09",
+    "tipo": "aplica",
+    "articulacionId": "art.ergon.lectura_b",
+    "desde": [
+     "prop.ergon.p05",
+     "prop.ergon.p06",
+     "prop.ergon.p08"
+    ],
+    "hacia": "prop.ergon.p09",
+    "justificacion": "La reformulación retoma la misma vida y la califica por el modo de ejercerla. Queda por explicar qué añade καλῶς a εὖ.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_b:b4"
+   },
+   "graphId": null
+  },
+  {
+   "key": "nexo:art.ergon.lectura_b:b5",
+   "label": "Nexo",
+   "props": {
+    "id": "nexo:art.ergon.lectura_b:b5",
+    "titulo": "p09 + p10 → p04",
+    "tipo": "apoyo_parcial",
+    "articulacionId": "art.ergon.lectura_b",
+    "desde": [
+     "prop.ergon.p09",
+     "prop.ergon.p10"
+    ],
+    "hacia": "prop.ergon.p04",
+    "justificacion": "La virtud propia esclarece el buen ejercicio. Quedan por justificar la selección de la mejor virtud y la unidad de una vida.",
+    "estado": "propuesto",
+    "uid": "nexo:art.ergon.lectura_b:b5"
+   },
+   "graphId": null
+  },
+  {
+   "key": "ergon.p04.d1",
+   "label": "Determinacion",
+   "props": {
+    "id": "ergon.p04.d1",
+    "titulo": "Actividad del alma según virtud",
+    "gr": "ψυχῆς ἐνέργεια γίνεται κατ᾽ ἀρετήν",
+    "subunidad": "1098a16-18",
+    "pregunta": "¿Cuál es la excelencia propia de la actividad considerada?",
+    "rol": "caracterizacion",
+    "uid": "ergon.p04.d1"
+   },
+   "graphId": null
+  },
+  {
+   "key": "horizonte:h_ergon_transito",
+   "label": "Interrogante",
+   "props": {
+    "id": "horizonte:h_ergon_transito",
+    "uid": "horizonte:h_ergon_transito"
+   },
+   "graphId": null
+  },
+  {
+   "key": "ergon.p04.d2",
+   "label": "Determinacion",
+   "props": {
+    "id": "ergon.p04.d2",
+    "titulo": "Si las virtudes son varias, según la mejor y más completa",
+    "gr": "εἰ δὲ πλείους αἱ ἀρεταί, κατὰ τὴν ἀρίστην καὶ τελειοτάτην",
+    "subunidad": "1098a16-18",
+    "pregunta": "¿Qué criterio permite reconocerla?",
+    "rol": "condicion_plural",
+    "uid": "ergon.p04.d2"
+   },
+   "graphId": null
+  },
+  {
+   "key": "horizonte:h_ergon_mejor",
+   "label": "Interrogante",
+   "props": {
+    "id": "horizonte:h_ergon_mejor",
+    "uid": "horizonte:h_ergon_mejor"
+   },
+   "graphId": null
+  },
+  {
+   "key": "ergon.p04.d3",
+   "label": "Determinacion",
+   "props": {
+    "id": "ergon.p04.d3",
+    "titulo": "Además, en una vida entera",
+    "gr": "Ἔτι δ᾽ ἐν βίῳ τελείῳ",
+    "subunidad": "1098a18-20",
+    "pregunta": "¿Qué continuidad hace de las actividades excelentes una vida feliz?",
+    "rol": "condicion_temporal",
+    "uid": "ergon.p04.d3"
+   },
+   "graphId": null
+  },
+  {
+   "key": "ergon:h.ergon.vida",
+   "label": "Interrogante",
+   "props": {
+    "id": "ergon:h.ergon.vida",
+    "uid": "ergon:h.ergon.vida"
+   },
+   "graphId": null
+  }
+ ],
+ "edges": [
+  {
+   "key": "v:0",
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.a",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:0"
+   }
+  },
+  {
+   "key": "v:1",
+   "from": "art.deseo.a",
+   "to": "prop.deseo.01",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "planteamiento",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:1"
+   }
+  },
+  {
+   "key": "v:2",
+   "from": "prop.deseo.01",
+   "to": "evidencia:n16:3",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:2"
+   }
+  },
+  {
+   "key": "v:3",
+   "from": "art.deseo.a",
+   "to": "prop.deseo.02",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "determinacion",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:3"
+   }
+  },
+  {
+   "key": "v:4",
+   "from": "prop.deseo.02",
+   "to": "evidencia:n16:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:4"
+   }
+  },
+  {
+   "key": "v:5",
+   "from": "art.deseo.a",
+   "to": "prop.deseo.03",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "confirmacion",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:5"
+   }
+  },
+  {
+   "key": "v:6",
+   "from": "prop.deseo.03",
+   "to": "evidencia:n16:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:6"
+   }
+  },
+  {
+   "key": "v:7",
+   "from": "prop.deseo.03",
+   "to": "evidencia:n16:2",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:7"
+   }
+  },
+  {
+   "key": "v:8",
+   "from": "art.deseo.a",
+   "to": "prop.deseo.04",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "interpretacion",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:8"
+   }
+  },
+  {
+   "key": "v:9",
+   "from": "prop.deseo.04",
+   "to": "evidencia:n16:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:9"
+   }
+  },
+  {
+   "key": "v:10",
+   "from": "prop.deseo.04",
+   "to": "evidencia:n16:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:10"
+   }
+  },
+  {
+   "key": "v:11",
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.b",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:11"
+   }
+  },
+  {
+   "key": "v:12",
+   "from": "art.deseo.b",
+   "to": "prop.deseo.05",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "punto_de_partida",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:12"
+   }
+  },
+  {
+   "key": "v:13",
+   "from": "prop.deseo.05",
+   "to": "evidencia:n16:4",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:13"
+   }
+  },
+  {
+   "key": "v:14",
+   "from": "prop.deseo.05",
+   "to": "evidencia:n16:6",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:14"
+   }
+  },
+  {
+   "key": "v:15",
+   "from": "art.deseo.b",
+   "to": "prop.deseo.06",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "primer_caso",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:15"
+   }
+  },
+  {
+   "key": "v:16",
+   "from": "prop.deseo.06",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:16"
+   }
+  },
+  {
+   "key": "v:17",
+   "from": "art.deseo.b",
+   "to": "prop.deseo.07",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "segundo_caso",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:17"
+   }
+  },
+  {
+   "key": "v:18",
+   "from": "prop.deseo.07",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:18"
+   }
+  },
+  {
+   "key": "v:19",
+   "from": "art.deseo.b",
+   "to": "prop.deseo.08",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "distincion",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:19"
+   }
+  },
+  {
+   "key": "v:20",
+   "from": "prop.deseo.08",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:20"
+   }
+  },
+  {
+   "key": "v:21",
+   "from": "prop.deseo.08",
+   "to": "evidencia:n16:4",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:21"
+   }
+  },
+  {
+   "key": "v:22",
+   "from": "art.deseo.b",
+   "to": "prop.deseo.09",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "hipotesis",
+    "voz": "nuestra",
+    "estado": "abierta",
+    "id": "v:22"
+   }
+  },
+  {
+   "key": "v:23",
+   "from": "prop.deseo.09",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:23"
+   }
+  },
+  {
+   "key": "v:24",
+   "from": "prop.deseo.09",
+   "to": "evidencia:n16:2",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:24"
+   }
+  },
+  {
+   "key": "v:25",
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.c",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:25"
+   }
+  },
+  {
+   "key": "v:26",
+   "from": "art.deseo.c",
+   "to": "prop.deseo.10",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "antecedente",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:26"
+   }
+  },
+  {
+   "key": "v:27",
+   "from": "prop.deseo.10",
+   "to": "evidencia:n16:9",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:27"
+   }
+  },
+  {
+   "key": "v:28",
+   "from": "art.deseo.c",
+   "to": "prop.deseo.11",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "resultado_textual",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:28"
+   }
+  },
+  {
+   "key": "v:29",
+   "from": "prop.deseo.11",
+   "to": "evidencia:n07:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:29"
+   }
+  },
+  {
+   "key": "v:30",
+   "from": "art.deseo.c",
+   "to": "prop.deseo.12",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "determinacion",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:30"
+   }
+  },
+  {
+   "key": "v:31",
+   "from": "prop.deseo.12",
+   "to": "evidencia:n07:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "base de la paráfrasis",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "La formulación resume el pasaje.",
+    "id": "v:31"
+   }
+  },
+  {
+   "key": "v:32",
+   "from": "art.deseo.c",
+   "to": "prop.deseo.13",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "hipotesis",
+    "voz": "nuestra",
+    "estado": "abierta",
+    "id": "v:32"
+   }
+  },
+  {
+   "key": "v:33",
+   "from": "prop.deseo.13",
+   "to": "evidencia:n16:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:33"
+   }
+  },
+  {
+   "key": "v:34",
+   "from": "prop.deseo.13",
+   "to": "evidencia:n07:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:34"
+   }
+  },
+  {
+   "key": "v:35",
+   "from": "prop.deseo.13",
+   "to": "evidencia:n07:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {
+    "rol": "apoyo para el examen",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "nota": "El pasaje motiva la lectura propuesta. Su justificación sigue abierta.",
+    "id": "v:35"
+   }
+  },
+  {
+   "key": "v:36",
+   "from": "art.ergon.determinacion",
+   "to": "prop.ergon.p01",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "contexto",
+    "scope": null,
+    "id": "v:36"
+   }
+  },
+  {
+   "key": "v:37",
+   "from": "art.ergon.determinacion",
+   "to": "prop.ergon.p02",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "determinacion",
+    "scope": null,
+    "id": "v:37"
+   }
+  },
+  {
+   "key": "v:38",
+   "from": "art.ergon.determinacion",
+   "to": "prop.ergon.p03",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "explanandum",
+    "scope": null,
+    "id": "v:38"
+   }
+  },
+  {
+   "key": "v:39",
+   "from": "art.ergon.determinacion",
+   "to": "nexo:art.ergon.determinacion:e1",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "contextualiza",
+    "justificacion": "La vida que tiene razón es el resultado local de la criba.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:39"
+   }
+  },
+  {
+   "key": "v:40",
+   "from": "prop.ergon.p01",
+   "to": "nexo:art.ergon.determinacion:e1",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "origen",
+    "scope": "art.ergon.determinacion",
+    "tipo": "contextualiza",
+    "justificacion": "La vida que tiene razón es el resultado local de la criba.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:40"
+   }
+  },
+  {
+   "key": "v:41",
+   "from": "nexo:art.ergon.determinacion:e1",
+   "to": "prop.ergon.p03",
+   "type": "SALIDA",
+   "props": {
+    "rol": "contextualiza",
+    "scope": "art.ergon.determinacion",
+    "tipo": "contextualiza",
+    "justificacion": "La vida que tiene razón es el resultado local de la criba.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:41"
+   }
+  },
+  {
+   "key": "v:42",
+   "from": "art.ergon.determinacion",
+   "to": "nexo:art.ergon.determinacion:e2",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "precisa",
+    "justificacion": "La investigación toma esa vida en ejercicio.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:42"
+   }
+  },
+  {
+   "key": "v:43",
+   "from": "prop.ergon.p02",
+   "to": "nexo:art.ergon.determinacion:e2",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "origen",
+    "scope": "art.ergon.determinacion",
+    "tipo": "precisa",
+    "justificacion": "La investigación toma esa vida en ejercicio.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:43"
+   }
+  },
+  {
+   "key": "v:44",
+   "from": "nexo:art.ergon.determinacion:e2",
+   "to": "prop.ergon.p03",
+   "type": "SALIDA",
+   "props": {
+    "rol": "precisa",
+    "scope": "art.ergon.determinacion",
+    "tipo": "precisa",
+    "justificacion": "La investigación toma esa vida en ejercicio.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:44"
+   }
+  },
+  {
+   "key": "v:45",
+   "from": "art.ergon.abierto",
+   "to": "prop.ergon.p03",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "antecedente",
+    "scope": null,
+    "id": "v:45"
+   }
+  },
+  {
+   "key": "v:46",
+   "from": "art.ergon.abierto",
+   "to": "prop.ergon.p04",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "resultado_textual",
+    "scope": null,
+    "id": "v:46"
+   }
+  },
+  {
+   "key": "v:47",
+   "from": "art.ergon.lectura_a",
+   "to": "prop.ergon.p03",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "antecedente",
+    "scope": null,
+    "id": "v:47"
+   }
+  },
+  {
+   "key": "v:48",
+   "from": "art.ergon.lectura_a",
+   "to": "prop.ergon.p05",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "identidad",
+    "scope": null,
+    "id": "v:48"
+   }
+  },
+  {
+   "key": "v:49",
+   "from": "art.ergon.lectura_a",
+   "to": "prop.ergon.p06",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "criterio",
+    "scope": null,
+    "id": "v:49"
+   }
+  },
+  {
+   "key": "v:50",
+   "from": "art.ergon.lectura_a",
+   "to": "prop.ergon.p07",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "ejemplo",
+    "scope": null,
+    "id": "v:50"
+   }
+  },
+  {
+   "key": "v:51",
+   "from": "art.ergon.lectura_a",
+   "to": "prop.ergon.p04",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "resultado_textual",
+    "scope": null,
+    "id": "v:51"
+   }
+  },
+  {
+   "key": "v:52",
+   "from": "art.ergon.lectura_a",
+   "to": "nexo:art.ergon.lectura_a:a1",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "ilustra",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:52"
+   }
+  },
+  {
+   "key": "v:53",
+   "from": "prop.ergon.p07",
+   "to": "nexo:art.ergon.lectura_a:a1",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "origen",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "ilustra",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:53"
+   }
+  },
+  {
+   "key": "v:54",
+   "from": "nexo:art.ergon.lectura_a:a1",
+   "to": "prop.ergon.p05",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Ilustra",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "ilustra",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:54"
+   }
+  },
+  {
+   "key": "v:55",
+   "from": "art.ergon.lectura_a",
+   "to": "nexo:art.ergon.lectura_a:a2",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "ilustra",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:55"
+   }
+  },
+  {
+   "key": "v:56",
+   "from": "prop.ergon.p07",
+   "to": "nexo:art.ergon.lectura_a:a2",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "origen",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "ilustra",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:56"
+   }
+  },
+  {
+   "key": "v:57",
+   "from": "nexo:art.ergon.lectura_a:a2",
+   "to": "prop.ergon.p06",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Ilustra",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "ilustra",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:57"
+   }
+  },
+  {
+   "key": "v:58",
+   "from": "art.ergon.lectura_a",
+   "to": "nexo:art.ergon.lectura_a:a3",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "apoyo_parcial",
+    "justificacion": "La identidad del género y la diferencia de ejecución orientan la aplicación al hombre. El §25 ya vincula el bien con la función. El ejemplo por sí solo no determina la excelencia humana.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:58"
+   }
+  },
+  {
+   "key": "v:59",
+   "from": "prop.ergon.p03",
+   "to": "nexo:art.ergon.lectura_a:a3",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "apoyo_parcial",
+    "justificacion": "La identidad del género y la diferencia de ejecución orientan la aplicación al hombre. El §25 ya vincula el bien con la función. El ejemplo por sí solo no determina la excelencia humana.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:59"
+   }
+  },
+  {
+   "key": "v:60",
+   "from": "prop.ergon.p05",
+   "to": "nexo:art.ergon.lectura_a:a3",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "apoyo_parcial",
+    "justificacion": "La identidad del género y la diferencia de ejecución orientan la aplicación al hombre. El §25 ya vincula el bien con la función. El ejemplo por sí solo no determina la excelencia humana.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:60"
+   }
+  },
+  {
+   "key": "v:61",
+   "from": "prop.ergon.p06",
+   "to": "nexo:art.ergon.lectura_a:a3",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "apoyo_parcial",
+    "justificacion": "La identidad del género y la diferencia de ejecución orientan la aplicación al hombre. El §25 ya vincula el bien con la función. El ejemplo por sí solo no determina la excelencia humana.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:61"
+   }
+  },
+  {
+   "key": "v:62",
+   "from": "nexo:art.ergon.lectura_a:a3",
+   "to": "prop.ergon.p04",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Fundamenta parcialmente",
+    "scope": "art.ergon.lectura_a",
+    "tipo": "apoyo_parcial",
+    "justificacion": "La identidad del género y la diferencia de ejecución orientan la aplicación al hombre. El §25 ya vincula el bien con la función. El ejemplo por sí solo no determina la excelencia humana.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:62"
+   }
+  },
+  {
+   "key": "v:63",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p03",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "antecedente",
+    "scope": null,
+    "id": "v:63"
+   }
+  },
+  {
+   "key": "v:64",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p05",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "identidad",
+    "scope": null,
+    "id": "v:64"
+   }
+  },
+  {
+   "key": "v:65",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p06",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "criterio",
+    "scope": null,
+    "id": "v:65"
+   }
+  },
+  {
+   "key": "v:66",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p07",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "ejemplo",
+    "scope": null,
+    "id": "v:66"
+   }
+  },
+  {
+   "key": "v:67",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p08",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "reformulacion",
+    "scope": null,
+    "id": "v:67"
+   }
+  },
+  {
+   "key": "v:68",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p09",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "calificacion",
+    "scope": null,
+    "id": "v:68"
+   }
+  },
+  {
+   "key": "v:69",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p10",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "regla_propia",
+    "scope": null,
+    "id": "v:69"
+   }
+  },
+  {
+   "key": "v:70",
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p04",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "resultado_textual",
+    "scope": null,
+    "id": "v:70"
+   }
+  },
+  {
+   "key": "v:71",
+   "from": "art.ergon.lectura_b",
+   "to": "nexo:art.ergon.lectura_b:b1",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "ilustra",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:71"
+   }
+  },
+  {
+   "key": "v:72",
+   "from": "prop.ergon.p07",
+   "to": "nexo:art.ergon.lectura_b:b1",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "origen",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "ilustra",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:72"
+   }
+  },
+  {
+   "key": "v:73",
+   "from": "nexo:art.ergon.lectura_b:b1",
+   "to": "prop.ergon.p05",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Ilustra",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "ilustra",
+    "justificacion": "Tocar la cítara es común a ambos. El ejemplo ilustra la identidad de género.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:73"
+   }
+  },
+  {
+   "key": "v:74",
+   "from": "art.ergon.lectura_b",
+   "to": "nexo:art.ergon.lectura_b:b2",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "ilustra",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:74"
+   }
+  },
+  {
+   "key": "v:75",
+   "from": "prop.ergon.p07",
+   "to": "nexo:art.ergon.lectura_b:b2",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "origen",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "ilustra",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:75"
+   }
+  },
+  {
+   "key": "v:76",
+   "from": "nexo:art.ergon.lectura_b:b2",
+   "to": "prop.ergon.p06",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Ilustra",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "ilustra",
+    "justificacion": "«Tocarla bien» permite distinguir el ejercicio del ejercicio excelente.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:76"
+   }
+  },
+  {
+   "key": "v:77",
+   "from": "art.ergon.lectura_b",
+   "to": "nexo:art.ergon.lectura_b:b3",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "reformula",
+    "justificacion": "Se pasa de «según razón o no desprovista de razón» a «acciones con razón». La equivalencia de ambas fórmulas requiere examen.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:77"
+   }
+  },
+  {
+   "key": "v:78",
+   "from": "prop.ergon.p03",
+   "to": "nexo:art.ergon.lectura_b:b3",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "origen",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "reformula",
+    "justificacion": "Se pasa de «según razón o no desprovista de razón» a «acciones con razón». La equivalencia de ambas fórmulas requiere examen.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:78"
+   }
+  },
+  {
+   "key": "v:79",
+   "from": "nexo:art.ergon.lectura_b:b3",
+   "to": "prop.ergon.p08",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Reformula",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "reformula",
+    "justificacion": "Se pasa de «según razón o no desprovista de razón» a «acciones con razón». La equivalencia de ambas fórmulas requiere examen.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:79"
+   }
+  },
+  {
+   "key": "v:80",
+   "from": "art.ergon.lectura_b",
+   "to": "nexo:art.ergon.lectura_b:b4",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "aplica",
+    "justificacion": "La reformulación retoma la misma vida y la califica por el modo de ejercerla. Queda por explicar qué añade καλῶς a εὖ.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:80"
+   }
+  },
+  {
+   "key": "v:81",
+   "from": "prop.ergon.p05",
+   "to": "nexo:art.ergon.lectura_b:b4",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "aplica",
+    "justificacion": "La reformulación retoma la misma vida y la califica por el modo de ejercerla. Queda por explicar qué añade καλῶς a εὖ.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:81"
+   }
+  },
+  {
+   "key": "v:82",
+   "from": "prop.ergon.p06",
+   "to": "nexo:art.ergon.lectura_b:b4",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "aplica",
+    "justificacion": "La reformulación retoma la misma vida y la califica por el modo de ejercerla. Queda por explicar qué añade καλῶς a εὖ.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:82"
+   }
+  },
+  {
+   "key": "v:83",
+   "from": "prop.ergon.p08",
+   "to": "nexo:art.ergon.lectura_b:b4",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "aplica",
+    "justificacion": "La reformulación retoma la misma vida y la califica por el modo de ejercerla. Queda por explicar qué añade καλῶς a εὖ.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:83"
+   }
+  },
+  {
+   "key": "v:84",
+   "from": "nexo:art.ergon.lectura_b:b4",
+   "to": "prop.ergon.p09",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Aplica al hombre",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "aplica",
+    "justificacion": "La reformulación retoma la misma vida y la califica por el modo de ejercerla. Queda por explicar qué añade καλῶς a εὖ.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:84"
+   }
+  },
+  {
+   "key": "v:85",
+   "from": "art.ergon.lectura_b",
+   "to": "nexo:art.ergon.lectura_b:b5",
+   "type": "CONTIENE_NEXO",
+   "props": {
+    "rol": "contiene nexo",
+    "scope": null,
+    "tipo": "apoyo_parcial",
+    "justificacion": "La virtud propia esclarece el buen ejercicio. Quedan por justificar la selección de la mejor virtud y la unidad de una vida.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:85"
+   }
+  },
+  {
+   "key": "v:86",
+   "from": "prop.ergon.p09",
+   "to": "nexo:art.ergon.lectura_b:b5",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "apoyo_parcial",
+    "justificacion": "La virtud propia esclarece el buen ejercicio. Quedan por justificar la selección de la mejor virtud y la unidad de una vida.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:86"
+   }
+  },
+  {
+   "key": "v:87",
+   "from": "prop.ergon.p10",
+   "to": "nexo:art.ergon.lectura_b:b5",
+   "type": "ENTRADA",
+   "props": {
+    "rol": "apoyo conjunto",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "apoyo_parcial",
+    "justificacion": "La virtud propia esclarece el buen ejercicio. Quedan por justificar la selección de la mejor virtud y la unidad de una vida.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:87"
+   }
+  },
+  {
+   "key": "v:88",
+   "from": "nexo:art.ergon.lectura_b:b5",
+   "to": "prop.ergon.p04",
+   "type": "SALIDA",
+   "props": {
+    "rol": "Fundamenta parcialmente",
+    "scope": "art.ergon.lectura_b",
+    "tipo": "apoyo_parcial",
+    "justificacion": "La virtud propia esclarece el buen ejercicio. Quedan por justificar la selección de la mejor virtud y la unidad de una vida.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "id": "v:88"
+   }
+  },
+  {
+   "key": "v:89",
+   "from": "prop.ergon.p04",
+   "to": "ergon.p04.d1",
+   "type": "SE_PRECISA_EN",
+   "props": {
+    "rol": "caracterizacion",
+    "id": "v:89"
+   }
+  },
+  {
+   "key": "v:90",
+   "from": "ergon.p04.d1",
+   "to": "horizonte:h_ergon_transito",
+   "type": "ABRE_PREGUNTA",
+   "props": {
+    "id": "v:90"
+   }
+  },
+  {
+   "key": "v:91",
+   "from": "prop.ergon.p04",
+   "to": "ergon.p04.d2",
+   "type": "SE_PRECISA_EN",
+   "props": {
+    "rol": "condicion_plural",
+    "id": "v:91"
+   }
+  },
+  {
+   "key": "v:92",
+   "from": "ergon.p04.d2",
+   "to": "horizonte:h_ergon_mejor",
+   "type": "ABRE_PREGUNTA",
+   "props": {
+    "id": "v:92"
+   }
+  },
+  {
+   "key": "v:93",
+   "from": "prop.ergon.p04",
+   "to": "ergon.p04.d3",
+   "type": "SE_PRECISA_EN",
+   "props": {
+    "rol": "condicion_temporal",
+    "id": "v:93"
+   }
+  },
+  {
+   "key": "v:94",
+   "from": "ergon.p04.d3",
+   "to": "ergon:h.ergon.vida",
+   "type": "ABRE_PREGUNTA",
+   "props": {
+    "id": "v:94"
+   }
+  }
+ ],
+ "issues": [],
+ "revision": "muestra-E1",
+ "textHash": "parcial",
+ "scope": "catalogo",
+ "origin": "libre",
+ "schema": {
+  "labels": [
+   "Articulacion",
+   "Determinacion",
+   "Evidencia",
+   "Ficha",
+   "Interrogante",
+   "Nexo",
+   "Proposicion"
+  ],
+  "relations": [
+   "ABRE_PREGUNTA",
+   "CONTIENE_NEXO",
+   "CONTIENE_PROPOSICION",
+   "ENTRADA",
+   "FUNDAMENTADO_EN",
+   "SALIDA",
+   "SE_PRECISA_EN",
+   "USA_ARTICULACION"
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+ficha
+MATCH (f:Ficha)-[:USA_ARTICULACION]->(a:Articulacion)-[r:CONTIENE_PROPOSICION]->(p:Proposicion) WHERE f.id = 'ficha:piloto.educacion-ciudad.deseo' RETURN a.id, a.pendiente, p.id, r.rol LIMIT 50
+
+comun
+MATCH (p:Proposicion)-[r:FUNDAMENTADO_EN]->(e:Evidencia) WHERE e.uid = 'evidencia:n16:7' RETURN p.id, r.rol, e.ancla LIMIT 50
+
+cruce
+MATCH (p:Proposicion)-[:FUNDAMENTADO_EN]->(e:Evidencia)<-[:FUNDAMENTADO_EN]-(o:Proposicion) WHERE p.id = 'prop.deseo.09' RETURN e.uid, o.id LIMIT 50
+
+detalle
+MATCH (a:Articulacion)-[:CONTIENE_PROPOSICION]->(p:Proposicion)-[r:FUNDAMENTADO_EN]->(e:Evidencia) WHERE p.id = 'prop.deseo.09' RETURN a.pendiente, p.clase, r.nota, e.uid
+
+entradas
+MATCH (p:Proposicion)-[:ENTRADA]->(n:Nexo)-[:SALIDA]->(c:Proposicion) WHERE c.id = 'prop.ergon.p04' RETURN p.id, n.id, n.tipo, n.justificacion, c.id
+
+parcial
+MATCH (p:Proposicion)-[:ENTRADA]->(n:Nexo)-[:SALIDA]->(c:Proposicion) WHERE c.id = 'prop.ergon.p04' AND p.id = 'prop.ergon.p03' RETURN p.id, n.id, n.justificacion, c.id
+
+partes
+MATCH (p:Proposicion)-[:SE_PRECISA_EN]->(d:Determinacion)-[:ABRE_PREGUNTA]->(h:Interrogante) WHERE p.id = 'prop.ergon.p04' RETURN d.id, d.titulo, h.uid
+

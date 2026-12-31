@@ -1,0 +1,26 @@
+art.deseo.a 4 miembros · 0 nexos
+art.deseo.b 5 miembros · 0 nexos
+art.deseo.c 4 miembros · 0 nexos
+art.ergon.determinacion 3 miembros · 2 nexos
+art.ergon.abierto 2 miembros · 0 nexos
+art.ergon.lectura_a 5 miembros · 3 nexos
+art.ergon.lectura_b 8 miembros · 5 nexos
+Evidencia n16:7 · proposiciones prop.deseo.06, prop.deseo.07, prop.deseo.08, prop.deseo.09
+09 comparte evidencia con evidencia:n16:7 / prop.deseo.06, evidencia:n16:7 / prop.deseo.07, evidencia:n16:7 / prop.deseo.08, evidencia:n16:2 / prop.deseo.03
+a.pendiente · recuperado en tabla · literal en JSON: false
+p.clase · recuperado en tabla · literal en JSON: false
+r.nota · recuperado en tabla · literal en JSON: false
+nexo:art.ergon.lectura_a:a3 apoyo_parcial prop.ergon.p03 + prop.ergon.p05 + prop.ergon.p06 → prop.ergon.p04
+nexo:art.ergon.lectura_b:b5 apoyo_parcial prop.ergon.p09 + prop.ergon.p10 → prop.ergon.p04
+Selección p03 → p04 · entradas fuera de vista: prop.ergon.p05, prop.ergon.p06 · extracto máximo 360
+Justificación literal en JSON: false
+Nodo enviado: [
+  'nexo:art.ergon.lectura_a:a3',
+  'Nexo',
+  'Q',
+  'p03 + p05 + p06 → p04 · propuesto'
+]
+ergon.p04.d1 → horizonte:h_ergon_transito
+ergon.p04.d2 → horizonte:h_ergon_mejor
+ergon.p04.d3 → ergon:h.ergon.vida
+E1 · 7 consultas ejecutadas · muestra parcial · sin explicaciones generadas por IA
