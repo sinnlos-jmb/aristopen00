@@ -1,0 +1,64 @@
+{
+  "obra": "EN",
+  "libro": 2,
+  "estado": "publicado",
+  "titulo": "Libro II · Edición en curso",
+  "parrafos": [
+    {
+      "numero": 1,
+      "capitulo": 1,
+      "inicio": "1103a14",
+      "fin": "1103a26",
+      "es": "Hay, pues, dos clases de virtud (ἀρετῆς), la dianoética (διανοητικῆς) y la ética (ἠθικῆς). La dianoética debe principalmente a la enseñanza (διδασκαλίας) tanto su origen (γένεσιν) como su crecimiento (αὔξησιν), por lo que requiere experiencia (ἐμπειρίας) y tiempo (χρόνου). La ética, en cambio, procede del hábito (ἔθους), de donde ha recibido incluso su nombre (ἠθική), que difiere ligeramente de la palabra «hábito» (ἔθος). De esto resulta también evidente (δῆλον) que ninguna de las virtudes éticas se genera en nosotros por naturaleza (φύσει), pues nada de lo que es de cierto modo por naturaleza se habitúa a ser de otro modo (ἄλλως ἐθίζεται). Así, a la piedra, que por naturaleza se mueve hacia abajo, no se la podría habituar (ἐθισθείη) a moverse hacia arriba, aunque alguien intentara habituarla (ἐθίζῃ) lanzándola hacia arriba diez mil veces. Tampoco se podría habituar al fuego a moverse hacia abajo, ni ninguna otra cosa que por naturaleza sea de un modo (πεφυκότων) podría habituarse a ser de otro. Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους).",
+      "gr": "1103a [14] Διττῆς δὴ τῆς ἀρετῆς οὔσης, τῆς μὲν διανοητικῆς τῆς [15] δὲ ἠθικῆς, ἡ μὲν διανοητικὴ τὸ πλεῖον ἐκ διδασκαλίας ἔχει καὶ τὴν γένεσιν καὶ τὴν αὔξησιν, διόπερ ἐμπειρίας δεῖται καὶ χρόνου, ἡ δ᾽ ἠθικὴ ἐξ ἔθους περιγίνεται, ὅθεν καὶ τοὔνομα ἔσχηκε μικρὸν παρεκκλῖνον ἀπὸ τοῦ ἔθους. ἐξ οὗ καὶ δῆλον ὅτι οὐδεμία τῶν ἠθικῶν ἀρετῶν φύσει ἡμῖν ἐγγίνεται· οὐθὲν [20] γὰρ τῶν φύσει ὄντων ἄλλως ἐθίζεται, οἷον ὁ λίθος φύσει κάτω φερόμενος οὐκ ἂν ἐθισθείη ἄνω φέρεσθαι, οὐδ᾽ ἂν μυριάκις αὐτὸν ἐθίζῃ τις ἄνω ῥιπτῶν, οὐδὲ τὸ πῦρ κάτω, οὐδ᾽ ἄλλο οὐδὲν τῶν ἄλλως πεφυκότων ἄλλως ἂν ἐθισθείη. οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους."
+    },
+    {
+      "numero": 2,
+      "capitulo": 1,
+      "inicio": "1103a26",
+      "fin": "1103b6",
+      "es": "Además, en todo aquello que nos viene por naturaleza (φύσει), adquirimos primero las capacidades (δυνάμεις) y después desplegamos las actividades (ἐνεργείας). Esto es evidente (δῆλον) en el caso de los sentidos (αἰσθήσεων), pues no adquirimos los sentidos por haber visto muchas veces u oído muchas veces, sino a la inversa, los usamos porque los teníamos y no los tuvimos por haberlos usado. En cambio, adquirimos las virtudes (ἀρετὰς) mediante la actividad previa (ἐνεργήσαντες πρότερον), como ocurre también con las demás artes (τεχνῶν). Pues lo que tenemos que hacer después de haberlo aprendido, lo aprendemos haciéndolo. Así, por ejemplo, nos hacemos constructores construyendo y citaristas tocando la cítara. Del mismo modo, realizando acciones justas (τὰ δίκαια πράττοντες) nos hacemos justos, realizando acciones templadas (τὰ σώφρονα), templados, y realizando acciones valientes (τὰ ἀνδρεῖα), valientes. También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador. Pero cuantos no lo hacen bien (εὖ) yerran (ἁμαρτάνουσιν), y en esto se distingue un régimen político (πολιτεία) de otro, el bueno del malo (ἀγαθὴ φαύλης).",
+      "gr": "Ἔτι ὅσα μὲν φύσει ἡμῖν παραγίνεται, τὰς δυνάμεις τούτων πρότερον κομιζόμεθα, ὕστερον δὲ τὰς ἐνεργείας ἀποδίδομεν (ὅπερ ἐπὶ τῶν αἰσθήσεων δῆλον· οὐ γὰρ ἐκ τοῦ πολλάκις ἰδεῖν ἢ πολλάκις ἀκοῦσαι τὰς αἰσθήσεις ἐλάβομεν, [30] ἀλλ᾽ ἀνάπαλιν ἔχοντες ἐχρησάμεθα, οὐ χρησάμενοι ἔσχομεν)· τὰς δ᾽ ἀρετὰς λαμβάνομεν ἐνεργήσαντες πρότερον, ὥσπερ καὶ ἐπὶ τῶν ἄλλων τεχνῶν· ἃ γὰρ δεῖ μαθόντας ποιεῖν, ταῦτα ποιοῦντες μανθάνομεν, οἷον οἰκοδομοῦντες οἰκοδόμοι γίνονται καὶ κιθαρίζοντες κιθαρισταί· 1103b [1] οὕτω δὴ καὶ τὰ μὲν δίκαια πράττοντες δίκαιοι γινόμεθα, τὰ δὲ σώφρονα σώφρονες, τὰ δ᾽ ἀνδρεῖα ἀνδρεῖοι. Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν, ὅσοι δὲ μὴ εὖ αὐτὸ ποιοῦσιν ἁμαρτάνουσιν, καὶ διαφέρει τούτῳ πολιτεία πολιτείας ἀγαθὴ φαύλης."
+    },
+    {
+      "numero": 3,
+      "capitulo": 1,
+      "inicio": "1103b6",
+      "fin": "1103b13",
+      "es": "Además, a partir de las mismas cosas y por los mismos medios, toda virtud (ἀρετὴ) se genera (γίνεται) y se destruye (φθείρεται), y lo mismo ocurre con todo arte (τέχνη). Pues tocando la cítara se hacen tanto los buenos como los malos citaristas. Y análogamente (ἀνάλογον) ocurre con los constructores y con todos los demás. En efecto, construyendo bien (εὖ) serán buenos constructores y construyendo mal (κακῶς), malos. Pues, si no fuera así, no habría necesidad alguna de quien enseñara (τοῦ διδάξοντος), sino que todos serían buenos o malos de nacimiento (ἀγαθοὶ ἢ κακοί).",
+      "gr": "Ἔτι ἐκ τῶν αὐτῶν καὶ διὰ τῶν αὐτῶν καὶ γίνεται πᾶσα ἀρετὴ καὶ φθείρεται, ὁμοίως δὲ καὶ τέχνη· ἐκ γὰρ τοῦ κιθαρίζειν καὶ οἱ ἀγαθοὶ καὶ κακοὶ γίνονται κιθαρισταί. ἀνάλογον [10] δὲ καὶ οἰκοδόμοι καὶ οἱ λοιποὶ πάντες· ἐκ μὲν γὰρ τοῦ εὖ οἰκοδομεῖν ἀγαθοὶ οἰκοδόμοι ἔσονται, ἐκ δὲ τοῦ κακῶς κακοί. εἰ γὰρ μὴ οὕτως εἶχεν, οὐδὲν ἂν ἔδει τοῦ διδάξοντος, ἀλλὰ πάντες ἂν ἐγίνοντο ἀγαθοὶ ἢ κακοί."
+    },
+    {
+      "numero": 4,
+      "capitulo": 1,
+      "inicio": "1103b13",
+      "fin": "1103b25",
+      "es": "Así ocurre también con las virtudes (ἀρετῶν). En efecto, según cómo actuemos (πράττοντες) en nuestros tratos (συναλλάγμασι) con los demás hombres, nos hacemos unos justos (δίκαιοι) y otros injustos (ἄδικοι), y según cómo actuemos ante los peligros (δεινοῖς) y nos habituemos (ἐθιζόμενοι) a sentir temor (φοβεῖσθαι) o confianza (θαῤῥεῖν), unos valientes (ἀνδρεῖοι) y otros cobardes (δειλοί). Lo mismo ocurre con los apetitos (ἐπιθυμίας) y la ira (ὀργάς). Pues unos se hacen templados (σώφρονες) y apacibles (πρᾶοι), y otros desenfrenados (ἀκόλαστοι) e iracundos (ὀργίλοι), por comportarse (ἀναστρέφεσθαι) en estas materias los unos de un modo y los otros de otro. En una palabra, a partir de actividades semejantes (ὁμοίων ἐνεργειῶν) se generan (γίνονται) las disposiciones (ἕξεις). Por eso es preciso desplegar actividades (ἐνεργείας) de cierta cualidad (ποιὰς), pues a las diferencias entre las actividades corresponden las disposiciones (ἕξεις). Por tanto, habituarse (ἐθίζεσθαι) de un modo o de otro ya desde la juventud (εὐθὺς ἐκ νέων) importa, y no poco, sino muchísimo, o mejor dicho, lo es todo (τὸ πᾶν).",
+      "gr": "οὕτω δὴ καὶ ἐπὶ τῶν ἀρετῶν ἔχει· πράττοντες γὰρ τὰ ἐν τοῖς συναλλάγμασι [15] τοῖς πρὸς τοὺς ἀνθρώπους γινόμεθα οἳ μὲν δίκαιοι οἳ δὲ ἄδικοι, πράττοντες δὲ τὰ ἐν τοῖς δεινοῖς καὶ ἐθιζόμενοι φοβεῖσθαι ἢ θαῤῥεῖν οἳ μὲν ἀνδρεῖοι οἳ δὲ δειλοί. ὁμοίως δὲ καὶ τὰ περὶ τὰς ἐπιθυμίας ἔχει καὶ τὰ περὶ τὰς ὀργάς· οἳ μὲν γὰρ σώφρονες καὶ πρᾶοι γίνονται, οἳ δ᾽ ἀκόλαστοι καὶ ὀργίλοι, [20] οἳ μὲν ἐκ τοῦ οὑτωσὶ ἐν αὐτοῖς ἀναστρέφεσθαι, οἳ δὲ ἐκ τοῦ οὑτωσί. καὶ ἑνὶ δὴ λόγῳ ἐκ τῶν ὁμοίων ἐνεργειῶν αἱ ἕξεις γίνονται. διὸ δεῖ τὰς ἐνεργείας ποιὰς ἀποδιδόναι· κατὰ γὰρ τὰς τούτων διαφορὰς ἀκολουθοῦσιν αἱ ἕξεις. οὐ μικρὸν οὖν διαφέρει τὸ οὕτως ἢ οὕτως εὐθὺς ἐκ νέων ἐθίζεσθαι, [25] ἀλλὰ πάμπολυ, μᾶλλον δὲ τὸ πᾶν."
+    }
+  ],
+  "notas": [
+    {
+      "id": "EN.2.nota.boulema",
+      "ref": "EN:2:p2",
+      "ancla": "βούλημα",
+      "bekker": "1103b4–5",
+      "titulo": "¿Por qué traducimos βούλημα como «propósito»?",
+      "texto": "Aristóteles afirma que hacer buenos a los ciudadanos mediante la habituación es el propósito (βούλημα) de todo legislador. Traducimos aquí βούλημα por «propósito» o «intención» para destacar aquello que el legislador quiere realizar.\n\nLa traducción «voluntad», aunque lingüísticamente posible, podría llevarnos a introducir prematuramente la idea de una facultad autónoma de la voluntad, cuya pertinencia para comprender la acción en Aristóteles requiere una investigación específica.\n\nEl propósito puede ser común a todos los legisladores y, sin embargo, algunos pueden equivocarse en su realización. ¿Qué conocimientos, disposiciones y capacidades necesita el legislador para alcanzar aquello que se propone?\n\nAl estudiar el Libro III tendremos que examinar las relaciones entre el querer (βούλεσθαι), el deseo racional (βούλησις), la deliberación (βούλευσις) y la decisión (προαίρεσις).",
+      "voz": "nuestra",
+      "tipo": "Traducción e interpretación",
+      "estado": "aprobada"
+    },
+    {
+      "id": "EN.2.nota.hexis",
+      "ref": "EN:2:p4",
+      "ancla": "αἱ ἕξεις γίνονται",
+      "bekker": "1103b21–23",
+      "titulo": "¿Por qué traducimos ἕξις como «disposición»?",
+      "texto": "Traducimos ἕξις como «disposición» para distinguirla del hábito (ἔθος) y de la habituación (ἐθισμός). Mediante la realización habitual de determinadas actividades adquirimos disposiciones que, a su vez, intervienen en nuestra manera de actuar y de sentir.\n\nLa palabra ἕξις pertenece a la familia del verbo ἔχω, «tener». Una disposición es algo que podemos llegar a tener y conservar, incluso cuando no estamos ejerciendo la actividad correspondiente. Podemos ser justos sin estar realizando en este momento una acción justa.\n\nUna disposición puede ser buena o mala. La justicia y la injusticia, la valentía y la cobardía permiten reconocer diferentes maneras de estar dispuestos ante determinadas situaciones y pasiones.\n\nAristóteles afirma que las disposiciones se generan a partir de actividades semejantes y que a las diferencias entre las actividades corresponden las disposiciones. Esto nos invita a investigar qué semejanzas y diferencias resultan relevantes para la formación del carácter.\n\n¿Cómo transforma una actividad a quien la realiza? ¿Cómo interviene lo que hemos llegado a ser en aquello que podemos hacer y en nuestra manera de sentir? ¿En qué medida podemos transformar las disposiciones que ya hemos adquirido?",
+      "voz": "nuestra",
+      "tipo": "Traducción e interpretación",
+      "estado": "aprobada"
+    }
+  ]
+}

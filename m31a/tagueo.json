@@ -1,0 +1,1532 @@
+{
+  "estado": "propuesto",
+  "voz": "nuestra",
+  "unidad": "EN.2.1",
+  "titulo": "¿Cómo llegamos a ser justos?",
+  "recortes": [
+    {
+      "id": "EN.2.1.r01",
+      "ref": "EN:2:p1",
+      "rol": "punto de partida",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La virtud es dianoética o ética.",
+      "es": "Hay, pues, dos clases de virtud (ἀρετῆς), la dianoética (διανοητικῆς) y la ética (ἠθικῆς).",
+      "gr": "1103a [14] Διττῆς δὴ τῆς ἀρετῆς οὔσης, τῆς μὲν διανοητικῆς τῆς [15] δὲ ἠθικῆς,",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "virtud",
+          "forma": "ἀρετῆς",
+          "ocurrencias": [
+            25
+          ]
+        },
+        {
+          "conceptoLocal": "dianoética",
+          "forma": "διανοητικῆς",
+          "ocurrencias": [
+            47
+          ]
+        },
+        {
+          "conceptoLocal": "ética",
+          "forma": "ἠθικῆς",
+          "ocurrencias": [
+            71
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r02",
+      "ref": "EN:2:p1",
+      "rol": "caracterización",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La enseñanza es la fuente principal del origen y crecimiento de la virtud dianoética, que requiere experiencia y tiempo.",
+      "es": "La dianoética debe principalmente a la enseñanza (διδασκαλίας) tanto su origen (γένεσιν) como su crecimiento (αὔξησιν), por lo que requiere experiencia (ἐμπειρίας) y tiempo (χρόνου).",
+      "gr": "ἡ μὲν διανοητικὴ τὸ πλεῖον ἐκ διδασκαλίας ἔχει καὶ τὴν γένεσιν καὶ τὴν αὔξησιν, διόπερ ἐμπειρίας δεῖται καὶ χρόνου,",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "enseñanza",
+          "forma": "διδασκαλίας",
+          "ocurrencias": [
+            30
+          ]
+        },
+        {
+          "conceptoLocal": "origen",
+          "forma": "γένεσιν",
+          "ocurrencias": [
+            55
+          ]
+        },
+        {
+          "conceptoLocal": "crecimiento",
+          "forma": "αὔξησιν",
+          "ocurrencias": [
+            71
+          ]
+        },
+        {
+          "conceptoLocal": "experiencia",
+          "forma": "ἐμπειρίας",
+          "ocurrencias": [
+            87
+          ]
+        },
+        {
+          "conceptoLocal": "tiempo",
+          "forma": "χρόνου",
+          "ocurrencias": [
+            108
+          ]
+        },
+        {
+          "conceptoLocal": "reserva",
+          "forma": "τὸ πλεῖον",
+          "ocurrencias": [
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r03",
+      "ref": "EN:2:p1",
+      "rol": "tesis y apoyo lingüístico",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La virtud ética procede del hábito. Su nombre evoca esa procedencia.",
+      "es": "La ética, en cambio, procede del hábito (ἔθους), de donde ha recibido incluso su nombre (ἠθική), que difiere ligeramente de la palabra «hábito» (ἔθος).",
+      "gr": "ἡ δ᾽ ἠθικὴ ἐξ ἔθους περιγίνεται, ὅθεν καὶ τοὔνομα ἔσχηκε μικρὸν παρεκκλῖνον ἀπὸ τοῦ ἔθους.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "ética",
+          "forma": "ἠθικὴ",
+          "ocurrencias": [
+            5
+          ]
+        },
+        {
+          "conceptoLocal": "hábito",
+          "forma": "ἔθους",
+          "ocurrencias": [
+            14,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r04",
+      "ref": "EN:2:p1",
+      "rol": "conclusión anticipada",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Ninguna virtud ética surge en nosotros por naturaleza.",
+      "es": "De esto resulta también evidente (δῆλον) que ninguna de las virtudes éticas se genera en nosotros por naturaleza (φύσει),",
+      "gr": "ἐξ οὗ καὶ δῆλον ὅτι οὐδεμία τῶν ἠθικῶν ἀρετῶν φύσει ἡμῖν ἐγγίνεται·",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "naturaleza",
+          "forma": "φύσει",
+          "ocurrencias": [
+            46
+          ]
+        },
+        {
+          "conceptoLocal": "generación",
+          "forma": "ἐγγίνεται",
+          "ocurrencias": [
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r05",
+      "ref": "EN:2:p1",
+      "rol": "premisa general",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La habituación no invierte lo que se da de un modo determinado por naturaleza.",
+      "es": "pues nada de lo que es de cierto modo por naturaleza se habitúa a ser de otro modo (ἄλλως ἐθίζεται).",
+      "gr": "οὐθὲν [20] γὰρ τῶν φύσει ὄντων ἄλλως ἐθίζεται,",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "naturaleza",
+          "forma": "φύσει",
+          "ocurrencias": [
+            19
+          ]
+        },
+        {
+          "conceptoLocal": "habituarse",
+          "forma": "ἐθίζεται",
+          "ocurrencias": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r06",
+      "ref": "EN:2:p1",
+      "rol": "ejemplos",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Arrojar la piedra repetidamente hacia arriba no altera su movimiento natural. El fuego ofrece el caso inverso.",
+      "es": "Así, a la piedra, que por naturaleza se mueve hacia abajo, no se la podría habituar (ἐθισθείη) a moverse hacia arriba, aunque alguien intentara habituarla (ἐθίζῃ) lanzándola hacia arriba diez mil veces. Tampoco se podría habituar al fuego a moverse hacia abajo, ni ninguna otra cosa que por naturaleza sea de un modo (πεφυκότων) podría habituarse a ser de otro.",
+      "gr": "οἷον ὁ λίθος φύσει κάτω φερόμενος οὐκ ἂν ἐθισθείη ἄνω φέρεσθαι, οὐδ᾽ ἂν μυριάκις αὐτὸν ἐθίζῃ τις ἄνω ῥιπτῶν, οὐδὲ τὸ πῦρ κάτω, οὐδ᾽ ἄλλο οὐδὲν τῶν ἄλλως πεφυκότων ἄλλως ἂν ἐθισθείη.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "naturaleza",
+          "forma": "πεφυκότων",
+          "ocurrencias": [
+            153
+          ]
+        },
+        {
+          "conceptoLocal": "habituar",
+          "forma": "ἐθισθείη",
+          "ocurrencias": [
+            41,
+            172
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r07",
+      "ref": "EN:2:p1",
+      "rol": "conclusión y precisión",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La virtud no surge por naturaleza ni contra ella. Por naturaleza podemos recibirla y mediante el hábito nos completamos.",
+      "es": "Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους).",
+      "gr": "οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "naturaleza",
+          "forma": "πεφυκόσι",
+          "ocurrencias": [
+            63
+          ]
+        },
+        {
+          "conceptoLocal": "recibir",
+          "forma": "δέξασθαι",
+          "ocurrencias": [
+            81
+          ]
+        },
+        {
+          "conceptoLocal": "completarse",
+          "forma": "τελειουμένοις",
+          "ocurrencias": [
+            97
+          ]
+        },
+        {
+          "conceptoLocal": "hábito",
+          "forma": "ἔθους",
+          "ocurrencias": [
+            122
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r08",
+      "ref": "EN:2:p2",
+      "rol": "primer orden temporal",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "En lo que nos viene por naturaleza, la capacidad precede al ejercicio.",
+      "es": "Además, en todo aquello que nos viene por naturaleza (φύσει), adquirimos primero las capacidades (δυνάμεις) y después desplegamos las actividades (ἐνεργείας).",
+      "gr": "Ἔτι ὅσα μὲν φύσει ἡμῖν παραγίνεται, τὰς δυνάμεις τούτων πρότερον κομιζόμεθα, ὕστερον δὲ τὰς ἐνεργείας ἀποδίδομεν",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "capacidad",
+          "forma": "δυνάμεις",
+          "ocurrencias": [
+            40
+          ]
+        },
+        {
+          "conceptoLocal": "actividad",
+          "forma": "ἐνεργείας",
+          "ocurrencias": [
+            92
+          ]
+        },
+        {
+          "conceptoLocal": "antes",
+          "forma": "πρότερον",
+          "ocurrencias": [
+            56
+          ]
+        },
+        {
+          "conceptoLocal": "después",
+          "forma": "ὕστερον",
+          "ocurrencias": [
+            77
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r09",
+      "ref": "EN:2:p2",
+      "rol": "ejemplo",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La posesión de los sentidos precede a su uso.",
+      "es": "Esto es evidente (δῆλον) en el caso de los sentidos (αἰσθήσεων), pues no adquirimos los sentidos por haber visto muchas veces u oído muchas veces, sino a la inversa, los usamos porque los teníamos y no los tuvimos por haberlos usado.",
+      "gr": "(ὅπερ ἐπὶ τῶν αἰσθήσεων δῆλον· οὐ γὰρ ἐκ τοῦ πολλάκις ἰδεῖν ἢ πολλάκις ἀκοῦσαι τὰς αἰσθήσεις ἐλάβομεν, [30] ἀλλ᾽ ἀνάπαλιν ἔχοντες ἐχρησάμεθα, οὐ χρησάμενοι ἔσχομεν)·",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "sensación",
+          "forma": "αἰσθήσεων",
+          "ocurrencias": [
+            14
+          ]
+        },
+        {
+          "conceptoLocal": "tener",
+          "forma": "ἔχοντες",
+          "ocurrencias": [
+            122
+          ]
+        },
+        {
+          "conceptoLocal": "usar",
+          "forma": "ἐχρησάμεθα",
+          "ocurrencias": [
+            130
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r10",
+      "ref": "EN:2:p2",
+      "rol": "contraste",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Adquirimos las virtudes mediante la actividad previa.",
+      "es": "En cambio, adquirimos las virtudes (ἀρετὰς) mediante la actividad previa (ἐνεργήσαντες πρότερον), como ocurre también con las demás artes (τεχνῶν).",
+      "gr": "τὰς δ᾽ ἀρετὰς λαμβάνομεν ἐνεργήσαντες πρότερον, ὥσπερ καὶ ἐπὶ τῶν ἄλλων τεχνῶν·",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "actividad",
+          "forma": "ἐνεργήσαντες",
+          "ocurrencias": [
+            25
+          ]
+        },
+        {
+          "conceptoLocal": "antes",
+          "forma": "πρότερον",
+          "ocurrencias": [
+            38
+          ]
+        },
+        {
+          "conceptoLocal": "arte",
+          "forma": "τεχνῶν",
+          "ocurrencias": [
+            72
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r11",
+      "ref": "EN:2:p2",
+      "rol": "analogía",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "En las artes aprendemos haciendo.",
+      "es": "Pues lo que tenemos que hacer después de haberlo aprendido, lo aprendemos haciéndolo. Así, por ejemplo, nos hacemos constructores construyendo y citaristas tocando la cítara.",
+      "gr": "ἃ γὰρ δεῖ μαθόντας ποιεῖν, ταῦτα ποιοῦντες μανθάνομεν, οἷον οἰκοδομοῦντες οἰκοδόμοι γίνονται καὶ κιθαρίζοντες κιθαρισταί·",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "hacer",
+          "forma": "ποιοῦντες",
+          "ocurrencias": [
+            33
+          ]
+        },
+        {
+          "conceptoLocal": "aprender",
+          "forma": "μανθάνομεν",
+          "ocurrencias": [
+            43
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r12",
+      "ref": "EN:2:p2",
+      "rol": "aplicación práctica",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Realizar acciones justas, templadas y valientes interviene en llegar a ser justos, templados y valientes.",
+      "es": "Del mismo modo, realizando acciones justas (τὰ δίκαια πράττοντες) nos hacemos justos, realizando acciones templadas (τὰ σώφρονα), templados, y realizando acciones valientes (τὰ ἀνδρεῖα), valientes.",
+      "gr": "1103b [1] οὕτω δὴ καὶ τὰ μὲν δίκαια πράττοντες δίκαιοι γινόμεθα, τὰ δὲ σώφρονα σώφρονες, τὰ δ᾽ ἀνδρεῖα ἀνδρεῖοι.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "actuar",
+          "forma": "πράττοντες",
+          "ocurrencias": [
+            36
+          ]
+        },
+        {
+          "conceptoLocal": "justicia",
+          "forma": "δίκαιοι",
+          "ocurrencias": [
+            47
+          ]
+        },
+        {
+          "conceptoLocal": "templanza",
+          "forma": "σώφρονες",
+          "ocurrencias": [
+            79
+          ]
+        },
+        {
+          "conceptoLocal": "valentía",
+          "forma": "ἀνδρεῖοι",
+          "ocurrencias": [
+            103
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r13",
+      "ref": "EN:2:p2",
+      "rol": "testimonio político",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Hacer buenos a los ciudadanos habituándolos es el propósito de todo legislador.",
+      "es": "También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador.",
+      "gr": "Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν,",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "ciudad",
+          "forma": "πόλεσιν",
+          "ocurrencias": [
+            37
+          ]
+        },
+        {
+          "conceptoLocal": "legislador",
+          "forma": "νομοθέται",
+          "ocurrencias": [
+            53
+          ]
+        },
+        {
+          "conceptoLocal": "habituar",
+          "forma": "ἐθίζοντες",
+          "ocurrencias": [
+            76
+          ]
+        },
+        {
+          "conceptoLocal": "propósito",
+          "forma": "βούλημα",
+          "ocurrencias": [
+            115
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r14",
+      "ref": "EN:2:p2",
+      "rol": "distinción",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "El legislador puede errar al realizar su propósito. En esto se distinguen los regímenes.",
+      "es": "Pero cuantos no lo hacen bien (εὖ) yerran (ἁμαρτάνουσιν), y en esto se distingue un régimen político (πολιτεία) de otro, el bueno del malo (ἀγαθὴ φαύλης).",
+      "gr": "ὅσοι δὲ μὴ εὖ αὐτὸ ποιοῦσιν ἁμαρτάνουσιν, καὶ διαφέρει τούτῳ πολιτεία πολιτείας ἀγαθὴ φαύλης.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "bien",
+          "forma": "εὖ",
+          "ocurrencias": [
+            11
+          ]
+        },
+        {
+          "conceptoLocal": "errar",
+          "forma": "ἁμαρτάνουσιν",
+          "ocurrencias": [
+            28
+          ]
+        },
+        {
+          "conceptoLocal": "régimen",
+          "forma": "πολιτεία",
+          "ocurrencias": [
+            61,
+            70
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r15",
+      "ref": "EN:2:p3",
+      "rol": "tesis",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Toda virtud se genera y se destruye a partir de las mismas cosas y por los mismos medios.",
+      "es": "Además, a partir de las mismas cosas y por los mismos medios, toda virtud (ἀρετὴ) se genera (γίνεται) y se destruye (φθείρεται), y lo mismo ocurre con todo arte (τέχνη).",
+      "gr": "Ἔτι ἐκ τῶν αὐτῶν καὶ διὰ τῶν αὐτῶν καὶ γίνεται πᾶσα ἀρετὴ καὶ φθείρεται, ὁμοίως δὲ καὶ τέχνη·",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "virtud",
+          "forma": "ἀρετὴ",
+          "ocurrencias": [
+            52
+          ]
+        },
+        {
+          "conceptoLocal": "generación",
+          "forma": "γίνεται",
+          "ocurrencias": [
+            39
+          ]
+        },
+        {
+          "conceptoLocal": "destrucción",
+          "forma": "φθείρεται",
+          "ocurrencias": [
+            62
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r16",
+      "ref": "EN:2:p3",
+      "rol": "ejemplo aclaratorio",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Del tocar la cítara resultan tanto buenos como malos citaristas.",
+      "es": "Pues tocando la cítara se hacen tanto los buenos como los malos citaristas.",
+      "gr": "ἐκ γὰρ τοῦ κιθαρίζειν καὶ οἱ ἀγαθοὶ καὶ κακοὶ γίνονται κιθαρισταί.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "tocar la cítara",
+          "forma": "κιθαρίζειν",
+          "ocurrencias": [
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r17",
+      "ref": "EN:2:p3",
+      "rol": "precisión de la analogía",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La distinción entre construir bien y mal aclara el papel del modo de ejecución.",
+      "es": "Y análogamente (ἀνάλογον) ocurre con los constructores y con todos los demás. En efecto, construyendo bien (εὖ) serán buenos constructores y construyendo mal (κακῶς), malos.",
+      "gr": "ἀνάλογον [10] δὲ καὶ οἰκοδόμοι καὶ οἱ λοιποὶ πάντες· ἐκ μὲν γὰρ τοῦ εὖ οἰκοδομεῖν ἀγαθοὶ οἰκοδόμοι ἔσονται, ἐκ δὲ τοῦ κακῶς κακοί.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "analogía",
+          "forma": "ἀνάλογον",
+          "ocurrencias": [
+            0
+          ]
+        },
+        {
+          "conceptoLocal": "bien",
+          "forma": "εὖ",
+          "ocurrencias": [
+            68
+          ]
+        },
+        {
+          "conceptoLocal": "mal",
+          "forma": "κακῶς",
+          "ocurrencias": [
+            118
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r18",
+      "ref": "EN:2:p3",
+      "rol": "contrafáctico",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "De otro modo sobraría quien enseña y los artesanos serían buenos o malos desde el nacimiento.",
+      "es": "Pues, si no fuera así, no habría necesidad alguna de quien enseñara (τοῦ διδάξοντος), sino que todos serían buenos o malos de nacimiento (ἀγαθοὶ ἢ κακοί).",
+      "gr": "εἰ γὰρ μὴ οὕτως εἶχεν, οὐδὲν ἂν ἔδει τοῦ διδάξοντος, ἀλλὰ πάντες ἂν ἐγίνοντο ἀγαθοὶ ἢ κακοί.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "enseñar",
+          "forma": "διδάξοντος",
+          "ocurrencias": [
+            41
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r19",
+      "ref": "EN:2:p4",
+      "rol": "praxis interpersonal",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La manera de actuar en los tratos diferencia la formación del justo y del injusto.",
+      "es": "Así ocurre también con las virtudes (ἀρετῶν). En efecto, según cómo actuemos (πράττοντες) en nuestros tratos (συναλλάγμασι) con los demás hombres, nos hacemos unos justos (δίκαιοι) y otros injustos (ἄδικοι),",
+      "gr": "οὕτω δὴ καὶ ἐπὶ τῶν ἀρετῶν ἔχει· πράττοντες γὰρ τὰ ἐν τοῖς συναλλάγμασι [15] τοῖς πρὸς τοὺς ἀνθρώπους γινόμεθα οἳ μὲν δίκαιοι οἳ δὲ ἄδικοι,",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "actuar",
+          "forma": "πράττοντες",
+          "ocurrencias": [
+            33
+          ]
+        },
+        {
+          "conceptoLocal": "tratos",
+          "forma": "συναλλάγμασι",
+          "ocurrencias": [
+            59
+          ]
+        },
+        {
+          "conceptoLocal": "justicia",
+          "forma": "δίκαιοι",
+          "ocurrencias": [
+            118
+          ]
+        },
+        {
+          "conceptoLocal": "injusticia",
+          "forma": "ἄδικοι",
+          "ocurrencias": [
+            132
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r20",
+      "ref": "EN:2:p4",
+      "rol": "praxis y pasiones",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Ante los peligros cuentan tanto la acción como la habituación a temer o confiar.",
+      "es": "y según cómo actuemos ante los peligros (δεινοῖς) y nos habituemos (ἐθιζόμενοι) a sentir temor (φοβεῖσθαι) o confianza (θαῤῥεῖν), unos valientes (ἀνδρεῖοι) y otros cobardes (δειλοί).",
+      "gr": "πράττοντες δὲ τὰ ἐν τοῖς δεινοῖς καὶ ἐθιζόμενοι φοβεῖσθαι ἢ θαῤῥεῖν οἳ μὲν ἀνδρεῖοι οἳ δὲ δειλοί.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "peligro",
+          "forma": "δεινοῖς",
+          "ocurrencias": [
+            25
+          ]
+        },
+        {
+          "conceptoLocal": "habituarse",
+          "forma": "ἐθιζόμενοι",
+          "ocurrencias": [
+            37
+          ]
+        },
+        {
+          "conceptoLocal": "temor",
+          "forma": "φοβεῖσθαι",
+          "ocurrencias": [
+            48
+          ]
+        },
+        {
+          "conceptoLocal": "confianza",
+          "forma": "θαῤῥεῖν",
+          "ocurrencias": [
+            60
+          ]
+        },
+        {
+          "conceptoLocal": "valentía",
+          "forma": "ἀνδρεῖοι",
+          "ocurrencias": [
+            75
+          ]
+        },
+        {
+          "conceptoLocal": "cobardía",
+          "forma": "δειλοί",
+          "ocurrencias": [
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r21",
+      "ref": "EN:2:p4",
+      "rol": "ampliación",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La conducta respecto de los apetitos y la ira diferencia maneras de ser.",
+      "es": "Lo mismo ocurre con los apetitos (ἐπιθυμίας) y la ira (ὀργάς). Pues unos se hacen templados (σώφρονες) y apacibles (πρᾶοι), y otros desenfrenados (ἀκόλαστοι) e iracundos (ὀργίλοι), por comportarse (ἀναστρέφεσθαι) en estas materias los unos de un modo y los otros de otro.",
+      "gr": "ὁμοίως δὲ καὶ τὰ περὶ τὰς ἐπιθυμίας ἔχει καὶ τὰ περὶ τὰς ὀργάς· οἳ μὲν γὰρ σώφρονες καὶ πρᾶοι γίνονται, οἳ δ᾽ ἀκόλαστοι καὶ ὀργίλοι, [20] οἳ μὲν ἐκ τοῦ οὑτωσὶ ἐν αὐτοῖς ἀναστρέφεσθαι, οἳ δὲ ἐκ τοῦ οὑτωσί.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "apetito",
+          "forma": "ἐπιθυμίας",
+          "ocurrencias": [
+            26
+          ]
+        },
+        {
+          "conceptoLocal": "ira",
+          "forma": "ὀργάς",
+          "ocurrencias": [
+            57
+          ]
+        },
+        {
+          "conceptoLocal": "templanza",
+          "forma": "σώφρονες",
+          "ocurrencias": [
+            75
+          ]
+        },
+        {
+          "conceptoLocal": "apacibilidad",
+          "forma": "πρᾶοι",
+          "ocurrencias": [
+            88
+          ]
+        },
+        {
+          "conceptoLocal": "desenfreno",
+          "forma": "ἀκόλαστοι",
+          "ocurrencias": [
+            110
+          ]
+        },
+        {
+          "conceptoLocal": "iracundia",
+          "forma": "ὀργίλοι",
+          "ocurrencias": [
+            124
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r22",
+      "ref": "EN:2:p4",
+      "rol": "generalización",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "A partir de actividades semejantes se generan las disposiciones.",
+      "es": "En una palabra, a partir de actividades semejantes (ὁμοίων ἐνεργειῶν) se generan (γίνονται) las disposiciones (ἕξεις).",
+      "gr": "καὶ ἑνὶ δὴ λόγῳ ἐκ τῶν ὁμοίων ἐνεργειῶν αἱ ἕξεις γίνονται.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "semejanza",
+          "forma": "ὁμοίων",
+          "ocurrencias": [
+            23
+          ]
+        },
+        {
+          "conceptoLocal": "actividad",
+          "forma": "ἐνεργειῶν",
+          "ocurrencias": [
+            30
+          ]
+        },
+        {
+          "conceptoLocal": "disposición",
+          "forma": "ἕξεις",
+          "ocurrencias": [
+            43
+          ]
+        },
+        {
+          "conceptoLocal": "generación",
+          "forma": "γίνονται",
+          "ocurrencias": [
+            49
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r23",
+      "ref": "EN:2:p4",
+      "rol": "consecuencia práctica",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "Es preciso desplegar actividades de cierta cualidad.",
+      "es": "Por eso es preciso desplegar actividades (ἐνεργείας) de cierta cualidad (ποιὰς),",
+      "gr": "διὸ δεῖ τὰς ἐνεργείας ποιὰς ἀποδιδόναι·",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "actividad",
+          "forma": "ἐνεργείας",
+          "ocurrencias": [
+            12
+          ]
+        },
+        {
+          "conceptoLocal": "cualidad",
+          "forma": "ποιὰς",
+          "ocurrencias": [
+            22
+          ]
+        },
+        {
+          "conceptoLocal": "desplegar",
+          "forma": "ἀποδιδόναι",
+          "ocurrencias": [
+            28
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r24",
+      "ref": "EN:2:p4",
+      "rol": "razón de la consecuencia",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "A las diferencias de las actividades corresponden las disposiciones.",
+      "es": "pues a las diferencias entre las actividades corresponden las disposiciones (ἕξεις).",
+      "gr": "κατὰ γὰρ τὰς τούτων διαφορὰς ἀκολουθοῦσιν αἱ ἕξεις.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "diferencia",
+          "forma": "διαφορὰς",
+          "ocurrencias": [
+            20
+          ]
+        },
+        {
+          "conceptoLocal": "correspondencia",
+          "forma": "ἀκολουθοῦσιν",
+          "ocurrencias": [
+            29
+          ]
+        },
+        {
+          "conceptoLocal": "disposición",
+          "forma": "ἕξεις",
+          "ocurrencias": [
+            45
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.r25",
+      "ref": "EN:2:p4",
+      "rol": "conclusión educativa",
+      "voz": "paráfrasis de Ágora",
+      "proposicion": "La manera de habituarse desde la juventud importa en grado máximo.",
+      "es": "Por tanto, habituarse (ἐθίζεσθαι) de un modo o de otro ya desde la juventud (εὐθὺς ἐκ νέων) importa, y no poco, sino muchísimo, o mejor dicho, lo es todo (τὸ πᾶν).",
+      "gr": "οὐ μικρὸν οὖν διαφέρει τὸ οὕτως ἢ οὕτως εὐθὺς ἐκ νέων ἐθίζεσθαι, [25] ἀλλὰ πάμπολυ, μᾶλλον δὲ τὸ πᾶν.",
+      "manifestaciones": [
+        {
+          "conceptoLocal": "juventud",
+          "forma": "εὐθὺς ἐκ νέων",
+          "ocurrencias": [
+            40
+          ]
+        },
+        {
+          "conceptoLocal": "habituarse",
+          "forma": "ἐθίζεσθαι",
+          "ocurrencias": [
+            54
+          ]
+        },
+        {
+          "conceptoLocal": "intensificación",
+          "forma": "τὸ πᾶν",
+          "ocurrencias": [
+            94
+          ]
+        }
+      ]
+    }
+  ],
+  "nucleos": [
+    {
+      "id": "EN.2.1.n01",
+      "titulo": "La naturaleza de quien puede habituarse",
+      "pregunta": "¿Qué excluye decir que la virtud ética no se genera por naturaleza?",
+      "miembros": [
+        "EN.2.1.r01",
+        "EN.2.1.r02",
+        "EN.2.1.r03",
+        "EN.2.1.r04",
+        "EN.2.1.r05",
+        "EN.2.1.r06",
+        "EN.2.1.r07"
+      ],
+      "nexos": [
+        {
+          "id": "EN.2.1.n01.1",
+          "entradas": [
+            "EN.2.1.r03",
+            "EN.2.1.r05"
+          ],
+          "salida": "EN.2.1.r04",
+          "tipo": "Argumento por incompatibilidad",
+          "justificacion": "Si el hábito interviene en llegar a ser de determinada manera y no invierte una determinación natural, la virtud ética no está dada como lo está el movimiento de la piedra.",
+          "limite": "Para que la inferencia funcione hay que distinguir nacer ya determinado de nacer apto. El parecido entre las palabras no demuestra la tesis.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n01.2",
+          "entradas": [
+            "EN.2.1.r06"
+          ],
+          "salida": "EN.2.1.r05",
+          "tipo": "Ilustración",
+          "justificacion": "La piedra lanzada hacia arriba permite separar el movimiento impuesto de la adquisición de una orientación propia.",
+          "limite": "Dos ejemplos ilustran el principio general. Por sí solos no establecen su alcance para los seres humanos.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n01.3",
+          "entradas": [
+            "EN.2.1.r03",
+            "EN.2.1.r04"
+          ],
+          "salida": "EN.2.1.r07",
+          "tipo": "Determinación positiva parcial",
+          "justificacion": "El hábito explica cómo se completa lo que el pasaje llama aptitud natural para recibir. El sujeto de ambos participios somos nosotros.",
+          "limite": "La exclusión de un origen natural no basta para excluir lo contrario a naturaleza. La aptitud positiva es un paso adicional del texto.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.n02",
+      "titulo": "Dos órdenes de adquisición",
+      "pregunta": "¿Qué precede al ejercicio y qué puede adquirirse al actuar?",
+      "miembros": [
+        "EN.2.1.r07",
+        "EN.2.1.r08",
+        "EN.2.1.r09",
+        "EN.2.1.r10",
+        "EN.2.1.r11",
+        "EN.2.1.r12"
+      ],
+      "nexos": [
+        {
+          "id": "EN.2.1.n02.1",
+          "entradas": [
+            "EN.2.1.r08",
+            "EN.2.1.r09"
+          ],
+          "salida": "EN.2.1.r10",
+          "tipo": "Contraste de órdenes",
+          "justificacion": "En la visión tenemos antes de ejercer. En el caso de la virtud, el texto invierte la prioridad entre actividad y adquisición.",
+          "limite": "El contraste no demuestra por sí solo el segundo orden. La aptitud natural de §1 y la virtud adquirida de §2 son términos diferentes.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n02.2",
+          "entradas": [
+            "EN.2.1.r11"
+          ],
+          "salida": "EN.2.1.r10",
+          "tipo": "Analogía auxiliar",
+          "justificacion": "Aprender haciendo aclara cómo la actividad puede preceder al dominio.",
+          "limite": "La analogía no decide cuándo una acción merece llamarse virtuosa.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n02.3",
+          "entradas": [
+            "EN.2.1.r12"
+          ],
+          "salida": "EN.2.1.r10",
+          "tipo": "Ejemplificación ética",
+          "justificacion": "Justicia, templanza y valentía concretan la prioridad de la actividad en la praxis.",
+          "limite": "II.4 deberá precisar en qué sentido el aprendiz realiza acciones justas.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.n03",
+      "titulo": "Educar mediante leyes",
+      "pregunta": "¿Qué distingue querer el bien de los ciudadanos y lograrlo?",
+      "miembros": [
+        "EN.2.1.r10",
+        "EN.2.1.r12",
+        "EN.2.1.r13",
+        "EN.2.1.r14",
+        "EN.2.1.r25"
+      ],
+      "nexos": [
+        {
+          "id": "EN.2.1.n03.1",
+          "entradas": [
+            "EN.2.1.r13"
+          ],
+          "salida": "EN.2.1.r10",
+          "tipo": "Testimonio",
+          "justificacion": "La práctica de los legisladores presupone que habituar puede cambiar a los ciudadanos.",
+          "limite": "El propósito común no garantiza el efecto. El §2 admite el error.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n03.2",
+          "entradas": [
+            "EN.2.1.r13",
+            "EN.2.1.r14"
+          ],
+          "salida": "EN.2.1.r25",
+          "tipo": "Convergencia parcial",
+          "justificacion": "La diferencia entre habituar bien y mal da relevancia política al cierre educativo.",
+          "limite": "El testimonio por sí solo no explica el privilegio temporal de la juventud.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.n04",
+      "titulo": "Un mismo campo, resultados opuestos",
+      "pregunta": "¿Cómo puede la misma clase de práctica formar o deteriorar?",
+      "miembros": [
+        "EN.2.1.r14",
+        "EN.2.1.r15",
+        "EN.2.1.r16",
+        "EN.2.1.r17",
+        "EN.2.1.r18",
+        "EN.2.1.r19",
+        "EN.2.1.r20",
+        "EN.2.1.r21"
+      ],
+      "nexos": [
+        {
+          "id": "EN.2.1.n04.1",
+          "entradas": [
+            "EN.2.1.r16",
+            "EN.2.1.r17",
+            "EN.2.1.r18"
+          ],
+          "salida": "EN.2.1.r15",
+          "tipo": "Analogía y contrafáctico",
+          "justificacion": "El oficio permite aislar la diferencia entre ejercer y ejercer bien. La enseñanza importaría poco si la calidad estuviera dada al nacer.",
+          "limite": "Volvemos a la praxis. Todavía hay que diferenciar formar mal a alguien de destruir una virtud ya adquirida.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n04.2",
+          "entradas": [
+            "EN.2.1.r19",
+            "EN.2.1.r20",
+            "EN.2.1.r21"
+          ],
+          "salida": "EN.2.1.r15",
+          "tipo": "Aplicación a la praxis",
+          "justificacion": "En los mismos campos se forman agentes distintos según cómo actúan y se habitúan a sentir.",
+          "limite": "Que dos agentes lleguen a ser distintos no exhibe todavía el deterioro del mismo agente.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.n05",
+      "titulo": "La formación de las disposiciones",
+      "pregunta": "¿Qué se conserva y qué varía entre ocasiones?",
+      "miembros": [
+        "EN.2.1.r12",
+        "EN.2.1.r19",
+        "EN.2.1.r20",
+        "EN.2.1.r21",
+        "EN.2.1.r22",
+        "EN.2.1.r24"
+      ],
+      "nexos": [
+        {
+          "id": "EN.2.1.n05.1",
+          "entradas": [
+            "EN.2.1.r19",
+            "EN.2.1.r20",
+            "EN.2.1.r21"
+          ],
+          "salida": "EN.2.1.r22",
+          "tipo": "Generalización",
+          "justificacion": "El capítulo pasa de cuatro ámbitos de la praxis a una tesis sobre la generación de disposiciones. La valentía introduce expresamente la habituación afectiva.",
+          "limite": "El término de comparación de semejantes queda abierto. Evitamos identificar semejanza con repetición del gesto exterior.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n05.2",
+          "entradas": [
+            "EN.2.1.r19",
+            "EN.2.1.r20",
+            "EN.2.1.r21"
+          ],
+          "salida": "EN.2.1.r24",
+          "tipo": "Generalización comparativa",
+          "justificacion": "Las parejas justo e injusto, valiente y cobarde, templado y desenfrenado, apacible e iracundo muestran qué se diferencia.",
+          "limite": "El pasaje no detalla qué diferencias son decisivas en cada caso ni formula todavía la definición del medio.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        }
+      ]
+    },
+    {
+      "id": "EN.2.1.n06",
+      "titulo": "De la explicación a la educación",
+      "pregunta": "¿Por qué importa cómo actuamos desde jóvenes?",
+      "miembros": [
+        "EN.2.1.r13",
+        "EN.2.1.r14",
+        "EN.2.1.r22",
+        "EN.2.1.r23",
+        "EN.2.1.r24",
+        "EN.2.1.r25"
+      ],
+      "nexos": [
+        {
+          "id": "EN.2.1.n06.1",
+          "entradas": [
+            "EN.2.1.r22",
+            "EN.2.1.r24"
+          ],
+          "salida": "EN.2.1.r23",
+          "tipo": "Consecuencia práctica",
+          "justificacion": "La generación y la diferenciación se leen juntas. La segunda razón se enuncia después de la consecuencia. Si buscamos formar bien, importa cuidar la cualidad de las actividades.",
+          "limite": "«Si buscamos formar bien» hace explícito un supuesto práctico de nuestra reconstrucción. El texto no da todavía un criterio completo para elegir la acción.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        },
+        {
+          "id": "EN.2.1.n06.2",
+          "entradas": [
+            "EN.2.1.r23",
+            "EN.2.1.r24"
+          ],
+          "salida": "EN.2.1.r25",
+          "tipo": "Conclusión educativa",
+          "justificacion": "El cierre aplica la exigencia a la formación temprana y aumenta su fuerza retórica en tres pasos.",
+          "limite": "La prioridad de la juventud requiere explicación adicional. «Lo es todo» no demuestra que sea imposible cambiar después.",
+          "voz": "nuestra",
+          "estado": "propuesto"
+        }
+      ]
+    }
+  ],
+  "contrastes": [
+    {
+      "id": "II1.c01",
+      "desde": "parrafo:52",
+      "ref": "EN:2:p1",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "II retoma las dos clases de virtud y cambia la pregunta. ¿Cómo se adquieren las disposiciones que en I llamamos dignas de elogio?",
+      "evidencia": {
+        "id": "EN.2.1.r01",
+        "gr_ancla": "1103a [14] Διττῆς δὴ τῆς ἀρετῆς οὔσης, τῆς μὲν διανοητικῆς τῆς [15] δὲ ἠθικῆς,",
+        "es_ancla": "Hay, pues, dos clases de virtud (ἀρετῆς), la dianoética (διανοητικῆς) y la ética (ἠθικῆς)."
+      },
+      "origen": {
+        "ref": "EN:1:p52",
+        "capitulo": 13,
+        "gr": "ἐπαινετὰς ἀρετὰς"
+      }
+    },
+    {
+      "id": "II1.c02",
+      "desde": "parrafo:35",
+      "ref": "EN:2:p1",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "I pregunta cómo llega la felicidad. II distingue vías de formación de las virtudes. No se sigue una distribución exclusiva de causas.",
+      "evidencia": {
+        "id": "EN.2.1.r02",
+        "gr_ancla": "ἡ μὲν διανοητικὴ τὸ πλεῖον ἐκ διδασκαλίας ἔχει καὶ τὴν γένεσιν καὶ τὴν αὔξησιν, διόπερ ἐμπειρίας δεῖται καὶ χρόνου,",
+        "es_ancla": "La dianoética debe principalmente a la enseñanza (διδασκαλίας) tanto su origen (γένεσιν) como su crecimiento (αὔξησιν), por lo que requiere experiencia (ἐμπειρίας) y tiempo (χρόνου)."
+      },
+      "origen": {
+        "ref": "EN:1:p35",
+        "capitulo": 9,
+        "gr": "μαθητὸν ἢ ἐθιστὸν"
+      }
+    },
+    {
+      "id": "II1.c03",
+      "desde": "parrafo:36",
+      "ref": "EN:2:p1",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "Comparar πέφυκεν y πεφυκόσι. ¿Cómo interviene la formación en llegar al mejor estado posible según la naturaleza?",
+      "evidencia": {
+        "id": "EN.2.1.r07",
+        "gr_ancla": "οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους.",
+        "es_ancla": "Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους)."
+      },
+      "origen": {
+        "ref": "EN:1:p36",
+        "capitulo": 9,
+        "gr": "οὕτω πέφυκεν"
+      }
+    },
+    {
+      "id": "II1.c04",
+      "desde": "parrafo:26",
+      "ref": "EN:2:p1",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "¿Qué relación hay entre la aptitud de recibir y la capacidad de obedecer a la razón? La coincidencia de sujetos se debe investigar.",
+      "evidencia": {
+        "id": "EN.2.1.r07",
+        "gr_ancla": "οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους.",
+        "es_ancla": "Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους)."
+      },
+      "origen": {
+        "ref": "EN:1:p26",
+        "capitulo": 7,
+        "gr": "ἐπιπειθὲς λόγῳ"
+      }
+    },
+    {
+      "id": "II1.c05",
+      "desde": "parrafo:51",
+      "ref": "EN:2:p1",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "La concordancia descrita en I abre una pregunta por la formación. La receptividad del deseo y la aptitud para la virtud no se identifican sin argumento.",
+      "evidencia": {
+        "id": "EN.2.1.r07",
+        "gr_ancla": "οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους.",
+        "es_ancla": "Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους)."
+      },
+      "origen": {
+        "ref": "EN:1:p51",
+        "capitulo": 13,
+        "gr": "ὁμοφωνεῖ τῷ λόγῳ"
+      }
+    },
+    {
+      "id": "II1.c06",
+      "desde": "parrafo:27",
+      "ref": "EN:2:p2",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "I pregunta en qué consiste actuar bien a lo largo de la vida. II pregunta cómo llegamos a poder hacerlo. Conservar p04 en ambas lecturas del érgon.",
+      "evidencia": {
+        "id": "EN.2.1.r10",
+        "gr_ancla": "τὰς δ᾽ ἀρετὰς λαμβάνομεν ἐνεργήσαντες πρότερον, ὥσπερ καὶ ἐπὶ τῶν ἄλλων τεχνῶν·",
+        "es_ancla": "En cambio, adquirimos las virtudes (ἀρετὰς) mediante la actividad previa (ἐνεργήσαντες πρότερον), como ocurre también con las demás artes (τεχνῶν)."
+      },
+      "origen": {
+        "ref": "EN:1:p27",
+        "capitulo": 7,
+        "gr": "ἐν βίῳ τελείῳ"
+      }
+    },
+    {
+      "id": "II1.c07",
+      "desde": "parrafo:4",
+      "ref": "EN:2:p2",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "Relacionar el bien que la ciudad ha de alcanzar y preservar con la tarea formativa de la legislación.",
+      "evidencia": {
+        "id": "EN.2.1.r13",
+        "gr_ancla": "Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν,",
+        "es_ancla": "También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador."
+      },
+      "origen": {
+        "ref": "EN:1:p4",
+        "capitulo": 2,
+        "gr": "λαβεῖν καὶ σῴζειν"
+      }
+    },
+    {
+      "id": "II1.c08",
+      "desde": "parrafo:37",
+      "ref": "EN:2:p2",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "¿Qué significa formar ciudadanos capaces de realizar acciones nobles? II introduce la habituación como medio.",
+      "evidencia": {
+        "id": "EN.2.1.r13",
+        "gr_ancla": "Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν,",
+        "es_ancla": "También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador."
+      },
+      "origen": {
+        "ref": "EN:1:p37",
+        "capitulo": 9,
+        "gr": "πρακτικοὺς τῶν καλῶν"
+      }
+    },
+    {
+      "id": "II1.c09",
+      "desde": "parrafo:46",
+      "ref": "EN:2:p2",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "El político quiere hacer buenos a los ciudadanos. Comparar βούλεται con βούλημα y distinguir propósito, medio y acierto.",
+      "evidencia": {
+        "id": "EN.2.1.r13",
+        "gr_ancla": "Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν,",
+        "es_ancla": "También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador."
+      },
+      "origen": {
+        "ref": "EN:1:p46",
+        "capitulo": 13,
+        "gr": "βούλεται γὰρ τοὺς πολίτας ἀγαθοὺς ποιεῖν"
+      }
+    },
+    {
+      "id": "II1.c10",
+      "desde": "parrafo:33",
+      "ref": "EN:2:p4",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "¿Cuándo llega a agradarnos obrar justamente? El §4 no afirma que el placer acompañe cada acto del aprendiz.",
+      "evidencia": {
+        "id": "EN.2.1.r19",
+        "gr_ancla": "οὕτω δὴ καὶ ἐπὶ τῶν ἀρετῶν ἔχει· πράττοντες γὰρ τὰ ἐν τοῖς συναλλάγμασι [15] τοῖς πρὸς τοὺς ἀνθρώπους γινόμεθα οἳ μὲν δίκαιοι οἳ δὲ ἄδικοι,",
+        "es_ancla": "Así ocurre también con las virtudes (ἀρετῶν). En efecto, según cómo actuemos (πράττοντες) en nuestros tratos (συναλλάγμασι) con los demás hombres, nos hacemos unos justos (δίκαιοι) y otros injustos (ἄδικοι),"
+      },
+      "origen": {
+        "ref": "EN:1:p33",
+        "capitulo": 8,
+        "gr": "χαίροντα τῷ δικαιοπραγεῖν"
+      }
+    },
+    {
+      "id": "II1.c11",
+      "desde": "parrafo:50",
+      "ref": "EN:2:p4",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "La resistencia a la razón da relieve a la pregunta por la educación del sentir. Evitar convertir resistencia y concordancia en etapas inevitables.",
+      "evidencia": {
+        "id": "EN.2.1.r20",
+        "gr_ancla": "πράττοντες δὲ τὰ ἐν τοῖς δεινοῖς καὶ ἐθιζόμενοι φοβεῖσθαι ἢ θαῤῥεῖν οἳ μὲν ἀνδρεῖοι οἳ δὲ δειλοί.",
+        "es_ancla": "y según cómo actuemos ante los peligros (δεινοῖς) y nos habituemos (ἐθιζόμενοι) a sentir temor (φοβεῖσθαι) o confianza (θαῤῥεῖν), unos valientes (ἀνδρεῖοι) y otros cobardes (δειλοί)."
+      },
+      "origen": {
+        "ref": "EN:1:p50",
+        "capitulo": 13,
+        "gr": "μάχεται καὶ ἀντιτείνει τῷ λόγῳ"
+      }
+    },
+    {
+      "id": "II1.c12",
+      "desde": "parrafo:51",
+      "ref": "EN:2:p4",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "Contraste con prop.deseo.09. Habituar el temor y la confianza permite plantear cómo cambia el sentir. No prueba el tránsito de obedecer a concordar.",
+      "evidencia": {
+        "id": "EN.2.1.r20",
+        "gr_ancla": "πράττοντες δὲ τὰ ἐν τοῖς δεινοῖς καὶ ἐθιζόμενοι φοβεῖσθαι ἢ θαῤῥεῖν οἳ μὲν ἀνδρεῖοι οἳ δὲ δειλοί.",
+        "es_ancla": "y según cómo actuemos ante los peligros (δεινοῖς) y nos habituemos (ἐθιζόμενοι) a sentir temor (φοβεῖσθαι) o confianza (θαῤῥεῖν), unos valientes (ἀνδρεῖοι) y otros cobardes (δειλοί)."
+      },
+      "origen": {
+        "ref": "EN:1:p51",
+        "capitulo": 13,
+        "gr": "ὁμοφωνεῖ τῷ λόγῳ"
+      }
+    },
+    {
+      "id": "II1.c13",
+      "desde": "parrafo:32",
+      "ref": "EN:2:p4",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "I distingue poseer una disposición y ejercerla. II investiga cómo el ejercicio previo puede formar la disposición.",
+      "evidencia": {
+        "id": "EN.2.1.r22",
+        "gr_ancla": "καὶ ἑνὶ δὴ λόγῳ ἐκ τῶν ὁμοίων ἐνεργειῶν αἱ ἕξεις γίνονται.",
+        "es_ancla": "En una palabra, a partir de actividades semejantes (ὁμοίων ἐνεργειῶν) se generan (γίνονται) las disposiciones (ἕξεις)."
+      },
+      "origen": {
+        "ref": "EN:1:p32",
+        "capitulo": 8,
+        "gr": "ἕξει ἢ ἐνεργείᾳ"
+      }
+    },
+    {
+      "id": "II1.c14",
+      "desde": "parrafo:45",
+      "ref": "EN:2:p4",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "¿Puede el bien supremo orientar la cualidad buscada? Pregunta de Ágora para el triángulo de la virtud. La felicidad no se menciona aquí.",
+      "evidencia": {
+        "id": "EN.2.1.r23",
+        "gr_ancla": "διὸ δεῖ τὰς ἐνεργείας ποιὰς ἀποδιδόναι·",
+        "es_ancla": "Por eso es preciso desplegar actividades (ἐνεργείας) de cierta cualidad (ποιὰς),"
+      },
+      "origen": {
+        "ref": "EN:1:p45",
+        "capitulo": 12,
+        "gr": "αἴτιον τῶν ἀγαθῶν"
+      }
+    },
+    {
+      "id": "II1.c15",
+      "desde": "parrafo:29",
+      "ref": "EN:2:p4",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "Distinguir llegar a reconocer un principio mediante habituación y adquirir una disposición práctica.",
+      "evidencia": {
+        "id": "EN.2.1.r25",
+        "gr_ancla": "οὐ μικρὸν οὖν διαφέρει τὸ οὕτως ἢ οὕτως εὐθὺς ἐκ νέων ἐθίζεσθαι, [25] ἀλλὰ πάμπολυ, μᾶλλον δὲ τὸ πᾶν.",
+        "es_ancla": "Por tanto, habituarse (ἐθίζεσθαι) de un modo o de otro ya desde la juventud (εὐθὺς ἐκ νέων) importa, y no poco, sino muchísimo, o mejor dicho, lo es todo (τὸ πᾶν)."
+      },
+      "origen": {
+        "ref": "EN:1:p29",
+        "capitulo": 7,
+        "gr": "ἐθισμῷ τινί"
+      }
+    },
+    {
+      "id": "II1.c16",
+      "desde": "parrafo:9",
+      "ref": "EN:2:p4",
+      "rol": "contraste",
+      "voz": "nuestra",
+      "estado": "propuesto",
+      "justificacion": "La buena crianza que I presupone en el oyente pasa a ser un problema para el educador. ¿Qué se requiere para formar a quien aún no sabe escuchar?",
+      "evidencia": {
+        "id": "EN.2.1.r25",
+        "gr_ancla": "οὐ μικρὸν οὖν διαφέρει τὸ οὕτως ἢ οὕτως εὐθὺς ἐκ νέων ἐθίζεσθαι, [25] ἀλλὰ πάμπολυ, μᾶλλον δὲ τὸ πᾶν.",
+        "es_ancla": "Por tanto, habituarse (ἐθίζεσθαι) de un modo o de otro ya desde la juventud (εὐθὺς ἐκ νέων) importa, y no poco, sino muchísimo, o mejor dicho, lo es todo (τὸ πᾶν)."
+      },
+      "origen": {
+        "ref": "EN:1:p9",
+        "capitulo": 4,
+        "gr": "τοῖς ἔθεσιν ἦχθαι καλῶς"
+      }
+    }
+  ],
+  "interrogantes": [
+    {
+      "id": "EN.2.1.q1",
+      "titulo": "Naturaleza",
+      "pregunta": "¿La aptitud para recibir virtudes presupone la receptividad del deseo al λόγος o es más amplia?",
+      "recortes": [
+        "EN.2.1.r07",
+        "EN.2.1.r20"
+      ],
+      "retomar": "I.13 §§50–51 · II.1",
+      "estado": "abierto"
+    },
+    {
+      "id": "EN.2.1.q2",
+      "titulo": "Prioridad",
+      "pregunta": "¿Qué capacidad permite realizar una acción justa antes de tener justicia? ¿Qué añade actuar siendo justo?",
+      "recortes": [
+        "EN.2.1.r08",
+        "EN.2.1.r10",
+        "EN.2.1.r12"
+      ],
+      "retomar": "II.4",
+      "estado": "abierto"
+    },
+    {
+      "id": "EN.2.1.q3",
+      "titulo": "Educación",
+      "pregunta": "¿Qué papel cumple la enseñanza al habituar y cómo se reconoce un legislador que yerra?",
+      "recortes": [
+        "EN.2.1.r02",
+        "EN.2.1.r13",
+        "EN.2.1.r14",
+        "EN.2.1.r18"
+      ],
+      "retomar": "I.13 §46 · Libro III, βούλημα",
+      "estado": "abierto"
+    },
+    {
+      "id": "EN.2.1.q4",
+      "titulo": "Deterioro",
+      "pregunta": "¿Qué distingue la adquisición de una mala disposición de la pérdida de una excelencia previa?",
+      "recortes": [
+        "EN.2.1.r15",
+        "EN.2.1.r19",
+        "EN.2.1.r20"
+      ],
+      "retomar": "II.2",
+      "estado": "abierto"
+    },
+    {
+      "id": "EN.2.1.q5",
+      "titulo": "Semejanza",
+      "pregunta": "¿Importa el gesto, la situación, el fin o la manera de sentir? ¿Qué dos acciones distintas podrían formar la misma disposición?",
+      "recortes": [
+        "EN.2.1.r19",
+        "EN.2.1.r20",
+        "EN.2.1.r22",
+        "EN.2.1.r24"
+      ],
+      "retomar": "II.4 y II.6",
+      "estado": "abierto"
+    },
+    {
+      "id": "EN.2.1.q6",
+      "titulo": "Reciprocidad",
+      "pregunta": "¿En qué condiciones la disposición adquirida modifica el ejercicio posterior y el ejercicio la conserva o deteriora?",
+      "recortes": [
+        "EN.2.1.r15",
+        "EN.2.1.r22",
+        "EN.2.1.r24"
+      ],
+      "retomar": "I.8 §32 · II.2",
+      "estado": "abierto"
+    },
+    {
+      "id": "EN.2.1.q7",
+      "titulo": "Tiempo",
+      "pregunta": "¿Hasta dónde llega la fuerza de τὸ πᾶν? ¿Qué posibilidades quedan para reformar el carácter adulto?",
+      "recortes": [
+        "EN.2.1.r25"
+      ],
+      "retomar": "I.4 §9",
+      "estado": "abierto"
+    },
+    {
+      "id": "EN.2.1.q8",
+      "titulo": "El triángulo",
+      "pregunta": "¿Qué cambia si atendemos a la vida lograda y a los hechos del caso cuando elegimos cómo actuar? ¿Basta un solo eje para temor y confianza?",
+      "recortes": [
+        "EN.2.1.r20",
+        "EN.2.1.r23",
+        "EN.2.1.r24"
+      ],
+      "retomar": "I.7 §27 · II.6–9 · hipótesis de Ágora",
+      "estado": "abierto"
+    }
+  ]
+}
