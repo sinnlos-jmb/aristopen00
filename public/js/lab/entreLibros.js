@@ -1,3 +1,4 @@
+import {incorporarII} from './estructuraII.js'
 // M2.8c · Proyección efímera. El grafo histórico y la biblioteca quedan intactos.
 const exigir=(v,m)=>{if(!v)throw Error(m)}
 const texto=(v,n=500)=>typeof v==='string'&&v.trim()&&v.length<=n
@@ -127,9 +128,11 @@ export function proyectar(base,lib,datos){
   }
   unir(desde,'REMITE_A',to,{...props,vinculo:id,ref},true)
  }
+ exigir(!!datos.estructuraII===!!r.estructuraII,'Falta la revisión de estructura')
+ if(datos.estructuraII)incorporarII(datos.estructuraII,mapa,r,nodes,edges,unir)
  const counts=new Map()
  for(const n of nodes.values())counts.set(n.label,(counts.get(n.label)||0)+1)
- return {...base,nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
+ return {...base,...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
 }
 
 export const ejemplosEN=[

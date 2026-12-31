@@ -1,3 +1,4 @@
+import {ejemplosII} from '../lab/estructuraII.js'
 import {cargarConjunta,cobertura,lectorConjunto} from '../lab/consultaConjunta.js';
 import {ejemplosEN} from '../lab/entreLibros.js';
 import {cargarNotas} from '../lab/notasLaterales.js';
@@ -52,7 +53,7 @@ function inventory(host,graph,info){
  const items=add(box,'ul');
  for(const s of groups)add(items,'li',s.id+' · '+s.title+' ('+s.books.join(', ')+')');
  const total=k=>graph.counts.get(k)||0;
- add(box,'p','En el Libro I, las '+total('Macrounidad')+' macrounidades propuestas agrupan '+total('Unidad')+
+ add(box,'p',(graph.estructuraII?'En la consulta conjunta, las ':'En el Libro I, las ')+total('Macrounidad')+' macrounidades propuestas agrupan '+total('Unidad')+
   ' unidades. Sus '+total('Momento')+' momentos organizan '+total('Subunidad')+' subunidades o pasajes.');
  add(box,'p','Una palabra puede tener varios sentidos. Cada uso concreto en el texto se llama manifestación. Al abrir un uso podés seguirlo hasta su pasaje.');
  add(box,'p','Revisión de lectura · '+graph.revision.slice(0,12),'small');
@@ -92,7 +93,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
  }
  const links=add(gallery,'div',null,'tools');
  const buttons=new Map();
- const galleryItems=graph.revisiones?ejemplosEN:graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
+ const galleryItems=graph.revisiones?(graph.estructuraII?[...ejemplosEN,...ejemplosII]:ejemplosEN):graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
  for(const model of galleryItems){
   const btn=button(links,model.title,()=>run(model.query,model.guide));
   if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;
@@ -191,6 +192,15 @@ export function mountFreeGraph(host,graph,signal,options={}){
    view=mountResultGraph(output,r,graph,{auto:true,beginner:true,expandAlong:initialPath(graph,r),
     load:options.load||cargarCytoscape,onProjection:snapshot=>chat.update(snapshot)});
    if(options.leer){
+    const cortes=r.nodes.filter(n=>n.label==='Subunidad'&&n.props.libro===2)
+    if(cortes.length){
+     const nav=add(rows,'div',null,'tools')
+     const lista=add(nav,'select')
+     lista.setAttribute('aria-label','Recorte bilingüe de II.1')
+     lista.style.maxWidth='100%'
+     for(const {props:s} of cortes)add(lista,'option','II.1 · S'+String(s.orden).padStart(2,'0')+' · '+s.titulo).value=s.id
+     const abrir=button(nav,'Leer recorte',()=>options.leer(lista.value,abrir))
+    }
     const refs=new Set(r.nodes.filter(n=>n.label==='Parrafo'||n.label==='Evidencia'||n.label==='Parada').map(n=>n.props.ref).filter(k=>/^EN:[12]:p[1-9]\d*$/.test(k)));
     if(refs.size){
      const bar=add(rows,'div',null,'tools');

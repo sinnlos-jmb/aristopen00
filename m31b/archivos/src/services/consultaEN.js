@@ -1,0 +1,82 @@
+import {claveEstructura,huellaEstructura,validarEstructura} from '../../public/js/lab/estructuraII.js'
+// Consulta sin escrituras. Las tablas normalizadas pertenecen a la edición M1.
+// La edición parcial del II y las remisiones se leen por separado.
+import {createHash} from 'node:crypto'
+const sha=s=>createHash('sha256').update(s).digest('hex')
+const firma=x=>sha(JSON.stringify(x))
+const exigir=(v,m)=>{if(!v)throw Error(m)}
+export const claveRemisiones='biblioteca.EN.vinculos.v1'
+
+export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,paseos,lector,validarRemisiones,claveII}){
+ const db=await pool.getConnection()
+ let abierta=false
+ try{
+  await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ')
+  await db.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY')
+  abierta=true
+  const filas=await leerTablas(db)
+  exigir(filas.evidencias.every(e=>e.obra==='EN'&&e.libro===1),'Filas ajenas a la edición SQL del I')
+  const x=await snapshotEnConexion(db)
+  exigir(x.m1?.baseEditada===firma({...x,m1:undefined})&&x.m1.texto===sha(x.textRaw),'Base de lectura incompatible')
+  const n=await notas(db),p=await paseos(db)
+  exigir(n?.revision&&p?.revision,'Faltan notas o paseos')
+  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?)',[claveII,claveRemisiones,claveEstructura])
+  function publicado(clave){
+   const row=docs.find(d=>d.clave===clave)
+   if(!row)return null
+   const doc=JSON.parse(row.contenido)
+   if(doc.estado==='borrador')return null
+   exigir(doc.estado==='publicado','Estado desconocido en '+clave)
+   return doc
+  }
+  const dos=publicado(claveII),II=dos?lector.edicionII(dos):null
+  const revisiones={I:firma(x),textoI:sha(x.textRaw),II:II?firma(II):null,notas:n.revision,paseos:p.revision}
+  const idx=new Map(filas.evidencias.map(e=>[e.id,e]))
+  const mapa=lector.mapaLectura([lector.parseBook(x.textRaw),...(II?[II]:[])])
+  const usos=filas.vinculos.map(v=>{
+   const e=idx.get(v.evidencia_id)
+   exigir(e,'Falta evidencia del I')
+   const ref=lector.direccion('I',e.parrafo_local)
+   const gr=mapa.refs.get(ref)?.p.gr
+   const normal=s=>lector.normalizeWithOffsets(s).value
+   exigir(gr&&normal(e.gr_ancla)&&normal(gr).includes(normal(e.gr_ancla)),'Ancla del I inválida '+e.id)
+   return {uid:'evidencia:'+v.nucleo_id+':'+v.orden,id:e.id,ref}
+  })
+  revisiones.mapa=firma(usos.map(u=>[u.uid,u.id]))
+  const rutas=p.edicion.paseos.map(({id,titulo,paradas})=>({id,titulo,paradas:paradas.map(s=>{
+   const ref=lector.direccion('I',s.parrafo)
+   exigir(mapa.refs.has(ref),'Parada fuera del I')
+   return {id:s.id,titulo:s.titulo,ref}
+  })}))
+  const doc=publicado(claveRemisiones)
+  if(doc&&(doc.I!==revisiones.I||doc.II!==revisiones.II||doc.notas!==n.revision||doc.paseos!==p.revision))
+   throw Object.assign(Error('Remisiones de otra edición'),{code:'EDICION_DISTINTA'})
+  const vinculos=validarRemisiones(doc?doc.vinculos:[],mapa)
+  revisiones.vinculos=firma(vinculos)
+  const estructura=publicado(claveEstructura)
+  if(estructura){
+   if(!II||estructura.revisionTexto!==revisiones.II||firma(estructura)!==huellaEstructura)
+    throw Object.assign(Error('Estructura de otra edición'),{code:'EDICION_DISTINTA'})
+   validarEstructura(estructura,mapa,revisiones.II)
+   revisiones.estructuraII=firma(estructura)
+  }
+  return {revision:firma(revisiones),revisiones,usos,rutas,vinculos,...(estructura?{estructuraII:estructura}:{})}
+ }finally{
+  try{if(abierta)await db.rollback()}finally{db.release()}
+ }
+}
+
+export function consultaEN(pool,fuentes){
+ return async(req,res)=>{
+  res.set('Cache-Control','no-store')
+  let datos
+  try{datos=await leerConsulta(pool(),fuentes)}
+  catch(e){
+   if(e.code!=='EDICION_DISTINTA')throw e
+   return res.status(409).json({error:'La estructura o las remisiones corresponden a otra edición.'})
+  }
+  if(req.query.revision!==undefined&&req.query.revision!==datos.revision)
+   return res.status(409).json({error:'Cambió una fuente. Volvé a abrir la consulta conjunta.'})
+  res.json(datos)
+ }
+}

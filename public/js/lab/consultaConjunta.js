@@ -1,3 +1,4 @@
+import {validarEstructura} from './estructuraII.js'
 import {loadLibrary} from '../reader/text.js'
 import {proyectar} from './entreLibros.js'
 
@@ -14,6 +15,11 @@ export async function cargarConjunta(base,store,signal,request=globalThis.fetch)
  const [lib,d]=await Promise.all([loadLibrary(store,get),datos()])
  signal.throwIfAborted()
  const graph=proyectar(base,lib,d)
+ if(graph.estructuraII){
+  const pasajes=validarEstructura(graph.estructuraII,lib.mapa,d.revisiones.II)
+  for(const k of Object.keys(pasajes))if(Object.hasOwn(lib.passages,k))throw Error('Recorte ya registrado · '+k)
+  lib.passages={...lib.passages,...pasajes}
+ }
  const verificar=async()=>{await datos(graph.revision);signal.throwIfAborted()}
  await verificar()
  return {graph,lib,verificar}
@@ -22,7 +28,7 @@ export async function cargarConjunta(base,store,signal,request=globalThis.fetch)
 export function cobertura(graph){
  const n=[...graph.nodes.values()].filter(n=>n.label==='Parrafo')
  const dos=n.filter(n=>n.props.libro===2).length
- return 'Libro I · '+(n.length-dos)+' párrafos   /   Libro II · '+(dos?dos+' párrafo'+(dos===1?'':'s')+' en edición parcial':'solo índice, sin texto publicado')
+ return 'Libro I · '+(n.length-dos)+' párrafos   /   Libro II · '+(dos?dos+' párrafo'+(dos===1?'':'s')+' en edición parcial':'solo índice, sin texto publicado')+(graph.estructuraII?' · II.1 · 6 momentos y 25 recortes':'')
 }
 export function lectorConjunto(datos,signal){
  let modal
@@ -48,7 +54,7 @@ export function referencias(graph,key){
  }
  return [...filas.values()]
 }
-export function montarReferencias(el,base,store,signal){
+export function montarReferencias(el,base,store,signal,lectura){
  const nuevo=(p,t,s='')=>{const b=el.ownerDocument.createElement(t);b.textContent=s;p.append(b);return b}
  const caja=nuevo(el,'details')
  caja.style.cssText='padding:.5rem 1rem;max-height:32vh;overflow:auto;flex:none'
@@ -60,7 +66,8 @@ export function montarReferencias(el,base,store,signal){
   iniciado=true
   contenido.textContent='Verificando las ediciones…'
   try{
-   const datos=await cargarConjunta(base,store,signal)
+   const datos=lectura||await cargarConjunta(base,store,signal)
+   await datos.verificar()
    if(signal.aborted)return
    const {graph}=datos,abrir=lectorConjunto(datos,signal)
    contenido.replaceChildren()

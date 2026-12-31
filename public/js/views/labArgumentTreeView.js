@@ -1,4 +1,5 @@
-import {montarReferencias} from '../lab/consultaConjunta.js';
+import {arbolConLibros} from '../lab/estructuraII.js'
+import {montarReferencias,cargarConjunta} from '../lab/consultaConjunta.js';
 import {loadFreeGraph} from './labFreePlaygroundView.js';
 import {fetchLabJSON} from '../lab/revisionI0727.js';
 import {prepareTreeData} from '../lab/argumentTreeData.js';
@@ -27,14 +28,26 @@ export function createLabArgumentTreeView(App){
  frame.src='/lab/arboles-lectura.html?v=22.7b.5b';
  el.append(status,frame);
  const ready=Promise.all([shell,loadFreeGraph(App.S,signal),fetchLabJSON('/lab/arboles-lectura.json',signal)])
- .then(([doc,graph,model])=>{
+ .then(async ([doc,graph,model])=>{
   if(signal.aborted)return;
-  const pack=prepareTreeData(graph,model);
+  let pack=prepareTreeData(graph,model),lectura,fallo
+  try{
+   lectura=await cargarConjunta(graph,App.S,signal)
+   pack=arbolConLibros(pack,lectura.graph)
+  }catch(e){fallo=e.message;lectura=null}
+  if(signal.aborted)return;
   const footer=doc.querySelector?.('.foot span');
   if(footer&&model.edicion_lectura)footer.textContent='Edición de lectura · I.7 §27 revisado · Libro I';
   const refs=document.createElement('div');
   el.insertBefore(refs,frame);
-  montarReferencias(refs,graph,App.S,signal);
+  if(fallo){
+   const aviso=document.createElement('p')
+   aviso.setAttribute('role','status')
+   aviso.textContent='Se mantiene el árbol del I. No se pudo verificar el II. '+fallo
+   refs.append(aviso)
+  }
+  if(footer&&lectura?.graph.estructuraII)footer.textContent='Edición de lectura · Libro I y II.1'
+  montarReferencias(refs,graph,App.S,signal,lectura);
   status.remove();frame.style.visibility='visible';
   mountArgumentTree(doc,pack);
  }).catch(e=>{

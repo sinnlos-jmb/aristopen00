@@ -1,0 +1,442 @@
+{
+  "estado": "publicado",
+  "version": 1,
+  "obra": "EN",
+  "libro": 2,
+  "revisionTexto": "51fe316724f577f4b3c7e359a597bfd11ac6bea018b52abb3a69809dd0c4c38f",
+  "superunidad": "S2",
+  "macro": {
+    "id": "EN.2.mac01",
+    "titulo": "Génesis y adquisición de la virtud ética",
+    "capitulos": "II.1–4",
+    "estado": "propuesta",
+    "cobertura": "II.1"
+  },
+  "unidad": {
+    "id": "EN.2.1",
+    "titulo": "La adquisición de la virtud ética",
+    "pregunta": "¿Cómo llegamos a ser justos?",
+    "capitulo": 1
+  },
+  "momentos": [
+    {
+      "id": "EN.2.1.m01",
+      "orden": 1,
+      "titulo": "Naturaleza, enseñanza y hábito",
+      "subs": [
+        "EN.2.1.r01",
+        "EN.2.1.r02",
+        "EN.2.1.r03",
+        "EN.2.1.r04",
+        "EN.2.1.r05",
+        "EN.2.1.r06",
+        "EN.2.1.r07"
+      ]
+    },
+    {
+      "id": "EN.2.1.m02",
+      "orden": 2,
+      "titulo": "Capacidades naturales y actividad previa",
+      "subs": [
+        "EN.2.1.r08",
+        "EN.2.1.r09",
+        "EN.2.1.r10",
+        "EN.2.1.r11",
+        "EN.2.1.r12"
+      ]
+    },
+    {
+      "id": "EN.2.1.m03",
+      "orden": 3,
+      "titulo": "El testimonio de los legisladores",
+      "subs": [
+        "EN.2.1.r13",
+        "EN.2.1.r14"
+      ]
+    },
+    {
+      "id": "EN.2.1.m04",
+      "orden": 4,
+      "titulo": "Generación y destrucción de las virtudes",
+      "subs": [
+        "EN.2.1.r15",
+        "EN.2.1.r16",
+        "EN.2.1.r17",
+        "EN.2.1.r18"
+      ]
+    },
+    {
+      "id": "EN.2.1.m05",
+      "orden": 5,
+      "titulo": "La diversidad de la praxis y de las disposiciones adquiridas",
+      "subs": [
+        "EN.2.1.r19",
+        "EN.2.1.r20",
+        "EN.2.1.r21"
+      ]
+    },
+    {
+      "id": "EN.2.1.m06",
+      "orden": 6,
+      "titulo": "Actividades, disposiciones y educación desde la juventud",
+      "subs": [
+        "EN.2.1.r22",
+        "EN.2.1.r23",
+        "EN.2.1.r24",
+        "EN.2.1.r25"
+      ]
+    }
+  ],
+  "recortes": [
+    {
+      "id": "EN.2.1.r01",
+      "orden": 1,
+      "titulo": "Dos clases de virtud",
+      "ref": "EN:2:p1",
+      "es": [
+        0,
+        90
+      ],
+      "gr": [
+        0,
+        78
+      ]
+    },
+    {
+      "id": "EN.2.1.r02",
+      "orden": 2,
+      "titulo": "Enseñanza, experiencia y tiempo",
+      "ref": "EN:2:p1",
+      "es": [
+        91,
+        273
+      ],
+      "gr": [
+        79,
+        194
+      ]
+    },
+    {
+      "id": "EN.2.1.r03",
+      "orden": 3,
+      "titulo": "El hábito y el nombre de la virtud ética",
+      "ref": "EN:2:p1",
+      "es": [
+        274,
+        425
+      ],
+      "gr": [
+        195,
+        285
+      ]
+    },
+    {
+      "id": "EN.2.1.r04",
+      "orden": 4,
+      "titulo": "La virtud ética no surge por naturaleza",
+      "ref": "EN:2:p1",
+      "es": [
+        426,
+        547
+      ],
+      "gr": [
+        286,
+        353
+      ]
+    },
+    {
+      "id": "EN.2.1.r05",
+      "orden": 5,
+      "titulo": "El límite de la habituación",
+      "ref": "EN:2:p1",
+      "es": [
+        548,
+        648
+      ],
+      "gr": [
+        354,
+        400
+      ]
+    },
+    {
+      "id": "EN.2.1.r06",
+      "orden": 6,
+      "titulo": "La piedra y el fuego",
+      "ref": "EN:2:p1",
+      "es": [
+        649,
+        1010
+      ],
+      "gr": [
+        401,
+        582
+      ]
+    },
+    {
+      "id": "EN.2.1.r07",
+      "orden": 7,
+      "titulo": "Aptitud natural y completamiento",
+      "ref": "EN:2:p1",
+      "es": [
+        1011,
+        1271
+      ],
+      "gr": [
+        583,
+        711
+      ]
+    },
+    {
+      "id": "EN.2.1.r08",
+      "orden": 8,
+      "titulo": "Primero las capacidades",
+      "ref": "EN:2:p2",
+      "es": [
+        0,
+        158
+      ],
+      "gr": [
+        0,
+        112
+      ]
+    },
+    {
+      "id": "EN.2.1.r09",
+      "orden": 9,
+      "titulo": "La vista y el oído",
+      "ref": "EN:2:p2",
+      "es": [
+        159,
+        392
+      ],
+      "gr": [
+        113,
+        278
+      ]
+    },
+    {
+      "id": "EN.2.1.r10",
+      "orden": 10,
+      "titulo": "La actividad previa",
+      "ref": "EN:2:p2",
+      "es": [
+        393,
+        540
+      ],
+      "gr": [
+        279,
+        358
+      ]
+    },
+    {
+      "id": "EN.2.1.r11",
+      "orden": 11,
+      "titulo": "Aprender haciendo",
+      "ref": "EN:2:p2",
+      "es": [
+        541,
+        715
+      ],
+      "gr": [
+        359,
+        480
+      ]
+    },
+    {
+      "id": "EN.2.1.r12",
+      "orden": 12,
+      "titulo": "Hacernos justos, templados y valientes",
+      "ref": "EN:2:p2",
+      "es": [
+        716,
+        913
+      ],
+      "gr": [
+        481,
+        593
+      ]
+    },
+    {
+      "id": "EN.2.1.r13",
+      "orden": 13,
+      "titulo": "El propósito del legislador",
+      "ref": "EN:2:p2",
+      "es": [
+        914,
+        1135
+      ],
+      "gr": [
+        594,
+        750
+      ]
+    },
+    {
+      "id": "EN.2.1.r14",
+      "orden": 14,
+      "titulo": "El error y la diferencia entre regímenes",
+      "ref": "EN:2:p2",
+      "es": [
+        1136,
+        1290
+      ],
+      "gr": [
+        751,
+        844
+      ]
+    },
+    {
+      "id": "EN.2.1.r15",
+      "orden": 15,
+      "titulo": "Generación y destrucción de la virtud",
+      "ref": "EN:2:p3",
+      "es": [
+        0,
+        169
+      ],
+      "gr": [
+        0,
+        93
+      ]
+    },
+    {
+      "id": "EN.2.1.r16",
+      "orden": 16,
+      "titulo": "Los citaristas",
+      "ref": "EN:2:p3",
+      "es": [
+        170,
+        245
+      ],
+      "gr": [
+        94,
+        160
+      ]
+    },
+    {
+      "id": "EN.2.1.r17",
+      "orden": 17,
+      "titulo": "Construir bien y construir mal",
+      "ref": "EN:2:p3",
+      "es": [
+        246,
+        419
+      ],
+      "gr": [
+        161,
+        291
+      ]
+    },
+    {
+      "id": "EN.2.1.r18",
+      "orden": 18,
+      "titulo": "La necesidad de quien enseña",
+      "ref": "EN:2:p3",
+      "es": [
+        420,
+        574
+      ],
+      "gr": [
+        292,
+        384
+      ]
+    },
+    {
+      "id": "EN.2.1.r19",
+      "orden": 19,
+      "titulo": "La justicia en los tratos con los demás",
+      "ref": "EN:2:p4",
+      "es": [
+        0,
+        207
+      ],
+      "gr": [
+        0,
+        139
+      ]
+    },
+    {
+      "id": "EN.2.1.r20",
+      "orden": 20,
+      "titulo": "Temor y confianza ante los peligros",
+      "ref": "EN:2:p4",
+      "es": [
+        208,
+        390
+      ],
+      "gr": [
+        140,
+        237
+      ]
+    },
+    {
+      "id": "EN.2.1.r21",
+      "orden": 21,
+      "titulo": "Los apetitos y la ira",
+      "ref": "EN:2:p4",
+      "es": [
+        391,
+        662
+      ],
+      "gr": [
+        238,
+        442
+      ]
+    },
+    {
+      "id": "EN.2.1.r22",
+      "orden": 22,
+      "titulo": "Actividades semejantes y disposiciones",
+      "ref": "EN:2:p4",
+      "es": [
+        663,
+        781
+      ],
+      "gr": [
+        443,
+        501
+      ]
+    },
+    {
+      "id": "EN.2.1.r23",
+      "orden": 23,
+      "titulo": "La cualidad de las actividades",
+      "ref": "EN:2:p4",
+      "es": [
+        782,
+        862
+      ],
+      "gr": [
+        502,
+        541
+      ]
+    },
+    {
+      "id": "EN.2.1.r24",
+      "orden": 24,
+      "titulo": "Diferencias entre actividades y disposiciones",
+      "ref": "EN:2:p4",
+      "es": [
+        863,
+        947
+      ],
+      "gr": [
+        542,
+        593
+      ]
+    },
+    {
+      "id": "EN.2.1.r25",
+      "orden": 25,
+      "titulo": "Habituarse desde la juventud",
+      "ref": "EN:2:p4",
+      "es": [
+        948,
+        1111
+      ],
+      "gr": [
+        594,
+        695
+      ]
+    }
+  ]
+}

@@ -6,7 +6,10 @@ export function mountArgumentTree(document,pack){
 
 'use strict';
 const $=id=>document.getElementById(id);
-const {D,sections,units,moments,parent,P}=pack.data;
+const {D,sections,units,moments,parent,P,libros}=pack.data;
+const macros=libros?libros.flatMap(k=>D[k].links):D['super:S1'].links;
+const conII=!!D['unidad:EN.2.1'];
+const listaLectura=k=>moments.filter(t=>(D[k].libro||'I')===(D[t].libro||'I'));
 const each=(el,fn)=>Array.from(el.children).forEach(fn);
 function el(p,tag,cls='',text=''){
  const x=document.createElement(tag);x.className=cls;x.textContent=text;p.append(x);return x;
@@ -78,6 +81,11 @@ function visit(k){
  const n=D[k];
  if(n.kind==='Subunidad'){go(preset('Obra',parent[parent[k]],parent[k],k));return;}
  if(n.kind==='Momento'){go(preset('Obra',parent[k],k));return;}
+ if(n.kind==='Libro'){
+  if(n.links.length)go(preset('Obra',k));
+  else go(preset('Obra',parent[k],k));
+  return;
+ }
  if(n.kind==='Unidad'||n.kind==='Macrounidad'||(n.kind==='Superunidad'&&n.links.length)){go(preset('Obra',k));return;}
  if(sectionOf[k])go(preset(sectionOf[k],'',k));
 }
@@ -87,7 +95,7 @@ function modal(title,body){
 function detailText(key){
  const n=D[key],parts=[n.desc,n.more];
  if(n.kind==='Momento')parts.push((n.tag==='propuesto'?'Momento propuesto':'Momento registrado')+' · '+n.ref);
- if(n.kind==='Subunidad')parts.push('Libro I · §'+n.p+' · '+n.meta);
+ if(n.kind==='Subunidad')parts.push(n.libro==='II'?n.meta:'Libro I · §'+n.p+' · '+n.meta);
  if(n.kind==='Superunidad'&&!n.links.length)parts.push('Solo índice. El texto bilingüe de esta versión corresponde al Libro I.');
  return parts.filter(Boolean).join('\n\n');
 }
@@ -103,10 +111,10 @@ function resetControls(){
  if(t===0){
   crumb('Toda la obra',root?()=>go(preset('Obra')):null);
   const sequence=[];for(let key=root;key;key=parent[key])sequence.unshift(key);
-  for(const key of sequence)crumb(key===root?D[key].title:D[key].kind==='Superunidad'?'S1 · Libro I':D[key].meta,key===root?null:()=>visit(key));
-  const choose=el(ctrl,'select');choose.setAttribute('aria-label','Ir a una unidad del Libro I');
+  for(const key of sequence)crumb(key===root?D[key].title:D[key].meta,key===root?null:()=>visit(key));
+  const choose=el(ctrl,'select');choose.setAttribute('aria-label','Ir a una unidad');
   const placeholder=el(choose,'option','','Ir a otra unidad…');placeholder.value='';
-  for(const m of D['super:S1'].links){
+  for(const m of macros){
    const groupEl=el(choose,'optgroup');groupEl.label=D[m].meta+' · '+D[m].title;
    for(const k of D[m].links)el(groupEl,'option','',D[k].meta+' · '+D[k].title).value=k;
   }
@@ -119,7 +127,7 @@ function resetControls(){
   }
  }
  const guide=$('guide');
- guide.textContent=t===0?(D[root]?.kind==='Unidad'?'Un clic muestra las subunidades. Doble clic en un momento para leer la Ética.':'Elegí una rama y seguí sus conexiones. El texto está disponible en el Libro I.'):
+ guide.textContent=t===0?(D[root]?.kind==='Unidad'?'Un clic muestra las subunidades. Doble clic en un momento para leer la Ética.':'Elegí una rama y seguí sus conexiones. El selector permite ir directamente a una unidad.'):
   t===1?'Elegí una ficha o un núcleo. Seguí una conexión o hacé doble clic en un momento para leerlo.':
   t===2?(group==='Paseos'?'Elegí un paseo y seguí su pregunta hasta un núcleo. Recorrido local, sin IA.':'Elegí una pregunta y explorá las fichas o momentos que la fundamentan.'):
   group==='Caminos del argumento'?'Compará los pasajes de cada pregunta. Abrí Ver detalle para leer las hipótesis y las referencias.':
@@ -142,13 +150,13 @@ function columns(id,caption,page,total,onPage){
 }
 function centerLabel(){
  if(!state.root)return {Obra:'Superunidades',Fichas:'Fichas',Núcleos:'Núcleos',FAQ:'Preguntas',Paseos:'Temas','Formación humana':'Pasos y preguntas','Felicidad y tiempo':'Preguntas','Caminos del argumento':'Preguntas'}[state.group];
- return {Superunidad:'Macrounidades',Macrounidad:'Unidades',Unidad:'Momentos'}[D[state.root].kind];
+ return {Superunidad:libros?'Libros':'Macrounidades',Libro:'Macrounidades',Macrounidad:'Unidades',Unidad:'Momentos'}[D[state.root].kind];
 }
 function drawSource(){
  const root=D[state.root],col=columns('source',root?root.kind:'Origen');
  const n=el(col,'div','origin'),r=el(n,'div','rail');
  const [title,info,symbol]=meta[state.group];
- el(r,'span','eyebrow',root?(root.kind==='Superunidad'?'Libro I':root.meta):modeOf(state.group)===3?'Eje transversal':'Ágora');
+ el(r,'span','eyebrow',root?root.meta:modeOf(state.group)===3?'Eje transversal':'Ágora');
  icon(r,root?'layers':symbol,22);
  el(n,'h1','',root?.title||title);
  let note=info;
@@ -183,7 +191,7 @@ function nodeButton(stack,key,isMiddle){
   else if(n.kind==='Ficha'&&args.nuclei[state.choice])tag=args.nuclei[state.choice].fichas.find(t=>t.id===key)?.direct?'Ficha · remisión explícita':'Ficha · pasaje compartido';
   else if(n.kind==='Núcleo'&&D[state.choice].kind==='Núcleo')tag='Continúa en';
   else tag=[n.kind,n.kind==='Ficha'?'':n.meta].filter(Boolean).join(' · ');
- }else if(['Macrounidad','Unidad','Superunidad','Formación humana'].includes(n.kind))tag=n.meta;
+ }else if(['Macrounidad','Unidad','Superunidad','Libro','Formación humana'].includes(n.kind))tag=n.meta;
  else if(state.group==='Felicidad y tiempo')tag=n.kind+' · '+n.meta;
  else if(n.kind==='FAQ')tag=n.meta;
  else if(n.kind==='Paseo')tag='Paseo';
@@ -231,8 +239,8 @@ function renderDetail(){
  if(isMoment||isSub){
   action(actionBar,'Leer momento',()=>readMoment(isSub?parent[k]:k,isSub?k:''),'book','button primary');
   if(extra&&isMoment)action(actionBar,'Ver en la obra',()=>visit(k),'layers');
- }else if(['Superunidad','Macrounidad','Unidad'].includes(n.kind)&&n.links.length){
-  action(actionBar,({Superunidad:'Explorar Libro I',Macrounidad:'Ver unidades',Unidad:'Ver momentos'})[n.kind],()=>visit(k),'next','button primary');
+ }else if(['Superunidad','Libro','Macrounidad','Unidad'].includes(n.kind)&&n.links.length){
+  action(actionBar,({Superunidad:libros?'Ver libros':'Explorar Libro I',Libro:'Ver macrounidades',Macrounidad:'Ver unidades',Unidad:'Ver momentos'})[n.kind],()=>visit(k),'next','button primary');
  }
  if(n.proposicion)action(actionBar,'Abrir proposición',()=>focusItem(n.proposicion),'branch');
  if(n.opciones||n.kind==='Enigma'){
@@ -252,12 +260,13 @@ function renderDetail(){
 }
 function refreshRight(){
  const n=D[state.choice],items=n.links,p=state.rp;
- const caption=({Momento:'Subunidades',Macrounidad:'Unidades',Superunidad:'Libro I · tramos',Unidad:'Momentos',Paseo:'Núcleo inicial'})[n.kind]||'Conexiones';
+ const caption=({Momento:'Subunidades',Macrounidad:'Unidades',Superunidad:libros?'Libros':'Libro I · tramos',Libro:'Macrounidades',Unidad:'Momentos',Paseo:'Núcleo inicial'})[n.kind]||'Conexiones';
  const col=columns('right',items.length?caption:'Alcance',p,Math.ceil(items.length/5),i=>{state.rp=i;state.extra='';refreshRight()});
  for(const k of visible(items,p,5))nodeButton(col,k,false);
  if(!items.length){
   const box=el(col,'div','empty');
   if(n.kind==='Superunidad')box.textContent='Solo índice en esta versión. '+n.desc.split('\n\n').at(-1);
+  else if(n.kind==='Libro')box.textContent='Solo índice en esta versión.';
   else if(n.kind==='FAQ')box.textContent='Sin pasaje asociado. La ficha sobre las partes del alma figura en la sección Fichas y núcleos.';
   else{
    el(box,'p','','Esta lectura forma parte de la comparación del érgon.');
@@ -304,11 +313,11 @@ function readMoment(k,sub='',note=null){
  updateReader();
 }
 function updateReader(){
- const m=D[readerKey],u=D[parent[readerKey]],index=moments.indexOf(readerKey);
+ const m=D[readerKey],u=D[parent[readerKey]],lista=listaLectura(readerKey),index=lista.indexOf(readerKey);
  $('locator').textContent='Ética nicomáquea · '+u.meta+' · '+m.ref;
  $('readTitle').textContent=m.title;
- $('position').textContent='Momento '+(index+1)+' de '+moments.length;
- $('prev').disabled=index===0;$('next').disabled=index===moments.length-1;
+ $('position').textContent='Momento '+(index+1)+' de '+lista.length;
+ $('prev').disabled=index===0;$('next').disabled=index===lista.length-1;
  const passages=$('passages');passages.replaceChildren();
  for(const k of ['',...m.links]){
   const b=btn(passages,k?D[k].meta:'Todo el momento',()=>{
@@ -336,7 +345,7 @@ function paintText(){
   for(const l of Object.keys(languages)){
    if(lang!=='both'&&lang!==l)continue;
    const text=P[number][l],first=list[0][l][0],last=list.at(-1)[l][1];
-   const side=el(block,'div');el(side,'h4','','§'+number+' · '+languages[l]);
+   const side=el(block,'div');el(side,'h4','','§'+(list[0].numero||number)+' · '+languages[l]);
    const p=el(side,'p');p.lang=l==='gr'?'grc':'es';
    if(full&&first>0)el(p,'span','context',text.slice(0,first));
    if(highlight&&D[highlight].p===number){
@@ -356,7 +365,7 @@ function paintText(){
  }
 }
 function stepReader(d){
- const k=moments[moments.indexOf(readerKey)+d];if(k)readMoment(k);
+ const lista=listaLectura(readerKey),k=lista[lista.indexOf(readerKey)+d];if(k)readMoment(k);
 }
 function normalize(s){
  return s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[–—]/g,'-');
@@ -399,7 +408,7 @@ function initialize(){
  $('term').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('results').querySelector('button')?.click()}});
  $('about').onclick=()=>modal('Ágora · Mapa de lectura',[
  'Laboratorio · 22.7b.5b. Lectura y vínculos del catálogo activo. La estructura de navegación y las propuestas editoriales corresponden a esta edición.',
- 'Unidades\nEl índice reúne los diez libros en seis superunidades. El Libro I contiene cuatro macrounidades propuestas, trece unidades, 66 momentos y 175 subunidades. Los 14 momentos iniciales son propuestas. Los otros 52 están registrados.',
+ 'Unidades\nEl índice reúne los diez libros en seis superunidades. El Libro I contiene cuatro macrounidades propuestas, trece unidades, 66 momentos y 175 subunidades. Los 14 momentos iniciales son propuestas. Los otros 52 están registrados.'+(conII?' II.1 incorpora una unidad, seis momentos y 25 recortes. La división II.1–4 es provisional.':''),
  'Lectura\nDoble clic o Enter en un momento abre la fuente bilingüe. También podés elegir Leer momento. Las referencias resaltan tramos de la edición sin reemplazar su texto. En 1101a6–8, 1101a19–21 y 1102a18–23 se acotó la búsqueda a los párrafos 40, 41 y 47. Los límites son ayudas de lectura sujetas a revisión.',
  'Árboles de conceptos\nEl catálogo estático reúne 221 entradas en 7 árboles y el funcional, 67 entradas en 6 árboles. Se conservan los 275 vínculos jerárquicos. El filtro Solo especies retiene las 156 relaciones con esa etiqueta en la fuente. Es una clasificación del catálogo que puede incluir distinciones editoriales, como los dos usos de ἔργον. No implica que cada rama sea un género aristotélico. El buscador consulta ambos árboles completos y sale del filtro si la entrada no tiene vínculos de especie.',
  'Proposiciones y núcleos\nLos botones del concepto se muestran cuando hay datos. Una proposición puede reutilizar una manifestación o emplear un lexema vinculado. Su conexión con un núcleo puede provenir de una manifestación o un pasaje común. Al abrir un núcleo se distinguen las remisiones explícitas de las fichas que solo coinciden en un pasaje. Doble clic en una ficha o Enter para leerla. La ficha también puede abrirse en su sección.',

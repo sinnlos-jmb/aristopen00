@@ -39,7 +39,7 @@ function supporting(graph,view,chosen,question){
    score+=Math.min(overlap,5);
    options[kind].push({score,ref,criterio:distance==null?'coincidencia de palabras':'proximidad en la base',extracto:compact(text,420)});
   };
-  if(label==='Subunidad'||label==='Parrafo')add('etica',label==='Subunidad'?'EN I · '+p.id:graph.revisiones?p.ref:p.titulo,p.es||p.gr);
+  if(label==='Subunidad'||label==='Parrafo')add('etica',label==='Subunidad'?(p.libro===2?p.ref+' · '+p.id:'EN I · '+p.id):graph.revisiones?p.ref:p.titulo,p.es||p.gr);
   if(label==='FAQ')add('faqs',p.id,p.titulo);
   if(label==='NodoInterprete')add('comentaristas','Mapa de '+p.autor+' · '+p.voz+' · '+p.mapa+' · '+p.id,p.texto);
   if(label==='Comentario')add('comentaristas',p.autor+' · '+p.titulo,p.texto);
