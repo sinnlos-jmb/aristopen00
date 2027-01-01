@@ -1,3 +1,4 @@
+import {claveLexico,huellaLexico,validarLexico} from '../../public/js/lab/lexicoII.js'
 import {claveArgumentos,huellaArgumentos,validarArgumentos} from '../../public/js/lab/argumentosII.js'
 import {claveEstructura,huellaEstructura,validarEstructura} from '../../public/js/lab/estructuraII.js'
 // Consulta sin escrituras. Las tablas normalizadas pertenecen a la edición M1.
@@ -21,7 +22,7 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
   exigir(x.m1?.baseEditada===firma({...x,m1:undefined})&&x.m1.texto===sha(x.textRaw),'Base de lectura incompatible')
   const n=await notas(db),p=await paseos(db)
   exigir(n?.revision&&p?.revision,'Faltan notas o paseos')
-  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos])
+  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos,claveLexico])
   function publicado(clave){
    const row=docs.find(d=>d.clave===clave)
    if(!row)return null
@@ -72,7 +73,16 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
   }catch{
    throw Object.assign(Error('Argumentos de otra edición'),{code:'EDICION_DISTINTA'})
   }
-  return {revision:firma(revisiones),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
+  let lexicoII
+  try{
+   lexicoII=publicado(claveLexico)
+   if(lexicoII){
+    revisiones.lexicoII=firma(lexicoII)
+    if(!argumentosII||revisiones.lexicoII!==huellaLexico)throw Error('Léxico de otra edición')
+    validarLexico(lexicoII,estructura,mapa,revisiones)
+   }
+  }catch{throw Object.assign(Error('Léxico de otra edición'),{code:'EDICION_DISTINTA'})}
+  return {revision:firma(revisiones),...(lexicoII?{lexicoII}:{}),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
  }finally{
   try{if(abierta)await db.rollback()}finally{db.release()}
  }

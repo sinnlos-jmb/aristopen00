@@ -1,5 +1,5 @@
 // El cuaderno y el visor integrado usan la misma edición y el mismo componente.
-export function montarII(host,d,cortes,cerrar){
+export function montarII(host,d,cortes,cerrar,lexico){
  const doc=host.ownerDocument,root=host.attachShadow({mode:'open'})
  const add=(a,tag,t='',cl='')=>{const e=doc.createElement(tag);e.textContent=t;if(cl)e.className=cl;a.append(e);return e}
  function btn(a,t,fn,cl){const b=add(a,'button',t,cl);b.type='button';b.onclick=fn;return b}
@@ -22,6 +22,9 @@ export function montarII(host,d,cortes,cerrar){
  .ours{background:#fcf0dc;border-color:#dbc7a7}.ours strong{color:#884b20}.links{margin:10px 0}
  .quote{font:20px/1.5 Georgia,serif}.greek{font:19px/1.58 Georgia,serif;color:#26534a}
  .route{margin:10px 0;color:#235447;font-weight:600}.note{padding:10px 14px;border-left:3px solid #b77831;background:#fcf3e5}
+ input{width:100%;padding:11px;font:inherit;border:1px solid #819d91;border-radius:7px}
+ .fila{display:block;width:100%;text-align:left;font:17px/1.4 Georgia,serif;margin:5px 0}
+ mark{background:#ffe0a0;color:#413011;padding:2px 0}article,aside{overflow-wrap:anywhere}
  @media(max-width:790px){header,nav{padding:10px 12px}header span{font-size:20px}main{display:block;overflow:auto}article,aside{overflow:visible;padding:14px}aside{border-top:2px solid #326c5e}nav{gap:5px}nav button{font-size:13px;padding:7px} .prop{gap:7px;padding:10px}}
  `)
  const app=add(root,'div','','app'),h=add(app,'header'),h1=add(h,'div')
@@ -34,14 +37,35 @@ export function montarII(host,d,cortes,cerrar){
  const buttons=new Map(),refs=Object.fromEntries(cortes.map((v,i)=>['S'+String(i+1).padStart(2,'0'),v]))
  const link=(el,r)=>{const a=add(el,'div','','links');for(const c of r)btn(a,c,()=>leer(c,true))}
  const details=(el,t,open=false)=>{const a=add(el,'details');add(a,'summary',t);a.open=open;return a}
- let elegido
- function leer(id,mover=false){
+ let elegido,abrirMarca
+ function leer(id,mover=false,marca){
   const r=refs[id]
   right.replaceChildren()
   add(right,'small','Texto bilingüe   /   '+r.ref+'   /   '+id)
   add(right,'h3',r.titulo)
-  add(right,'p',r.es,'quote')
-  add(right,'p',r.gr,'greek').lang='grc'
+  for(const l of ['es','gr']){
+   const p=add(right,'p','',l==='gr'?'greek':'quote')
+   p.lang=l==='gr'?'grc':'es'
+   if(!marca)p.textContent=r[l]
+   else{
+    const [a,b]=marca[l].map(n=>n-r[l+'_inicio'])
+    p.append(r[l].slice(0,a));add(p,'mark',r[l].slice(a,b));p.append(r[l].slice(b))
+   }
+  }
+  if(marca){
+   add(right,'strong',marca.lema?'Lema · '+marca.lema:'Expresión griega')
+   add(right,'p',marca.forma+' → '+marca.glosa)
+   if(marca.lema==='γίγνομαι'||marca.lema==='πράττω')add(right,'small','Variante · '+(marca.lema==='γίγνομαι'?'γίνομαι':'πράσσω'))
+   add(right,'small',marca.id+' · gr. '+marca.gr.join('–')+' · cast. '+marca.es.join('–'))
+   if(marca.nota)add(right,'p',marca.nota,'note')
+  }
+  if(lexico){
+   const filas=[...lexico.ocurrencias,...lexico.sintagmas].filter(v=>v.subunidad===r.id)
+   const caja=details(right,'Léxico del recorte · '+filas.length,!!marca)
+   const grupo=add(caja,'div','','links')
+   for(const x of filas)btn(grupo,x.forma,()=>leer(id,false,x)).setAttribute('aria-pressed',x===marca)
+   btn(caja,'Ver en el léxico',()=>abrirMarca(marca?.lema||id,marca))
+  }
   const ns=d.nucleos.filter(x=>x.recortes.includes(id))
   add(right,'strong','Núcleos que leen este recorte')
   const bar=add(right,'div','','links')
@@ -132,6 +156,49 @@ export function montarII(host,d,cortes,cerrar){
  }
  especial('H','H06 · Felicidad',[d.hipotesis[5]],'S23')
  especial('T','Antecedentes',d.tratamientos,'S19')
+ if(lexico){
+  const todo=[...lexico.ocurrencias,...lexico.sintagmas]
+  const variantes={'γίγνομαι':'γίνομαι','πράττω':'πράσσω'}
+  const normal=t=>t.normalize('NFD').toLowerCase().replace(/\p{M}/gu,'').replaceAll('ς','σ')
+  function abrirLexico(inicio,seleccion){
+   elegido=null
+   for(const [k,b] of buttons)b.setAttribute('aria-pressed',k==='L')
+   left.replaceChildren()
+   add(left,'small','II.1 · 74 lemas · 138 ocurrencias · 10 expresiones')
+   add(left,'h2','Léxico bilingüe')
+   const filtro=add(left,'input')
+   filtro.type='search';filtro.placeholder='Forma, lema, traducción o recorte…';filtro.setAttribute('aria-label','Buscar en el léxico')
+   filtro.value=inicio||''
+   const bar=add(left,'div','','links')
+   for(const t of ['ἔθος','ἐθίζω','ἐνέργεια','ἕξις','πολιτεία','Expresiones','Todo']){
+    btn(bar,t,()=>{filtro.value=t==='Todo'?'':t;listar()})
+   }
+   const aviso=add(left,'small'),lista=add(left,'div')
+   aviso.setAttribute('role','status')
+   function listar(){
+    const txt=normal(filtro.value.trim())
+    const encontrados=todo.filter(x=>txt==='expresiones'?!x.lema:normal([x.lema,variantes[x.lema],x.forma,x.glosa,'S'+x.subunidad.slice(-2)].join(' ')).includes(txt))
+     .sort((a,b)=>a.subunidad.localeCompare(b.subunidad)||a.gr[0]-b.gr[0]||b.gr[1]-a.gr[1])
+    lista.replaceChildren();aviso.textContent=encontrados.length+' resultados · selección editorial'
+    right.replaceChildren()
+    if(!encontrados.length){add(right,'p','Probá otra forma o seleccioná Todo.');return}
+    const mostrar=(x,b,mover)=>{
+     for(const el of lista.children)el.setAttribute('aria-pressed',el===b)
+     leer('S'+x.subunidad.slice(-2),false,x)
+     if(mover&&main.clientWidth<790)right.scrollIntoView({block:'start'})
+    }
+    for(const x of encontrados){
+     const b=btn(lista,'S'+x.subunidad.slice(-2)+'  ·  '+x.forma+'   /   '+x.glosa,()=>mostrar(x,b,true),'fila')
+     b.title=x.id+' · posición griega '+x.gr[0]
+     if(x===(seleccion&&encontrados.includes(seleccion)?seleccion:encontrados[0]))mostrar(x,b,false)
+    }
+    seleccion=null
+   }
+   filtro.oninput=listar;listar();left.scrollTop=main.scrollTop=0
+  }
+  buttons.set('L',btn(nav,'Léxico',()=>abrirLexico('')))
+  abrirMarca=(id,x)=>abrirLexico(id,x)
+ }
  abrir(d.nucleos[0])
 }
 export function botonArgumentos(host,lectura,signal){
@@ -151,7 +218,7 @@ export function botonArgumentos(host,lectura,signal){
    modal.style.cssText='width:96vw;height:93vh;max-width:1440px;max-height:96vh;padding:0;border:0;border-radius:12px;overflow:hidden;margin:auto;box-shadow:0 10px 60px #132a2880'
    const el=doc.createElement('div');modal.append(el);doc.body.append(modal)
    modal.onclose=()=>{modal.remove();b.focus()}
-   montarII(el,g.argumentosII,cortes,()=>modal.close())
+   montarII(el,g.argumentosII,cortes,()=>modal.close(),g.lexicoII)
    modal.showModal();nota.textContent=''
   }catch(e){modal?.remove();nota.textContent=e.message}
   finally{b.disabled=false}

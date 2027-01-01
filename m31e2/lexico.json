@@ -1,0 +1,2428 @@
+{
+ "estado": "publicado",
+ "unidad": "EN.2.1",
+ "revisionTexto": "51fe316724f577f4b3c7e359a597bfd11ac6bea018b52abb3a69809dd0c4c38f",
+ "revisionEstructura": "63c7e643c5d7b1b1e370631698d26a99879b6dc6c7d30098cd5fab462c5e6828",
+ "revisionArgumentos": "85d49b6d234cbf9bf85bff4b49a8699b773217444c76e4a4ba12e5f93a5c36cd",
+ "ocurrencias": [
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r01",
+   "forma": "ἀρετῆς",
+   "glosa": "virtud",
+   "gr": [
+    25,
+    31
+   ],
+   "es": [
+    25,
+    31
+   ],
+   "id": "oc.EN.2.1.01.01",
+   "lema": "ἀρετή"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r01",
+   "forma": "διανοητικῆς",
+   "glosa": "dianoética",
+   "gr": [
+    47,
+    58
+   ],
+   "es": [
+    45,
+    55
+   ],
+   "id": "oc.EN.2.1.01.02",
+   "lema": "διανοητικός"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r01",
+   "forma": "ἠθικῆς",
+   "glosa": "ética",
+   "gr": [
+    71,
+    77
+   ],
+   "es": [
+    75,
+    80
+   ],
+   "id": "oc.EN.2.1.01.03",
+   "lema": "ἠθικός"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "διανοητικὴ",
+   "glosa": "dianoética",
+   "gr": [
+    85,
+    95
+   ],
+   "es": [
+    94,
+    104
+   ],
+   "id": "oc.EN.2.1.02.01",
+   "lema": "διανοητικός"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "πλεῖον",
+   "glosa": "principalmente",
+   "gr": [
+    99,
+    105
+   ],
+   "es": [
+    110,
+    124
+   ],
+   "id": "oc.EN.2.1.02.02",
+   "lema": "πλείων"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "διδασκαλίας",
+   "glosa": "enseñanza",
+   "gr": [
+    109,
+    120
+   ],
+   "es": [
+    130,
+    139
+   ],
+   "id": "oc.EN.2.1.02.03",
+   "lema": "διδασκαλία"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "γένεσιν",
+   "glosa": "origen",
+   "gr": [
+    134,
+    141
+   ],
+   "es": [
+    163,
+    169
+   ],
+   "id": "oc.EN.2.1.02.04",
+   "lema": "γένεσις"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "αὔξησιν",
+   "glosa": "crecimiento",
+   "gr": [
+    150,
+    157
+   ],
+   "es": [
+    188,
+    199
+   ],
+   "id": "oc.EN.2.1.02.05",
+   "lema": "αὔξησις"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "ἐμπειρίας",
+   "glosa": "experiencia",
+   "gr": [
+    166,
+    175
+   ],
+   "es": [
+    231,
+    242
+   ],
+   "id": "oc.EN.2.1.02.06",
+   "lema": "ἐμπειρία"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "χρόνου",
+   "glosa": "tiempo",
+   "gr": [
+    187,
+    193
+   ],
+   "es": [
+    257,
+    263
+   ],
+   "id": "oc.EN.2.1.02.07",
+   "lema": "χρόνος"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r03",
+   "forma": "ἠθικὴ",
+   "glosa": "ética",
+   "gr": [
+    200,
+    205
+   ],
+   "es": [
+    277,
+    282
+   ],
+   "id": "oc.EN.2.1.03.01",
+   "lema": "ἠθικός"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r03",
+   "forma": "ἔθους",
+   "glosa": "hábito",
+   "gr": [
+    209,
+    214
+   ],
+   "es": [
+    307,
+    313
+   ],
+   "nota": "Primera mención. El hábito explica la adquisición de la virtud ética.",
+   "id": "oc.EN.2.1.03.02",
+   "lema": "ἔθος"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r03",
+   "forma": "περιγίνεται",
+   "glosa": "procede",
+   "gr": [
+    215,
+    226
+   ],
+   "es": [
+    295,
+    302
+   ],
+   "id": "oc.EN.2.1.03.03",
+   "lema": "περιγίγνομαι"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r03",
+   "forma": "ἔθους",
+   "glosa": "hábito",
+   "gr": [
+    279,
+    284
+   ],
+   "es": [
+    410,
+    416
+   ],
+   "nota": "Segunda mención. Se compara el nombre de la virtud con el del hábito. El lema ἦθος queda fuera del recuento.",
+   "id": "oc.EN.2.1.03.04",
+   "lema": "ἔθος"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r04",
+   "forma": "δῆλον",
+   "glosa": "evidente",
+   "gr": [
+    296,
+    301
+   ],
+   "es": [
+    450,
+    458
+   ],
+   "id": "oc.EN.2.1.04.01",
+   "lema": "δῆλος"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r04",
+   "forma": "ἠθικῶν",
+   "glosa": "éticas",
+   "gr": [
+    318,
+    324
+   ],
+   "es": [
+    495,
+    501
+   ],
+   "id": "oc.EN.2.1.04.02",
+   "lema": "ἠθικός"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r04",
+   "forma": "ἀρετῶν",
+   "glosa": "virtudes",
+   "gr": [
+    325,
+    331
+   ],
+   "es": [
+    486,
+    494
+   ],
+   "id": "oc.EN.2.1.04.03",
+   "lema": "ἀρετή"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r04",
+   "forma": "φύσει",
+   "glosa": "por naturaleza",
+   "gr": [
+    332,
+    337
+   ],
+   "es": [
+    524,
+    538
+   ],
+   "id": "oc.EN.2.1.04.04",
+   "lema": "φύσις"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r04",
+   "forma": "ἐγγίνεται",
+   "glosa": "se genera",
+   "gr": [
+    343,
+    352
+   ],
+   "es": [
+    502,
+    511
+   ],
+   "id": "oc.EN.2.1.04.05",
+   "lema": "ἐγγίγνομαι"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r05",
+   "forma": "φύσει",
+   "glosa": "por naturaleza",
+   "gr": [
+    373,
+    378
+   ],
+   "es": [
+    586,
+    600
+   ],
+   "id": "oc.EN.2.1.05.01",
+   "lema": "φύσις"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r05",
+   "forma": "ἐθίζεται",
+   "glosa": "se habitúa",
+   "gr": [
+    391,
+    399
+   ],
+   "es": [
+    601,
+    611
+   ],
+   "id": "oc.EN.2.1.05.02",
+   "lema": "ἐθίζω"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r06",
+   "forma": "φύσει",
+   "glosa": "por naturaleza",
+   "gr": [
+    414,
+    419
+   ],
+   "es": [
+    671,
+    685
+   ],
+   "id": "oc.EN.2.1.06.01",
+   "lema": "φύσις"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r06",
+   "forma": "ἐθισθείη",
+   "glosa": "habituar",
+   "gr": [
+    442,
+    450
+   ],
+   "es": [
+    724,
+    732
+   ],
+   "nota": "El ejemplo de la piedra.",
+   "id": "oc.EN.2.1.06.02",
+   "lema": "ἐθίζω"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r06",
+   "forma": "ἐθίζῃ",
+   "glosa": "habituarla",
+   "gr": [
+    488,
+    493
+   ],
+   "es": [
+    793,
+    803
+   ],
+   "id": "oc.EN.2.1.06.03",
+   "lema": "ἐθίζω"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r06",
+   "forma": "πεφυκότων",
+   "glosa": "por naturaleza sea de un modo",
+   "gr": [
+    554,
+    563
+   ],
+   "es": [
+    936,
+    965
+   ],
+   "nota": "El participio caracteriza aquí a las cosas constituidas de cierto modo. Comparar S07.",
+   "id": "oc.EN.2.1.06.04",
+   "lema": "φύω"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r06",
+   "forma": "ἐθισθείη",
+   "glosa": "habituarse",
+   "gr": [
+    573,
+    581
+   ],
+   "es": [
+    985,
+    995
+   ],
+   "nota": "Generalización del ejemplo.",
+   "id": "oc.EN.2.1.06.05",
+   "lema": "ἐθίζω"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "φύσει",
+   "glosa": "por naturaleza",
+   "gr": [
+    592,
+    597
+   ],
+   "es": [
+    1064,
+    1078
+   ],
+   "id": "oc.EN.2.1.07.01",
+   "lema": "φύσις"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "φύσιν",
+   "glosa": "naturaleza",
+   "gr": [
+    608,
+    613
+   ],
+   "es": [
+    1097,
+    1107
+   ],
+   "id": "oc.EN.2.1.07.02",
+   "lema": "φύσις"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "ἐγγίνονται",
+   "glosa": "se generan",
+   "gr": [
+    614,
+    624
+   ],
+   "es": [
+    1038,
+    1048
+   ],
+   "id": "oc.EN.2.1.07.03",
+   "lema": "ἐγγίγνομαι"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "ἀρεταί",
+   "glosa": "virtudes",
+   "gr": [
+    628,
+    634
+   ],
+   "es": [
+    1026,
+    1034
+   ],
+   "id": "oc.EN.2.1.07.04",
+   "lema": "ἀρετή"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "πεφυκόσι",
+   "glosa": "por naturaleza somos aptos",
+   "gr": [
+    646,
+    654
+   ],
+   "es": [
+    1131,
+    1157
+   ],
+   "nota": "Aptitud para recibir las virtudes.",
+   "id": "oc.EN.2.1.07.05",
+   "lema": "φύω"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "δέξασθαι",
+   "glosa": "recibirlas",
+   "gr": [
+    664,
+    672
+   ],
+   "es": [
+    1174,
+    1184
+   ],
+   "id": "oc.EN.2.1.07.06",
+   "lema": "δέχομαι"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "τελειουμένοις",
+   "glosa": "nos completamos",
+   "gr": [
+    680,
+    693
+   ],
+   "es": [
+    1204,
+    1219
+   ],
+   "nota": "N01 conserva las lecturas A y B. Queda abierta la cuestión del completamiento de la naturaleza humana. τέλος y τέλειος se estudian por afinidad léxica.",
+   "id": "oc.EN.2.1.07.07",
+   "lema": "τελειόω"
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "ἔθους",
+   "glosa": "hábito",
+   "gr": [
+    705,
+    710
+   ],
+   "es": [
+    1248,
+    1254
+   ],
+   "id": "oc.EN.2.1.07.08",
+   "lema": "ἔθος"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r08",
+   "forma": "φύσει",
+   "glosa": "por naturaleza",
+   "gr": [
+    12,
+    17
+   ],
+   "es": [
+    38,
+    52
+   ],
+   "id": "oc.EN.2.1.08.01",
+   "lema": "φύσις"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r08",
+   "forma": "δυνάμεις",
+   "glosa": "capacidades",
+   "gr": [
+    40,
+    48
+   ],
+   "es": [
+    85,
+    96
+   ],
+   "id": "oc.EN.2.1.08.02",
+   "lema": "δύναμις"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r08",
+   "forma": "πρότερον",
+   "glosa": "primero",
+   "gr": [
+    56,
+    64
+   ],
+   "es": [
+    73,
+    80
+   ],
+   "id": "oc.EN.2.1.08.03",
+   "lema": "πρότερον"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r08",
+   "forma": "ὕστερον",
+   "glosa": "después",
+   "gr": [
+    77,
+    84
+   ],
+   "es": [
+    110,
+    117
+   ],
+   "id": "oc.EN.2.1.08.04",
+   "lema": "ὕστερον"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r08",
+   "forma": "ἐνεργείας",
+   "glosa": "actividades",
+   "gr": [
+    92,
+    101
+   ],
+   "es": [
+    134,
+    145
+   ],
+   "id": "oc.EN.2.1.08.05",
+   "lema": "ἐνέργεια"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r08",
+   "forma": "ἀποδίδομεν",
+   "glosa": "desplegamos",
+   "gr": [
+    102,
+    112
+   ],
+   "es": [
+    118,
+    129
+   ],
+   "id": "oc.EN.2.1.08.06",
+   "lema": "ἀποδίδωμι"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r09",
+   "forma": "αἰσθήσεων",
+   "glosa": "sentidos",
+   "gr": [
+    127,
+    136
+   ],
+   "es": [
+    202,
+    210
+   ],
+   "id": "oc.EN.2.1.09.01",
+   "lema": "αἴσθησις"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r09",
+   "forma": "δῆλον",
+   "glosa": "evidente",
+   "gr": [
+    137,
+    142
+   ],
+   "es": [
+    167,
+    175
+   ],
+   "id": "oc.EN.2.1.09.02",
+   "lema": "δῆλος"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r09",
+   "forma": "αἰσθήσεις",
+   "glosa": "sentidos",
+   "gr": [
+    196,
+    205
+   ],
+   "es": [
+    247,
+    255
+   ],
+   "id": "oc.EN.2.1.09.03",
+   "lema": "αἴσθησις"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r09",
+   "forma": "ἔχοντες",
+   "glosa": "los teníamos",
+   "gr": [
+    235,
+    242
+   ],
+   "es": [
+    343,
+    355
+   ],
+   "id": "oc.EN.2.1.09.04",
+   "lema": "ἔχω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r09",
+   "forma": "ἐχρησάμεθα",
+   "glosa": "los usamos",
+   "gr": [
+    243,
+    253
+   ],
+   "es": [
+    325,
+    335
+   ],
+   "id": "oc.EN.2.1.09.05",
+   "lema": "χράομαι"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r09",
+   "forma": "χρησάμενοι",
+   "glosa": "haberlos usado",
+   "gr": [
+    258,
+    268
+   ],
+   "es": [
+    377,
+    391
+   ],
+   "id": "oc.EN.2.1.09.06",
+   "lema": "χράομαι"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r09",
+   "forma": "ἔσχομεν",
+   "glosa": "los tuvimos",
+   "gr": [
+    269,
+    276
+   ],
+   "es": [
+    361,
+    372
+   ],
+   "id": "oc.EN.2.1.09.07",
+   "lema": "ἔχω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r10",
+   "forma": "ἀρετὰς",
+   "glosa": "virtudes",
+   "gr": [
+    286,
+    292
+   ],
+   "es": [
+    419,
+    427
+   ],
+   "id": "oc.EN.2.1.10.01",
+   "lema": "ἀρετή"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r10",
+   "forma": "ἐνεργήσαντες",
+   "glosa": "actividad",
+   "gr": [
+    304,
+    316
+   ],
+   "es": [
+    449,
+    458
+   ],
+   "nota": "Participio verbal en griego. La traducción castellana emplea el sustantivo.",
+   "id": "oc.EN.2.1.10.02",
+   "lema": "ἐνεργέω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r10",
+   "forma": "πρότερον",
+   "glosa": "previa",
+   "gr": [
+    317,
+    325
+   ],
+   "es": [
+    459,
+    465
+   ],
+   "id": "oc.EN.2.1.10.03",
+   "lema": "πρότερον"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r10",
+   "forma": "τεχνῶν",
+   "glosa": "artes",
+   "gr": [
+    351,
+    357
+   ],
+   "es": [
+    525,
+    530
+   ],
+   "id": "oc.EN.2.1.10.04",
+   "lema": "τέχνη"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r11",
+   "forma": "μαθόντας",
+   "glosa": "haberlo aprendido",
+   "gr": [
+    369,
+    377
+   ],
+   "es": [
+    582,
+    599
+   ],
+   "id": "oc.EN.2.1.11.01",
+   "lema": "μανθάνω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r11",
+   "forma": "ποιεῖν",
+   "glosa": "hacer",
+   "gr": [
+    378,
+    384
+   ],
+   "es": [
+    565,
+    570
+   ],
+   "id": "oc.EN.2.1.11.02",
+   "lema": "ποιέω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r11",
+   "forma": "ποιοῦντες",
+   "glosa": "haciéndolo",
+   "gr": [
+    392,
+    401
+   ],
+   "es": [
+    615,
+    625
+   ],
+   "id": "oc.EN.2.1.11.03",
+   "lema": "ποιέω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r11",
+   "forma": "μανθάνομεν",
+   "glosa": "aprendemos",
+   "gr": [
+    402,
+    412
+   ],
+   "es": [
+    604,
+    614
+   ],
+   "id": "oc.EN.2.1.11.04",
+   "lema": "μανθάνω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r11",
+   "forma": "γίνονται",
+   "glosa": "nos hacemos",
+   "gr": [
+    443,
+    451
+   ],
+   "es": [
+    645,
+    656
+   ],
+   "id": "oc.EN.2.1.11.05",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r11",
+   "forma": "κιθαρίζοντες",
+   "glosa": "tocando la cítara",
+   "gr": [
+    456,
+    468
+   ],
+   "es": [
+    697,
+    714
+   ],
+   "id": "oc.EN.2.1.11.06",
+   "lema": "κιθαρίζω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r11",
+   "forma": "κιθαρισταί",
+   "glosa": "citaristas",
+   "gr": [
+    469,
+    479
+   ],
+   "es": [
+    686,
+    696
+   ],
+   "id": "oc.EN.2.1.11.07",
+   "lema": "κιθαριστής"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "δίκαια",
+   "glosa": "justas",
+   "gr": [
+    510,
+    516
+   ],
+   "es": [
+    752,
+    758
+   ],
+   "nota": "Califica las acciones.",
+   "id": "oc.EN.2.1.12.01",
+   "lema": "δίκαιος"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "πράττοντες",
+   "glosa": "realizando",
+   "gr": [
+    517,
+    527
+   ],
+   "es": [
+    732,
+    742
+   ],
+   "id": "oc.EN.2.1.12.02",
+   "lema": "πράττω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "δίκαιοι",
+   "glosa": "justos",
+   "gr": [
+    528,
+    535
+   ],
+   "es": [
+    794,
+    800
+   ],
+   "nota": "Califica a los agentes.",
+   "id": "oc.EN.2.1.12.03",
+   "lema": "δίκαιος"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "γινόμεθα",
+   "glosa": "nos hacemos",
+   "gr": [
+    536,
+    544
+   ],
+   "es": [
+    782,
+    793
+   ],
+   "id": "oc.EN.2.1.12.04",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "σώφρονα",
+   "glosa": "templadas",
+   "gr": [
+    552,
+    559
+   ],
+   "es": [
+    822,
+    831
+   ],
+   "id": "oc.EN.2.1.12.05",
+   "lema": "σώφρων"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "σώφρονες",
+   "glosa": "templados",
+   "gr": [
+    560,
+    568
+   ],
+   "es": [
+    846,
+    855
+   ],
+   "id": "oc.EN.2.1.12.06",
+   "lema": "σώφρων"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "ἀνδρεῖα",
+   "glosa": "valientes",
+   "gr": [
+    576,
+    583
+   ],
+   "es": [
+    879,
+    888
+   ],
+   "id": "oc.EN.2.1.12.07",
+   "lema": "ἀνδρεῖος"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r12",
+   "forma": "ἀνδρεῖοι",
+   "glosa": "valientes",
+   "gr": [
+    584,
+    592
+   ],
+   "es": [
+    903,
+    912
+   ],
+   "id": "oc.EN.2.1.12.08",
+   "lema": "ἀνδρεῖος"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "γινόμενον",
+   "glosa": "lo que ocurre",
+   "gr": [
+    613,
+    622
+   ],
+   "es": [
+    944,
+    957
+   ],
+   "id": "oc.EN.2.1.13.01",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "πόλεσιν",
+   "glosa": "ciudades",
+   "gr": [
+    631,
+    638
+   ],
+   "es": [
+    965,
+    973
+   ],
+   "id": "oc.EN.2.1.13.02",
+   "lema": "πόλις"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "νομοθέται",
+   "glosa": "legisladores",
+   "gr": [
+    647,
+    656
+   ],
+   "es": [
+    989,
+    1001
+   ],
+   "id": "oc.EN.2.1.13.03",
+   "lema": "νομοθέτης"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "πολίτας",
+   "glosa": "ciudadanos",
+   "gr": [
+    662,
+    669
+   ],
+   "es": [
+    1045,
+    1055
+   ],
+   "id": "oc.EN.2.1.13.04",
+   "lema": "πολίτης"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "ἐθίζοντες",
+   "glosa": "habituándolos",
+   "gr": [
+    670,
+    679
+   ],
+   "es": [
+    1056,
+    1069
+   ],
+   "id": "oc.EN.2.1.13.05",
+   "lema": "ἐθίζω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "ποιοῦσιν",
+   "glosa": "hacen",
+   "gr": [
+    680,
+    688
+   ],
+   "es": [
+    1026,
+    1031
+   ],
+   "id": "oc.EN.2.1.13.06",
+   "lema": "ποιέω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "ἀγαθούς",
+   "glosa": "buenos",
+   "gr": [
+    689,
+    696
+   ],
+   "es": [
+    1032,
+    1038
+   ],
+   "id": "oc.EN.2.1.13.07",
+   "lema": "ἀγαθός"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "βούλημα",
+   "glosa": "propósito",
+   "gr": [
+    709,
+    716
+   ],
+   "es": [
+    1096,
+    1105
+   ],
+   "nota": "El propósito del legislador admite el error en la ejecución. Conservar la distinción respecto de «voluntad».",
+   "id": "oc.EN.2.1.13.08",
+   "lema": "βούλημα"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r13",
+   "forma": "νομοθέτου",
+   "glosa": "legislador",
+   "gr": [
+    724,
+    733
+   ],
+   "es": [
+    1124,
+    1134
+   ],
+   "id": "oc.EN.2.1.13.09",
+   "lema": "νομοθέτης"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "εὖ",
+   "glosa": "bien",
+   "gr": [
+    762,
+    764
+   ],
+   "es": [
+    1161,
+    1165
+   ],
+   "id": "oc.EN.2.1.14.01",
+   "lema": "εὖ"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "ποιοῦσιν",
+   "glosa": "hacen",
+   "gr": [
+    770,
+    778
+   ],
+   "es": [
+    1155,
+    1160
+   ],
+   "id": "oc.EN.2.1.14.02",
+   "lema": "ποιέω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "ἁμαρτάνουσιν",
+   "glosa": "yerran",
+   "gr": [
+    779,
+    791
+   ],
+   "es": [
+    1171,
+    1177
+   ],
+   "id": "oc.EN.2.1.14.03",
+   "lema": "ἁμαρτάνω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "διαφέρει",
+   "glosa": "se distingue",
+   "gr": [
+    797,
+    805
+   ],
+   "es": [
+    1204,
+    1216
+   ],
+   "id": "oc.EN.2.1.14.04",
+   "lema": "διαφέρω"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "πολιτεία",
+   "glosa": "un régimen político",
+   "gr": [
+    812,
+    820
+   ],
+   "es": [
+    1217,
+    1236
+   ],
+   "nota": "Nominativo singular. Primer término de la comparación.",
+   "id": "oc.EN.2.1.14.05",
+   "lema": "πολιτεία"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "πολιτείας",
+   "glosa": "otro",
+   "gr": [
+    821,
+    830
+   ],
+   "es": [
+    1251,
+    1255
+   ],
+   "nota": "Genitivo singular de comparación. «Otro» retoma «régimen político».",
+   "id": "oc.EN.2.1.14.06",
+   "lema": "πολιτεία"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "ἀγαθὴ",
+   "glosa": "bueno",
+   "gr": [
+    831,
+    836
+   ],
+   "es": [
+    1260,
+    1265
+   ],
+   "id": "oc.EN.2.1.14.07",
+   "lema": "ἀγαθός"
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r14",
+   "forma": "φαύλης",
+   "glosa": "malo",
+   "gr": [
+    837,
+    843
+   ],
+   "es": [
+    1270,
+    1274
+   ],
+   "id": "oc.EN.2.1.14.08",
+   "lema": "φαῦλος"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r15",
+   "forma": "γίνεται",
+   "glosa": "se genera",
+   "gr": [
+    39,
+    46
+   ],
+   "es": [
+    82,
+    91
+   ],
+   "id": "oc.EN.2.1.15.01",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r15",
+   "forma": "ἀρετὴ",
+   "glosa": "virtud",
+   "gr": [
+    52,
+    57
+   ],
+   "es": [
+    67,
+    73
+   ],
+   "id": "oc.EN.2.1.15.02",
+   "lema": "ἀρετή"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r15",
+   "forma": "φθείρεται",
+   "glosa": "se destruye",
+   "gr": [
+    62,
+    71
+   ],
+   "es": [
+    104,
+    115
+   ],
+   "nota": "Es incipiente la explicación de cómo se pierde una virtud. Volver a II.2 y II.6.",
+   "id": "oc.EN.2.1.15.03",
+   "lema": "φθείρω"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r15",
+   "forma": "τέχνη",
+   "glosa": "arte",
+   "gr": [
+    87,
+    92
+   ],
+   "es": [
+    156,
+    160
+   ],
+   "id": "oc.EN.2.1.15.04",
+   "lema": "τέχνη"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r16",
+   "forma": "κιθαρίζειν",
+   "glosa": "tocando la cítara",
+   "gr": [
+    105,
+    115
+   ],
+   "es": [
+    175,
+    192
+   ],
+   "id": "oc.EN.2.1.16.01",
+   "lema": "κιθαρίζω"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r16",
+   "forma": "ἀγαθοὶ",
+   "glosa": "buenos",
+   "gr": [
+    123,
+    129
+   ],
+   "es": [
+    212,
+    218
+   ],
+   "id": "oc.EN.2.1.16.02",
+   "lema": "ἀγαθός"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r16",
+   "forma": "κακοὶ",
+   "glosa": "malos",
+   "gr": [
+    134,
+    139
+   ],
+   "es": [
+    228,
+    233
+   ],
+   "id": "oc.EN.2.1.16.03",
+   "lema": "κακός"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r16",
+   "forma": "γίνονται",
+   "glosa": "se hacen",
+   "gr": [
+    140,
+    148
+   ],
+   "es": [
+    193,
+    201
+   ],
+   "id": "oc.EN.2.1.16.04",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r16",
+   "forma": "κιθαρισταί",
+   "glosa": "citaristas",
+   "gr": [
+    149,
+    159
+   ],
+   "es": [
+    234,
+    244
+   ],
+   "id": "oc.EN.2.1.16.05",
+   "lema": "κιθαριστής"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r17",
+   "forma": "ἀνάλογον",
+   "glosa": "análogamente",
+   "gr": [
+    161,
+    169
+   ],
+   "es": [
+    248,
+    260
+   ],
+   "nota": "Uso adverbial. El oficio aclara la diferencia entre ejercer y ejercer bien.",
+   "id": "oc.EN.2.1.17.01",
+   "lema": "ἀνάλογος"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r17",
+   "forma": "εὖ",
+   "glosa": "bien",
+   "gr": [
+    229,
+    231
+   ],
+   "es": [
+    348,
+    352
+   ],
+   "id": "oc.EN.2.1.17.02",
+   "lema": "εὖ"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r17",
+   "forma": "ἀγαθοὶ",
+   "glosa": "buenos",
+   "gr": [
+    243,
+    249
+   ],
+   "es": [
+    364,
+    370
+   ],
+   "id": "oc.EN.2.1.17.03",
+   "lema": "ἀγαθός"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r17",
+   "forma": "κακῶς",
+   "glosa": "mal",
+   "gr": [
+    279,
+    284
+   ],
+   "es": [
+    400,
+    403
+   ],
+   "id": "oc.EN.2.1.17.04",
+   "lema": "κακῶς"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r17",
+   "forma": "κακοί",
+   "glosa": "malos",
+   "gr": [
+    285,
+    290
+   ],
+   "es": [
+    413,
+    418
+   ],
+   "id": "oc.EN.2.1.17.05",
+   "lema": "κακός"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r18",
+   "forma": "διδάξοντος",
+   "glosa": "enseñara",
+   "gr": [
+    333,
+    343
+   ],
+   "es": [
+    479,
+    487
+   ],
+   "id": "oc.EN.2.1.18.01",
+   "lema": "διδάσκω"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r18",
+   "forma": "ἐγίνοντο",
+   "glosa": "serían buenos o malos de nacimiento",
+   "gr": [
+    360,
+    368
+   ],
+   "es": [
+    521,
+    556
+   ],
+   "nota": "La traducción explicita la contraposición con la enseñanza.",
+   "id": "oc.EN.2.1.18.02",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r18",
+   "forma": "ἀγαθοὶ",
+   "glosa": "buenos",
+   "gr": [
+    369,
+    375
+   ],
+   "es": [
+    528,
+    534
+   ],
+   "id": "oc.EN.2.1.18.03",
+   "lema": "ἀγαθός"
+  },
+  {
+   "ref": "EN:2:p3",
+   "subunidad": "EN.2.1.r18",
+   "forma": "κακοί",
+   "glosa": "malos",
+   "gr": [
+    378,
+    383
+   ],
+   "es": [
+    537,
+    542
+   ],
+   "id": "oc.EN.2.1.18.04",
+   "lema": "κακός"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r19",
+   "forma": "ἀρετῶν",
+   "glosa": "virtudes",
+   "gr": [
+    20,
+    26
+   ],
+   "es": [
+    27,
+    35
+   ],
+   "id": "oc.EN.2.1.19.01",
+   "lema": "ἀρετή"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r19",
+   "forma": "πράττοντες",
+   "glosa": "actuemos",
+   "gr": [
+    33,
+    43
+   ],
+   "es": [
+    68,
+    76
+   ],
+   "id": "oc.EN.2.1.19.02",
+   "lema": "πράττω"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r19",
+   "forma": "συναλλάγμασι",
+   "glosa": "tratos",
+   "gr": [
+    59,
+    71
+   ],
+   "es": [
+    102,
+    108
+   ],
+   "id": "oc.EN.2.1.19.03",
+   "lema": "συνάλλαγμα"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r19",
+   "forma": "γινόμεθα",
+   "glosa": "nos hacemos",
+   "gr": [
+    102,
+    110
+   ],
+   "es": [
+    147,
+    158
+   ],
+   "id": "oc.EN.2.1.19.04",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r19",
+   "forma": "δίκαιοι",
+   "glosa": "justos",
+   "gr": [
+    118,
+    125
+   ],
+   "es": [
+    164,
+    170
+   ],
+   "id": "oc.EN.2.1.19.05",
+   "lema": "δίκαιος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r19",
+   "forma": "ἄδικοι",
+   "glosa": "injustos",
+   "gr": [
+    132,
+    138
+   ],
+   "es": [
+    189,
+    197
+   ],
+   "id": "oc.EN.2.1.19.06",
+   "lema": "ἄδικος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "πράττοντες",
+   "glosa": "actuemos",
+   "gr": [
+    140,
+    150
+   ],
+   "es": [
+    221,
+    229
+   ],
+   "id": "oc.EN.2.1.20.01",
+   "lema": "πράττω"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "δεινοῖς",
+   "glosa": "peligros",
+   "gr": [
+    165,
+    172
+   ],
+   "es": [
+    239,
+    247
+   ],
+   "id": "oc.EN.2.1.20.02",
+   "lema": "δεινός"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "ἐθιζόμενοι",
+   "glosa": "nos habituemos",
+   "gr": [
+    177,
+    187
+   ],
+   "es": [
+    260,
+    274
+   ],
+   "id": "oc.EN.2.1.20.03",
+   "lema": "ἐθίζω"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "φοβεῖσθαι",
+   "glosa": "sentir temor",
+   "gr": [
+    188,
+    197
+   ],
+   "es": [
+    290,
+    302
+   ],
+   "id": "oc.EN.2.1.20.04",
+   "lema": "φοβέομαι"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "θαῤῥεῖν",
+   "glosa": "confianza",
+   "gr": [
+    200,
+    207
+   ],
+   "es": [
+    317,
+    326
+   ],
+   "id": "oc.EN.2.1.20.05",
+   "lema": "θαρρέω"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "ἀνδρεῖοι",
+   "glosa": "valientes",
+   "gr": [
+    215,
+    223
+   ],
+   "es": [
+    343,
+    352
+   ],
+   "id": "oc.EN.2.1.20.06",
+   "lema": "ἀνδρεῖος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "δειλοί",
+   "glosa": "cobardes",
+   "gr": [
+    230,
+    236
+   ],
+   "es": [
+    372,
+    380
+   ],
+   "id": "oc.EN.2.1.20.07",
+   "lema": "δειλός"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "ἐπιθυμίας",
+   "glosa": "apetitos",
+   "gr": [
+    264,
+    273
+   ],
+   "es": [
+    415,
+    423
+   ],
+   "id": "oc.EN.2.1.21.01",
+   "lema": "ἐπιθυμία"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "ὀργάς",
+   "glosa": "ira",
+   "gr": [
+    295,
+    300
+   ],
+   "es": [
+    441,
+    444
+   ],
+   "id": "oc.EN.2.1.21.02",
+   "lema": "ὀργή"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "σώφρονες",
+   "glosa": "templados",
+   "gr": [
+    313,
+    321
+   ],
+   "es": [
+    473,
+    482
+   ],
+   "id": "oc.EN.2.1.21.03",
+   "lema": "σώφρων"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "πρᾶοι",
+   "glosa": "apacibles",
+   "gr": [
+    326,
+    331
+   ],
+   "es": [
+    496,
+    505
+   ],
+   "id": "oc.EN.2.1.21.04",
+   "lema": "πρᾶος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "γίνονται",
+   "glosa": "se hacen",
+   "gr": [
+    332,
+    340
+   ],
+   "es": [
+    464,
+    472
+   ],
+   "id": "oc.EN.2.1.21.05",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "ἀκόλαστοι",
+   "glosa": "desenfrenados",
+   "gr": [
+    348,
+    357
+   ],
+   "es": [
+    523,
+    536
+   ],
+   "id": "oc.EN.2.1.21.06",
+   "lema": "ἀκόλαστος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "ὀργίλοι",
+   "glosa": "iracundos",
+   "gr": [
+    362,
+    369
+   ],
+   "es": [
+    551,
+    560
+   ],
+   "id": "oc.EN.2.1.21.07",
+   "lema": "ὀργίλος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r21",
+   "forma": "ἀναστρέφεσθαι",
+   "glosa": "comportarse",
+   "gr": [
+    407,
+    420
+   ],
+   "es": [
+    576,
+    587
+   ],
+   "id": "oc.EN.2.1.21.08",
+   "lema": "ἀναστρέφω"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r22",
+   "forma": "λόγῳ",
+   "glosa": "palabra",
+   "gr": [
+    454,
+    458
+   ],
+   "es": [
+    670,
+    677
+   ],
+   "nota": "Fórmula recapitulativa. La coincidencia con el lema de I.13 no determina el sentido.",
+   "id": "oc.EN.2.1.22.01",
+   "lema": "λόγος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r22",
+   "forma": "ὁμοίων",
+   "glosa": "semejantes",
+   "gr": [
+    466,
+    472
+   ],
+   "es": [
+    703,
+    713
+   ],
+   "nota": "Conservar las dos lecturas de N05 y la prioridad provisional de B.",
+   "id": "oc.EN.2.1.22.02",
+   "lema": "ὅμοιος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r22",
+   "forma": "ἐνεργειῶν",
+   "glosa": "actividades",
+   "gr": [
+    473,
+    482
+   ],
+   "es": [
+    691,
+    702
+   ],
+   "id": "oc.EN.2.1.22.03",
+   "lema": "ἐνέργεια"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r22",
+   "forma": "ἕξεις",
+   "glosa": "disposiciones",
+   "gr": [
+    486,
+    491
+   ],
+   "es": [
+    759,
+    772
+   ],
+   "nota": "Comparar I §§32 y 52. Aquí se explica cómo se generan.",
+   "id": "oc.EN.2.1.22.04",
+   "lema": "ἕξις"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r22",
+   "forma": "γίνονται",
+   "glosa": "se generan",
+   "gr": [
+    492,
+    500
+   ],
+   "es": [
+    733,
+    743
+   ],
+   "id": "oc.EN.2.1.22.05",
+   "lema": "γίγνομαι"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r23",
+   "forma": "ἐνεργείας",
+   "glosa": "actividades",
+   "gr": [
+    514,
+    523
+   ],
+   "es": [
+    811,
+    822
+   ],
+   "id": "oc.EN.2.1.23.01",
+   "lema": "ἐνέργεια"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r23",
+   "forma": "ποιὰς",
+   "glosa": "de cierta cualidad",
+   "gr": [
+    524,
+    529
+   ],
+   "es": [
+    835,
+    853
+   ],
+   "id": "oc.EN.2.1.23.02",
+   "lema": "ποιός"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r23",
+   "forma": "ἀποδιδόναι",
+   "glosa": "desplegar",
+   "gr": [
+    530,
+    540
+   ],
+   "es": [
+    801,
+    810
+   ],
+   "id": "oc.EN.2.1.23.03",
+   "lema": "ἀποδίδωμι"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r24",
+   "forma": "διαφορὰς",
+   "glosa": "diferencias",
+   "gr": [
+    562,
+    570
+   ],
+   "es": [
+    874,
+    885
+   ],
+   "id": "oc.EN.2.1.24.01",
+   "lema": "διαφορά"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r24",
+   "forma": "ἀκολουθοῦσιν",
+   "glosa": "corresponden",
+   "gr": [
+    571,
+    583
+   ],
+   "es": [
+    908,
+    920
+   ],
+   "id": "oc.EN.2.1.24.02",
+   "lema": "ἀκολουθέω"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r24",
+   "forma": "ἕξεις",
+   "glosa": "disposiciones",
+   "gr": [
+    587,
+    592
+   ],
+   "es": [
+    925,
+    938
+   ],
+   "nota": "Relacionar las diferencias de las actividades con las disposiciones correspondientes.",
+   "id": "oc.EN.2.1.24.03",
+   "lema": "ἕξις"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r25",
+   "forma": "εὐθὺς",
+   "glosa": "ya",
+   "gr": [
+    634,
+    639
+   ],
+   "es": [
+    1003,
+    1005
+   ],
+   "id": "oc.EN.2.1.25.01",
+   "lema": "εὐθύς"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r25",
+   "forma": "νέων",
+   "glosa": "juventud",
+   "gr": [
+    643,
+    647
+   ],
+   "es": [
+    1015,
+    1023
+   ],
+   "id": "oc.EN.2.1.25.02",
+   "lema": "νέος"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r25",
+   "forma": "ἐθίζεσθαι",
+   "glosa": "habituarse",
+   "gr": [
+    648,
+    657
+   ],
+   "es": [
+    959,
+    969
+   ],
+   "id": "oc.EN.2.1.25.03",
+   "lema": "ἐθίζω"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r25",
+   "forma": "πάμπολυ",
+   "glosa": "muchísimo",
+   "gr": [
+    669,
+    676
+   ],
+   "es": [
+    1065,
+    1074
+   ],
+   "id": "oc.EN.2.1.25.04",
+   "lema": "πάμπολυς"
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r25",
+   "forma": "πᾶν",
+   "glosa": "todo",
+   "gr": [
+    691,
+    694
+   ],
+   "es": [
+    1097,
+    1101
+   ],
+   "id": "oc.EN.2.1.25.05",
+   "lema": "πᾶς"
+  }
+ ],
+ "sintagmas": [
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r02",
+   "forma": "τὸ πλεῖον",
+   "glosa": "principalmente",
+   "gr": [
+    96,
+    105
+   ],
+   "es": [
+    110,
+    124
+   ],
+   "nota": "La reserva deja abierta la intervención de otros factores.",
+   "id": "sint.EN.2.1.02.01",
+   "miembros": [
+    "oc.EN.2.1.02.02"
+   ]
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r03",
+   "forma": "ἐξ ἔθους",
+   "glosa": "del hábito",
+   "gr": [
+    206,
+    214
+   ],
+   "es": [
+    303,
+    313
+   ],
+   "id": "sint.EN.2.1.03.01",
+   "miembros": [
+    "oc.EN.2.1.03.02"
+   ]
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "παρὰ φύσιν",
+   "glosa": "contra naturaleza",
+   "gr": [
+    603,
+    613
+   ],
+   "es": [
+    1090,
+    1107
+   ],
+   "id": "sint.EN.2.1.07.01",
+   "miembros": [
+    "oc.EN.2.1.07.02"
+   ]
+  },
+  {
+   "ref": "EN:2:p1",
+   "subunidad": "EN.2.1.r07",
+   "forma": "διὰ τοῦ ἔθους",
+   "glosa": "mediante el hábito",
+   "gr": [
+    697,
+    710
+   ],
+   "es": [
+    1236,
+    1254
+   ],
+   "id": "sint.EN.2.1.07.02",
+   "miembros": [
+    "oc.EN.2.1.07.08"
+   ]
+  },
+  {
+   "ref": "EN:2:p2",
+   "subunidad": "EN.2.1.r10",
+   "forma": "ἐνεργήσαντες πρότερον",
+   "glosa": "mediante la actividad previa",
+   "gr": [
+    304,
+    325
+   ],
+   "es": [
+    437,
+    465
+   ],
+   "nota": "N02 distingue adquisición y ejercicio. Queda abierta hasta II.4 la posibilidad de que una actividad cumpla ambas funciones.",
+   "id": "sint.EN.2.1.10.01",
+   "miembros": [
+    "oc.EN.2.1.10.02",
+    "oc.EN.2.1.10.03"
+   ]
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r20",
+   "forma": "φοβεῖσθαι ἢ θαῤῥεῖν",
+   "glosa": "sentir temor (φοβεῖσθαι) o confianza",
+   "gr": [
+    188,
+    207
+   ],
+   "es": [
+    290,
+    326
+   ],
+   "nota": "Considerar las circunstancias. El pasaje deja abierta la determinación del medio.",
+   "id": "sint.EN.2.1.20.01",
+   "miembros": [
+    "oc.EN.2.1.20.04",
+    "oc.EN.2.1.20.05"
+   ]
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r22",
+   "forma": "ἑνὶ δὴ λόγῳ",
+   "glosa": "En una palabra",
+   "gr": [
+    447,
+    458
+   ],
+   "es": [
+    663,
+    677
+   ],
+   "id": "sint.EN.2.1.22.01",
+   "miembros": [
+    "oc.EN.2.1.22.01"
+   ]
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r22",
+   "forma": "ἐκ τῶν ὁμοίων ἐνεργειῶν",
+   "glosa": "a partir de actividades semejantes",
+   "gr": [
+    459,
+    482
+   ],
+   "es": [
+    679,
+    713
+   ],
+   "nota": "El eje vertical de H06 es una propuesta de Ágora. La felicidad no se nombra aquí.",
+   "id": "sint.EN.2.1.22.02",
+   "miembros": [
+    "oc.EN.2.1.22.02",
+    "oc.EN.2.1.22.03"
+   ]
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r25",
+   "forma": "εὐθὺς ἐκ νέων",
+   "glosa": "ya desde la juventud",
+   "gr": [
+    634,
+    647
+   ],
+   "es": [
+    1003,
+    1023
+   ],
+   "id": "sint.EN.2.1.25.01",
+   "miembros": [
+    "oc.EN.2.1.25.01",
+    "oc.EN.2.1.25.02"
+   ]
+  },
+  {
+   "ref": "EN:2:p4",
+   "subunidad": "EN.2.1.r25",
+   "forma": "τὸ πᾶν",
+   "glosa": "lo es todo",
+   "gr": [
+    688,
+    694
+   ],
+   "es": [
+    1091,
+    1101
+   ],
+   "nota": "Intensificación de la conclusión educativa.",
+   "id": "sint.EN.2.1.25.02",
+   "miembros": [
+    "oc.EN.2.1.25.05"
+   ]
+  }
+ ]
+}
