@@ -1,5 +1,5 @@
 // El cuaderno y el visor integrado usan la misma edición y el mismo componente.
-export function montarII(host,d,cortes,cerrar,lexico){
+export function montarII(host,d,cortes,cerrar,lexico,g){
  const doc=host.ownerDocument,root=host.attachShadow({mode:'open'})
  const add=(a,tag,t='',cl='')=>{const e=doc.createElement(tag);e.textContent=t;if(cl)e.className=cl;a.append(e);return e}
  function btn(a,t,fn,cl){const b=add(a,'button',t,cl);b.type='button';b.onclick=fn;return b}
@@ -25,6 +25,8 @@ export function montarII(host,d,cortes,cerrar,lexico){
  input{width:100%;padding:11px;font:inherit;border:1px solid #819d91;border-radius:7px}
  .fila{display:block;width:100%;text-align:left;font:17px/1.4 Georgia,serif;margin:5px 0}
  mark{background:#ffe0a0;color:#413011;padding:2px 0}article,aside{overflow-wrap:anywhere}
+ .destino,select{padding:9px 12px;text-align:left;width:100%;margin:5px 0;color:#154b44;font-size:14px;background:#f2f6ee;border:1px solid #9fb8a9;border-radius:6px}
+ .fila small{display:block;font-size:13px;color:inherit;opacity:.9}
  @media(max-width:790px){header,nav{padding:10px 12px}header span{font-size:20px}main{display:block;overflow:auto}article,aside{overflow:visible;padding:14px}aside{border-top:2px solid #326c5e}nav{gap:5px}nav button{font-size:13px;padding:7px} .prop{gap:7px;padding:10px}}
  `)
  const app=add(root,'div','','app'),h=add(app,'header'),h1=add(h,'div')
@@ -58,6 +60,7 @@ export function montarII(host,d,cortes,cerrar,lexico){
    if(marca.lema==='γίγνομαι'||marca.lema==='πράττω')add(right,'small','Variante · '+(marca.lema==='γίγνομαι'?'γίνομαι':'πράσσω'))
    add(right,'small',marca.id+' · gr. '+marca.gr.join('–')+' · cast. '+marca.es.join('–'))
    if(marca.nota)add(right,'p',marca.nota,'note')
+   if(g?.lecturasII)panel(right,marca)
   }
   if(lexico){
    const filas=[...lexico.ocurrencias,...lexico.sintagmas].filter(v=>v.subunidad===r.id)
@@ -199,6 +202,97 @@ export function montarII(host,d,cortes,cerrar,lexico){
   buttons.set('L',btn(nav,'Léxico',()=>abrirLexico('')))
   abrirMarca=(id,x)=>abrirLexico(id,x)
  }
+ const sem=g?.lecturasII
+ const lecturas=new Map(sem?.lecturas.map(x=>[x.id,x]))
+ const nombre=k=>g?.nodes.get(k)?.props.titulo||k
+ const indices=sem?[...g.nodes.values()].filter(n=>n.key.startsWith('sentido:estatico:')):[]
+ let explorar
+ function panel(p,x){
+  const v=lecturas.get(x.id)
+  if(!v)return
+  const caja=add(p,'div','','card')
+  add(caja,'small','Ágora · lectura '+v.estado)
+  add(caja,'p',v.motivo)
+  const dato=(et,k)=>{
+   if(!k)return
+   const b=btn(caja,et+' · '+nombre(k),()=>explorar(k,x),'destino')
+   b.title=k
+  }
+  dato(v.estado==='abierta'?'Concepto en estudio':v.estado==='contextual'?'Contexto conceptual':'Concepto estático',v.concepto)
+  dato(v.estado==='contextual'?'Sentido contextual':'Sentido del uso',v.sentido)
+  dato('Comparar sin asignar',v.comparar)
+  dato('Árbol funcional',v.funcion)
+  if(v.concepto){
+   const otros=indices.filter(n=>n.key.startsWith(v.concepto.replace('concepto:','sentido:')+':')&&n.key!==v.sentido)
+   if(otros.length){
+    const a=details(caja,'Otros sentidos registrados · '+otros.length)
+    for(const n of otros)add(a,'p',nombre(n.key))
+   }
+  }
+  if(v.funcion){
+   const rutas=[...g.edges.values()].filter(e=>e.from===v.funcion&&e.to.startsWith('concepto:funcional:')||e.to===v.funcion&&e.from.startsWith('concepto:funcional:'))
+   if(rutas.length){
+    const a=details(caja,'Relaciones del árbol · '+rutas.length)
+    for(const e of rutas)add(a,'p',nombre(e.from)+' → '+(e.props.rel||e.props.tipo||e.type)+' → '+nombre(e.to))
+   }
+  }
+  if(x.subunidad==='EN.2.1.r22'&&['ἕξις','ἐνέργεια'].includes(x.lema)){
+   add(caja,'p','II.1 S22 · Las actividades semejantes dan origen a disposiciones. En I §32 la dirección de la pregunta cambia. ¿Qué diferencia hay entre poseer una disposición y ejercerla?','note')
+   btn(caja,'Comparar actividades y disposiciones',()=>explorar('par',x))
+  }
+ }
+ function instalar(){
+  const todo=[...lexico.ocurrencias,...lexico.sintagmas]
+  explorar=(destino='',marca)=>{
+   elegido=null
+   for(const [k,b] of buttons)b.setAttribute('aria-pressed',k==='C')
+   left.replaceChildren();left.scrollTop=main.scrollTop=0
+   add(left,'small','II.1 · Ágora · 148 marcas revisadas')
+   add(left,'h2','Conceptos y sentidos')
+   add(left,'p','Una misma palabra puede cumplir funciones distintas. Elegí un uso para comparar las dos lenguas y consultar su lectura.')
+   const atajos=add(left,'div','','links')
+   const filtro=add(left,'input');filtro.type='search';filtro.placeholder='Forma, recorte, concepto o sentido…'
+   filtro.setAttribute('aria-label','Buscar lecturas')
+   const grupo=add(left,'select')
+   grupo.setAttribute('aria-label','Filtrar por tipo de enlace')
+   for(const [k,v] of [['','Todos los usos'],['directa','Lectura directa'],['contextual','Lectura contextual'],['abierta','Lectura abierta'],['léxica','Solo léxico'],['funcion','Con ruta funcional'],['comparar','Con un sentido para comparar']]){
+    add(grupo,'option',v).value=k
+   }
+   const actual=add(left,'div','','links'),aviso=add(left,'small'),lista=add(left,'div')
+   aviso.setAttribute('role','status')
+   const limpio=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ς','σ')
+   function listar(){
+    lista.replaceChildren();actual.replaceChildren()
+    const q=limpio(filtro.value.trim())
+    const items=todo.filter(x=>{
+     const v=lecturas.get(x.id),ks=[v.concepto,v.sentido,v.comparar,v.funcion].filter(Boolean)
+     if(destino==='par'?!['ἕξις','ἐνέργεια','ἐνεργέω'].includes(x.lema):destino&&!ks.includes(destino))return false
+     if(grupo.value&&!(v.estado===grupo.value||v[grupo.value]))return false
+     return limpio([x.lema,x.forma,x.glosa,'S'+x.subunidad.slice(-2),...ks,...ks.map(nombre)].join(' ')).includes(q)
+    }).sort((a,b)=>a.subunidad.localeCompare(b.subunidad)||a.gr[0]-b.gr[0])
+    if(destino)btn(actual,(destino==='par'?'Actividad y disposición':nombre(destino))+' ×',()=>{destino='';listar()})
+    aviso.textContent=items.length+' resultados · '+(g.referencia?'catálogo de referencia':'catálogo instalado')
+    right.replaceChildren()
+    if(!items.length)add(right,'p','Probá otra búsqueda o elegí Todas.')
+    function abrirUso(x,b,mover){
+     for(const el of lista.children)el.setAttribute('aria-pressed',b===el)
+     leer('S'+x.subunidad.slice(-2),mover,x)
+    }
+    const primera=items.includes(marca)?marca:items[0]
+    for(const x of items){
+     const v=lecturas.get(x.id),b=btn(lista,'S'+x.subunidad.slice(-2)+' · '+x.forma+'  /  '+x.glosa,()=>abrirUso(x,b,true),'fila')
+     add(b,'small',(destino&&v.comparar===destino?'Solo comparación · ':'')+v.estado+' · '+(v.concepto?nombre(v.concepto):v.funcion?nombre(v.funcion):'sin asignación'))
+     if(x===primera)abrirUso(x,b,false)
+    }
+    marca=null
+   }
+   for(const [t,k] of [['Actividad y disposición','par'],['Hábito','concepto:estatico:ethos'],['Naturaleza','concepto:estatico:phusis'],['Todas','']])
+    btn(atajos,t,()=>{destino=k;filtro.value=grupo.value='';listar()})
+   grupo.onchange=filtro.oninput=listar;listar()
+  }
+  buttons.set('C',btn(nav,'Conceptos',()=>explorar('par')))
+ }
+ if(sem)instalar()
  abrir(d.nucleos[0])
 }
 export function botonArgumentos(host,lectura,signal){
@@ -218,7 +312,7 @@ export function botonArgumentos(host,lectura,signal){
    modal.style.cssText='width:96vw;height:93vh;max-width:1440px;max-height:96vh;padding:0;border:0;border-radius:12px;overflow:hidden;margin:auto;box-shadow:0 10px 60px #132a2880'
    const el=doc.createElement('div');modal.append(el);doc.body.append(modal)
    modal.onclose=()=>{modal.remove();b.focus()}
-   montarII(el,g.argumentosII,cortes,()=>modal.close(),g.lexicoII)
+   montarII(el,g.argumentosII,cortes,()=>modal.close(),g.lexicoII,g)
    modal.showModal();nota.textContent=''
   }catch(e){modal?.remove();nota.textContent=e.message}
   finally{b.disabled=false}

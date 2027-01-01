@@ -1,3 +1,4 @@
+import {consultasLecturas} from '../lab/lecturasII.js'
 import {consultasLexico} from '../lab/lexicoII.js'
 import {consultasArgumentos} from '../lab/argumentosII.js'
 import {ejemplosII} from '../lab/estructuraII.js'
@@ -95,7 +96,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
  }
  const links=add(gallery,'div',null,'tools');
  const buttons=new Map();
- const galleryItems=graph.revisiones?(graph.estructuraII?[...ejemplosEN,...ejemplosII,...(graph.argumentosII?consultasArgumentos:[]),...(graph.lexicoII?consultasLexico:[])]:ejemplosEN):graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
+ const galleryItems=graph.revisiones?(graph.estructuraII?[...ejemplosEN,...ejemplosII,...(graph.argumentosII?consultasArgumentos:[]),...(graph.lexicoII?consultasLexico:[]),...(graph.lecturasII?consultasLecturas:[])]:ejemplosEN):graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
  for(const model of galleryItems){
   const btn=button(links,model.title,()=>run(model.query,model.guide));
   if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;

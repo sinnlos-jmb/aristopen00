@@ -1,0 +1,1341 @@
+{
+ "estado": "publicado",
+ "voz": "Ágora",
+ "unidad": "EN.2.1",
+ "revisionLexico": "4943ce12e2ef28433871b17c641f0e75acc2b7174e616acb7645d38dfb3326ed",
+ "revisionI": "eab88185217e75bb40670f654e3fd3a1396dec5968561a2b743172ad3aedbeba",
+ "lecturas": [
+  {
+   "id": "oc.EN.2.1.01.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete",
+   "sentido": "sentido:estatico:arete:humana",
+   "funcion": "concepto:funcional:arete",
+   "comparar": null,
+   "motivo": "La virtud humana es el objeto del capítulo. La analogía con los oficios ayuda a entender su adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.01.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete_dianoetike",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_dianoetike",
+   "comparar": null,
+   "motivo": "Se distingue la virtud dianoética por el modo principal de adquirirla."
+  },
+  {
+   "id": "oc.EN.2.1.01.03",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete_ethike",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "La virtud ética recibe su nombre por su proximidad a ἔθος."
+  },
+  {
+   "id": "oc.EN.2.1.02.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete_dianoetike",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_dianoetike",
+   "comparar": null,
+   "motivo": "Se distingue la virtud dianoética por el modo principal de adquirirla."
+  },
+  {
+   "id": "oc.EN.2.1.02.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La reserva «principalmente» acota el alcance de la tesis sobre la enseñanza."
+  },
+  {
+   "id": "oc.EN.2.1.02.03",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:paideia",
+   "sentido": "sentido:estatico:paideia:ensenanza",
+   "funcion": "concepto:funcional:paideia",
+   "comparar": null,
+   "motivo": "La enseñanza se lee como vía de formación de la virtud dianoética. El nombre παιδεία queda implícito."
+  },
+  {
+   "id": "oc.EN.2.1.02.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Origen y crecimiento son dos momentos que la frase distingue."
+  },
+  {
+   "id": "oc.EN.2.1.02.05",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Origen y crecimiento son dos momentos que la frase distingue."
+  },
+  {
+   "id": "oc.EN.2.1.02.06",
+   "estado": "directa",
+   "concepto": "concepto:estatico:empeiria",
+   "sentido": null,
+   "funcion": "concepto:funcional:empeiria",
+   "comparar": null,
+   "motivo": "La enseñanza requiere experiencia."
+  },
+  {
+   "id": "oc.EN.2.1.02.07",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Tiempo necesario para aprender. Aquí no se determina la extensión de una vida completa."
+  },
+  {
+   "id": "oc.EN.2.1.03.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete_ethike",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "La virtud ética recibe su nombre por su proximidad a ἔθος."
+  },
+  {
+   "id": "oc.EN.2.1.03.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habito",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": "sentido:estatico:ethos:habituacion",
+   "motivo": "El hábito interviene en la adquisición de la virtud ética. El proceso puede estudiarse con el verbo ἐθίζω."
+  },
+  {
+   "id": "oc.EN.2.1.03.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El verbo expresa procedencia. La relación se estudia en el sintagma ἐξ ἔθους."
+  },
+  {
+   "id": "oc.EN.2.1.03.04",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habito",
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Segunda aparición de ἔθους. Se menciona la palabra al explicar el nombre de la virtud. No aparece aquí el sustantivo ἦθος."
+  },
+  {
+   "id": "oc.EN.2.1.04.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La expresión indica que el punto se presenta como evidente."
+  },
+  {
+   "id": "oc.EN.2.1.04.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete_ethike",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "La virtud ética recibe su nombre por su proximidad a ἔθος."
+  },
+  {
+   "id": "oc.EN.2.1.04.03",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete",
+   "sentido": "sentido:estatico:arete:humana",
+   "funcion": "concepto:funcional:arete",
+   "comparar": null,
+   "motivo": "La virtud humana es el objeto del capítulo. La analogía con los oficios ayuda a entender su adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.04.04",
+   "estado": "directa",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": "sentido:estatico:phusis:disposicion",
+   "funcion": "concepto:funcional:phusis",
+   "comparar": "sentido:estatico:phusis:por_naturaleza",
+   "motivo": "Se excluye que la virtud ética venga dada por nacimiento. La oposición relevante es aquí con lo adquirido."
+  },
+  {
+   "id": "oc.EN.2.1.04.05",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.05.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": "sentido:estatico:phusis:principio",
+   "funcion": "concepto:funcional:phusis",
+   "comparar": null,
+   "motivo": "El ejemplo del movimiento de la piedra aclara la regularidad de lo que ocurre por naturaleza."
+  },
+  {
+   "id": "oc.EN.2.1.05.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": null,
+   "motivo": "La prueba por contraste pone un límite al habituar. Se niega que el intento cambie la dirección natural del movimiento."
+  },
+  {
+   "id": "oc.EN.2.1.06.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": "sentido:estatico:phusis:principio",
+   "funcion": "concepto:funcional:phusis",
+   "comparar": null,
+   "motivo": "El ejemplo del movimiento de la piedra aclara la regularidad de lo que ocurre por naturaleza."
+  },
+  {
+   "id": "oc.EN.2.1.06.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": null,
+   "motivo": "La prueba por contraste pone un límite al habituar. Se niega que el intento cambie la dirección natural del movimiento."
+  },
+  {
+   "id": "oc.EN.2.1.06.03",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": null,
+   "motivo": "La prueba por contraste pone un límite al habituar. Se niega que el intento cambie la dirección natural del movimiento."
+  },
+  {
+   "id": "oc.EN.2.1.06.04",
+   "estado": "directa",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": "sentido:estatico:phusis:verbal",
+   "funcion": "concepto:funcional:phusis",
+   "comparar": "sentido:estatico:phusis:naturaleza_de",
+   "motivo": "La expresión verbal caracteriza cómo está constituida una cosa. Comparar el participio de S07."
+  },
+  {
+   "id": "oc.EN.2.1.06.05",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": null,
+   "motivo": "La prueba por contraste pone un límite al habituar. Se niega que el intento cambie la dirección natural del movimiento."
+  },
+  {
+   "id": "oc.EN.2.1.07.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": "sentido:estatico:phusis:disposicion",
+   "funcion": "concepto:funcional:phusis",
+   "comparar": "sentido:estatico:phusis:por_naturaleza",
+   "motivo": "Se excluye que la virtud ética venga dada por nacimiento. La oposición relevante es aquí con lo adquirido."
+  },
+  {
+   "id": "oc.EN.2.1.07.02",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": null,
+   "funcion": "concepto:funcional:phusis",
+   "comparar": "sentido:estatico:phusis:naturaleza_de",
+   "motivo": "«Contra naturaleza» precisa el segundo término de la negación. Queda abierta su relación con el modo de ser de lo que recibe las virtudes."
+  },
+  {
+   "id": "oc.EN.2.1.07.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.07.04",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete",
+   "sentido": "sentido:estatico:arete:humana",
+   "funcion": "concepto:funcional:arete",
+   "comparar": null,
+   "motivo": "La virtud humana es el objeto del capítulo. La analogía con los oficios ayuda a entender su adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.07.05",
+   "estado": "directa",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": "sentido:estatico:phusis:verbal",
+   "funcion": "concepto:funcional:phusis",
+   "comparar": "sentido:estatico:phusis:disposicion",
+   "motivo": "La predicación verbal expresa una aptitud natural para recibir. Retoma el problema de πέφυκεν en I §36. La virtud adquirida se distingue de esa aptitud."
+  },
+  {
+   "id": "oc.EN.2.1.07.06",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:dunamis_capacidad",
+   "sentido": null,
+   "funcion": "concepto:funcional:dunamis",
+   "comparar": "sentido:estatico:dunamis_capacidad:natural",
+   "motivo": "Recibir las virtudes presupone una aptitud. La comparación con las capacidades de S08 requiere distinguir sus objetos."
+  },
+  {
+   "id": "oc.EN.2.1.07.07",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:teleios",
+   "sentido": null,
+   "funcion": "concepto:funcional:teleios",
+   "comparar": null,
+   "motivo": "El verbo τελειόω permite comparar el completamiento con τέλειος. Conservamos las lecturas de N01 y la cuestión de qué se completa. El adjetivo y τέλος quedan fuera del recuento textual."
+  },
+  {
+   "id": "oc.EN.2.1.07.08",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": "sentido:estatico:ethos:habito",
+   "motivo": "«Mediante el hábito» destaca el proceso de habituarse que nos completa. Se conserva la traducción acordada."
+  },
+  {
+   "id": "oc.EN.2.1.08.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": "sentido:estatico:phusis:disposicion",
+   "funcion": "concepto:funcional:phusis",
+   "comparar": null,
+   "motivo": "Se considera el orden de lo que recibimos por naturaleza."
+  },
+  {
+   "id": "oc.EN.2.1.08.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:dunamis_capacidad",
+   "sentido": "sentido:estatico:dunamis_capacidad:natural",
+   "funcion": "concepto:funcional:dunamis",
+   "comparar": "sentido:estatico:dunamis_capacidad:pathetike",
+   "motivo": "Las capacidades preceden al ejercicio en el ejemplo de los sentidos. La capacidad de experimentar pasiones se estudiará en II.5."
+  },
+  {
+   "id": "oc.EN.2.1.08.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El marcador temporal ordena la adquisición y el ejercicio. Comparar los dos órdenes de N02."
+  },
+  {
+   "id": "oc.EN.2.1.08.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El marcador temporal ordena la adquisición y el ejercicio. Comparar los dos órdenes de N02."
+  },
+  {
+   "id": "oc.EN.2.1.08.05",
+   "estado": "directa",
+   "concepto": "concepto:estatico:energeia_acto",
+   "sentido": "sentido:estatico:energeia_acto:acto",
+   "funcion": "concepto:funcional:actividad",
+   "comparar": "sentido:estatico:energeia_actividad:ejercicio",
+   "motivo": "La actividad se contrasta con la capacidad que ya se tiene. «Acto» es la denominación del sentido del árbol. En castellano se mantiene «actividad»."
+  },
+  {
+   "id": "oc.EN.2.1.08.06",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El verbo se traduce por desplegar. El objeto directo concreta la actividad de que se trata."
+  },
+  {
+   "id": "oc.EN.2.1.09.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:aisthesis",
+   "sentido": "sentido:estatico:aisthesis:facultad",
+   "funcion": "concepto:funcional:aisthesis",
+   "comparar": "sentido:estatico:aisthesis:percepcion",
+   "motivo": "El ejemplo trata del sentido que ya poseemos y podemos usar. Ver y oír son sus ejercicios."
+  },
+  {
+   "id": "oc.EN.2.1.09.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La expresión indica que el punto se presenta como evidente."
+  },
+  {
+   "id": "oc.EN.2.1.09.03",
+   "estado": "directa",
+   "concepto": "concepto:estatico:aisthesis",
+   "sentido": "sentido:estatico:aisthesis:facultad",
+   "funcion": "concepto:funcional:aisthesis",
+   "comparar": "sentido:estatico:aisthesis:percepcion",
+   "motivo": "El ejemplo trata del sentido que ya poseemos y podemos usar. Ver y oír son sus ejercicios."
+  },
+  {
+   "id": "oc.EN.2.1.09.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Tener los sentidos es anterior a su uso. Se evita identificar el verbo ἔχω con una ἕξις adquirida."
+  },
+  {
+   "id": "oc.EN.2.1.09.05",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:energeia_actividad",
+   "sentido": "sentido:estatico:energeia_actividad:ejercicio",
+   "funcion": "concepto:funcional:actividad",
+   "comparar": null,
+   "motivo": "El uso de los sentidos ejemplifica el ejercicio de algo previamente disponible."
+  },
+  {
+   "id": "oc.EN.2.1.09.06",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:energeia_actividad",
+   "sentido": "sentido:estatico:energeia_actividad:ejercicio",
+   "funcion": "concepto:funcional:actividad",
+   "comparar": null,
+   "motivo": "El uso de los sentidos ejemplifica el ejercicio de algo previamente disponible."
+  },
+  {
+   "id": "oc.EN.2.1.09.07",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Tener los sentidos es anterior a su uso. Se evita identificar el verbo ἔχω con una ἕξις adquirida."
+  },
+  {
+   "id": "oc.EN.2.1.10.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete",
+   "sentido": "sentido:estatico:arete:humana",
+   "funcion": "concepto:funcional:arete",
+   "comparar": null,
+   "motivo": "La virtud humana es el objeto del capítulo. La analogía con los oficios ayuda a entender su adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.10.02",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:energeia_actividad",
+   "sentido": null,
+   "funcion": "concepto:funcional:actividad",
+   "comparar": "sentido:estatico:energeia_actividad:ejercicio",
+   "motivo": "Actividad previa a adquirir la virtud. Queda abierta la posibilidad de que la misma actividad forme y ejercite una disposición. Retomar en II.4."
+  },
+  {
+   "id": "oc.EN.2.1.10.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El marcador temporal ordena la adquisición y el ejercicio. Comparar los dos órdenes de N02."
+  },
+  {
+   "id": "oc.EN.2.1.10.04",
+   "estado": "directa",
+   "concepto": "concepto:estatico:techne",
+   "sentido": "sentido:estatico:techne:amplio",
+   "funcion": "concepto:funcional:techne",
+   "comparar": "sentido:estatico:techne:estricto",
+   "motivo": "Las artes sirven de analogía para el aprendizaje mediante la práctica. La definición de VI.4 queda como comparación posterior."
+  },
+  {
+   "id": "oc.EN.2.1.11.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:mathesis",
+   "sentido": null,
+   "funcion": "concepto:funcional:mathesis",
+   "comparar": null,
+   "motivo": "Se aprende al realizar la actividad. El ejemplo aclara el orden de adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.11.02",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:poiesis",
+   "sentido": null,
+   "funcion": "concepto:funcional:poiesis",
+   "comparar": null,
+   "motivo": "El hacer de los oficios es un ejemplo auxiliar. El paso a la acción ética se da en S12."
+  },
+  {
+   "id": "oc.EN.2.1.11.03",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:poiesis",
+   "sentido": null,
+   "funcion": "concepto:funcional:poiesis",
+   "comparar": null,
+   "motivo": "El hacer de los oficios es un ejemplo auxiliar. El paso a la acción ética se da en S12."
+  },
+  {
+   "id": "oc.EN.2.1.11.04",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:mathesis",
+   "sentido": null,
+   "funcion": "concepto:funcional:mathesis",
+   "comparar": null,
+   "motivo": "Se aprende al realizar la actividad. El ejemplo aclara el orden de adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.11.05",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.11.06",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:kitharistike",
+   "sentido": null,
+   "funcion": "concepto:funcional:techne",
+   "comparar": null,
+   "motivo": "El citarista y su ejecución ilustran el aprendizaje y la diferencia entre practicar bien y mal."
+  },
+  {
+   "id": "oc.EN.2.1.11.07",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:kitharistike",
+   "sentido": null,
+   "funcion": "concepto:funcional:techne",
+   "comparar": null,
+   "motivo": "El citarista y su ejecución ilustran el aprendizaje y la diferencia entre practicar bien y mal."
+  },
+  {
+   "id": "oc.EN.2.1.12.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:dikaiosune",
+   "sentido": "sentido:estatico:dikaiosune:lo_justo",
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "El neutro plural designa las acciones justas. Se distingue del predicado aplicado al agente."
+  },
+  {
+   "id": "oc.EN.2.1.12.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:praxis",
+   "sentido": null,
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "El actuar configura al agente. La aparición del verbo no resuelve la distinción técnica entre acción y producción."
+  },
+  {
+   "id": "oc.EN.2.1.12.03",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:dikaiosune",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "«Justos» se dice de quienes actúan. Se reserva la determinación de las especies de justicia para V."
+  },
+  {
+   "id": "oc.EN.2.1.12.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.12.05",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:sophrosune",
+   "sentido": null,
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "Se califican las acciones templadas."
+  },
+  {
+   "id": "oc.EN.2.1.12.06",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:sophrosune",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "Se califica a los agentes como templados."
+  },
+  {
+   "id": "oc.EN.2.1.12.07",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:andreia",
+   "sentido": null,
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "Se califican las acciones valientes."
+  },
+  {
+   "id": "oc.EN.2.1.12.08",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:andreia",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "El adjetivo califica a quienes llegan a ser valientes."
+  },
+  {
+   "id": "oc.EN.2.1.13.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La expresión introduce el testimonio de lo que ocurre en las ciudades."
+  },
+  {
+   "id": "oc.EN.2.1.13.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:polis",
+   "sentido": null,
+   "funcion": "concepto:funcional:polis",
+   "comparar": null,
+   "motivo": "La ciudad aporta el ejemplo político de la formación de los ciudadanos."
+  },
+  {
+   "id": "oc.EN.2.1.13.03",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:nomothetike",
+   "sentido": null,
+   "funcion": "concepto:funcional:nomos",
+   "comparar": null,
+   "motivo": "El agente es el legislador. Su tarea permite examinar leyes y habituación. El lema νόμος no aparece en el pasaje."
+  },
+  {
+   "id": "oc.EN.2.1.13.04",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:polis",
+   "sentido": null,
+   "funcion": "concepto:funcional:polis",
+   "comparar": null,
+   "motivo": "Los ciudadanos reciben la acción educativa del legislador."
+  },
+  {
+   "id": "oc.EN.2.1.13.05",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": "sentido:estatico:paideia:habito",
+   "motivo": "La habituación es el medio del legislador. Distinguir el propósito y el acierto en su realización."
+  },
+  {
+   "id": "oc.EN.2.1.13.06",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Hacer buenos a los ciudadanos pertenece al contexto educativo. El verbo ποιέω aquí no basta para clasificar la acción como producción."
+  },
+  {
+   "id": "oc.EN.2.1.13.07",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Se califica a personas, regímenes o artífices. El adjetivo no equivale por sí solo al concepto del bien supremo."
+  },
+  {
+   "id": "oc.EN.2.1.13.08",
+   "estado": "abierta",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "«Propósito» del legislador. Se conserva βούλημα como cuestión propia y se evita su identificación automática con βούλησις o προαίρεσις."
+  },
+  {
+   "id": "oc.EN.2.1.13.09",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:nomothetike",
+   "sentido": null,
+   "funcion": "concepto:funcional:nomos",
+   "comparar": null,
+   "motivo": "El agente es el legislador. Su tarea permite examinar leyes y habituación. El lema νόμος no aparece en el pasaje."
+  },
+  {
+   "id": "oc.EN.2.1.14.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El adverbio califica el modo de actuar. La diferencia cualitativa prepara S23."
+  },
+  {
+   "id": "oc.EN.2.1.14.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Hacer buenos a los ciudadanos pertenece al contexto educativo. El verbo ποιέω aquí no basta para clasificar la acción como producción."
+  },
+  {
+   "id": "oc.EN.2.1.14.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La comparación de los regímenes atiende a la posibilidad de errar en la tarea educativa."
+  },
+  {
+   "id": "oc.EN.2.1.14.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La comparación de los regímenes atiende a la posibilidad de errar en la tarea educativa."
+  },
+  {
+   "id": "oc.EN.2.1.14.05",
+   "estado": "abierta",
+   "concepto": null,
+   "sentido": null,
+   "funcion": "concepto:funcional:polis",
+   "comparar": null,
+   "motivo": "El régimen se examina desde la ciudad y la tarea de los legisladores. La diferencia de casos se conserva. Queda pendiente decidir si πολιτεία necesita una entrada propia."
+  },
+  {
+   "id": "oc.EN.2.1.14.06",
+   "estado": "abierta",
+   "concepto": null,
+   "sentido": null,
+   "funcion": "concepto:funcional:polis",
+   "comparar": null,
+   "motivo": "El régimen se examina desde la ciudad y la tarea de los legisladores. La diferencia de casos se conserva. Queda pendiente decidir si πολιτεία necesita una entrada propia."
+  },
+  {
+   "id": "oc.EN.2.1.14.07",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Se califica a personas, regímenes o artífices. El adjetivo no equivale por sí solo al concepto del bien supremo."
+  },
+  {
+   "id": "oc.EN.2.1.14.08",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El predicado negativo se entiende en la comparación local. No introduce por sí mismo el concepto de vicio moral."
+  },
+  {
+   "id": "oc.EN.2.1.15.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.15.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete",
+   "sentido": "sentido:estatico:arete:humana",
+   "funcion": "concepto:funcional:arete",
+   "comparar": null,
+   "motivo": "La virtud humana es el objeto del capítulo. La analogía con los oficios ayuda a entender su adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.15.03",
+   "estado": "abierta",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Queda abierta la diferencia entre destruir una virtud y adquirir una disposición mala."
+  },
+  {
+   "id": "oc.EN.2.1.15.04",
+   "estado": "directa",
+   "concepto": "concepto:estatico:techne",
+   "sentido": "sentido:estatico:techne:amplio",
+   "funcion": "concepto:funcional:techne",
+   "comparar": "sentido:estatico:techne:estricto",
+   "motivo": "Las artes sirven de analogía para el aprendizaje mediante la práctica. La definición de VI.4 queda como comparación posterior."
+  },
+  {
+   "id": "oc.EN.2.1.16.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:kitharistike",
+   "sentido": null,
+   "funcion": "concepto:funcional:techne",
+   "comparar": null,
+   "motivo": "El citarista y su ejecución ilustran el aprendizaje y la diferencia entre practicar bien y mal."
+  },
+  {
+   "id": "oc.EN.2.1.16.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Se califica a personas, regímenes o artífices. El adjetivo no equivale por sí solo al concepto del bien supremo."
+  },
+  {
+   "id": "oc.EN.2.1.16.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El predicado negativo se entiende en la comparación local. No introduce por sí mismo el concepto de vicio moral."
+  },
+  {
+   "id": "oc.EN.2.1.16.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.16.05",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:kitharistike",
+   "sentido": null,
+   "funcion": "concepto:funcional:techne",
+   "comparar": null,
+   "motivo": "El citarista y su ejecución ilustran el aprendizaje y la diferencia entre practicar bien y mal."
+  },
+  {
+   "id": "oc.EN.2.1.17.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:analogia",
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La indicación de analogía delimita la función aclaratoria del ejemplo."
+  },
+  {
+   "id": "oc.EN.2.1.17.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El adverbio califica el modo de actuar. La diferencia cualitativa prepara S23."
+  },
+  {
+   "id": "oc.EN.2.1.17.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Se califica a personas, regímenes o artífices. El adjetivo no equivale por sí solo al concepto del bien supremo."
+  },
+  {
+   "id": "oc.EN.2.1.17.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El adverbio califica el modo de actuar. La diferencia cualitativa prepara S23."
+  },
+  {
+   "id": "oc.EN.2.1.17.05",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El predicado negativo se entiende en la comparación local. No introduce por sí mismo el concepto de vicio moral."
+  },
+  {
+   "id": "oc.EN.2.1.18.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:paideia",
+   "sentido": "sentido:estatico:paideia:ensenanza",
+   "funcion": "concepto:funcional:paideia",
+   "comparar": null,
+   "motivo": "La necesidad de quien enseñe se explica por la diferencia entre una práctica buena y una mala."
+  },
+  {
+   "id": "oc.EN.2.1.18.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.18.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Se califica a personas, regímenes o artífices. El adjetivo no equivale por sí solo al concepto del bien supremo."
+  },
+  {
+   "id": "oc.EN.2.1.18.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El predicado negativo se entiende en la comparación local. No introduce por sí mismo el concepto de vicio moral."
+  },
+  {
+   "id": "oc.EN.2.1.19.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:arete",
+   "sentido": "sentido:estatico:arete:humana",
+   "funcion": "concepto:funcional:arete",
+   "comparar": null,
+   "motivo": "La virtud humana es el objeto del capítulo. La analogía con los oficios ayuda a entender su adquisición."
+  },
+  {
+   "id": "oc.EN.2.1.19.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:praxis",
+   "sentido": null,
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "El actuar configura al agente. La aparición del verbo no resuelve la distinción técnica entre acción y producción."
+  },
+  {
+   "id": "oc.EN.2.1.19.03",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:praxis",
+   "sentido": null,
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "Los tratos entre personas delimitan un ámbito del actuar."
+  },
+  {
+   "id": "oc.EN.2.1.19.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.19.05",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:dikaiosune",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "«Justos» se dice de quienes actúan. Se reserva la determinación de las especies de justicia para V."
+  },
+  {
+   "id": "oc.EN.2.1.19.06",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:adikia",
+   "sentido": null,
+   "funcion": "concepto:funcional:kakia",
+   "comparar": null,
+   "motivo": "El agente injusto aparece en oposición al justo."
+  },
+  {
+   "id": "oc.EN.2.1.20.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:praxis",
+   "sentido": null,
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "El actuar configura al agente. La aparición del verbo no resuelve la distinción técnica entre acción y producción."
+  },
+  {
+   "id": "oc.EN.2.1.20.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Los peligros son las circunstancias de la acción. Se distinguen de sentir temor ante ellos."
+  },
+  {
+   "id": "oc.EN.2.1.20.03",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": null,
+   "motivo": "El modo de habituarse incluye las respuestas afectivas ante los peligros."
+  },
+  {
+   "id": "oc.EN.2.1.20.04",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:phobos",
+   "sentido": null,
+   "funcion": "concepto:funcional:pathos",
+   "comparar": null,
+   "motivo": "El verbo expresa sentir temor."
+  },
+  {
+   "id": "oc.EN.2.1.20.05",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:tharros",
+   "sentido": null,
+   "funcion": "concepto:funcional:pathos",
+   "comparar": null,
+   "motivo": "El infinitivo expresa tener confianza."
+  },
+  {
+   "id": "oc.EN.2.1.20.06",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:andreia",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "El adjetivo califica a quienes llegan a ser valientes."
+  },
+  {
+   "id": "oc.EN.2.1.20.07",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:deilia",
+   "sentido": null,
+   "funcion": "concepto:funcional:kakia",
+   "comparar": null,
+   "motivo": "Se caracteriza al agente cobarde. La presentación de los extremos es todavía incipiente."
+  },
+  {
+   "id": "oc.EN.2.1.21.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:epithumia",
+   "sentido": null,
+   "funcion": "concepto:funcional:orexis",
+   "comparar": null,
+   "motivo": "El apetito es un ámbito de la formación. Se accede desde la rama funcional del deseo."
+  },
+  {
+   "id": "oc.EN.2.1.21.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:orge",
+   "sentido": null,
+   "funcion": "concepto:funcional:pathos",
+   "comparar": null,
+   "motivo": "La ira es la afección de referencia. Se distingue del carácter iracundo."
+  },
+  {
+   "id": "oc.EN.2.1.21.03",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:sophrosune",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "Se califica a los agentes como templados."
+  },
+  {
+   "id": "oc.EN.2.1.21.04",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:praotes",
+   "sentido": null,
+   "funcion": "concepto:funcional:arete_ethike",
+   "comparar": null,
+   "motivo": "La apacibilidad se reconoce aquí por el adjetivo aplicado al agente."
+  },
+  {
+   "id": "oc.EN.2.1.21.05",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.21.06",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:akolasia",
+   "sentido": null,
+   "funcion": "concepto:funcional:kakia",
+   "comparar": null,
+   "motivo": "Se califica al agente como desenfrenado."
+  },
+  {
+   "id": "oc.EN.2.1.21.07",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:orgilotes",
+   "sentido": null,
+   "funcion": "concepto:funcional:kakia",
+   "comparar": null,
+   "motivo": "La disposición del agente se distingue de la ira que puede experimentar."
+  },
+  {
+   "id": "oc.EN.2.1.21.08",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:praxis",
+   "sentido": null,
+   "funcion": "concepto:funcional:praxis",
+   "comparar": null,
+   "motivo": "El modo de comportarse en estas situaciones prepara la generalización de S22."
+  },
+  {
+   "id": "oc.EN.2.1.22.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "«En una palabra» recapitula. Se conserva el lema λόγος sin atribuirle aquí el sentido de facultad racional."
+  },
+  {
+   "id": "oc.EN.2.1.22.02",
+   "estado": "abierta",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "Las dos lecturas de ὁμοίων continúan abiertas en N05. La prioridad de B es provisional."
+  },
+  {
+   "id": "oc.EN.2.1.22.03",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:energeia_actividad",
+   "sentido": null,
+   "funcion": "concepto:funcional:actividad",
+   "comparar": "sentido:estatico:energeia_actividad:ejercicio",
+   "motivo": "Se destaca la formación de disposiciones por actividades semejantes. El ejercicio de una disposición ya poseída sirve de contraste."
+  },
+  {
+   "id": "oc.EN.2.1.22.04",
+   "estado": "directa",
+   "concepto": "concepto:estatico:hexis",
+   "sentido": "sentido:estatico:hexis:disposicion",
+   "funcion": "concepto:funcional:hexis",
+   "comparar": "sentido:estatico:hexis:posesion",
+   "motivo": "Se explica de dónde nacen las disposiciones. La definición de su género se estudiará en II.5. Comparar I §§32 y 52."
+  },
+  {
+   "id": "oc.EN.2.1.22.05",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La generación se interpreta en su oración. El verbo por sí solo no determina qué se adquiere."
+  },
+  {
+   "id": "oc.EN.2.1.23.01",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:energeia_actividad",
+   "sentido": null,
+   "funcion": "concepto:funcional:actividad",
+   "comparar": "sentido:estatico:energeia_actividad:ejercicio",
+   "motivo": "El argumento exige atender a la cualidad de las actividades que forman al agente."
+  },
+  {
+   "id": "oc.EN.2.1.23.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La diferencia cualitativa relaciona cómo se actúa y cómo se llega a estar dispuesto."
+  },
+  {
+   "id": "oc.EN.2.1.23.03",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "El verbo se traduce por desplegar. El objeto directo concreta la actividad de que se trata."
+  },
+  {
+   "id": "oc.EN.2.1.24.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La diferencia cualitativa relaciona cómo se actúa y cómo se llega a estar dispuesto."
+  },
+  {
+   "id": "oc.EN.2.1.24.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La diferencia cualitativa relaciona cómo se actúa y cómo se llega a estar dispuesto."
+  },
+  {
+   "id": "oc.EN.2.1.24.03",
+   "estado": "directa",
+   "concepto": "concepto:estatico:hexis",
+   "sentido": "sentido:estatico:hexis:disposicion",
+   "funcion": "concepto:funcional:hexis",
+   "comparar": "sentido:estatico:hexis:posesion",
+   "motivo": "Las diferencias entre disposiciones siguen a las diferencias entre actividades. La expresión se refiere a cómo está dispuesto el agente."
+  },
+  {
+   "id": "oc.EN.2.1.25.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:paideia",
+   "sentido": null,
+   "funcion": "concepto:funcional:paideia",
+   "comparar": null,
+   "motivo": "La juventud marca el comienzo de la formación. La educación es el contexto de lectura."
+  },
+  {
+   "id": "oc.EN.2.1.25.02",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:paideia",
+   "sentido": null,
+   "funcion": "concepto:funcional:paideia",
+   "comparar": null,
+   "motivo": "La juventud marca el comienzo de la formación. La educación es el contexto de lectura."
+  },
+  {
+   "id": "oc.EN.2.1.25.03",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": "sentido:estatico:paideia:habito",
+   "motivo": "La importancia de habituarse desde joven cierra el argumento. La dimensión educativa puede retomarse desde I §9."
+  },
+  {
+   "id": "oc.EN.2.1.25.04",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La intensificación final subraya la importancia de habituarse desde joven."
+  },
+  {
+   "id": "oc.EN.2.1.25.05",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La intensificación final subraya la importancia de habituarse desde joven."
+  },
+  {
+   "id": "sint.EN.2.1.02.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La reserva «principalmente» acota el alcance de la tesis sobre la enseñanza."
+  },
+  {
+   "id": "sint.EN.2.1.03.01",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habito",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": null,
+   "motivo": "El hábito aparece como origen de la virtud ética. Comparar la relación funcional de hábito y virtud ética."
+  },
+  {
+   "id": "sint.EN.2.1.07.01",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:phusis",
+   "sentido": null,
+   "funcion": "concepto:funcional:phusis",
+   "comparar": "sentido:estatico:phusis:naturaleza_de",
+   "motivo": "«Contra naturaleza» precisa el segundo término de la negación. Queda abierta su relación con el modo de ser de lo que recibe las virtudes."
+  },
+  {
+   "id": "sint.EN.2.1.07.02",
+   "estado": "directa",
+   "concepto": "concepto:estatico:ethos",
+   "sentido": "sentido:estatico:ethos:habituacion",
+   "funcion": "concepto:funcional:ethos",
+   "comparar": "sentido:estatico:ethos:habito",
+   "motivo": "«Mediante el hábito» destaca el proceso de habituarse que nos completa. Se conserva la traducción acordada."
+  },
+  {
+   "id": "sint.EN.2.1.10.01",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:energeia_actividad",
+   "sentido": null,
+   "funcion": "concepto:funcional:actividad",
+   "comparar": "sentido:estatico:energeia_actividad:ejercicio",
+   "motivo": "Actividad previa a adquirir la virtud. Queda abierta la posibilidad de que la misma actividad forme y ejercite una disposición. Retomar en II.4."
+  },
+  {
+   "id": "sint.EN.2.1.20.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:pathos",
+   "sentido": null,
+   "funcion": "concepto:funcional:pathos",
+   "comparar": null,
+   "motivo": "La alternativa entre temor y confianza exige atender al caso. El sintagma no fija el lugar de la virtud."
+  },
+  {
+   "id": "sint.EN.2.1.22.01",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "«En una palabra» recapitula. Se conserva el lema λόγος sin atribuirle aquí el sentido de facultad racional."
+  },
+  {
+   "id": "sint.EN.2.1.22.02",
+   "estado": "abierta",
+   "concepto": "concepto:estatico:energeia_actividad",
+   "sentido": null,
+   "funcion": "concepto:funcional:actividad",
+   "comparar": "sentido:estatico:energeia_actividad:ejercicio",
+   "motivo": "Se destaca la formación de disposiciones por actividades semejantes. El ejercicio de una disposición ya poseída sirve de contraste."
+  },
+  {
+   "id": "sint.EN.2.1.25.01",
+   "estado": "contextual",
+   "concepto": "concepto:estatico:paideia",
+   "sentido": null,
+   "funcion": "concepto:funcional:paideia",
+   "comparar": null,
+   "motivo": "La juventud marca el comienzo de la formación. La educación es el contexto de lectura."
+  },
+  {
+   "id": "sint.EN.2.1.25.02",
+   "estado": "léxica",
+   "concepto": null,
+   "sentido": null,
+   "funcion": null,
+   "comparar": null,
+   "motivo": "La intensificación final subraya la importancia de habituarse desde joven."
+  }
+ ]
+}
