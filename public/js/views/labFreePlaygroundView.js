@@ -1,3 +1,4 @@
+import {consultasArgumentos} from '../lab/argumentosII.js'
 import {ejemplosII} from '../lab/estructuraII.js'
 import {cargarConjunta,cobertura,lectorConjunto} from '../lab/consultaConjunta.js';
 import {ejemplosEN} from '../lab/entreLibros.js';
@@ -93,7 +94,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
  }
  const links=add(gallery,'div',null,'tools');
  const buttons=new Map();
- const galleryItems=graph.revisiones?(graph.estructuraII?[...ejemplosEN,...ejemplosII]:ejemplosEN):graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
+ const galleryItems=graph.revisiones?(graph.estructuraII?[...ejemplosEN,...ejemplosII,...(graph.argumentosII?consultasArgumentos:[])]:ejemplosEN):graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
  for(const model of galleryItems){
   const btn=button(links,model.title,()=>run(model.query,model.guide));
   if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;
@@ -163,7 +164,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
    button(box,'Ver ejemplos',()=>run('ejemplos'));
   }else{
    add(box,'h2','Ejemplos para adaptar');
-   for(const m of graph.revisiones?[...ejemplosEN,...models]:models){
+   for(const m of graph.revisiones?[...galleryItems,...models]:models){
     if(m===fundamentals[2]&&!catalog.groups.length)continue;
     const item=add(box,'article');add(item,'h3',m.title);add(item,'p',m.guide);
     add(item,'pre',m.query);button(item,'Probar y editar',()=>{run(m.query,m.guide);area.focus();});
@@ -192,7 +193,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
    view=mountResultGraph(output,r,graph,{auto:true,beginner:true,expandAlong:initialPath(graph,r),
     load:options.load||cargarCytoscape,onProjection:snapshot=>chat.update(snapshot)});
    if(options.leer){
-    const cortes=r.nodes.filter(n=>n.label==='Subunidad'&&n.props.libro===2)
+    const cortes=[...new Set(r.nodes.flatMap(n=>n.props.libro!==2?[]:n.label==='Subunidad'?[n]:n.label==='Proposicion'&&n.props.subunidad?[graph.nodes.get('subunidad:'+n.props.subunidad)]:[]).filter(Boolean))]
     if(cortes.length){
      const nav=add(rows,'div',null,'tools')
      const lista=add(nav,'select')

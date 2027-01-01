@@ -1,3 +1,4 @@
+import {incorporarArgumentos} from './argumentosII.js'
 import {incorporarII} from './estructuraII.js'
 // M2.8c · Proyección efímera. El grafo histórico y la biblioteca quedan intactos.
 const exigir=(v,m)=>{if(!v)throw Error(m)}
@@ -130,9 +131,11 @@ export function proyectar(base,lib,datos){
  }
  exigir(!!datos.estructuraII===!!r.estructuraII,'Falta la revisión de estructura')
  if(datos.estructuraII)incorporarII(datos.estructuraII,mapa,r,nodes,edges,unir)
+ exigir(!!datos.argumentosII===!!r.argumentosII,'Falta la revisión de los argumentos de II.1')
+ if(datos.argumentosII)incorporarArgumentos(datos.argumentosII,datos.estructuraII,r,nodes,unir)
  const counts=new Map()
  for(const n of nodes.values())counts.set(n.label,(counts.get(n.label)||0)+1)
- return {...base,...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
+ return {...base,...(datos.argumentosII?{argumentosII:datos.argumentosII}:{}),...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
 }
 
 export const ejemplosEN=[

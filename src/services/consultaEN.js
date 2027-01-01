@@ -1,3 +1,4 @@
+import {claveArgumentos,huellaArgumentos,validarArgumentos} from '../../public/js/lab/argumentosII.js'
 import {claveEstructura,huellaEstructura,validarEstructura} from '../../public/js/lab/estructuraII.js'
 // Consulta sin escrituras. Las tablas normalizadas pertenecen a la edición M1.
 // La edición parcial del II y las remisiones se leen por separado.
@@ -20,7 +21,7 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
   exigir(x.m1?.baseEditada===firma({...x,m1:undefined})&&x.m1.texto===sha(x.textRaw),'Base de lectura incompatible')
   const n=await notas(db),p=await paseos(db)
   exigir(n?.revision&&p?.revision,'Faltan notas o paseos')
-  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?)',[claveII,claveRemisiones,claveEstructura])
+  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos])
   function publicado(clave){
    const row=docs.find(d=>d.clave===clave)
    if(!row)return null
@@ -60,7 +61,18 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
    validarEstructura(estructura,mapa,revisiones.II)
    revisiones.estructuraII=firma(estructura)
   }
-  return {revision:firma(revisiones),revisiones,usos,rutas,vinculos,...(estructura?{estructuraII:estructura}:{})}
+  let argumentosII
+  try{
+   argumentosII=publicado(claveArgumentos)
+   if(argumentosII){
+    revisiones.argumentosII=firma(argumentosII)
+    if(!estructura||revisiones.argumentosII!==huellaArgumentos)throw Error('Edición no reconocida')
+    validarArgumentos(argumentosII,estructura,revisiones)
+   }
+  }catch{
+   throw Object.assign(Error('Argumentos de otra edición'),{code:'EDICION_DISTINTA'})
+  }
+  return {revision:firma(revisiones),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
  }finally{
   try{if(abierta)await db.rollback()}finally{db.release()}
  }
@@ -73,7 +85,7 @@ export function consultaEN(pool,fuentes){
   try{datos=await leerConsulta(pool(),fuentes)}
   catch(e){
    if(e.code!=='EDICION_DISTINTA')throw e
-   return res.status(409).json({error:'La estructura o las remisiones corresponden a otra edición.'})
+   return res.status(409).json({error:'Revisá la edición de la estructura, los argumentos o las remisiones.'})
   }
   if(req.query.revision!==undefined&&req.query.revision!==datos.revision)
    return res.status(409).json({error:'Cambió una fuente. Volvé a abrir la consulta conjunta.'})

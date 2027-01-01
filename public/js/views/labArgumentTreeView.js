@@ -1,3 +1,4 @@
+import {botonArgumentos} from '../lab/visorII.js'
 import {arbolConLibros} from '../lab/estructuraII.js'
 import {montarReferencias,cargarConjunta} from '../lab/consultaConjunta.js';
 import {loadFreeGraph} from './labFreePlaygroundView.js';
@@ -47,6 +48,7 @@ export function createLabArgumentTreeView(App){
    refs.append(aviso)
   }
   if(footer&&lectura?.graph.estructuraII)footer.textContent='Edición de lectura · Libro I y II.1'
+  if(lectura?.graph.argumentosII)botonArgumentos(refs,lectura,signal)
   montarReferencias(refs,graph,App.S,signal,lectura);
   status.remove();frame.style.visibility='visible';
   mountArgumentTree(doc,pack);

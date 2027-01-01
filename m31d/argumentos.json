@@ -1,0 +1,1210 @@
+{
+  "version": 1,
+  "estado": "publicado",
+  "obra": "EN",
+  "libro": 2,
+  "unidad": "EN.2.1",
+  "revisionTexto": "51fe316724f577f4b3c7e359a597bfd11ac6bea018b52abb3a69809dd0c4c38f",
+  "revisionEstructura": "63c7e643c5d7b1b1e370631698d26a99879b6dc6c7d30098cd5fab462c5e6828",
+  "proposiciones": [
+    {
+      "id": "EN.2.1.p01",
+      "codigo": "P01",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Hay dos clases de virtud, la dianoética y la ética.",
+      "recorte": "S01"
+    },
+    {
+      "id": "EN.2.1.p02",
+      "codigo": "P02",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "La virtud dianoética debe principalmente su origen y crecimiento a la enseñanza.",
+      "recorte": "S02"
+    },
+    {
+      "id": "EN.2.1.p03",
+      "codigo": "P03",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "La virtud dianoética requiere experiencia y tiempo.",
+      "recorte": "S02"
+    },
+    {
+      "id": "EN.2.1.p04",
+      "codigo": "P04",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "La virtud ética procede del hábito.",
+      "recorte": "S03"
+    },
+    {
+      "id": "EN.2.1.p05",
+      "codigo": "P05",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "El nombre de la virtud ética deriva de una pequeña modificación de la palabra «hábito».",
+      "recorte": "S03"
+    },
+    {
+      "id": "EN.2.1.p06",
+      "codigo": "P06",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Ninguna virtud ética se genera en nosotros por naturaleza.",
+      "recorte": "S04"
+    },
+    {
+      "id": "EN.2.1.p07",
+      "codigo": "P07",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Nada de lo que es de cierto modo por naturaleza se habitúa a ser de otro modo.",
+      "recorte": "S05"
+    },
+    {
+      "id": "EN.2.1.p08",
+      "codigo": "P08",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Las virtudes tampoco se generan contra naturaleza.",
+      "recorte": "S07"
+    },
+    {
+      "id": "EN.2.1.p09",
+      "codigo": "P09",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Por naturaleza somos aptos para recibir las virtudes.",
+      "recorte": "S07"
+    },
+    {
+      "id": "EN.2.1.p10",
+      "codigo": "P10",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Nos completamos mediante el hábito.",
+      "recorte": "S07"
+    },
+    {
+      "id": "EN.2.1.p11",
+      "codigo": "P11",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "En aquello que nos viene por naturaleza adquirimos primero las capacidades y después desplegamos las actividades.",
+      "recorte": "S08"
+    },
+    {
+      "id": "EN.2.1.p12",
+      "codigo": "P12",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "El ejercicio reiterado de los sentidos no produce su adquisición.",
+      "recorte": "S09"
+    },
+    {
+      "id": "EN.2.1.p13",
+      "codigo": "P13",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Usamos los sentidos porque los poseemos.",
+      "recorte": "S09"
+    },
+    {
+      "id": "EN.2.1.p14",
+      "codigo": "P14",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Adquirimos las virtudes mediante la actividad previa.",
+      "recorte": "S10"
+    },
+    {
+      "id": "EN.2.1.p15",
+      "codigo": "P15",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Lo que tenemos que hacer después de haberlo aprendido, lo aprendemos haciéndolo.",
+      "recorte": "S11"
+    },
+    {
+      "id": "EN.2.1.p16",
+      "codigo": "P16",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Realizando acciones justas nos hacemos justos.",
+      "recorte": "S12"
+    },
+    {
+      "id": "EN.2.1.p17",
+      "codigo": "P17",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Realizando acciones templadas nos hacemos templados.",
+      "recorte": "S12"
+    },
+    {
+      "id": "EN.2.1.p18",
+      "codigo": "P18",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Realizando acciones valientes nos hacemos valientes.",
+      "recorte": "S12"
+    },
+    {
+      "id": "EN.2.1.p19",
+      "codigo": "P19",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Los legisladores hacen buenos a los ciudadanos habituándolos.",
+      "recorte": "S13"
+    },
+    {
+      "id": "EN.2.1.p20",
+      "codigo": "P20",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Hacer buenos a los ciudadanos es el propósito de todo legislador.",
+      "recorte": "S13"
+    },
+    {
+      "id": "EN.2.1.p21",
+      "codigo": "P21",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Los legisladores que no lo hacen bien yerran.",
+      "recorte": "S14"
+    },
+    {
+      "id": "EN.2.1.p22",
+      "codigo": "P22",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "En esto se distingue un régimen político bueno de uno malo.",
+      "recorte": "S14"
+    },
+    {
+      "id": "EN.2.1.p23",
+      "codigo": "P23",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "A partir de las mismas cosas y por los mismos medios se genera y se destruye toda virtud.",
+      "recorte": "S15"
+    },
+    {
+      "id": "EN.2.1.p24",
+      "codigo": "P24",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Lo mismo ocurre con todo arte.",
+      "recorte": "S15"
+    },
+    {
+      "id": "EN.2.1.p25",
+      "codigo": "P25",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Tocando la cítara se hacen tanto los buenos como los malos citaristas.",
+      "recorte": "S16"
+    },
+    {
+      "id": "EN.2.1.p26",
+      "codigo": "P26",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Construyendo bien se hacen buenos constructores y construyendo mal, malos.",
+      "recorte": "S17"
+    },
+    {
+      "id": "EN.2.1.p27",
+      "codigo": "P27",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Si no fuera así, no habría necesidad de quien enseñara y todos serían buenos o malos de nacimiento.",
+      "recorte": "S18"
+    },
+    {
+      "id": "EN.2.1.p28",
+      "codigo": "P28",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Según cómo actuemos en nuestros tratos con los demás, nos hacemos justos o injustos.",
+      "recorte": "S19"
+    },
+    {
+      "id": "EN.2.1.p29",
+      "codigo": "P29",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Según cómo actuemos ante los peligros y nos habituemos a sentir temor o confianza, nos hacemos valientes o cobardes.",
+      "recorte": "S20"
+    },
+    {
+      "id": "EN.2.1.p30",
+      "codigo": "P30",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Según cómo nos comportemos respecto de los apetitos, nos hacemos templados o desenfrenados.",
+      "recorte": "S21"
+    },
+    {
+      "id": "EN.2.1.p31",
+      "codigo": "P31",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Según cómo nos comportemos respecto de la ira, nos hacemos apacibles o iracundos.",
+      "recorte": "S21"
+    },
+    {
+      "id": "EN.2.1.p32",
+      "codigo": "P32",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Las disposiciones se generan a partir de actividades semejantes.",
+      "recorte": "S22"
+    },
+    {
+      "id": "EN.2.1.p33",
+      "codigo": "P33",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "A las diferencias entre las actividades corresponden las disposiciones.",
+      "recorte": "S24"
+    },
+    {
+      "id": "EN.2.1.p34",
+      "codigo": "P34",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Es preciso desplegar actividades de cierta cualidad.",
+      "recorte": "S23"
+    },
+    {
+      "id": "EN.2.1.p35",
+      "codigo": "P35",
+      "voz": "Aristóteles",
+      "clase": "paráfrasis editorial",
+      "formulacion": "Habituarse de un modo o de otro desde la juventud tiene una importancia decisiva.",
+      "recorte": "S25"
+    }
+  ],
+  "premisas": [
+    {
+      "id": "EN.2.1.pr01",
+      "codigo": "PR01",
+      "voz": "Ágora",
+      "clase": "premisa reconstruida",
+      "formulacion": "Las disposiciones éticas que adquirimos mediante habituación admiten determinaciones diferentes según cómo actuemos.",
+      "recortes": [
+        "S19",
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "id": "EN.2.1.pr02",
+      "codigo": "PR02",
+      "voz": "Ágora",
+      "clase": "premisa reconstruida",
+      "formulacion": "Si las virtudes éticas nos vinieran por naturaleza del modo en que nos vienen las capacidades de S08, su posesión precedería al ejercicio correspondiente.",
+      "recortes": [
+        "S07",
+        "S08",
+        "S10"
+      ]
+    },
+    {
+      "id": "EN.2.1.pr03",
+      "codigo": "PR03",
+      "voz": "Ágora",
+      "clase": "premisa reconstruida",
+      "formulacion": "Actividades de una misma clase pueden diferir cualitativamente y producir disposiciones diferentes en quienes las realizan.",
+      "recortes": [
+        "S15",
+        "S17",
+        "S19",
+        "S20",
+        "S21"
+      ]
+    },
+    {
+      "id": "EN.2.1.pr04",
+      "codigo": "PR04",
+      "voz": "Ágora",
+      "clase": "premisa reconstruida",
+      "formulacion": "Si procuramos adquirir buenas disposiciones, debemos atender a la cualidad de las actividades mediante las cuales se generan.",
+      "recortes": [
+        "S22",
+        "S23",
+        "S24"
+      ]
+    }
+  ],
+  "nucleos": [
+    {
+      "id": "EN.2.1.n01",
+      "codigo": "N01",
+      "voz": "Ágora",
+      "titulo": "La naturaleza de quien puede habituarse",
+      "pregunta": "¿Cómo podemos ser por naturaleza aptos para recibir virtudes que no se generan por naturaleza?",
+      "recortes": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "miembros": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09",
+        "P10"
+      ]
+    },
+    {
+      "id": "EN.2.1.n02",
+      "codigo": "N02",
+      "voz": "Ágora",
+      "titulo": "Dos órdenes de adquisición",
+      "pregunta": "¿Qué precede al ejercicio y qué puede adquirirse al actuar?",
+      "recortes": [
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12"
+      ],
+      "miembros": [
+        "P06",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18"
+      ]
+    },
+    {
+      "id": "EN.2.1.n03",
+      "codigo": "N03",
+      "voz": "Ágora",
+      "titulo": "Educar mediante leyes",
+      "pregunta": "¿Qué relación existe entre la adquisición de la virtud ética y la actividad del legislador?",
+      "recortes": [
+        "S10",
+        "S12",
+        "S13",
+        "S14",
+        "S25"
+      ],
+      "miembros": [
+        "P14",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P20",
+        "P21",
+        "P22",
+        "P35"
+      ]
+    },
+    {
+      "id": "EN.2.1.n04",
+      "codigo": "N04",
+      "voz": "Ágora",
+      "titulo": "Generación y destrucción de las virtudes",
+      "pregunta": "¿Cómo pueden generarse y destruirse las virtudes a partir de las mismas actividades?",
+      "recortes": [
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21"
+      ],
+      "miembros": [
+        "P21",
+        "P23",
+        "P24",
+        "P25",
+        "P26",
+        "P27",
+        "P28",
+        "P29",
+        "P30",
+        "P31"
+      ]
+    },
+    {
+      "id": "EN.2.1.n05",
+      "codigo": "N05",
+      "voz": "Ágora",
+      "titulo": "La formación de las disposiciones",
+      "pregunta": "¿En virtud de qué semejanzas y diferencias entre las actividades se generan determinadas disposiciones?",
+      "recortes": [
+        "S12",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S24"
+      ],
+      "miembros": [
+        "P16",
+        "P17",
+        "P18",
+        "P28",
+        "P29",
+        "P30",
+        "P31",
+        "P32",
+        "P33"
+      ]
+    },
+    {
+      "id": "EN.2.1.n06",
+      "codigo": "N06",
+      "voz": "Ágora",
+      "titulo": "De la explicación a la educación",
+      "pregunta": "¿Por qué la manera de actuar y habituarse desde la juventud tiene una importancia decisiva para la formación humana?",
+      "recortes": [
+        "S13",
+        "S14",
+        "S22",
+        "S23",
+        "S24",
+        "S25"
+      ],
+      "miembros": [
+        "P19",
+        "P20",
+        "P21",
+        "P22",
+        "P32",
+        "P33",
+        "P34",
+        "P35"
+      ]
+    }
+  ],
+  "nexos": [
+    {
+      "id": "EN.2.1.n01.1",
+      "codigo": "N01.1",
+      "voz": "Ágora",
+      "nucleo": "N01",
+      "tipo": "Incompatibilidad",
+      "modo": "apoyo",
+      "desde": [
+        "P04",
+        "P07",
+        "PR01"
+      ],
+      "hacia": "P06",
+      "justificacion": "La habituación admite resultados distintos. Una orientación fijada por naturaleza, como la de la piedra, no se invierte habituándola.",
+      "limite": "PR01 es una reconstrucción retrospectiva a partir de S19–S21. La etimología de P05 por sí sola no prueba P06."
+    },
+    {
+      "id": "EN.2.1.n01.2",
+      "codigo": "N01.2",
+      "voz": "Ágora",
+      "nucleo": "N01",
+      "tipo": "Ilustración",
+      "modo": "ilustración",
+      "desde": [
+        "S06"
+      ],
+      "hacia": "P07",
+      "justificacion": "La piedra puede moverse hacia arriba por el lanzamiento sin adquirir esa orientación. El fuego aporta el segundo ejemplo.",
+      "limite": "Los ejemplos ilustran el principio. Su alcance para los seres humanos exige argumentación."
+    },
+    {
+      "id": "EN.2.1.n01.3",
+      "codigo": "N01.3",
+      "voz": "Ágora",
+      "nucleo": "N01",
+      "tipo": "Determinación positiva",
+      "modo": "apoyo",
+      "desde": [
+        "P04",
+        "P06",
+        "P09"
+      ],
+      "hacia": "P08",
+      "justificacion": "La aptitud natural de P09 permite comprender la compatibilidad entre naturaleza y hábito. P10 expresa cómo nos completamos.",
+      "limite": "P06 sola no excluye lo contrario a naturaleza. Queda abierto el alcance del completamiento."
+    },
+    {
+      "id": "EN.2.1.n02.1",
+      "codigo": "N02.1",
+      "voz": "Ágora",
+      "nucleo": "N02",
+      "tipo": "El testimonio de los sentidos",
+      "modo": "apoyo",
+      "desde": [
+        "P12",
+        "P13"
+      ],
+      "hacia": "P11",
+      "justificacion": "La posesión de la vista y del oído precede a su uso y lo hace posible.",
+      "limite": "Dos ejemplos no agotan el alcance de la afirmación general."
+    },
+    {
+      "id": "EN.2.1.n02.2",
+      "codigo": "N02.2",
+      "voz": "Ágora",
+      "nucleo": "N02",
+      "tipo": "Contraste de prioridades",
+      "modo": "contraste",
+      "desde": [
+        "P11"
+      ],
+      "hacia": "P14",
+      "justificacion": "Comparar la capacidad anterior al ejercicio con la virtud adquirida mediante la actividad previa.",
+      "limite": "El contraste no deduce P14 de P11 ni equipara capacidad y virtud."
+    },
+    {
+      "id": "EN.2.1.n02.3",
+      "codigo": "N02.3",
+      "voz": "Ágora",
+      "nucleo": "N02",
+      "tipo": "Segundo argumento sobre el origen natural",
+      "modo": "apoyo",
+      "desde": [
+        "P11",
+        "P14",
+        "PR02"
+      ],
+      "hacia": "P06",
+      "justificacion": "El contraste de órdenes ofrece otra vía hacia la conclusión de N01.",
+      "limite": "La inferencia depende del supuesto PR02 sobre el modo de adquisición."
+    },
+    {
+      "id": "EN.2.1.n02.4",
+      "codigo": "N02.4",
+      "voz": "Ágora",
+      "nucleo": "N02",
+      "tipo": "Analogía del aprendizaje",
+      "modo": "analogía",
+      "desde": [
+        "P15"
+      ],
+      "hacia": "P14",
+      "justificacion": "Aprender haciendo aclara la prioridad de la actividad.",
+      "limite": "La analogía con las artes deja abierto qué significa actuar virtuosamente. Retomar en II.4."
+    },
+    {
+      "id": "EN.2.1.n02.5",
+      "codigo": "N02.5",
+      "voz": "Ágora",
+      "nucleo": "N02",
+      "tipo": "Concreción ética",
+      "modo": "ejemplificación",
+      "desde": [
+        "P16",
+        "P17",
+        "P18"
+      ],
+      "hacia": "P14",
+      "justificacion": "Las acciones justas, templadas y valientes permiten distinguir lo que hacemos y lo que llegamos a ser.",
+      "limite": "Las tres formulaciones comparten S12. Queda por precisar qué puede hacer el aprendiz."
+    },
+    {
+      "id": "EN.2.1.n03.1",
+      "codigo": "N03.1",
+      "voz": "Ágora",
+      "nucleo": "N03",
+      "tipo": "Testimonio político",
+      "modo": "testimonio",
+      "desde": [
+        "P19"
+      ],
+      "hacia": "P14",
+      "justificacion": "Μαρτυρεῖ introduce el testimonio de las ciudades. Los legisladores procuran formar ciudadanos por habituación.",
+      "limite": "El propósito común no garantiza el acierto."
+    },
+    {
+      "id": "EN.2.1.n03.2",
+      "codigo": "N03.2",
+      "voz": "Ágora",
+      "nucleo": "N03",
+      "tipo": "Propósito y acierto",
+      "modo": "apoyo",
+      "desde": [
+        "P20",
+        "P21"
+      ],
+      "hacia": "P22",
+      "justificacion": "El propósito es común y el acierto al habituar distingue los regímenes en este aspecto.",
+      "limite": "Falta precisar qué significa habituar bien."
+    },
+    {
+      "id": "EN.2.1.n04.1",
+      "codigo": "N04.1",
+      "voz": "Ágora",
+      "nucleo": "N04",
+      "tipo": "Analogía con las artes",
+      "modo": "analogía",
+      "desde": [
+        "P25",
+        "P26",
+        "PR03"
+      ],
+      "hacia": "P23",
+      "justificacion": "Los ejemplos apoyan P24. La diferencia entre ejercer y ejercer bien permite volver a la praxis por analogía.",
+      "limite": "Se conserva el paso por P24. Los ejemplos de los oficios no definen la virtud.",
+      "paso": "P24"
+    },
+    {
+      "id": "EN.2.1.n04.2",
+      "codigo": "N04.2",
+      "voz": "Ágora",
+      "nucleo": "N04",
+      "tipo": "Necesidad de quien enseña",
+      "modo": "contrafáctico",
+      "desde": [
+        "P27"
+      ],
+      "hacia": "P24",
+      "justificacion": "La necesidad de un maestro resulta comprensible si importa la manera de ejercer la actividad.",
+      "limite": "El apoyo a P23 es indirecto. La función de la enseñanza en la formación ética sigue abierta."
+    },
+    {
+      "id": "EN.2.1.n04.3",
+      "codigo": "N04.3",
+      "voz": "Ágora",
+      "nucleo": "N04",
+      "tipo": "Aplicación a la praxis",
+      "modo": "ejemplificación",
+      "desde": [
+        "P28",
+        "P29",
+        "P30",
+        "P31"
+      ],
+      "hacia": "P23",
+      "justificacion": "Los tratos, los peligros, los apetitos y la ira muestran resultados opuestos. S20 incluye habituarse a sentir.",
+      "limite": "La diferencia entre dos agentes no muestra todavía cómo pierde una virtud quien la poseía."
+    },
+    {
+      "id": "EN.2.1.n05.1",
+      "codigo": "N05.1",
+      "voz": "Ágora",
+      "nucleo": "N05",
+      "tipo": "Generalización",
+      "modo": "apoyo",
+      "desde": [
+        "P28",
+        "P29",
+        "P30",
+        "P31"
+      ],
+      "hacia": "P32",
+      "justificacion": "ἑνὶ δὴ λόγῳ introduce la síntesis a partir de los cuatro ámbitos de la praxis.",
+      "limite": "El término de comparación de ὁμοίων queda implícito."
+    },
+    {
+      "id": "EN.2.1.n05.2",
+      "codigo": "N05.2",
+      "voz": "Ágora",
+      "nucleo": "N05",
+      "tipo": "Generalización comparativa",
+      "modo": "apoyo",
+      "desde": [
+        "P28",
+        "P29",
+        "P30",
+        "P31"
+      ],
+      "hacia": "P33",
+      "justificacion": "Las diferencias al actuar y habituarse a sentir permiten comprender la diversidad de las disposiciones.",
+      "limite": "Se reutilizan los mismos pasajes que en N05.1. Falta precisar qué diferencias importan."
+    },
+    {
+      "id": "EN.2.1.n05.3",
+      "codigo": "N05.3",
+      "voz": "Ágora",
+      "nucleo": "N05",
+      "tipo": "Semejanza y diferencia",
+      "modo": "articulación",
+      "desde": [
+        "P32"
+      ],
+      "hacia": "P33",
+      "justificacion": "La génesis de las disposiciones y su diferenciación se esclarecen mutuamente.",
+      "limite": "La articulación entre ambas tesis es editorial. No hay deducción de una a partir de la otra."
+    },
+    {
+      "id": "EN.2.1.n06.1",
+      "codigo": "N06.1",
+      "voz": "Ágora",
+      "nucleo": "N06",
+      "tipo": "Consecuencia práctica",
+      "modo": "apoyo",
+      "desde": [
+        "P32",
+        "P33",
+        "PR04"
+      ],
+      "hacia": "P34",
+      "justificacion": "διό introduce la exigencia en S23. γάρ aporta después, en S24, la razón que vincula diferencias de actividad y de disposición.",
+      "limite": "PR04 explicita el fin práctico supuesto en esta lectura. La felicidad no se menciona aquí."
+    },
+    {
+      "id": "EN.2.1.n06.2",
+      "codigo": "N06.2",
+      "voz": "Ágora",
+      "nucleo": "N06",
+      "tipo": "Conclusión educativa",
+      "modo": "apoyo",
+      "desde": [
+        "P33",
+        "P34"
+      ],
+      "hacia": "P35",
+      "justificacion": "οὖν aplica a la juventud la importancia de cómo se actúa. S25 intensifica la afirmación hasta τὸ πᾶν.",
+      "limite": "Queda por explicar la prioridad de la juventud. El cierre no excluye la reforma del carácter adulto."
+    },
+    {
+      "id": "EN.2.1.n06.3",
+      "codigo": "N06.3",
+      "voz": "Ágora",
+      "nucleo": "N06",
+      "tipo": "Convergencia política y educativa",
+      "modo": "convergencia",
+      "desde": [
+        "P19",
+        "P20",
+        "P21"
+      ],
+      "hacia": "P35",
+      "justificacion": "El propósito y el acierto de los legisladores permiten recuperar la dimensión política de la educación.",
+      "limite": "Esta conexión con N03 no demuestra el privilegio temporal de la juventud."
+    }
+  ],
+  "hipotesis": [
+    {
+      "id": "EN.2.1.h01",
+      "codigo": "H01",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N01"
+      ],
+      "recortes": [
+        "S07"
+      ],
+      "titulo": "Naturaleza y formación humana",
+      "formulacion": "El completamiento de la naturaleza humana podría requerir la propia actividad del hombre y la formación que recibe al convivir con otros. Su alcance queda abierto."
+    },
+    {
+      "id": "EN.2.1.h02",
+      "codigo": "H02",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N02"
+      ],
+      "recortes": [
+        "S07",
+        "S10",
+        "S12"
+      ],
+      "titulo": "Actividad previa y razón",
+      "formulacion": "La capacidad de participar de la razón, incluso obedeciéndola, podría contribuir a explicar cómo se realizan acciones apropiadas antes de poseer la virtud."
+    },
+    {
+      "id": "EN.2.1.h03",
+      "codigo": "H03",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N02",
+        "N05"
+      ],
+      "recortes": [
+        "S10",
+        "S12",
+        "S22",
+        "S24"
+      ],
+      "titulo": "Dos funciones de la actividad",
+      "formulacion": "El hombre interviene mediante su actividad en la formación de disposiciones que orientarán su actividad futura. Una misma actividad podría formar y realizar la excelencia simultáneamente."
+    },
+    {
+      "id": "EN.2.1.h04",
+      "codigo": "H04",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N04"
+      ],
+      "recortes": [
+        "S15",
+        "S19",
+        "S20",
+        "S21"
+      ],
+      "titulo": "Ambivalencia formativa de la praxis",
+      "formulacion": "El hombre puede contribuir mediante su actividad tanto a la adquisición como al deterioro de sus disposiciones éticas."
+    },
+    {
+      "id": "EN.2.1.h05",
+      "codigo": "H05",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N05"
+      ],
+      "recortes": [
+        "S12",
+        "S22",
+        "S24"
+      ],
+      "titulo": "Semejanza formativa",
+      "formulacion": "Las actividades que forman una disposición podrían guardar entre sí una semejanza relevante y corresponder cualitativamente a la disposición que generan."
+    },
+    {
+      "id": "EN.2.1.h06",
+      "codigo": "H06",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N01",
+        "N05",
+        "N06"
+      ],
+      "recortes": [
+        "S07",
+        "S20",
+        "S22",
+        "S23",
+        "S24",
+        "S25"
+      ],
+      "titulo": "La felicidad y la adquisición de las virtudes",
+      "formulacion": "La felicidad, bien supremo y fin último, unifica la adquisición de las virtudes y le da continuidad. El eje vertical orienta el proceso y permite investigar qué diferencias entre actividades importan en cada situación. El eje horizontal sitúa la virtud entre defecto y exceso.",
+      "horizontal": "Defecto · virtud · exceso",
+      "vertical": "Felicidad (εὐδαιμονία) como fin orientador",
+      "contexto": "Los hechos del caso intervienen en la determinación del medio. El esquema deja abierta su posición. La felicidad no se nombra en II.1.",
+      "funciones": [
+        "Teleológica",
+        "Unificadora",
+        "Diacrónica",
+        "Diferenciadora",
+        "Contextual"
+      ],
+      "terminos": "τέλος · fin / τέλειος · completo / τελειόω · completar",
+      "retomar": "I.7 §27 · I.12 §45 · II.6–9 y cada virtud particular"
+    }
+  ],
+  "lecturas": [
+    {
+      "id": "EN.2.1.l1a",
+      "codigo": "L1A",
+      "nucleo": "N01",
+      "voz": "Ágora",
+      "estado": "alternativa",
+      "termino": "τελειουμένοις",
+      "proposicion": "P10",
+      "formulacion": "Determinación de una aptitud. ¿Se extiende también a la adquisición del vicio?"
+    },
+    {
+      "id": "EN.2.1.l1b",
+      "codigo": "L1B",
+      "nucleo": "N01",
+      "voz": "Ágora",
+      "estado": "preferente",
+      "termino": "τελειουμένοις",
+      "proposicion": "P10",
+      "formulacion": "Completamiento perfectivo y teleológico en la adquisición de la virtud. La interpretación de la naturaleza humana queda abierta."
+    },
+    {
+      "id": "EN.2.1.l5a",
+      "codigo": "L5A",
+      "nucleo": "N05",
+      "voz": "Ágora",
+      "estado": "alternativa",
+      "termino": "ὁμοίων",
+      "proposicion": "P32",
+      "formulacion": "Las actividades se asemejan entre sí en algún aspecto relevante para la formación."
+    },
+    {
+      "id": "EN.2.1.l5b",
+      "codigo": "L5B",
+      "nucleo": "N05",
+      "voz": "Ágora",
+      "estado": "preferente",
+      "termino": "ὁμοίων",
+      "proposicion": "P32",
+      "formulacion": "Correspondencia cualitativa entre las actividades y las disposiciones que generan. Compatible con la semejanza entre actividades."
+    }
+  ],
+  "preguntas": [
+    {
+      "id": "EN.2.1.q01",
+      "codigo": "Q01",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N01",
+        "N04"
+      ],
+      "recortes": [
+        "S07",
+        "S20"
+      ],
+      "titulo": "Naturaleza",
+      "pregunta": "¿La aptitud para recibir virtudes presupone la receptividad del deseo al λόγος o es más amplia?",
+      "retomar": "I.13 §§50–51 · II.1"
+    },
+    {
+      "id": "EN.2.1.q02",
+      "codigo": "Q02",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N02"
+      ],
+      "recortes": [
+        "S08",
+        "S10",
+        "S12"
+      ],
+      "titulo": "Prioridad",
+      "pregunta": "¿Qué capacidad permite realizar una acción justa antes de tener justicia? ¿Qué añade actuar siendo justo?",
+      "retomar": "II.4"
+    },
+    {
+      "id": "EN.2.1.q03",
+      "codigo": "Q03",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N01",
+        "N03"
+      ],
+      "recortes": [
+        "S02",
+        "S13",
+        "S14",
+        "S18"
+      ],
+      "titulo": "Educación",
+      "pregunta": "¿Qué papel cumple la enseñanza al habituar y cómo se reconoce un legislador que yerra?",
+      "retomar": "I.13 §46 · Libro III, βούλημα"
+    },
+    {
+      "id": "EN.2.1.q04",
+      "codigo": "Q04",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N04"
+      ],
+      "recortes": [
+        "S15",
+        "S19",
+        "S20"
+      ],
+      "titulo": "Deterioro",
+      "pregunta": "¿Qué distingue la adquisición de una mala disposición de la pérdida de una excelencia previa?",
+      "retomar": "II.2"
+    },
+    {
+      "id": "EN.2.1.q05",
+      "codigo": "Q05",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N05"
+      ],
+      "recortes": [
+        "S19",
+        "S20",
+        "S22",
+        "S24"
+      ],
+      "titulo": "Semejanza",
+      "pregunta": "¿Importa el gesto, la situación, el fin o la manera de sentir? ¿Qué dos acciones distintas podrían formar la misma disposición?",
+      "retomar": "II.4 y II.6"
+    },
+    {
+      "id": "EN.2.1.q06",
+      "codigo": "Q06",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N04",
+        "N05"
+      ],
+      "recortes": [
+        "S15",
+        "S22",
+        "S24"
+      ],
+      "titulo": "Reciprocidad",
+      "pregunta": "¿En qué condiciones la disposición adquirida modifica el ejercicio posterior y el ejercicio la conserva o deteriora?",
+      "retomar": "I.8 §32 · II.2"
+    },
+    {
+      "id": "EN.2.1.q07",
+      "codigo": "Q07",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N06"
+      ],
+      "recortes": [
+        "S25"
+      ],
+      "titulo": "Tiempo",
+      "pregunta": "¿Hasta dónde llega la fuerza de τὸ πᾶν? ¿Qué posibilidades quedan para reformar el carácter adulto?",
+      "retomar": "I.4 §9"
+    },
+    {
+      "id": "EN.2.1.q08",
+      "codigo": "Q08",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N05",
+        "N06"
+      ],
+      "recortes": [
+        "S20",
+        "S23",
+        "S24"
+      ],
+      "titulo": "El triángulo",
+      "pregunta": "¿Qué cambia si atendemos a la vida lograda y a los hechos del caso cuando elegimos cómo actuar? ¿Basta un solo eje para temor y confianza?",
+      "retomar": "I.7 §27 · II.6–9 · hipótesis de Ágora"
+    },
+    {
+      "id": "EN.2.1.q09",
+      "codigo": "Q09",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N03"
+      ],
+      "recortes": [
+        "S13",
+        "S14"
+      ],
+      "titulo": "El legislador",
+      "pregunta": "¿Qué debe conocer el legislador para habituar bien a los ciudadanos?",
+      "retomar": "I.13 §46 · X"
+    },
+    {
+      "id": "EN.2.1.q10",
+      "codigo": "Q10",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N06"
+      ],
+      "recortes": [
+        "S25"
+      ],
+      "titulo": "La formación del oyente",
+      "pregunta": "¿Cómo se forma aquel que llegará a estar en condiciones de comprender adecuadamente la investigación ética?",
+      "retomar": "I.4 §9"
+    },
+    {
+      "id": "EN.2.1.q11",
+      "codigo": "Q11",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N01",
+        "N06"
+      ],
+      "recortes": [
+        "S07",
+        "S23",
+        "S25"
+      ],
+      "titulo": "Unidad del capítulo",
+      "pregunta": "¿Cómo llega el hombre, mediante su actividad y su educación, a completar aquello para lo cual está naturalmente dispuesto, y qué función cumple la felicidad en la orientación de ese proceso?",
+      "retomar": "Futura ficha de II.1 · H06"
+    },
+    {
+      "id": "EN.2.1.q12",
+      "codigo": "Q12",
+      "voz": "Ágora",
+      "estado": "abierta",
+      "nucleos": [
+        "N02",
+        "N05"
+      ],
+      "recortes": [
+        "S06",
+        "S09",
+        "S10",
+        "S22",
+        "S23"
+      ],
+      "titulo": "La reiteración",
+      "pregunta": "¿Qué relación existe entre repetición, semejanza y cualidad de las actividades en la adquisición de disposiciones?",
+      "retomar": "II.4"
+    }
+  ],
+  "tratamientos": [
+    {
+      "id": "EN.2.1.t01",
+      "codigo": "T01",
+      "voz": "Ágora",
+      "estado": "incipiente",
+      "nucleo": "N04",
+      "recortes": [
+        "S19",
+        "S20",
+        "S21"
+      ],
+      "titulo": "Oposiciones éticas",
+      "retomar": "II.6–7 · III–V"
+    },
+    {
+      "id": "EN.2.1.t02",
+      "codigo": "T02",
+      "voz": "Ágora",
+      "estado": "incipiente",
+      "nucleo": "N05",
+      "recortes": [
+        "S22",
+        "S24"
+      ],
+      "titulo": "Naturaleza de la ἕξις. Su génesis se formula aquí expresamente.",
+      "retomar": "II.5"
+    },
+    {
+      "id": "EN.2.1.t03",
+      "codigo": "T03",
+      "voz": "Ágora",
+      "estado": "incipiente",
+      "nucleo": "N06",
+      "recortes": [
+        "S23"
+      ],
+      "titulo": "Determinación cualitativa de la actividad",
+      "retomar": "II.2–6 · VI"
+    }
+  ]
+}
