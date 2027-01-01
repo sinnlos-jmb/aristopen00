@@ -1,0 +1,16 @@
+{
+ "id":"EN.2.1.h06.navegante",
+ "hipotesis":"EN.2.1.h06",
+ "revisionArgumentos":"85d49b6d234cbf9bf85bff4b49a8699b773217444c76e4a4ba12e5f93a5c36cd",
+ "tipo":"analogía editorial",
+ "voz":"Ágora",
+ "estado":"propuesta",
+ "imagen":"navegante.png",
+ "titulo":"El navegante y la estrella",
+ "alt":"Un navegante mira la estrella que lo orienta hacia un puerto entre dos promontorios.",
+ "texto":"Para llegar a puerto, el navegante vuelve la vista a una estrella. Cambian los vientos y las corrientes. A veces debe virar para conservar el rumbo. Así, en la adquisición de las virtudes, la felicidad orienta nuestras acciones y da continuidad a decisiones que pueden ser muy distintas.",
+ "lectura":"La estrella representa la función orientadora del fin. El puerto representa la vida lograda a la que se aspira. Son dos aspectos de la misma felicidad. Las circunstancias cuentan en cada maniobra.",
+ "pregunta":"¿Cómo pueden dos maniobras opuestas conservar un mismo rumbo? ¿En qué se asemejan dos acciones distintas que forman una misma virtud?",
+ "contextos":["S07","S20","S22","S23","S24","S25"],
+ "origen":"Propuesta de Manuel para Ágora · formulación editorial e ilustración generada para este cuaderno"
+}
