@@ -1,0 +1,785 @@
+{
+ "nodes": [
+  {
+   "key": "editorial:proemio",
+   "label": "Ficha",
+   "props": {
+    "id": "proemio",
+    "titulo": "El Proemio: acción, bienes y política"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.etica.intro",
+    "titulo": "¿Qué es la ética? ¿Por dónde comienzo?"
+   }
+  },
+  {
+   "key": "editorial:faq.agathon.pros_hen",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.agathon.pros_hen",
+    "titulo": "¿Cómo se dice el bien? Hacia uno y por analogía"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.felicidad",
+    "titulo": "¿Qué es la felicidad?"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.ergon",
+    "titulo": "¿En qué consiste el argumento de la función propia (érgon)?"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.alma",
+    "titulo": "¿Cuáles son las partes del alma?"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.virtudes",
+    "titulo": "¿Qué tipos de virtudes hay?"
+   }
+  },
+  {
+   "key": "editorial:subficha.etica.proemio",
+   "label": "Ficha",
+   "props": {
+    "id": "subficha.etica.proemio",
+    "titulo": "La Ética como investigación práctica"
+   }
+  },
+  {
+   "key": "editorial:subficha.felicidad.ergon",
+   "label": "Ficha",
+   "props": {
+    "id": "subficha.felicidad.ergon",
+    "titulo": "La función humana como respuesta a qué es la felicidad"
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.v1",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.v1",
+    "titulo": "¿Por qué la educación es tarea de la ciudad?",
+    "interpretacion": "La educación pertenece a la tarea de la ciudad porque procurar el bien humano implica cultivar las condiciones para su realización excelente, sin garantizar la felicidad de cada ciudadano."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.naturaleza",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.naturaleza",
+    "titulo": "Naturaleza y realización",
+    "interpretacion": "La educación puede mediar entre las capacidades naturales y su realización excelente. No produce necesariamente la felicidad ni identifica disposición con ejercicio. La hipótesis de un llamado indeterminado de la phúsis hacia la areté permanece abierta."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.deseo",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.deseo",
+    "titulo": "Formación del deseo",
+    "interpretacion": "La educación podría transformar nuestra manera de desear. Quien vuelve a la lucha por indicación de su maestro puede aún querer retirarse. ¿Qué cambia cuando él mismo desea continuar porque reconoce que hacerlo es noble en esas circunstancias?",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "problema": "¿Cómo puede educarse aquello que en nosotros carece de razón?",
+    "respuesta": "La parte desiderativa participa en cierto modo de la razón en cuanto está dispuesta a escucharla y a obedecerla (§51).",
+    "dificultad": "¿Cómo llega el alma a desear lo que reconoce como noble?",
+    "hipotesis": "La receptividad natural del deseo a la razón podría permitir una primera formación mediante la palabra, la imitación y el ejercicio. Al adquirir virtudes éticas podríamos comprender razones que antes no apreciábamos. A su vez, el desarrollo del λόγος podría permitirnos reconocer y desear bienes que antes no advertíamos. Queda abierta la reciprocidad entre ambas formas de excelencia.",
+    "estado_hipotesis": "abierta",
+    "placer": "Si el alma encuentra placer en lo noble, ¿podría ese placer despertar en ella el deseo de unirse a ese bien realizándolo en la acción? En sentido inverso, aprender a amar lo noble podría transformar aquello en lo que el alma se complace. El §33 deja por investigar cómo nace ese amor.",
+    "limite": "Los §§50–52 distinguen formas de relación con la razón. Queda abierto si describen etapas de formación, cómo intervienen el hábito y la experiencia y en qué medida el reconocimiento de lo noble es discursivo o noético. También queda por examinar la rectitud de la razón con la que concuerda el deseo."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.legislacion",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.legislacion",
+    "titulo": "Educación y legislación",
+    "interpretacion": "La política procura el bien humano en la escala de la ciudad y se ocupa de formar ciudadanos. Pensar los bienes públicos como érgon de la pólis es una elaboración nuestra que requiere articulación propia; obedecer la ley no equivale necesariamente a ser bueno."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.oyente",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.oyente",
+    "titulo": "Formación del oyente",
+    "interpretacion": "La buena formación y la experiencia disponen al oyente para reconocer inicialmente lo noble y lo justo. Partir del hecho suficientemente manifiesto no elimina la investigación del porqué. Esta comprensión puede intervenir en el examen de la realización humana y de la educación del deseo."
+   }
+  },
+  {
+   "key": "nucleo:n15",
+   "label": "Nucleo",
+   "props": {
+    "id": "n15",
+    "titulo": "Bien común"
+   }
+  },
+  {
+   "key": "nucleo:n13",
+   "label": "Nucleo",
+   "props": {
+    "id": "n13",
+    "titulo": "Principios"
+   }
+  },
+  {
+   "key": "nucleo:n11",
+   "label": "Nucleo",
+   "props": {
+    "id": "n11",
+    "titulo": "Naturaleza del asunto"
+   }
+  },
+  {
+   "key": "nucleo:n02",
+   "label": "Nucleo",
+   "props": {
+    "id": "n02",
+    "titulo": "Función propia"
+   }
+  },
+  {
+   "key": "nucleo:n04",
+   "label": "Nucleo",
+   "props": {
+    "id": "n04",
+    "titulo": "Bien humano"
+   }
+  },
+  {
+   "key": "nucleo:n10",
+   "label": "Nucleo",
+   "props": {
+    "id": "n10",
+    "titulo": "Aprendizaje y cultivo"
+   }
+  },
+  {
+   "key": "nucleo:n16",
+   "label": "Nucleo",
+   "props": {
+    "id": "n16",
+    "titulo": "Palabra y deseo"
+   }
+  },
+  {
+   "key": "nucleo:n07",
+   "label": "Nucleo",
+   "props": {
+    "id": "n07",
+    "titulo": "Virtudes"
+   }
+  },
+  {
+   "key": "art.deseo.a",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.a",
+    "titulo": "La posibilidad de educar el deseo",
+    "pendiente": "¿Hasta dónde llega el testimonio de la persuasión?"
+   }
+  },
+  {
+   "key": "art.deseo.b",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.b",
+    "titulo": "De la obediencia a la concordancia",
+    "pendiente": "¿Qué permitiría pasar de un contraste entre caracteres a una historia de la formación del carácter?"
+   }
+  },
+  {
+   "key": "art.deseo.c",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.c",
+    "titulo": "De la concordancia a la virtud",
+    "pendiente": "¿Cómo adquiere el alma las disposiciones que le permiten obrar bien?"
+   }
+  },
+  {
+   "key": "ficha.ergon.comparativa",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.comparativa",
+    "titulo": "El argumento del érgon humano",
+    "limite": "Propuesta hermenéutica de Ágora. La comparación no identifica las tesis de los autores ni certifica la validez de los argumentos. Se conservan las formulaciones y voces de 22.7b.3b.",
+    "fuenteId": null
+   }
+  },
+  {
+   "key": "ficha.ergon.texto",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.texto",
+    "titulo": "La determinación de lo propio y del bien humano",
+    "limite": "La reconstrucción de 1098a8–16 sigue abierta. No se suple esa laguna con las premisas de los comentaristas. No se resuelve la relación entre las virtudes ni el debate acerca de la felicidad.",
+    "fuenteId": "fuente.en"
+   }
+  },
+  {
+   "key": "nucleo:n12",
+   "label": "Nucleo",
+   "props": {
+    "id": "n12",
+    "titulo": "Razón en ejercicio"
+   }
+  },
+  {
+   "key": "nucleo:n03",
+   "label": "Nucleo",
+   "props": {
+    "id": "n03",
+    "titulo": "Excelencia"
+   }
+  },
+  {
+   "key": "art.ergon.determinacion",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.determinacion"
+   }
+  },
+  {
+   "key": "art.ergon.abierto",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.abierto"
+   }
+  },
+  {
+   "key": "ficha.ergon.gl89",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.gl89",
+    "titulo": "Gómez-Lobo: descripción y valoración",
+    "limite": "Lectura parcial de III, A1–B2 de The Ergon Inference. La aplicación al caso humano y su discusión de las expresiones relativas al λόγος quedan para elaboración posterior; no se atribuyen aquí otras tesis al autor.",
+    "fuenteId": "bib.gomez-lobo.1989"
+   }
+  },
+  {
+   "key": "art.gl89.induccion",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.gl89.induccion"
+   }
+  },
+  {
+   "key": "ficha.ergon.ach89",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.ach89",
+    "titulo": "Achtenberg: función y consumación",
+    "limite": "Reconstrucción parcial: apartado del silogismo y discusión de las completitudes. No se identifica sin más potencia definitoria, disposición y actividad; no se convierte esta interpretación en voz textual de Aristóteles.",
+    "fuenteId": "bib.achtenberg.1989"
+   }
+  },
+  {
+   "key": "art.ach89.silogismo",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ach89.silogismo"
+   }
+  },
+  {
+   "key": "art.ach89.completitud",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ach89.completitud"
+   }
+  },
+  {
+   "key": "art.ergon.lectura_a",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.lectura_a"
+   }
+  },
+  {
+   "key": "art.ergon.lectura_b",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.lectura_b"
+   }
+  },
+  {
+   "key": "horizonte:h_adquirir_disposiciones",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_adquirir_disposiciones",
+    "titulo_breve": "Formación ética y dianoética",
+    "pregunta": "¿Qué diferencias existen entre la adquisición de las disposiciones éticas y la de las disposiciones dianoéticas?",
+    "limite": "El sabio es elogiado por su disposición. ¿Qué papel desempeñan la enseñanza, la experiencia y la habituación en cada caso?"
+   }
+  },
+  {
+   "key": "horizonte:h_placer_signo",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_placer_signo",
+    "titulo_breve": "El placer y el dolor como signos",
+    "pregunta": "¿En qué medida el placer y el dolor que acompañan a nuestras acciones permiten conocer las disposiciones que hemos adquirido?"
+   }
+  },
+  {
+   "key": "horizonte:h_placer_consolida",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_placer_consolida",
+    "titulo_breve": "¿Qué hace el placer en la formación del carácter?",
+    "pregunta": "¿Puede el placer de realizar acciones nobles contribuir a la formación y consolidación de la disposición a realizarlas?"
+   }
+  },
+  {
+   "key": "horizonte:h_habituacion_principios",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_habituacion_principios",
+    "titulo_breve": "Habituación y principios",
+    "pregunta": "¿En qué sentido la habituación permite conocer principios?",
+    "limite": "¿Qué podría reconocer el oyente gracias a sus hábitos? §29 deja indeterminado qué principios se conocen de esta manera."
+   }
+  },
+  {
+   "key": "horizonte:h_hecho_justo",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_hecho_justo",
+    "titulo_breve": "El hecho y el porqué",
+    "pregunta": "¿Qué relación existe entre reconocer que algo es justo y comprender por qué lo es?",
+    "limite": "Que una acción particular sea justa es un ejemplo nuestro del «hecho» (τὸ ὅτι). Queda abierta la función del porqué en la formación posterior."
+   }
+  },
+  {
+   "key": "horizonte:h_habituacion_felicidad",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_habituacion_felicidad",
+    "titulo_breve": "Adquirir la felicidad",
+    "pregunta": "¿Se adquiere por habituación la felicidad misma o las disposiciones cuyo ejercicio constituye la felicidad?",
+    "limite": "La pregunta de I.9 concierne a la felicidad. Conviene distinguir lo que podemos adquirir de aquello que debemos seguir ejerciendo a lo largo de la vida."
+   }
+  },
+  {
+   "key": "horizonte:h_ejercicio_adquisicion",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_ejercicio_adquisicion",
+    "titulo_breve": "El ejercicio que forma y el que expresa la virtud",
+    "pregunta": "¿Qué diferencia existe entre las actividades mediante las cuales adquirimos una virtud y aquellas mediante las cuales la ejercemos?"
+   }
+  },
+  {
+   "key": "horizonte:h_posesion_uso",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_posesion_uso",
+    "titulo_breve": "Poseer y ejercer",
+    "pregunta": "¿En qué medida la distinción entre posesión y uso permite comprender la distinción entre disposición y actividad?",
+    "limite": "La imagen de quien duerme permite comparar los dos pares. El valor explicativo de καί es una decisión de traducción."
+   }
+  },
+  {
+   "key": "horizonte:h_obrar_virtuoso",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_obrar_virtuoso",
+    "titulo_breve": "Llegar a obrar virtuosamente",
+    "pregunta": "¿Cómo se pasa de realizar acciones semejantes a las del hombre virtuoso a realizarlas del modo en que las realiza el hombre virtuoso?",
+    "limite": "Examinar en II.4 el lugar del saber, de la decisión por la acción misma y de la firmeza de quien actúa. La secuencia formativa sigue abierta."
+   }
+  },
+  {
+   "key": "horizonte:h_hexis_capacidad",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_hexis_capacidad",
+    "titulo_breve": "La disposición como nueva capacidad",
+    "pregunta": "¿Puede una disposición adquirida constituir una nueva capacidad para el ejercicio de una actividad?",
+    "limite": "Alguien puede conservar una disposición incluso mientras duerme. ¿Qué diferencia hay entre poder aprender, haber aprendido y ejercer lo aprendido? La comparación con el saber queda en estudio."
+   }
+  },
+  {
+   "key": "horizonte:h_habito_caracter",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_habito_caracter",
+    "titulo_breve": "Hábito y carácter",
+    "pregunta": "¿Qué relación existe entre el hábito, la habituación, la disposición y el carácter?",
+    "limite": "Compará las formas de ἔθος y ἦθος. ¿Qué añade el proceso de acostumbrarse a lo que ya se hace por costumbre?"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "editorial:subficha.etica.proemio",
+   "to": "editorial:proemio",
+   "type": "ADAPTA",
+   "props": {}
+  },
+  {
+   "from": "editorial:subficha.felicidad.ergon",
+   "to": "editorial:faq.lab.ergon",
+   "type": "ADAPTA",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:proemio",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "sitúa la investigación",
+    "explicacion": "La ficha introductoria encuentra en el Proemio la relación inicial entre actividades, fines y política."
+   }
+  },
+  {
+   "from": "editorial:proemio",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "plantea el fin humano",
+    "explicacion": "La pregunta por el fin de la acción conduce a investigar el bien humano y su denominación como felicidad."
+   }
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.agathon.pros_hen",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "abre el problema del bien",
+    "explicacion": "La orientación inicial permite plantear por qué el bien se dice de diversas maneras."
+   }
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "distingue planos del bien",
+    "explicacion": "La crítica de un bien universal sirve para precisar la diferencia entre hablar del bien en general y buscar el bien humano realizable; no se infiere una solución semántica."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.ergon",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "pide una determinación",
+    "explicacion": "La caracterización formal de la felicidad deja pendiente qué actividad constituye la vida humana lograda."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.alma",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "motiva examinar el alma",
+    "explicacion": "La formulación del bien humano en términos de actividad del alma motiva investigar sus capacidades relevantes para la virtud."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.virtudes",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "fundamenta la clasificación",
+    "explicacion": "La distinción entre modos de participación en la razón prepara la clasificación de virtudes."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "precisa la excelencia",
+    "explicacion": "La clasificación de las virtudes ayuda a profundizar qué significa actividad según virtud en la caracterización de la felicidad."
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.v1",
+   "to": "ficha:piloto.educacion-ciudad.naturaleza",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "ficha:piloto.educacion-ciudad.oyente",
+   "type": "SUBFICHA",
+   "props": {
+    "rol": "mediación educativa",
+    "justificacion": "La formación inicial permite examinar cómo se ejercen las capacidades naturales."
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "nucleo:n02",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p3",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "nucleo:n04",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p3",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "nucleo:n10",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p3",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.v1",
+   "to": "ficha:piloto.educacion-ciudad.deseo",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "ficha:piloto.educacion-ciudad.oyente",
+   "type": "SUBFICHA",
+   "props": {
+    "rol": "condición de la escucha",
+    "justificacion": "¿Cómo se aprende a escuchar razones si una buena formación ya parece necesaria para escucharlas?"
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "nucleo:n16",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p4",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "nucleo:n07",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p4",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.v1",
+   "to": "ficha:piloto.educacion-ciudad.legislacion",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.legislacion",
+   "to": "nucleo:n15",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p1",
+      "rol": "referencia"
+     },
+     {
+      "paso": "p5",
+      "rol": "antecedente"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.oyente",
+   "to": "nucleo:n13",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p2",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.oyente",
+   "to": "nucleo:n11",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p2",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.a",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra"
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.b",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra"
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.c",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra"
+   }
+  },
+  {
+   "from": "ficha.ergon.comparativa",
+   "to": "ficha.ergon.texto",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.comparativa",
+   "to": "ficha.ergon.gl89",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.comparativa",
+   "to": "ficha.ergon.ach89",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n02",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n12",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n03",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n04",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.determinacion",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.abierto",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.gl89",
+   "to": "art.gl89.induccion",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.ach89",
+   "to": "art.ach89.silogismo",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.ach89",
+   "to": "art.ach89.completitud",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.lectura_a",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.lectura_b",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "type": "RELACION_EDITORIAL",
+   "to": "ficha:piloto.educacion-ciudad.deseo",
+   "props": {},
+   "from": "ficha.ergon.texto"
+  }
+ ]
+}

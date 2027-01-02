@@ -50,7 +50,7 @@ const modeOf=g=>sectionsByTab.findIndex(arr=>arr.includes(g));
 const sectionOf=Object.fromEntries(Object.entries(sections).flatMap(([g,keys])=>keys.map(k=>[k,g])));
 const meta={
  'Obra':['Ética nicomáquea','6 superunidades · 10 libros','layers'],
- 'Fichas':['Fichas','18 explicaciones y subfichas','cards'],
+ 'Fichas':['Fichas',(sections.Fichas?.length||0)+' explicaciones y subfichas','cards'],
  'Núcleos':['Núcleos',sections['Núcleos'].length+' puntos del argumento','cards'],
  'FAQ':['Preguntas frecuentes','36 entradas','ask'],
  'Paseos':['Paseos','4 puntos de partida','ask'],
@@ -254,6 +254,7 @@ function renderDetail(){
  if(n.sintagmaFinal)action(actionBar,'κατὰ λόγον',()=>focusItem(n.sintagmaFinal),'branch');
  if(n.lemaExterior)action(actionBar,'προσδέομαι',()=>focusItem(n.lemaExterior),'branch');
  if(n.reto)action(actionBar,'Mini-enigma',()=>modal(n.reto.pregunta,n.reto.limite+'\n\n'+n.reto.respuesta),'ask');
+ if(pack.fichasII?.has(k))action(actionBar,'Ficha entre libros',()=>pack.abrirFichaII(k),'cards','button primary');
  if(n.kind==='Ficha'&&args.cards[k])action(actionBar,'Leer ficha',()=>readCard(k),'book','button primary');
  else if(n.more||desc?.length>245||['Ficha','Núcleo','Formación humana'].includes(n.kind)||(!n.links.length&&!isSub))
   action(actionBar,n.kind==='Formación humana'?'Leer el paso':'Ver detalle',()=>modal(n.title,detailText(k)),'info');

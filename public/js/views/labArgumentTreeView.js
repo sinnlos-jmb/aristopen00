@@ -48,7 +48,22 @@ export function createLabArgumentTreeView(App){
    refs.append(aviso)
   }
   if(footer&&lectura?.graph.estructuraII)footer.textContent='Edición de lectura · Libro I y II.1'
-  if(lectura?.graph.argumentosII)botonArgumentos(refs,lectura,signal)
+  if(lectura?.graph.argumentosII){
+   const abrir=botonArgumentos(refs,lectura,signal)
+   if(lectura.graph.fichasII){
+    const {fichas,relaciones}=lectura.graph.fichasII
+    const {sections,D}=pack.data,porCodigo=new Map(fichas.map(f=>[f.codigo,f.key]))
+    const ids=new Map(fichas.map(f=>[f.key,f.codigo]))
+    pack.abrirFichaII=k=>abrir(ids.get(k))
+    pack.fichasII=ids
+    for(const f of fichas.filter(v=>v.uso==='nueva')){
+     const links=relaciones.filter(e=>e.desde===f.codigo).map(e=>porCodigo.get(e.hacia))
+     D[f.key]={kind:'Ficha',meta:'I y II.1',title:f.titulo,desc:f.pregunta,links}
+     pack.terms.args.cards[f.key]={title:f.titulo,desc:f.pregunta+' '+f.respuesta,steps:[],refs:[],links:[],props:[]}
+     sections.Fichas.push(f.key)
+    }
+   }
+  }
   montarReferencias(refs,graph,App.S,signal,lectura);
   status.remove();frame.style.visibility='visible';
   mountArgumentTree(doc,pack);

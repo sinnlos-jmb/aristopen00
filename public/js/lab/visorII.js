@@ -1,5 +1,5 @@
 // El cuaderno y el visor integrado usan la misma edición y el mismo componente.
-export function montarII(host,d,cortes,cerrar,lexico,g){
+export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
  const doc=host.ownerDocument,root=host.attachShadow({mode:'open'})
  const add=(a,tag,t='',cl='')=>{const e=doc.createElement(tag);e.textContent=t;if(cl)e.className=cl;a.append(e);return e}
  function btn(a,t,fn,cl){const b=add(a,'button',t,cl);b.type='button';b.onclick=fn;return b}
@@ -27,7 +27,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
  mark{background:#ffe0a0;color:#413011;padding:2px 0}article,aside{overflow-wrap:anywhere}
  .destino,select{padding:9px 12px;text-align:left;width:100%;margin:5px 0;color:#154b44;font-size:14px;background:#f2f6ee;border:1px solid #9fb8a9;border-radius:6px}
  .fila small{display:block;font-size:13px;color:inherit;opacity:.9}
- @media(max-width:790px){header,nav{padding:10px 12px}header span{font-size:20px}main{display:block;overflow:auto}article,aside{overflow:visible;padding:14px}aside{border-top:2px solid #326c5e}nav{gap:5px}nav button{font-size:13px;padding:7px} .prop{gap:7px;padding:10px}}
+ @media(max-width:790px){nav{max-height:25vh;overflow:auto;flex-shrink:0}header,nav{padding:10px 12px}header span{font-size:20px}main{display:block;overflow:auto}article,aside{overflow:visible;padding:14px}aside{border-top:2px solid #326c5e}nav{gap:5px}nav button{font-size:13px;padding:7px} .prop{gap:7px;padding:10px}}
  `)
  const app=add(root,'div','','app'),h=add(app,'header'),h1=add(h,'div')
  add(h1,'b','ÁGORA   /   ÉTICA NICOMÁQUEA   /   II.1')
@@ -131,6 +131,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
   add(left,'small','Núcleo '+n.codigo+'   /   '+xs.length+' nexos   /   '+n.recortes.length+' recortes')
   add(left,'h2',n.titulo);add(left,'p',n.pregunta,'quote')
   link(left,n.recortes)
+  for(const f of fs||[])if(f.nucleos.some(y=>y.codigo===n.codigo))btn(left,'Ficha · '+nombreF(f),()=>verF(f.codigo),'destino')
   if(g?.conexionesII)btn(left,'Conexiones de '+n.codigo+' con I',()=>entreLibros('',n.codigo),'destino')
   if(g?.manifestacionesII)btn(left,'Manifestaciones de '+n.codigo,()=>mostrarG(n.codigo),'destino')
   const ps=details(left,'Proposiciones · paráfrasis del texto',true)
@@ -423,6 +424,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
    btn(ap,'Leer '+c.recorte,()=>leer(c.recorte,true))
    btn(ap,'Abrir '+c.nucleo,()=>abrir(index.get(c.nucleo),c.recorte))
    if(c.codigo==='C14')btn(ap,'H06 · Felicidad',()=>buttons.get('H').click())
+   crucesF(panel,c.codigo)
    const compartidos=cs.filter(v=>v!==c&&(v.desde===c.desde||v.recorte===c.recorte))
    if(compartidos.length){
     add(panel,'small','Comparar con la misma fuente')
@@ -447,14 +449,93 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
  }
  if(cs)buttons.set('H2',btn(nav,'I ↔ II.1',()=>entreLibros()))
 
- abrir(d.nucleos[0])
+ const fs=g?.fichasII?.fichas
+ const nombreF=f=>g.nodes.get(f.key)?.props.titulo||f.titulo
+ const crucesF=(host,c)=>{for(const f of fs||[])if(f.conexiones.includes(c))btn(host,'Ficha · '+nombreF(f),()=>verF(f.codigo),'destino')}
+ function verF(id='F08',art){
+  const f=fs.find(z=>z.codigo===id),p=g.nodes.get(f.key).props
+  elegido=null
+  for(const [k,b] of buttons)b.setAttribute('aria-pressed',k==='F')
+  left.replaceChildren();right.replaceChildren()
+  add(left,'small','Fichas entre libros   /   EN I y II.1')
+  const selector=add(left,'select');selector.setAttribute('aria-label','Ficha de estudio')
+  for(const uso of ['nueva','ampliación','referencia']){
+   const grupo=add(selector,'optgroup');grupo.label=({nueva:'Nuevas',ampliación:'Ampliadas',referencia:'De referencia'})[uso]
+   for(const v of fs.filter(z=>z.uso===uso))add(grupo,'option',v.codigo+' · '+nombreF(v)).value=v.codigo
+  }
+  selector.value=id;selector.onchange=()=>verF(selector.value)
+  add(left,'h2',nombreF(f));add(left,'small',f.key+' · '+f.uso)
+  if(f.pregunta)add(left,'p',f.pregunta,'quote')
+  add(left,'p',f.respuesta||f.papel)
+  if(p.interpretacion&&!f.respuesta)add(details(left,'Lectura del Libro I'),'p',p.interpretacion)
+  if(f.articulaciones.length){
+   add(left,'strong','Articulaciones de II.1')
+   for(const t of f.articulaciones){
+    const b=btn(left,t.letra+' · '+t.titulo,()=>verF(id,t.id),'fila')
+    b.setAttribute('aria-pressed',t===(f.articulaciones.find(z=>z.id===art)||f.articulaciones[0]))
+   }
+  }
+  const rutas=[...g.edges.values()].filter(e=>(e.from===f.key||e.to===f.key)&&['SUBFICHA','RELACION_EDITORIAL','ADAPTA'].includes(e.type))
+  const origenes=rutas.filter(e=>e.to===f.key&&e.type==='SUBFICHA')
+  if(origenes.length)add(left,'small','Se utiliza como subficha en '+origenes.length+' recorrido'+(origenes.length===1?'':'s'))
+  if(rutas.length){
+   const box=details(left,'Relaciones y funciones · '+rutas.length,true)
+   for(const e of rutas){
+    const sale=e.from===f.key,k=sale?e.to:e.from,v=fs.find(z=>z.key===k),n=g.nodes.get(k)?.props
+    const papel=e.type==='SUBFICHA'?(sale?'Incluye':'Es subficha de'):e.type==='ADAPTA'?(sale?'Adapta':'Adaptada por'):(sale?'Remite a':'Remisión desde')
+    const t=papel+' · '+(n?.titulo||k)
+    if(v)btn(box,t,()=>verF(v.codigo),'destino');else add(box,'p',t)
+    add(box,'small',[e.props.rol||e.props.nombre,e.props.justificacion||e.props.explicacion].filter(Boolean).join(' · '))
+   }
+  }
+  if(f.nucleos.length){
+   const box=details(left,'Núcleos y funciones · '+f.nucleos.length,true)
+   for(const n of f.nucleos)btn(box,n.codigo+' · '+n.rol,()=>abrir(index.get(n.codigo)),'destino')
+  }
+  const conexiones=f.conexiones.map(k=>cs.find(c=>c.codigo===k))
+  const rem=host=>{for(const c of conexiones)btn(host,c.codigo+' · '+c.titulo+(c.codigo==='C10'?' · Retomar en II.3':''),()=>entreLibros(c.codigo),'destino')}
+  if(conexiones.length&&f.articulaciones.length)rem(details(left,'Conexiones con I · '+conexiones.length,true))
+  if(f.preguntasI.length){
+   const b=details(left,'Preguntas recuperadas de I · '+f.preguntasI.length)
+   for(const q of f.preguntasI){
+    const v=g.nodes.get('horizonte:'+q).props
+    add(b,'strong',v.titulo_breve||q);add(b,'p',v.pregunta||v.titulo)
+    if(v.limite)add(b,'small',v.limite)
+   }
+  }
+  const t=f.articulaciones.find(x=>x.id===art)||f.articulaciones[0]
+  if(t){
+   add(right,'small','Ágora   /   '+f.codigo+' · '+t.letra)
+   add(right,'h2',t.titulo);add(right,'p',t.limite,'note')
+   const q=details(right,'Proposiciones y función en esta lectura · '+t.miembros.length,true)
+   for(const m of t.miembros){
+    const b=add(q,'div','','card'),z=index.get(m.codigo)
+    add(b,'strong',m.codigo+' · '+m.rol);add(b,'p',z.formulacion)
+    const pas=details(b,'Leer '+z.recorte+' en ambas lenguas')
+    const v=refs[z.recorte];add(pas,'small',v.ref);add(pas,'p',v.gr,'greek').lang='grc';add(pas,'p',v.es,'quote')
+    for(const o of fs)for(const y of o.articulaciones)if(y!==t&&y.miembros.some(w=>w.codigo===m.codigo))
+     btn(pas,'También en '+o.codigo+' · '+y.titulo,()=>verF(o.codigo,y.id),'destino')
+   }
+   for(const z of t.contexto)ficha(right,index.get(z))
+  }else{
+   add(right,'small','Referencia del Libro I')
+   add(right,'h2','Volver al pasaje')
+   for(const c of conexiones){add(right,'p',c.lecturaI);add(right,'p',c.limite,'note')}
+   rem(right)
+  }
+  left.scrollTop=right.scrollTop=main.scrollTop=0
+ }
+ if(fs)buttons.set('F',btn(nav,'Fichas',()=>verF()))
+ if(inicioFicha&&fs)verF(inicioFicha)
+ else abrir(d.nucleos[0])
 }
 export function botonArgumentos(host,lectura,signal){
  const doc=host.ownerDocument,b=doc.createElement('button'),nota=doc.createElement('span')
  b.textContent='II.1 · Explorar los seis núcleos';b.type='button';b.className='btn';b.style.margin='6px 16px'
  nota.setAttribute('role','status');host.append(b,nota)
  let modal
- b.onclick=async()=>{
+ const iniciar=async codigo=>{
+  if(b.disabled||signal.aborted)return
   b.disabled=true;nota.textContent='Verificando edición…'
   try{
    await lectura.verificar()
@@ -466,10 +547,12 @@ export function botonArgumentos(host,lectura,signal){
    modal.style.cssText='width:96vw;height:93vh;max-width:1440px;max-height:96vh;padding:0;border:0;border-radius:12px;overflow:hidden;margin:auto;box-shadow:0 10px 60px #132a2880'
    const el=doc.createElement('div');modal.append(el);doc.body.append(modal)
    modal.onclose=()=>{modal.remove();b.focus()}
-   montarII(el,g.argumentosII,cortes,()=>modal.close(),g.lexicoII,g)
+   montarII(el,g.argumentosII,cortes,()=>modal.close(),g.lexicoII,g,codigo)
    modal.showModal();nota.textContent=''
   }catch(e){modal?.remove();nota.textContent=e.message}
   finally{b.disabled=false}
  }
+ b.onclick=()=>iniciar()
  signal.addEventListener('abort',()=>modal?.remove(),{once:true})
+ return iniciar
 }

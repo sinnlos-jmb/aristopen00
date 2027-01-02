@@ -1,3 +1,4 @@
+import {claveFichas,huellaFichas,validarFichas} from '../../public/js/lab/fichasII.js'
 import {claveConexiones,huellaConexiones,validarConexiones} from '../../public/js/lab/conexionesII.js'
 import {claveManifestaciones,huellaManifestaciones,validarManifestaciones} from '../../public/js/lab/manifestacionesII.js'
 import {claveLecturas,huellaLecturas,validarLecturas} from '../../public/js/lab/lecturasII.js'
@@ -25,7 +26,7 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
   exigir(x.m1?.baseEditada===firma({...x,m1:undefined})&&x.m1.texto===sha(x.textRaw),'Base de lectura incompatible')
   const n=await notas(db),p=await paseos(db)
   exigir(n?.revision&&p?.revision,'Faltan notas o paseos')
-  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?, ?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos,claveLexico,claveLecturas,claveManifestaciones,claveConexiones])
+  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?, ?, ?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos,claveLexico,claveLecturas,claveManifestaciones,claveConexiones,claveFichas])
   function publicado(clave){
    const row=docs.find(d=>d.clave===clave)
    if(!row)return null
@@ -112,7 +113,16 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
     validarConexiones(conexionesII,{argumentosII,manifestacionesII,estructuraII:estructura,revisiones},mapa,validarRemisiones)
    }
   }catch{throw Object.assign(Error('Conexiones de otra edición'),{code:'EDICION_DISTINTA'})}
-  return {revision:firma(revisiones),...(conexionesII?{conexionesII}:{}),...(manifestacionesII?{manifestacionesII}:{}),...(lecturasII?{lecturasII}:{}),...(lexicoII?{lexicoII}:{}),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
+  let fichasII
+  try{
+   fichasII=publicado(claveFichas)
+   if(fichasII){
+    revisiones.fichasII=firma(fichasII)
+    if(!conexionesII||revisiones.fichasII!==huellaFichas)throw Error('Base incompatible')
+    validarFichas(fichasII,{argumentosII,conexionesII,revisiones})
+   }
+  }catch{throw Object.assign(Error('Fichas de otra edición'),{code:'EDICION_DISTINTA'})}
+  return {revision:firma(revisiones),...(fichasII?{fichasII}:{}),...(conexionesII?{conexionesII}:{}),...(manifestacionesII?{manifestacionesII}:{}),...(lecturasII?{lecturasII}:{}),...(lexicoII?{lexicoII}:{}),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
  }finally{
   try{if(abierta)await db.rollback()}finally{db.release()}
  }

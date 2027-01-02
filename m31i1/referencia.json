@@ -1,0 +1,3385 @@
+{
+ "indice": [
+  "proemio",
+  "faq.etica.intro",
+  "faq.agathon.pros_hen",
+  "faq.lab.felicidad",
+  "faq.lab.ergon",
+  "faq.lab.alma",
+  "faq.lab.virtudes"
+ ],
+ "nodes": [
+  {
+   "key": "editorial:proemio",
+   "label": "Ficha",
+   "props": {
+    "id": "proemio",
+    "titulo": "El Proemio: acción, bienes y política"
+   }
+  },
+  {
+   "key": "subunidad:1094a1-3",
+   "label": "Subunidad",
+   "props": {
+    "id": "1094a1-3"
+   }
+  },
+  {
+   "key": "subunidad:1094a18-22",
+   "label": "Subunidad",
+   "props": {
+    "id": "1094a18-22"
+   }
+  },
+  {
+   "key": "subunidad:1094a26-b3",
+   "label": "Subunidad",
+   "props": {
+    "id": "1094a26-b3"
+   }
+  },
+  {
+   "key": "subunidad:1094b7-10",
+   "label": "Subunidad",
+   "props": {
+    "id": "1094b7-10"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.etica.intro",
+    "titulo": "¿Qué es la ética? ¿Por dónde comienzo?"
+   }
+  },
+  {
+   "key": "subunidad:1094a3-6",
+   "label": "Subunidad",
+   "props": {
+    "id": "1094a3-6"
+   }
+  },
+  {
+   "key": "subunidad:1095a2-6",
+   "label": "Subunidad",
+   "props": {
+    "id": "1095a2-6"
+   }
+  },
+  {
+   "key": "subunidad:1098b31-1099a3",
+   "label": "Subunidad",
+   "props": {
+    "id": "1098b31-1099a3"
+   }
+  },
+  {
+   "key": "subunidad:1095b4-8",
+   "label": "Subunidad",
+   "props": {
+    "id": "1095b4-8"
+   }
+  },
+  {
+   "key": "subunidad:1099a29-31",
+   "label": "Subunidad",
+   "props": {
+    "id": "1099a29-31"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro:p1",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p1"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro:p2",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p2"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro:p3",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p3"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro:p4",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p4"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro:p5",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p5"
+   }
+  },
+  {
+   "key": "editorial:faq.etica.intro:p6",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p6"
+   }
+  },
+  {
+   "key": "editorial:faq.agathon.pros_hen",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.agathon.pros_hen",
+    "titulo": "¿Cómo se dice el bien? Hacia uno y por analogía"
+   }
+  },
+  {
+   "key": "subunidad:1096a11-13",
+   "label": "Subunidad",
+   "props": {
+    "id": "1096a11-13"
+   }
+  },
+  {
+   "key": "subunidad:1096a23-29",
+   "label": "Subunidad",
+   "props": {
+    "id": "1096a23-29"
+   }
+  },
+  {
+   "key": "subunidad:1096b26-31",
+   "label": "Subunidad",
+   "props": {
+    "id": "1096b26-31"
+   }
+  },
+  {
+   "key": "editorial:faq.agathon.pros_hen:p1",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p1"
+   }
+  },
+  {
+   "key": "editorial:faq.agathon.pros_hen:p2",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p2"
+   }
+  },
+  {
+   "key": "editorial:faq.agathon.pros_hen:p3",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p3"
+   }
+  },
+  {
+   "key": "editorial:faq.agathon.pros_hen:p4",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p4"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.felicidad",
+    "titulo": "¿Qué es la felicidad?"
+   }
+  },
+  {
+   "key": "subunidad:1095a17-20",
+   "label": "Subunidad",
+   "props": {
+    "id": "1095a17-20"
+   }
+  },
+  {
+   "key": "subunidad:1095a20-26",
+   "label": "Subunidad",
+   "props": {
+    "id": "1095a20-26"
+   }
+  },
+  {
+   "key": "subunidad:1097a34-b6",
+   "label": "Subunidad",
+   "props": {
+    "id": "1097a34-b6"
+   }
+  },
+  {
+   "key": "subunidad:1097b20-21",
+   "label": "Subunidad",
+   "props": {
+    "id": "1097b20-21"
+   }
+  },
+  {
+   "key": "subunidad:1098a16-18",
+   "label": "Subunidad",
+   "props": {
+    "id": "1098a16-18"
+   }
+  },
+  {
+   "key": "subunidad:1100a3-5",
+   "label": "Subunidad",
+   "props": {
+    "id": "1100a3-5"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad:p1",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p1"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad:p2",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p2"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad:p3",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p3"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad:p4",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p4"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad:p5",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p5"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.felicidad:p6",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p6"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.ergon",
+    "titulo": "¿En qué consiste el argumento de la función propia (érgon)?"
+   }
+  },
+  {
+   "key": "subunidad:1097b22-25",
+   "label": "Subunidad",
+   "props": {
+    "id": "1097b22-25"
+   }
+  },
+  {
+   "key": "subunidad:1097b25-28",
+   "label": "Subunidad",
+   "props": {
+    "id": "1097b25-28"
+   }
+  },
+  {
+   "key": "subunidad:1097b33-1098a3",
+   "label": "Subunidad",
+   "props": {
+    "id": "1097b33-1098a3"
+   }
+  },
+  {
+   "key": "subunidad:1098a3-5",
+   "label": "Subunidad",
+   "props": {
+    "id": "1098a3-5"
+   }
+  },
+  {
+   "key": "subunidad:1098a8-12",
+   "label": "Subunidad",
+   "props": {
+    "id": "1098a8-12"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon:p1",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p1"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon:p2",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p2"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon:p3",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p3"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon:p4",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p4"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon:p5",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p5"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.ergon:p6",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p6"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.alma",
+    "titulo": "¿Cuáles son las partes del alma?"
+   }
+  },
+  {
+   "key": "subunidad:1102a5-7",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102a5-7"
+   }
+  },
+  {
+   "key": "subunidad:1102a26-28",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102a26-28"
+   }
+  },
+  {
+   "key": "subunidad:1102a32-1102b2",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102a32-1102b2"
+   }
+  },
+  {
+   "key": "subunidad:1102b14-18",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b14-18"
+   }
+  },
+  {
+   "key": "subunidad:1102b28-31",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b28-31"
+   }
+  },
+  {
+   "key": "subunidad:1103a1-3",
+   "label": "Subunidad",
+   "props": {
+    "id": "1103a1-3"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma:p1",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p1"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma:p2",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p2"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma:p3",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p3"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma:p4",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p4"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma:p5",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p5"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.alma:p6",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p6"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes",
+   "label": "Ficha",
+   "props": {
+    "id": "faq.lab.virtudes",
+    "titulo": "¿Qué tipos de virtudes hay?"
+   }
+  },
+  {
+   "key": "subunidad:1102a13-18",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102a13-18"
+   }
+  },
+  {
+   "key": "subunidad:1102b13-14",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b13-14"
+   }
+  },
+  {
+   "key": "subunidad:1102b33-1103a1",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b33-1103a1"
+   }
+  },
+  {
+   "key": "subunidad:1103a3-7",
+   "label": "Subunidad",
+   "props": {
+    "id": "1103a3-7"
+   }
+  },
+  {
+   "key": "subunidad:1103a7-10",
+   "label": "Subunidad",
+   "props": {
+    "id": "1103a7-10"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes:p1",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p1"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes:p2",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p2"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes:p3",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p3"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes:p4",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p4"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes:p5",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p5"
+   }
+  },
+  {
+   "key": "editorial:faq.lab.virtudes:p6",
+   "label": "PasoFicha",
+   "props": {
+    "id": "p6"
+   }
+  },
+  {
+   "key": "editorial:subficha.etica.proemio",
+   "label": "Ficha",
+   "props": {
+    "id": "subficha.etica.proemio",
+    "titulo": "La Ética como investigación práctica"
+   }
+  },
+  {
+   "key": "editorial:subficha.felicidad.ergon",
+   "label": "Ficha",
+   "props": {
+    "id": "subficha.felicidad.ergon",
+    "titulo": "La función humana como respuesta a qué es la felicidad"
+   }
+  },
+  {
+   "key": "faq:faq.etica.intro",
+   "label": "FAQ",
+   "props": {
+    "id": "faq.etica.intro",
+    "titulo": "¿Qué es la ética? ¿Por dónde comienzo?"
+   }
+  },
+  {
+   "key": "faq:faq.agathon.pros_hen",
+   "label": "FAQ",
+   "props": {
+    "id": "faq.agathon.pros_hen",
+    "titulo": "¿Cómo se dice el bien? Hacia uno y por analogía"
+   }
+  },
+  {
+   "key": "faq:faq.lab.proemio.guia",
+   "label": "FAQ",
+   "props": {
+    "id": "faq.lab.proemio.guia",
+    "titulo": "¿Cómo se presenta el problema del bien en el Proemio?"
+   }
+  },
+  {
+   "key": "faq:faq.lab.felicidad",
+   "label": "FAQ",
+   "props": {
+    "id": "faq.lab.felicidad",
+    "titulo": "¿Qué es la felicidad?"
+   }
+  },
+  {
+   "key": "faq:faq.lab.ergon",
+   "label": "FAQ",
+   "props": {
+    "id": "faq.lab.ergon",
+    "titulo": "¿En qué consiste el argumento del érgon?"
+   }
+  },
+  {
+   "key": "faq:faq.lab.alma",
+   "label": "FAQ",
+   "props": {
+    "id": "faq.lab.alma",
+    "titulo": "¿Cuáles son las partes del alma?"
+   }
+  },
+  {
+   "key": "faq:faq.lab.virtudes",
+   "label": "FAQ",
+   "props": {
+    "id": "faq.lab.virtudes",
+    "titulo": "¿Qué tipos de virtudes hay?"
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.v1",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.v1",
+    "titulo": "¿Por qué la educación es tarea de la ciudad?",
+    "interpretacion": "La educación pertenece a la tarea de la ciudad porque procurar el bien humano implica cultivar las condiciones para su realización excelente, sin garantizar la felicidad de cada ciudadano."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.naturaleza",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.naturaleza",
+    "titulo": "Naturaleza y realización",
+    "interpretacion": "La educación puede mediar entre las capacidades naturales y su realización excelente. No produce necesariamente la felicidad ni identifica disposición con ejercicio. La hipótesis de un llamado indeterminado de la phúsis hacia la areté permanece abierta."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.deseo",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.deseo",
+    "titulo": "Formación del deseo",
+    "interpretacion": "La educación podría transformar nuestra manera de desear. Quien vuelve a la lucha por indicación de su maestro puede aún querer retirarse. ¿Qué cambia cuando él mismo desea continuar porque reconoce que hacerlo es noble en esas circunstancias?",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "problema": "¿Cómo puede educarse aquello que en nosotros carece de razón?",
+    "respuesta": "La parte desiderativa participa en cierto modo de la razón en cuanto está dispuesta a escucharla y a obedecerla (§51).",
+    "dificultad": "¿Cómo llega el alma a desear lo que reconoce como noble?",
+    "hipotesis": "La receptividad natural del deseo a la razón podría permitir una primera formación mediante la palabra, la imitación y el ejercicio. Al adquirir virtudes éticas podríamos comprender razones que antes no apreciábamos. A su vez, el desarrollo del λόγος podría permitirnos reconocer y desear bienes que antes no advertíamos. Queda abierta la reciprocidad entre ambas formas de excelencia.",
+    "estado_hipotesis": "abierta",
+    "placer": "Si el alma encuentra placer en lo noble, ¿podría ese placer despertar en ella el deseo de unirse a ese bien realizándolo en la acción? En sentido inverso, aprender a amar lo noble podría transformar aquello en lo que el alma se complace. El §33 deja por investigar cómo nace ese amor.",
+    "limite": "Los §§50–52 distinguen formas de relación con la razón. Queda abierto si describen etapas de formación, cómo intervienen el hábito y la experiencia y en qué medida el reconocimiento de lo noble es discursivo o noético. También queda por examinar la rectitud de la razón con la que concuerda el deseo."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.legislacion",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.legislacion",
+    "titulo": "Educación y legislación",
+    "interpretacion": "La política procura el bien humano en la escala de la ciudad y se ocupa de formar ciudadanos. Pensar los bienes públicos como érgon de la pólis es una elaboración nuestra que requiere articulación propia; obedecer la ley no equivale necesariamente a ser bueno."
+   }
+  },
+  {
+   "key": "ficha:piloto.educacion-ciudad.oyente",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha:piloto.educacion-ciudad.oyente",
+    "titulo": "Formación del oyente",
+    "interpretacion": "La buena formación y la experiencia disponen al oyente para reconocer inicialmente lo noble y lo justo. Partir del hecho suficientemente manifiesto no elimina la investigación del porqué. Esta comprensión puede intervenir en el examen de la realización humana y de la educación del deseo."
+   }
+  },
+  {
+   "key": "paso:p1",
+   "label": "Paso",
+   "props": {
+    "id": "p1",
+    "titulo": "El bien de la ciudad"
+   }
+  },
+  {
+   "key": "nucleo:n15",
+   "label": "Nucleo",
+   "props": {
+    "id": "n15",
+    "titulo": "Bien común"
+   }
+  },
+  {
+   "key": "subunidad:1094b4-7",
+   "label": "Subunidad",
+   "props": {
+    "id": "1094b4-7"
+   }
+  },
+  {
+   "key": "subunidad:1097b6-11",
+   "label": "Subunidad",
+   "props": {
+    "id": "1097b6-11"
+   }
+  },
+  {
+   "key": "paso:p2",
+   "label": "Paso",
+   "props": {
+    "id": "p2",
+    "titulo": "La formación del oyente"
+   }
+  },
+  {
+   "key": "nucleo:n13",
+   "label": "Nucleo",
+   "props": {
+    "id": "n13",
+    "titulo": "Principios"
+   }
+  },
+  {
+   "key": "nucleo:n11",
+   "label": "Nucleo",
+   "props": {
+    "id": "n11",
+    "titulo": "Naturaleza del asunto"
+   }
+  },
+  {
+   "key": "subunidad:1095a6-11",
+   "label": "Subunidad",
+   "props": {
+    "id": "1095a6-11"
+   }
+  },
+  {
+   "key": "subunidad:1095a30-b4",
+   "label": "Subunidad",
+   "props": {
+    "id": "1095a30-b4"
+   }
+  },
+  {
+   "key": "subunidad:1095b8-13",
+   "label": "Subunidad",
+   "props": {
+    "id": "1095b8-13"
+   }
+  },
+  {
+   "key": "paso:p3",
+   "label": "Paso",
+   "props": {
+    "id": "p3",
+    "titulo": "Llegar a ser lo que somos"
+   }
+  },
+  {
+   "key": "nucleo:n02",
+   "label": "Nucleo",
+   "props": {
+    "id": "n02",
+    "titulo": "Función propia"
+   }
+  },
+  {
+   "key": "nucleo:n04",
+   "label": "Nucleo",
+   "props": {
+    "id": "n04",
+    "titulo": "Bien humano"
+   }
+  },
+  {
+   "key": "nucleo:n10",
+   "label": "Nucleo",
+   "props": {
+    "id": "n10",
+    "titulo": "Aprendizaje y cultivo"
+   }
+  },
+  {
+   "key": "subunidad:1099b18-20",
+   "label": "Subunidad",
+   "props": {
+    "id": "1099b18-20"
+   }
+  },
+  {
+   "key": "subunidad:1098a7-8",
+   "label": "Subunidad",
+   "props": {
+    "id": "1098a7-8"
+   }
+  },
+  {
+   "key": "subunidad:1098a18-20",
+   "label": "Subunidad",
+   "props": {
+    "id": "1098a18-20"
+   }
+  },
+  {
+   "key": "subunidad:1099b9-11",
+   "label": "Subunidad",
+   "props": {
+    "id": "1099b9-11"
+   }
+  },
+  {
+   "key": "subunidad:1099b14-18",
+   "label": "Subunidad",
+   "props": {
+    "id": "1099b14-18"
+   }
+  },
+  {
+   "key": "subunidad:1099b20-24",
+   "label": "Subunidad",
+   "props": {
+    "id": "1099b20-24"
+   }
+  },
+  {
+   "key": "paso:p4",
+   "label": "Paso",
+   "props": {
+    "id": "p4",
+    "titulo": "Educar el deseo"
+   }
+  },
+  {
+   "key": "nucleo:n16",
+   "label": "Nucleo",
+   "props": {
+    "id": "n16",
+    "titulo": "Palabra y deseo"
+   }
+  },
+  {
+   "key": "nucleo:n07",
+   "label": "Nucleo",
+   "props": {
+    "id": "n07",
+    "titulo": "Virtudes"
+   }
+  },
+  {
+   "key": "subunidad:1102b18-21",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b18-21"
+   }
+  },
+  {
+   "key": "subunidad:1102b21-25",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b21-25"
+   }
+  },
+  {
+   "key": "subunidad:1102b25-28",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b25-28"
+   }
+  },
+  {
+   "key": "subunidad:1102b31-33",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102b31-33"
+   }
+  },
+  {
+   "key": "subunidad:1099a7-11",
+   "label": "Subunidad",
+   "props": {
+    "id": "1099a7-11"
+   }
+  },
+  {
+   "key": "paso:p5",
+   "label": "Paso",
+   "props": {
+    "id": "p5",
+    "titulo": "La tarea del legislador"
+   }
+  },
+  {
+   "key": "subunidad:1099b28-31",
+   "label": "Subunidad",
+   "props": {
+    "id": "1099b28-31"
+   }
+  },
+  {
+   "key": "subunidad:1102a7-12",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102a7-12"
+   }
+  },
+  {
+   "key": "subunidad:1102a18-23",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102a18-23"
+   }
+  },
+  {
+   "key": "subunidad:1102a23-26",
+   "label": "Subunidad",
+   "props": {
+    "id": "1102a23-26"
+   }
+  },
+  {
+   "key": "art.deseo.a",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.a",
+    "titulo": "La posibilidad de educar el deseo",
+    "pendiente": "¿Hasta dónde llega el testimonio de la persuasión?"
+   }
+  },
+  {
+   "key": "prop.deseo.01",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.01",
+    "orden": 1,
+    "formulacion": "Algo en el alma carece de razón y participa de ella en cierto modo.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "evidencia:n16:3",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:3"
+   }
+  },
+  {
+   "key": "prop.deseo.02",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.02",
+    "orden": 2,
+    "formulacion": "La parte desiderativa está dispuesta a escuchar y obedecer a la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "evidencia:n16:0",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:0"
+   }
+  },
+  {
+   "key": "prop.deseo.03",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.03",
+    "orden": 3,
+    "formulacion": "La amonestación, la reprensión y la exhortación revelan que lo irracional se deja persuadir en cierto modo por la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "evidencia:n16:1",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:1"
+   }
+  },
+  {
+   "key": "evidencia:n16:2",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:2"
+   }
+  },
+  {
+   "key": "prop.deseo.04",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.04",
+    "orden": 4,
+    "formulacion": "La razón puede intervenir en la orientación del deseo.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "clase": "interpretación nuestra"
+   }
+  },
+  {
+   "key": "art.deseo.b",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.b",
+    "titulo": "De la obediencia a la concordancia",
+    "pendiente": "¿Qué permitiría pasar de un contraste entre caracteres a una historia de la formación del carácter?"
+   }
+  },
+  {
+   "key": "prop.deseo.05",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.05",
+    "orden": 5,
+    "formulacion": "El deseo puede oponerse a la razón.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "clase": "interpretación nuestra"
+   }
+  },
+  {
+   "key": "evidencia:n16:4",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:4"
+   }
+  },
+  {
+   "key": "evidencia:n16:6",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:6"
+   }
+  },
+  {
+   "key": "prop.deseo.06",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.06",
+    "orden": 6,
+    "formulacion": "En el continente, la parte desiderativa acata el mando de la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "evidencia:n16:7",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:7"
+   }
+  },
+  {
+   "key": "prop.deseo.07",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.07",
+    "orden": 7,
+    "formulacion": "En el templado y el valiente, todo concuerda al unísono con la razón.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "prop.deseo.08",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.08",
+    "orden": 8,
+    "formulacion": "Cabe distinguir entre dominar un deseo contrario y desear de acuerdo con la razón.",
+    "voz": "nuestra",
+    "estado": "propuesto",
+    "clase": "interpretación nuestra"
+   }
+  },
+  {
+   "key": "prop.deseo.09",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.09",
+    "orden": 9,
+    "formulacion": "La educación podría contribuir a transformar nuestra manera de desear.",
+    "voz": "nuestra",
+    "estado": "abierta",
+    "clase": "hipótesis nuestra"
+   }
+  },
+  {
+   "key": "art.deseo.c",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.deseo.c",
+    "titulo": "De la concordancia a la virtud",
+    "pendiente": "¿Cómo adquiere el alma las disposiciones que le permiten obrar bien?"
+   }
+  },
+  {
+   "key": "prop.deseo.10",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.10",
+    "orden": 10,
+    "formulacion": "Si atribuimos razón también a lo que la escucha, lo que tiene razón se dice de dos maneras.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "evidencia:n16:9",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n16:9"
+   }
+  },
+  {
+   "key": "prop.deseo.11",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.11",
+    "orden": 11,
+    "formulacion": "La virtud se distingue conforme a esa diferencia en dianoética y ética.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "evidencia:n07:0",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n07:0"
+   }
+  },
+  {
+   "key": "prop.deseo.12",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.12",
+    "orden": 12,
+    "formulacion": "A las disposiciones dignas de elogio las llamamos virtudes.",
+    "voz": "textual",
+    "estado": "propuesto",
+    "clase": "paráfrasis textual"
+   }
+  },
+  {
+   "key": "evidencia:n07:1",
+   "label": "Evidencia",
+   "props": {
+    "id": "evidencia:n07:1"
+   }
+  },
+  {
+   "key": "prop.deseo.13",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.deseo.13",
+    "orden": 13,
+    "formulacion": "La formación del deseo podría intervenir en la adquisición de disposiciones éticas excelentes.",
+    "voz": "nuestra",
+    "estado": "abierta",
+    "clase": "hipótesis nuestra"
+   }
+  },
+  {
+   "key": "horizonte:h_razon_participacion",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_razon_participacion"
+   }
+  },
+  {
+   "key": "horizonte:h_escuchas_razones",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_escuchas_razones",
+    "titulo": "¿Qué relación existe entre escuchar a la razón y escuchar las razones que otro nos ofrece?"
+   }
+  },
+  {
+   "key": "horizonte:h_persuasion_deseo",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_persuasion_deseo",
+    "titulo": "¿Qué muestra la posibilidad de persuadir mediante la palabra acerca de la naturaleza del deseo?"
+   }
+  },
+  {
+   "key": "horizonte:h_division_alma_virtudes",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_division_alma_virtudes",
+    "titulo": "¿En qué medida la distinción entre las partes del alma fundamenta la distinción entre las virtudes?"
+   }
+  },
+  {
+   "key": "horizonte:h_obedecer_reconocer_desear",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_obedecer_reconocer_desear",
+    "titulo": "¿Qué diferencia existe entre obedecer una indicación, reconocer que es buena y desear realizarla?"
+   }
+  },
+  {
+   "key": "horizonte:h_formar_para_escuchar",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_formar_para_escuchar",
+    "titulo": "¿Necesitamos estar previamente formados para poder escuchar aquello mediante lo cual nos formamos?"
+   }
+  },
+  {
+   "key": "horizonte:h_alma_placer_educacion",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_alma_placer_educacion",
+    "titulo": "¿Puede la educación transformar aquello en lo que el alma encuentra placer?"
+   }
+  },
+  {
+   "key": "horizonte:h_virtud_comprender_razones",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_virtud_comprender_razones",
+    "titulo": "¿Puede la adquisición de virtudes éticas permitirnos comprender razones que antes no estábamos en condiciones de apreciar?"
+   }
+  },
+  {
+   "key": "horizonte:h_dianoeticas_desear",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_dianoeticas_desear",
+    "titulo": "¿Puede el desarrollo de las virtudes dianoéticas permitirnos desear bienes anteriormente inadvertidos?"
+   }
+  },
+  {
+   "key": "horizonte:h_concordancia_excelencia",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_concordancia_excelencia",
+    "titulo": "¿En qué medida la concordancia entre el deseo y la razón constituye una excelencia de ambos?"
+   }
+  },
+  {
+   "key": "horizonte:h_concordancia_error",
+   "label": "Interrogante",
+   "props": {
+    "id": "h_concordancia_error",
+    "titulo": "¿Puede existir concordancia entre el deseo y una razón equivocada?"
+   }
+  },
+  {
+   "key": "ficha.ergon.comparativa",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.comparativa",
+    "titulo": "El argumento del érgon humano",
+    "limite": "Propuesta hermenéutica de Ágora. La comparación no identifica las tesis de los autores ni certifica la validez de los argumentos. Se conservan las formulaciones y voces de 22.7b.3b.",
+    "fuenteId": null
+   }
+  },
+  {
+   "key": "ficha.ergon.texto",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.texto",
+    "titulo": "La determinación de lo propio y del bien humano",
+    "limite": "La reconstrucción de 1098a8–16 sigue abierta. No se suple esa laguna con las premisas de los comentaristas. No se resuelve la relación entre las virtudes ni el debate acerca de la felicidad.",
+    "fuenteId": "fuente.en"
+   }
+  },
+  {
+   "key": "nucleo:n12",
+   "label": "Nucleo",
+   "props": {
+    "id": "n12",
+    "titulo": "Razón en ejercicio"
+   }
+  },
+  {
+   "key": "nucleo:n03",
+   "label": "Nucleo",
+   "props": {
+    "id": "n03",
+    "titulo": "Excelencia"
+   }
+  },
+  {
+   "key": "art.ergon.determinacion",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.determinacion"
+   }
+  },
+  {
+   "key": "art.ergon.abierto",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.abierto"
+   }
+  },
+  {
+   "key": "ficha.ergon.gl89",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.gl89",
+    "titulo": "Gómez-Lobo: descripción y valoración",
+    "limite": "Lectura parcial de III, A1–B2 de The Ergon Inference. La aplicación al caso humano y su discusión de las expresiones relativas al λόγος quedan para elaboración posterior; no se atribuyen aquí otras tesis al autor.",
+    "fuenteId": "bib.gomez-lobo.1989"
+   }
+  },
+  {
+   "key": "art.gl89.induccion",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.gl89.induccion"
+   }
+  },
+  {
+   "key": "ficha.ergon.ach89",
+   "label": "Ficha",
+   "props": {
+    "id": "ficha.ergon.ach89",
+    "titulo": "Achtenberg: función y consumación",
+    "limite": "Reconstrucción parcial: apartado del silogismo y discusión de las completitudes. No se identifica sin más potencia definitoria, disposición y actividad; no se convierte esta interpretación en voz textual de Aristóteles.",
+    "fuenteId": "bib.achtenberg.1989"
+   }
+  },
+  {
+   "key": "art.ach89.silogismo",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ach89.silogismo"
+   }
+  },
+  {
+   "key": "art.ach89.completitud",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ach89.completitud"
+   }
+  },
+  {
+   "key": "art.ergon.lectura_a",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.lectura_a"
+   }
+  },
+  {
+   "key": "prop.ergon.p04",
+   "label": "Proposicion",
+   "props": {
+    "id": "prop.ergon.p04"
+   }
+  },
+  {
+   "key": "art.ergon.lectura_b",
+   "label": "Articulacion",
+   "props": {
+    "id": "art.ergon.lectura_b"
+   }
+  },
+  {
+   "key": "conexion:II1.c01",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c01",
+    "codigo": "C01",
+    "titulo": "Dos clases de virtud",
+    "origen": "EN:1:p52",
+    "ref": "EN:2:p1",
+    "nucleo": "N01",
+    "recorte": "S01",
+    "limite": "La división del Libro I no explica por sí sola cómo se llega a ser virtuoso.",
+    "justificacion": "II retoma las dos clases de virtud y cambia la pregunta. ¿Cómo se adquieren las disposiciones que en I llamamos dignas de elogio?",
+    "proposicion": "P01"
+   }
+  },
+  {
+   "key": "conexion:II1.c02",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c02",
+    "codigo": "C02",
+    "titulo": "Aprender y habituarse",
+    "origen": "EN:1:p35",
+    "ref": "EN:2:p1",
+    "nucleo": "N01",
+    "recorte": "S02",
+    "limite": "Distinguir el objeto de las preguntas y conservar el alcance de «principalmente».",
+    "justificacion": "I pregunta cómo llega la felicidad. II distingue vías de formación de las virtudes. No se sigue una distribución exclusiva de causas.",
+    "proposicion": "P02"
+   }
+  },
+  {
+   "key": "conexion:II1.c03",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c03",
+    "codigo": "C03",
+    "titulo": "Naturaleza y completamiento",
+    "origen": "EN:1:p36",
+    "ref": "EN:2:p1",
+    "nucleo": "N01",
+    "recorte": "S07",
+    "limite": "La afinidad entre los verbos permite investigar qué se completa. La cuestión sobre la naturaleza humana sigue abierta.",
+    "justificacion": "Comparar πέφυκεν y πεφυκόσι. ¿Cómo interviene la formación en llegar al mejor estado posible según la naturaleza?",
+    "proposicion": "P09"
+   }
+  },
+  {
+   "key": "conexion:II1.c04",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c04",
+    "codigo": "C04",
+    "titulo": "Aptitud y obediencia",
+    "origen": "EN:1:p26",
+    "ref": "EN:2:p1",
+    "nucleo": "N01",
+    "recorte": "S07",
+    "limite": "Para atribuir esa receptividad específicamente al deseo hace falta un argumento adicional.",
+    "justificacion": "¿Qué relación hay entre la aptitud de recibir y la capacidad de obedecer a la razón? La coincidencia de sujetos se debe investigar.",
+    "proposicion": "P09"
+   }
+  },
+  {
+   "key": "conexion:II1.c05",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c05",
+    "codigo": "C05",
+    "titulo": "De la aptitud a la concordancia",
+    "origen": "EN:1:p51",
+    "ref": "EN:2:p1",
+    "nucleo": "N01",
+    "recorte": "S07",
+    "limite": "El resultado observado en un agente virtuoso deja abierta la historia de su formación.",
+    "justificacion": "La concordancia descrita en I abre una pregunta por la formación. La receptividad del deseo y la aptitud para la virtud no se identifican sin argumento.",
+    "proposicion": "P09"
+   }
+  },
+  {
+   "key": "conexion:II1.c06",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c06",
+    "codigo": "C06",
+    "titulo": "Actuar bien y llegar a poder hacerlo",
+    "origen": "EN:1:p27",
+    "ref": "EN:2:p2",
+    "nucleo": "N02",
+    "recorte": "S10",
+    "limite": "Volver en II.4 a la diferencia entre realizar acciones justas y actuar como el justo. Se conservan las dos lecturas del érgon.",
+    "justificacion": "I pregunta en qué consiste actuar bien a lo largo de la vida. II pregunta cómo llegamos a poder hacerlo. Conservar p04 en ambas lecturas del érgon.",
+    "proposicion": "P14"
+   }
+  },
+  {
+   "key": "conexion:II1.c07",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c07",
+    "codigo": "C07",
+    "titulo": "El bien de la ciudad",
+    "origen": "EN:1:p4",
+    "ref": "EN:2:p2",
+    "nucleo": "N03",
+    "recorte": "S13",
+    "limite": "La formación de ciudadanos es una vía concreta. Queda abierta la amplitud del bien político.",
+    "justificacion": "Relacionar el bien que la ciudad ha de alcanzar y preservar con la tarea formativa de la legislación.",
+    "proposicion": "P19"
+   }
+  },
+  {
+   "key": "conexion:II1.c08",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c08",
+    "codigo": "C08",
+    "titulo": "Formar ciudadanos capaces de obrar",
+    "origen": "EN:1:p37",
+    "ref": "EN:2:p2",
+    "nucleo": "N03",
+    "recorte": "S13",
+    "limite": "El medio indicado puede emplearse bien o mal, como precisa S14.",
+    "justificacion": "¿Qué significa formar ciudadanos capaces de realizar acciones nobles? II introduce la habituación como medio.",
+    "proposicion": "P19"
+   }
+  },
+  {
+   "key": "conexion:II1.c09",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c09",
+    "codigo": "C09",
+    "titulo": "Propósito, medio y acierto",
+    "origen": "EN:1:p46",
+    "ref": "EN:2:p2",
+    "nucleo": "N03",
+    "recorte": "S13",
+    "limite": "βούλεται y βούλημα invitan a una comparación léxica. Conservamos «propósito» sin anticipar una teoría de la voluntad.",
+    "justificacion": "El político quiere hacer buenos a los ciudadanos. Comparar βούλεται con βούλημα y distinguir propósito, medio y acierto.",
+    "proposicion": "P20"
+   }
+  },
+  {
+   "key": "conexion:II1.c10",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c10",
+    "codigo": "C10",
+    "titulo": "El placer de obrar justamente",
+    "origen": "EN:1:p33",
+    "ref": "EN:2:p4",
+    "nucleo": "N04",
+    "recorte": "S19",
+    "limite": "Queda para II.3 el papel del placer en la formación. S19 permite preguntar por el aprendiz y su experiencia.",
+    "justificacion": "¿Cuándo llega a agradarnos obrar justamente? El §4 no afirma que el placer acompañe cada acto del aprendiz.",
+    "proposicion": "P28"
+   }
+  },
+  {
+   "key": "conexion:II1.c11",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c11",
+    "codigo": "C11",
+    "titulo": "Resistencia y educación del sentir",
+    "origen": "EN:1:p50",
+    "ref": "EN:2:p4",
+    "nucleo": "N04",
+    "recorte": "S20",
+    "limite": "La oposición a la razón y la habituación ante el peligro pertenecen a análisis distintos. Evitemos convertirlos en una secuencia necesaria.",
+    "justificacion": "La resistencia a la razón da relieve a la pregunta por la educación del sentir. Evitar convertir resistencia y concordancia en etapas inevitables.",
+    "proposicion": "P29"
+   }
+  },
+  {
+   "key": "conexion:II1.c12",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c12",
+    "codigo": "C12",
+    "titulo": "¿Cómo se educa el deseo?",
+    "origen": "EN:1:p51",
+    "ref": "EN:2:p4",
+    "nucleo": "N05",
+    "recorte": "S20",
+    "limite": "S20 permite preguntar por una mediación posible. Queda por explicar cómo llegaría el deseo a concordar con la razón.",
+    "justificacion": "Contraste con prop.deseo.09. Habituar el temor y la confianza permite plantear cómo cambia el sentir. No prueba el tránsito de obedecer a concordar.",
+    "proposicion": "P29"
+   }
+  },
+  {
+   "key": "conexion:II1.c13",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c13",
+    "codigo": "C13",
+    "titulo": "Ejercer y adquirir una disposición",
+    "origen": "EN:1:p32",
+    "ref": "EN:2:p4",
+    "nucleo": "N05",
+    "recorte": "S22",
+    "limite": "Una actividad podría formar una disposición y ejercitarla a la vez. Las dos lecturas de ὁμοίων se conservan.",
+    "justificacion": "I distingue poseer una disposición y ejercerla. II investiga cómo el ejercicio previo puede formar la disposición.",
+    "proposicion": "P32"
+   }
+  },
+  {
+   "key": "conexion:II1.c14",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c14",
+    "codigo": "C14",
+    "titulo": "La felicidad como orientación",
+    "origen": "EN:1:p45",
+    "ref": "EN:2:p4",
+    "nucleo": "N06",
+    "recorte": "S23",
+    "limite": "La estrella orienta al navegante hacia el puerto. Es una imagen de Ágora. S23 deja por determinar la cualidad de las actividades y no menciona la felicidad.",
+    "justificacion": "¿Puede el bien supremo orientar la cualidad buscada? Pregunta de Ágora para el triángulo de la virtud. La felicidad no se menciona aquí.",
+    "proposicion": "P34"
+   }
+  },
+  {
+   "key": "hipotesis:EN.2.1.h06",
+   "label": "Hipotesis",
+   "props": {
+    "id": "EN.2.1.h06"
+   }
+  },
+  {
+   "key": "conexion:II1.c15",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c15",
+    "codigo": "C15",
+    "titulo": "Dos funciones de la habituación",
+    "origen": "EN:1:p29",
+    "ref": "EN:2:p4",
+    "nucleo": "N06",
+    "recorte": "S25",
+    "limite": "La adquisición de una disposición y el reconocimiento de un principio pueden relacionarse. La naturaleza de esa relación queda abierta.",
+    "justificacion": "Distinguir llegar a reconocer un principio mediante habituación y adquirir una disposición práctica.",
+    "proposicion": "P35"
+   }
+  },
+  {
+   "key": "conexion:II1.c16",
+   "label": "Conexion",
+   "props": {
+    "id": "II1.c16",
+    "codigo": "C16",
+    "titulo": "Del oyente al educador",
+    "origen": "EN:1:p9",
+    "ref": "EN:2:p4",
+    "nucleo": "N06",
+    "recorte": "S25",
+    "limite": "La importancia de la educación queda establecida. Todavía hay que precisar qué prácticas la realizan y con qué criterio.",
+    "justificacion": "La buena crianza que I presupone en el oyente pasa a ser un problema para el educador. ¿Qué se requiere para formar a quien aún no sabe escuchar?",
+    "proposicion": "P35"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "from": "editorial:proemio",
+   "to": "subunidad:1094a1-3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:proemio",
+   "to": "subunidad:1094a18-22",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:proemio",
+   "to": "subunidad:1094a26-b3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:proemio",
+   "to": "subunidad:1094b7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "subunidad:1094a3-6",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "subunidad:1095a2-6",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "subunidad:1098b31-1099a3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "subunidad:1095b4-8",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "subunidad:1094b7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "subunidad:1099a29-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.etica.intro:p1",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro:p1",
+   "to": "subunidad:1094a3-6",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.etica.intro:p2",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro:p2",
+   "to": "subunidad:1095a2-6",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.etica.intro:p3",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro:p3",
+   "to": "subunidad:1098b31-1099a3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.etica.intro:p4",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro:p4",
+   "to": "subunidad:1095b4-8",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.etica.intro:p5",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro:p5",
+   "to": "subunidad:1094b7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.etica.intro:p6",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.etica.intro:p6",
+   "to": "subunidad:1099a29-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "subunidad:1096a11-13",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "subunidad:1096a23-29",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "subunidad:1096b26-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "subunidad:1099a29-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "editorial:faq.agathon.pros_hen:p1",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen:p1",
+   "to": "subunidad:1096a11-13",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "editorial:faq.agathon.pros_hen:p2",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen:p2",
+   "to": "subunidad:1096a23-29",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "editorial:faq.agathon.pros_hen:p3",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen:p3",
+   "to": "subunidad:1096b26-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "editorial:faq.agathon.pros_hen:p4",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen:p4",
+   "to": "subunidad:1099a29-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "subunidad:1095a17-20",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "subunidad:1095a20-26",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "subunidad:1097a34-b6",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "subunidad:1097b20-21",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "subunidad:1098a16-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "subunidad:1100a3-5",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.felicidad:p1",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad:p1",
+   "to": "subunidad:1095a17-20",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.felicidad:p2",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad:p2",
+   "to": "subunidad:1095a20-26",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.felicidad:p3",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad:p3",
+   "to": "subunidad:1097a34-b6",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.felicidad:p4",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad:p4",
+   "to": "subunidad:1097b20-21",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.felicidad:p5",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad:p5",
+   "to": "subunidad:1098a16-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.felicidad:p6",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.felicidad:p6",
+   "to": "subunidad:1100a3-5",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "subunidad:1097b22-25",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "subunidad:1097b25-28",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "subunidad:1097b33-1098a3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "subunidad:1098a3-5",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "subunidad:1098a8-12",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "subunidad:1098a16-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.ergon:p1",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon:p1",
+   "to": "subunidad:1097b22-25",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.ergon:p2",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon:p2",
+   "to": "subunidad:1097b25-28",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.ergon:p3",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon:p3",
+   "to": "subunidad:1097b33-1098a3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.ergon:p4",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon:p4",
+   "to": "subunidad:1098a3-5",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.ergon:p5",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon:p5",
+   "to": "subunidad:1098a8-12",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.ergon:p6",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.ergon:p6",
+   "to": "subunidad:1098a16-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "subunidad:1102a5-7",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "subunidad:1102a26-28",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "subunidad:1102a32-1102b2",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "subunidad:1102b14-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "subunidad:1102b28-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "subunidad:1103a1-3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.alma:p1",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma:p1",
+   "to": "subunidad:1102a5-7",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.alma:p2",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma:p2",
+   "to": "subunidad:1102a26-28",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.alma:p3",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma:p3",
+   "to": "subunidad:1102a32-1102b2",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.alma:p4",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma:p4",
+   "to": "subunidad:1102b14-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.alma:p5",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma:p5",
+   "to": "subunidad:1102b28-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.alma:p6",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.alma:p6",
+   "to": "subunidad:1103a1-3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "subunidad:1102a13-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "subunidad:1102b13-14",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "subunidad:1102b33-1103a1",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "subunidad:1103a1-3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "subunidad:1103a3-7",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "subunidad:1103a7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.virtudes:p1",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes:p1",
+   "to": "subunidad:1102a13-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.virtudes:p2",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes:p2",
+   "to": "subunidad:1102b13-14",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.virtudes:p3",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes:p3",
+   "to": "subunidad:1102b33-1103a1",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.virtudes:p4",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes:p4",
+   "to": "subunidad:1103a1-3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.virtudes:p5",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes:p5",
+   "to": "subunidad:1103a3-7",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.virtudes:p6",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "editorial:faq.lab.virtudes:p6",
+   "to": "subunidad:1103a7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:subficha.etica.proemio",
+   "to": "editorial:proemio",
+   "type": "ADAPTA",
+   "props": {}
+  },
+  {
+   "from": "editorial:subficha.etica.proemio",
+   "to": "subunidad:1094a1-3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:subficha.etica.proemio",
+   "to": "subunidad:1094b7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:subficha.felicidad.ergon",
+   "to": "editorial:faq.lab.ergon",
+   "type": "ADAPTA",
+   "props": {}
+  },
+  {
+   "from": "editorial:subficha.felicidad.ergon",
+   "to": "subunidad:1097b25-28",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "editorial:subficha.felicidad.ergon",
+   "to": "subunidad:1098a16-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "faq:faq.etica.intro",
+   "to": "editorial:faq.etica.intro",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Orientación inicial y método",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.etica.intro",
+   "to": "editorial:subficha.etica.proemio",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Precisión del carácter práctico",
+    "tipo": "subficha"
+   }
+  },
+  {
+   "from": "faq:faq.etica.intro",
+   "to": "editorial:faq.agathon.pros_hen",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Apertura del problema del bien",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.agathon.pros_hen",
+   "to": "editorial:faq.agathon.pros_hen",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Discusión de los sentidos del bien",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.proemio.guia",
+   "to": "editorial:proemio",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Arquitectura inicial de fines y política",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.proemio.guia",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Proyección de la pregunta inicial",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.felicidad",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Caracterización del bien humano",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.felicidad",
+   "to": "editorial:subficha.felicidad.ergon",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Determinación de la actividad humana",
+    "tipo": "subficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.felicidad",
+   "to": "editorial:faq.lab.virtudes",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Aclaración del criterio de excelencia",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.ergon",
+   "to": "editorial:faq.lab.ergon",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Reconstrucción del argumento",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.ergon",
+   "to": "editorial:faq.lab.alma",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Proyección hacia la psicología ética",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.alma",
+   "to": "editorial:faq.lab.alma",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Articulación del alma",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.alma",
+   "to": "editorial:faq.lab.virtudes",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Consecuencia para la clasificación de virtudes",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.virtudes",
+   "to": "editorial:faq.lab.virtudes",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Distinción ética y dianoética",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "faq:faq.lab.virtudes",
+   "to": "editorial:faq.lab.alma",
+   "type": "EXPLICADA_POR",
+   "props": {
+    "rol": "Fundamento de la distinción",
+    "tipo": "ficha"
+   }
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:proemio",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "sitúa la investigación",
+    "explicacion": "La ficha introductoria encuentra en el Proemio la relación inicial entre actividades, fines y política."
+   }
+  },
+  {
+   "from": "editorial:proemio",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "plantea el fin humano",
+    "explicacion": "La pregunta por el fin de la acción conduce a investigar el bien humano y su denominación como felicidad."
+   }
+  },
+  {
+   "from": "editorial:faq.etica.intro",
+   "to": "editorial:faq.agathon.pros_hen",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "abre el problema del bien",
+    "explicacion": "La orientación inicial permite plantear por qué el bien se dice de diversas maneras."
+   }
+  },
+  {
+   "from": "editorial:faq.agathon.pros_hen",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "distingue planos del bien",
+    "explicacion": "La crítica de un bien universal sirve para precisar la diferencia entre hablar del bien en general y buscar el bien humano realizable; no se infiere una solución semántica."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.felicidad",
+   "to": "editorial:faq.lab.ergon",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "pide una determinación",
+    "explicacion": "La caracterización formal de la felicidad deja pendiente qué actividad constituye la vida humana lograda."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.ergon",
+   "to": "editorial:faq.lab.alma",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "motiva examinar el alma",
+    "explicacion": "La formulación del bien humano en términos de actividad del alma motiva investigar sus capacidades relevantes para la virtud."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.alma",
+   "to": "editorial:faq.lab.virtudes",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "fundamenta la clasificación",
+    "explicacion": "La distinción entre modos de participación en la razón prepara la clasificación de virtudes."
+   }
+  },
+  {
+   "from": "editorial:faq.lab.virtudes",
+   "to": "editorial:faq.lab.felicidad",
+   "type": "RELACION_EDITORIAL",
+   "props": {
+    "nombre": "precisa la excelencia",
+    "explicacion": "La clasificación de las virtudes ayuda a profundizar qué significa actividad según virtud en la caracterización de la felicidad."
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.v1",
+   "to": "ficha:piloto.educacion-ciudad.naturaleza",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "ficha:piloto.educacion-ciudad.oyente",
+   "type": "SUBFICHA",
+   "props": {
+    "rol": "mediación educativa",
+    "justificacion": "La formación inicial permite examinar cómo se ejercen las capacidades naturales."
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "nucleo:n02",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p3",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "nucleo:n04",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p3",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "nucleo:n10",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p3",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.v1",
+   "to": "ficha:piloto.educacion-ciudad.deseo",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "ficha:piloto.educacion-ciudad.oyente",
+   "type": "SUBFICHA",
+   "props": {
+    "rol": "condición de la escucha",
+    "justificacion": "¿Cómo se aprende a escuchar razones si una buena formación ya parece necesaria para escucharlas?"
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "nucleo:n16",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p4",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "nucleo:n07",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p4",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.v1",
+   "to": "ficha:piloto.educacion-ciudad.legislacion",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.legislacion",
+   "to": "nucleo:n15",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p1",
+      "rol": "referencia"
+     },
+     {
+      "paso": "p5",
+      "rol": "antecedente"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.oyente",
+   "to": "nucleo:n13",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p2",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.oyente",
+   "to": "nucleo:n11",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "procedencia": "derivada de los pasos",
+    "roles": [
+     {
+      "paso": "p2",
+      "rol": "referencia"
+     }
+    ]
+   }
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.legislacion",
+   "to": "paso:p1",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "paso:p1",
+   "to": "nucleo:n15",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p1",
+   "to": "subunidad:1094a26-b3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p1",
+   "to": "subunidad:1094b4-7",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p1",
+   "to": "subunidad:1094b7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p1",
+   "to": "subunidad:1097b6-11",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.oyente",
+   "to": "paso:p2",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "paso:p2",
+   "to": "nucleo:n13",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p2",
+   "to": "nucleo:n11",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p2",
+   "to": "subunidad:1095b4-8",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p2",
+   "to": "subunidad:1095a2-6",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p2",
+   "to": "subunidad:1095a6-11",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p2",
+   "to": "subunidad:1095a30-b4",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p2",
+   "to": "subunidad:1095b8-13",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.naturaleza",
+   "to": "paso:p3",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "paso:p3",
+   "to": "nucleo:n02",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p3",
+   "to": "nucleo:n04",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p3",
+   "to": "nucleo:n10",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p3",
+   "to": "subunidad:1099b18-20",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p3",
+   "to": "subunidad:1098a7-8",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p3",
+   "to": "subunidad:1098a16-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p3",
+   "to": "subunidad:1098a18-20",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p3",
+   "to": "subunidad:1099b9-11",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p3",
+   "to": "subunidad:1099b14-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p3",
+   "to": "subunidad:1099b20-24",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "paso:p4",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "nucleo:n16",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p4",
+   "to": "nucleo:n07",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "referencia"
+   }
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b13-14",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b14-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b18-21",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b21-25",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b25-28",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b28-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b31-33",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1102b33-1103a1",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1103a1-3",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1103a3-7",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1103a7-10",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p4",
+   "to": "subunidad:1099a7-11",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.legislacion",
+   "to": "paso:p5",
+   "type": "CONTIENE_PASO",
+   "props": {}
+  },
+  {
+   "from": "paso:p5",
+   "to": "nucleo:n15",
+   "type": "REMITE_A_NUCLEO",
+   "props": {
+    "rol": "antecedente"
+   }
+  },
+  {
+   "from": "paso:p5",
+   "to": "subunidad:1099b28-31",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p5",
+   "to": "subunidad:1102a7-12",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p5",
+   "to": "subunidad:1102a13-18",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p5",
+   "to": "subunidad:1102a18-23",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "paso:p5",
+   "to": "subunidad:1102a23-26",
+   "type": "SE_APOYA_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.a",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra"
+   }
+  },
+  {
+   "from": "art.deseo.a",
+   "to": "prop.deseo.01",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "planteamiento"
+   }
+  },
+  {
+   "from": "prop.deseo.01",
+   "to": "evidencia:n16:3",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.a",
+   "to": "prop.deseo.02",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "determinacion"
+   }
+  },
+  {
+   "from": "prop.deseo.02",
+   "to": "evidencia:n16:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.a",
+   "to": "prop.deseo.03",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "confirmacion"
+   }
+  },
+  {
+   "from": "prop.deseo.03",
+   "to": "evidencia:n16:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "prop.deseo.03",
+   "to": "evidencia:n16:2",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.a",
+   "to": "prop.deseo.04",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "interpretacion"
+   }
+  },
+  {
+   "from": "prop.deseo.04",
+   "to": "evidencia:n16:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "prop.deseo.04",
+   "to": "evidencia:n16:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.b",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra"
+   }
+  },
+  {
+   "from": "art.deseo.b",
+   "to": "prop.deseo.05",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "punto_de_partida"
+   }
+  },
+  {
+   "from": "prop.deseo.05",
+   "to": "evidencia:n16:4",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "prop.deseo.05",
+   "to": "evidencia:n16:6",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.b",
+   "to": "prop.deseo.06",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "primer_caso"
+   }
+  },
+  {
+   "from": "prop.deseo.06",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.b",
+   "to": "prop.deseo.07",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "segundo_caso"
+   }
+  },
+  {
+   "from": "prop.deseo.07",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.b",
+   "to": "prop.deseo.08",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "distincion"
+   }
+  },
+  {
+   "from": "prop.deseo.08",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "prop.deseo.08",
+   "to": "evidencia:n16:4",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.b",
+   "to": "prop.deseo.09",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "hipotesis"
+   }
+  },
+  {
+   "from": "prop.deseo.09",
+   "to": "evidencia:n16:7",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "prop.deseo.09",
+   "to": "evidencia:n16:2",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "art.deseo.c",
+   "type": "USA_ARTICULACION",
+   "props": {
+    "voz": "nuestra"
+   }
+  },
+  {
+   "from": "art.deseo.c",
+   "to": "prop.deseo.10",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "antecedente"
+   }
+  },
+  {
+   "from": "prop.deseo.10",
+   "to": "evidencia:n16:9",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.c",
+   "to": "prop.deseo.11",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "resultado_textual"
+   }
+  },
+  {
+   "from": "prop.deseo.11",
+   "to": "evidencia:n07:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.c",
+   "to": "prop.deseo.12",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "determinacion"
+   }
+  },
+  {
+   "from": "prop.deseo.12",
+   "to": "evidencia:n07:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "art.deseo.c",
+   "to": "prop.deseo.13",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {
+    "rol": "hipotesis"
+   }
+  },
+  {
+   "from": "prop.deseo.13",
+   "to": "evidencia:n16:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "prop.deseo.13",
+   "to": "evidencia:n07:0",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "prop.deseo.13",
+   "to": "evidencia:n07:1",
+   "type": "FUNDAMENTADO_EN",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_razon_participacion",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_escuchas_razones",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_persuasion_deseo",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_division_alma_virtudes",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_obedecer_reconocer_desear",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_formar_para_escuchar",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_alma_placer_educacion",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_virtud_comprender_razones",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_dianoeticas_desear",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_concordancia_excelencia",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha:piloto.educacion-ciudad.deseo",
+   "to": "horizonte:h_concordancia_error",
+   "type": "ABRE_PREGUNTA",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.comparativa",
+   "to": "ficha.ergon.texto",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.comparativa",
+   "to": "ficha.ergon.gl89",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.comparativa",
+   "to": "ficha.ergon.ach89",
+   "type": "SUBFICHA",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n02",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n12",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n03",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "nucleo:n04",
+   "type": "REMITE_A_NUCLEO",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.determinacion",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.abierto",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.gl89",
+   "to": "art.gl89.induccion",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.ach89",
+   "to": "art.ach89.silogismo",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.ach89",
+   "to": "art.ach89.completitud",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.lectura_a",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "art.ergon.lectura_a",
+   "to": "prop.ergon.p04",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {}
+  },
+  {
+   "from": "ficha.ergon.texto",
+   "to": "art.ergon.lectura_b",
+   "type": "USA_ARTICULACION",
+   "props": {}
+  },
+  {
+   "from": "art.ergon.lectura_b",
+   "to": "prop.ergon.p04",
+   "type": "CONTIENE_PROPOSICION",
+   "props": {}
+  },
+  {
+   "from": "conexion:II1.c12",
+   "to": "prop.deseo.09",
+   "type": "EXAMINA_HIPOTESIS",
+   "props": {}
+  },
+  {
+   "from": "conexion:II1.c14",
+   "to": "hipotesis:EN.2.1.h06",
+   "type": "EXAMINA_HIPOTESIS",
+   "props": {}
+  }
+ ]
+}

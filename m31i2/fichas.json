@@ -1,0 +1,563 @@
+{
+ "version": 1,
+ "estado": "publicado",
+ "unidad": "EN.2.1",
+ "revisionI": "eab88185217e75bb40670f654e3fd3a1396dec5968561a2b743172ad3aedbeba",
+ "revisionII": "51fe316724f577f4b3c7e359a597bfd11ac6bea018b52abb3a69809dd0c4c38f",
+ "revisionArgumentos": "85d49b6d234cbf9bf85bff4b49a8699b773217444c76e4a4ba12e5f93a5c36cd",
+ "revisionConexiones": "050de4b7313b82b6e362e2ed5995d2daa59a8a0b5c9519f935278748022b3f6d",
+ "fichas": [
+  {
+   "codigo": "F01",
+   "key": "editorial:faq.lab.virtudes",
+   "uso": "referencia",
+   "papel": "I.13 ofrece la división que abre la pregunta por la adquisición de cada clase de virtud.",
+   "conexiones": [
+    "C01"
+   ],
+   "nucleos": [],
+   "preguntasI": [],
+   "articulaciones": []
+  },
+  {
+   "codigo": "F02",
+   "key": "ficha.ergon.texto",
+   "uso": "referencia",
+   "papel": "Contrastar el ejercicio excelente y la actividad previa. Las lecturas A y B del érgon conservan su alcance.",
+   "conexiones": [
+    "C06"
+   ],
+   "nucleos": [],
+   "preguntasI": [],
+   "articulaciones": []
+  },
+  {
+   "codigo": "F03",
+   "key": "editorial:faq.lab.felicidad",
+   "uso": "referencia",
+   "papel": "Recuperar el fin de la vida humana para examinar H06. La estrella que orienta al navegante es una imagen de Ágora.",
+   "conexiones": [
+    "C14"
+   ],
+   "nucleos": [],
+   "preguntasI": [],
+   "articulaciones": []
+  },
+  {
+   "codigo": "F04",
+   "key": "ficha:piloto.educacion-ciudad.naturaleza",
+   "uso": "ampliación",
+   "papel": "¿Cómo se completa mediante el hábito aquello para lo cual somos aptos por naturaleza?",
+   "conexiones": [
+    "C02",
+    "C03",
+    "C04"
+   ],
+   "nucleos": [
+    {
+     "codigo": "N01",
+     "rol": "condición natural"
+    }
+   ],
+   "preguntasI": [
+    "h_adquirir_disposiciones"
+   ],
+   "articulaciones": [
+    {
+     "id": "art.naturaleza.completamiento",
+     "letra": "A",
+     "titulo": "Naturaleza, aptitud y completamiento",
+     "miembros": [
+      {
+       "codigo": "P06",
+       "rol": "exclusión del origen natural"
+      },
+      {
+       "codigo": "P08",
+       "rol": "exclusión de la contrariedad"
+      },
+      {
+       "codigo": "P09",
+       "rol": "condición de recepción"
+      },
+      {
+       "codigo": "P10",
+       "rol": "completamiento"
+      }
+     ],
+     "contexto": [
+      "L1B",
+      "L1A",
+      "H01",
+      "Q01"
+     ],
+     "limite": "Preferimos la lectura perfectiva. Sigue abierto qué se completa y cómo se relaciona con la naturaleza humana."
+    }
+   ]
+  },
+  {
+   "codigo": "F05",
+   "key": "ficha:piloto.educacion-ciudad.deseo",
+   "uso": "ampliación",
+   "papel": "Investigar qué puede cambiar en el sentir mediante la práctica. C12 examina la hipótesis de I.13.",
+   "conexiones": [
+    "C05",
+    "C11",
+    "C12",
+    "C10"
+   ],
+   "nucleos": [
+    {
+     "codigo": "N01",
+     "rol": "antecedente"
+    },
+    {
+     "codigo": "N04",
+     "rol": "formación del sentir"
+    },
+    {
+     "codigo": "N05",
+     "rol": "disposición adquirida"
+    }
+   ],
+   "preguntasI": [
+    "h_placer_signo",
+    "h_placer_consolida"
+   ],
+   "articulaciones": [
+    {
+     "id": "art.deseo.d",
+     "letra": "D",
+     "titulo": "La habituación del sentir",
+     "miembros": [
+      {
+       "codigo": "P28",
+       "rol": "contraste en los tratos"
+      },
+      {
+       "codigo": "P29",
+       "rol": "acción y habituación ante el peligro"
+      },
+      {
+       "codigo": "P30",
+       "rol": "apetitos"
+      },
+      {
+       "codigo": "P31",
+       "rol": "ira"
+      },
+      {
+       "codigo": "P32",
+       "rol": "generalización"
+      }
+     ],
+     "contexto": [
+      "H04",
+      "Q05",
+      "T01"
+     ],
+     "limite": "La concordancia con la razón sigue siendo una hipótesis de formación. Retomar el placer en II.3 como posible signo y factor formativo."
+    }
+   ]
+  },
+  {
+   "codigo": "F06",
+   "key": "ficha:piloto.educacion-ciudad.legislacion",
+   "uso": "ampliación",
+   "papel": "Distinguir el propósito del legislador, el medio elegido y la posibilidad de errar.",
+   "conexiones": [
+    "C07",
+    "C08",
+    "C09"
+   ],
+   "nucleos": [
+    {
+     "codigo": "N03",
+     "rol": "medio político"
+    },
+    {
+     "codigo": "N06",
+     "rol": "consecuencia educativa"
+    }
+   ],
+   "preguntasI": [],
+   "articulaciones": [
+    {
+     "id": "art.legislacion.proposito",
+     "letra": "A",
+     "titulo": "El propósito del legislador y la formación del ciudadano",
+     "miembros": [
+      {
+       "codigo": "P20",
+       "rol": "propósito"
+      },
+      {
+       "codigo": "P19",
+       "rol": "habituación como medio"
+      },
+      {
+       "codigo": "P21",
+       "rol": "posibilidad de error"
+      },
+      {
+       "codigo": "P22",
+       "rol": "diferencia entre regímenes"
+      }
+     ],
+     "contexto": [
+      "Q03",
+      "Q09"
+     ],
+     "limite": "βούλημα se toma como propósito. La relación entre el bien político y los bienes públicos queda abierta."
+    }
+   ]
+  },
+  {
+   "codigo": "F07",
+   "key": "ficha:piloto.educacion-ciudad.oyente",
+   "uso": "ampliación",
+   "papel": "¿Cómo se forma quien llegará a escuchar y comprender la investigación ética?",
+   "conexiones": [
+    "C15",
+    "C16"
+   ],
+   "nucleos": [
+    {
+     "codigo": "N06",
+     "rol": "formación desde la juventud"
+    }
+   ],
+   "preguntasI": [
+    "h_habituacion_principios",
+    "h_hecho_justo"
+   ],
+   "articulaciones": [
+    {
+     "id": "art.oyente.formacion",
+     "letra": "A",
+     "titulo": "La formación de quien podrá escuchar",
+     "miembros": [
+      {
+       "codigo": "P32",
+       "rol": "antecedente explicativo"
+      },
+      {
+       "codigo": "P34",
+       "rol": "exigencia práctica"
+      },
+      {
+       "codigo": "P35",
+       "rol": "importancia de la juventud"
+      }
+     ],
+     "contexto": [
+      "Q07",
+      "Q10"
+     ],
+     "limite": "Sigue abierta la relación entre adquirir disposiciones y reconocer principios."
+    }
+   ]
+  },
+  {
+   "codigo": "F08",
+   "key": "ficha.adquisicion.virtud_etica",
+   "uso": "nueva",
+   "papel": "Pregunta común a los libros I y II.",
+   "conexiones": [],
+   "nucleos": [
+    {
+     "codigo": "N01",
+     "rol": "condición natural"
+    },
+    {
+     "codigo": "N02",
+     "rol": "orden de adquisición"
+    },
+    {
+     "codigo": "N03",
+     "rol": "mediación política y educativa"
+    },
+    {
+     "codigo": "N04",
+     "rol": "generación y destrucción"
+    },
+    {
+     "codigo": "N05",
+     "rol": "formación de disposiciones"
+    },
+    {
+     "codigo": "N06",
+     "rol": "consecuencia práctica y educativa"
+    }
+   ],
+   "preguntasI": [
+    "h_habituacion_felicidad"
+   ],
+   "articulaciones": [
+    {
+     "id": "art.adquisicion.explicacion",
+     "letra": "A",
+     "titulo": "Cómo adquirimos la virtud ética",
+     "miembros": [
+      {
+       "codigo": "P09",
+       "rol": "aptitud"
+      },
+      {
+       "codigo": "P10",
+       "rol": "completamiento"
+      },
+      {
+       "codigo": "P14",
+       "rol": "actividad previa"
+      },
+      {
+       "codigo": "P19",
+       "rol": "mediación política"
+      },
+      {
+       "codigo": "P23",
+       "rol": "doble posibilidad"
+      },
+      {
+       "codigo": "P32",
+       "rol": "génesis de las disposiciones"
+      },
+      {
+       "codigo": "P34",
+       "rol": "tarea práctica"
+      },
+      {
+       "codigo": "P35",
+       "rol": "formación temprana"
+      }
+     ],
+     "contexto": [
+      "Q11",
+      "T01",
+      "T02",
+      "T03"
+     ],
+     "limite": "Recorrido de las paráfrasis de II.1. La explicación de la virtud continúa en los capítulos siguientes."
+    },
+    {
+     "id": "art.adquisicion.orientacion",
+     "letra": "B",
+     "titulo": "La felicidad como orientación del proceso",
+     "miembros": [
+      {
+       "codigo": "P10",
+       "rol": "cuestión del completamiento"
+      },
+      {
+       "codigo": "P32",
+       "rol": "formación"
+      },
+      {
+       "codigo": "P34",
+       "rol": "cualidad por determinar"
+      },
+      {
+       "codigo": "P35",
+       "rol": "continuidad desde la juventud"
+      }
+     ],
+     "contexto": [
+      "H06",
+      "Q08"
+     ],
+     "limite": "Hipótesis abierta de Ágora. La felicidad no se menciona en II.1. La estrella orienta al navegante hacia el puerto y deja a su juicio el rumbo ante cada circunstancia."
+    }
+   ],
+   "titulo": "La adquisición de la virtud ética",
+   "pregunta": "¿Cómo llegamos a adquirir las virtudes cuyo ejercicio constituye la felicidad?",
+   "respuesta": "Por naturaleza somos aptos para recibir las virtudes éticas. Las adquirimos mediante nuestra actividad y habituación. La manera en que actuamos y sentimos desde jóvenes interviene decisivamente en la formación de nuestras disposiciones."
+  },
+  {
+   "codigo": "F09",
+   "key": "ficha.actividad.disposicion",
+   "uso": "nueva",
+   "papel": "Problema autónomo que interviene también en la adquisición de la virtud.",
+   "conexiones": [
+    "C13"
+   ],
+   "nucleos": [
+    {
+     "codigo": "N02",
+     "rol": "prioridad de la actividad"
+    },
+    {
+     "codigo": "N04",
+     "rol": "ambivalencia de la práctica"
+    },
+    {
+     "codigo": "N05",
+     "rol": "semejanza y disposición"
+    }
+   ],
+   "preguntasI": [
+    "h_ejercicio_adquisicion",
+    "h_posesion_uso",
+    "h_obrar_virtuoso",
+    "h_hexis_capacidad",
+    "h_habito_caracter"
+   ],
+   "articulaciones": [
+    {
+     "id": "art.actividad.ordenes",
+     "letra": "A",
+     "titulo": "Los dos órdenes de adquisición",
+     "miembros": [
+      {
+       "codigo": "P11",
+       "rol": "prioridad de las capacidades naturales"
+      },
+      {
+       "codigo": "P13",
+       "rol": "ejemplo de los sentidos"
+      },
+      {
+       "codigo": "P14",
+       "rol": "actividad previa"
+      },
+      {
+       "codigo": "P16",
+       "rol": "retorno a la praxis"
+      }
+     ],
+     "contexto": [
+      "H02",
+      "Q02",
+      "Q12"
+     ],
+     "limite": "Las artes sirven de ejemplo. Retomar en II.4 qué significa realizar acciones justas antes de ser justo."
+    },
+    {
+     "id": "art.actividad.semejanza",
+     "letra": "B",
+     "titulo": "Semejanza y cualidad de las actividades",
+     "miembros": [
+      {
+       "codigo": "P23",
+       "rol": "generación y destrucción"
+      },
+      {
+       "codigo": "P28",
+       "rol": "tratos con los demás"
+      },
+      {
+       "codigo": "P29",
+       "rol": "temor y confianza"
+      },
+      {
+       "codigo": "P32",
+       "rol": "semejanza"
+      },
+      {
+       "codigo": "P33",
+       "rol": "diferencia cualitativa"
+      }
+     ],
+     "contexto": [
+      "L5B",
+      "L5A",
+      "H05",
+      "Q04",
+      "Q05",
+      "T02"
+     ],
+     "limite": "Preferimos la correspondencia cualitativa con la disposición. La semejanza entre actividades sigue siendo compatible con esa lectura."
+    },
+    {
+     "id": "art.actividad.ejercicio",
+     "letra": "C",
+     "titulo": "El ejercicio que forma y el que realiza una disposición",
+     "miembros": [
+      {
+       "codigo": "P14",
+       "rol": "adquisición"
+      },
+      {
+       "codigo": "P16",
+       "rol": "acción del aprendiz"
+      },
+      {
+       "codigo": "P32",
+       "rol": "formación"
+      },
+      {
+       "codigo": "P33",
+       "rol": "correspondencia"
+      }
+     ],
+     "contexto": [
+      "H03",
+      "Q06"
+     ],
+     "limite": "El posible ejercicio simultáneo de las dos funciones queda abierto. Volver a I.8 §32, II.2 y II.4."
+    }
+   ],
+   "titulo": "Actividad y disposición",
+   "pregunta": "¿Qué relación existe entre las actividades mediante las cuales adquirimos una disposición y aquellas mediante las cuales la ejercemos?",
+   "respuesta": "El contraste de los dos órdenes de adquisición invita a distinguir el ejercicio que forma una disposición y el que la expresa. Queda abierta la posibilidad de que una misma actividad cumpla ambas funciones."
+  }
+ ],
+ "relaciones": [
+  {
+   "desde": "F08",
+   "tipo": "SUBFICHA",
+   "hacia": "F04",
+   "rol": "condición natural",
+   "justificacion": "Precisar la aptitud para recibir virtudes."
+  },
+  {
+   "desde": "F08",
+   "tipo": "SUBFICHA",
+   "hacia": "F05",
+   "rol": "educación del sentir",
+   "justificacion": "Investigar cómo cambia lo que deseamos y sentimos."
+  },
+  {
+   "desde": "F08",
+   "tipo": "SUBFICHA",
+   "hacia": "F06",
+   "rol": "mediación política",
+   "justificacion": "Examinar la intervención del legislador."
+  },
+  {
+   "desde": "F08",
+   "tipo": "SUBFICHA",
+   "hacia": "F09",
+   "rol": "proceso de adquisición",
+   "justificacion": "Distinguir las funciones de la actividad en la formación y en el ejercicio."
+  },
+  {
+   "desde": "F08",
+   "tipo": "RELACION_EDITORIAL",
+   "hacia": "F01",
+   "rol": "antecedente",
+   "justificacion": "Recuperar la división de las virtudes en I.13."
+  },
+  {
+   "desde": "F08",
+   "tipo": "RELACION_EDITORIAL",
+   "hacia": "F03",
+   "rol": "orientación",
+   "justificacion": "Examinar la referencia al bien supremo como hipótesis de Ágora."
+  },
+  {
+   "desde": "F09",
+   "tipo": "RELACION_EDITORIAL",
+   "hacia": "F02",
+   "rol": "contraste",
+   "justificacion": "Comparar el ejercicio excelente con la actividad previa."
+  },
+  {
+   "desde": "F09",
+   "tipo": "RELACION_EDITORIAL",
+   "hacia": "F05",
+   "rol": "problema compartido",
+   "justificacion": "Preguntar cómo se forman las disposiciones que intervienen en el deseo."
+  }
+ ]
+}
