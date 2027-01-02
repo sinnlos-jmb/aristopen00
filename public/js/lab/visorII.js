@@ -124,6 +124,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
   add(left,'small','Núcleo '+n.codigo+'   /   '+xs.length+' nexos   /   '+n.recortes.length+' recortes')
   add(left,'h2',n.titulo);add(left,'p',n.pregunta,'quote')
   link(left,n.recortes)
+  if(g?.manifestacionesII)btn(left,'Manifestaciones de '+n.codigo,()=>mostrarG(n.codigo),'destino')
   const ps=details(left,'Proposiciones · paráfrasis del texto',true)
   for(const c of n.miembros){
    const x=index.get(c),a=add(ps,'div','','prop')
@@ -222,6 +223,8 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
   dato(v.estado==='contextual'?'Sentido contextual':'Sentido del uso',v.sentido)
   dato('Comparar sin asignar',v.comparar)
   dato('Árbol funcional',v.funcion)
+  for(const uso of g.manifestacionesII?.manifestaciones||[])if(uso.marca===x.id)
+   btn(caja,uso.nucleo+' · '+uso.papel_local,()=>mostrarG(uso.nucleo,uso.id),'destino')
   if(v.concepto){
    const otros=indices.filter(n=>n.key.startsWith(v.concepto.replace('concepto:','sentido:')+':')&&n.key!==v.sentido)
    if(otros.length){
@@ -293,6 +296,81 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
   buttons.set('C',btn(nav,'Conceptos',()=>explorar('par')))
  }
  if(sem)instalar()
+ const semG=g?.manifestacionesII
+ function mostrarG(nuc='N05',sel,mover=false){
+  const ms=semG.manifestaciones,rs=semG.relaciones
+  const en=ms.filter(m=>m.nucleo===nuc),rel=rs.filter(x=>x.nucleo===nuc)
+  const marcas=new Map([...lexico.ocurrencias,...lexico.sintagmas].map(x=>[x.id,x]))
+  const actual=en.find(m=>m.id===sel)||en.find(m=>m.recorte==='S22')||en[0]
+  const m=id=>en.find(y=>y.id===id),n=index.get(nuc)
+  elegido=n
+  for(const [k,b] of buttons)b.setAttribute('aria-pressed',k==='G')
+  left.replaceChildren()
+  add(left,'small','II.1   /   47 manifestaciones   /   33 relaciones propuestas por Ágora')
+  add(left,'h2','Manifestaciones y relaciones')
+  const bar=add(left,'div','','links')
+  for(const c of d.nucleos)btn(bar,c.codigo,()=>mostrarG(c.codigo),'grupoG').setAttribute('aria-pressed',c.codigo===nuc)
+  add(left,'h3',nuc+' · '+n.titulo)
+  add(left,'small',en.length+' manifestaciones · '+rel.length+' relaciones')
+  btn(left,'Ver argumento',()=>abrir(n,actual.recorte),'destino')
+  const select=add(left,'select');select.setAttribute('aria-label','Manifestación del núcleo')
+  for(const x of en)add(select,'option',x.recorte+' · '+x.ancla+' — '+x.papel_local).value=x.id
+  select.value=actual.id
+  select.onchange=()=>mostrarG(nuc,select.value,true)
+  const ficha=add(left,'div','','card')
+  add(ficha,'small',actual.recorte+'   /   '+actual.proposicion+'   /   lectura '+actual.lectura)
+  add(ficha,'h3',actual.papel_local)
+  add(ficha,'strong',actual.ancla+' · '+marcas.get(actual.marca).glosa)
+  add(ficha,'p',actual.determinacion)
+  if(actual.recorte==='S22'&&actual.marca.startsWith('sint.')){
+   const dos=details(ficha,'Las dos lecturas de ὁμοίων')
+   for(const l of d.lecturas.filter(x=>x.proposicion==='P32')){
+    add(dos,'strong',l.codigo+' · '+l.estado)
+    add(dos,'p',l.formulacion)
+   }
+  }
+  const aux={'EN.2.1.n03.proposito':['13.08','14.03','14.05'],'EN.2.1.n06.cualidad':['23.02'],'EN.2.1.n05.actividad':['22.02'],'EN.2.1.n06.actividad':['22.02']}[actual.id]
+  if(aux){
+   const bar=add(ficha,'div','','links')
+   for(const id of aux){
+    const x=marcas.get('oc.EN.2.1.'+id)
+    btn(bar,'Leer '+x.forma,()=>leer('S'+id.slice(0,2),true,x))
+   }
+  }
+  if(actual.justificacion_implicito)add(ficha,'p','Lectura contextual · '+actual.justificacion_implicito,'note')
+  if(actual.lectura==='abierta')add(ficha,'p','El sentido permanece abierto.','note')
+  const otros=ms.filter(x=>x.marca===actual.marca&&x.id!==actual.id)
+  if(otros.length){
+   add(ficha,'small','Misma ancla, otro papel. La evidencia se cuenta una sola vez.')
+   for(const x of otros)btn(ficha,x.nucleo+' · '+x.papel_local,()=>mostrarG(x.nucleo,x.id),'destino compartida')
+  }
+  const coincidencias=ms.filter(x=>x.concepto===actual.concepto&&x.marca!==actual.marca)
+  if(coincidencias.length){
+   const grupo=details(ficha,'Otros usos de este concepto · '+coincidencias.length)
+   for(const x of coincidencias)btn(grupo,x.nucleo+' · '+x.recorte+' · '+x.papel_local,()=>mostrarG(x.nucleo,x.id),'destino')
+  }
+  add(left,'h3','Relaciones de '+nuc)
+  const toca=x=>[x.de,x.a].includes(actual.id)
+  for(const x of [...rel.filter(toca),...rel.filter(x=>!toca(x))]){
+   const a=m(x.de),b=m(x.a)
+   const bloque=details(left,a.papel_local+' → '+x.rel.replaceAll('_',' ')+' → '+b.papel_local,toca(x))
+   bloque.classList.add('relG')
+   add(bloque,'small',x.familia+' · propuesta de Ágora')
+   add(bloque,'p',x.justificacion)
+   const par=add(bloque,'div','','links')
+   for(const v of [a,b])btn(par,v.recorte+' · '+v.papel_local,()=>mostrarG(nuc,v.id,true),'extremoG').setAttribute('aria-pressed',v===actual)
+   const pags=add(bloque,'div','','links')
+   for(const p of x.proposiciones){
+    const q=index.get(p)
+    btn(pags,p+' / '+q.recorte,()=>leer(q.recorte,true)).title=q.formulacion
+   }
+  }
+  leer(actual.recorte,false,marcas.get(actual.marca))
+  left.scrollTop=main.scrollTop=0
+  if(mover&&main.clientWidth<790)right.scrollIntoView({block:'start'})
+ }
+ if(semG)buttons.set('G',btn(nav,'Manifestaciones',()=>mostrarG(elegido?.codigo||'N05')))
+
  abrir(d.nucleos[0])
 }
 export function botonArgumentos(host,lectura,signal){

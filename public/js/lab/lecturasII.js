@@ -58,5 +58,5 @@ export const consultasLecturas=[
  ['Virtud · Concepto estático',"MATCH (o:Ocurrencia)-[:REMITE_A]->(c) WHERE o.unidad = 'EN.2.1' AND c.uid = 'concepto:estatico:arete' RETURN o.forma, o.ref, c.titulo",'Virtud humana en el contexto del capítulo.'],
  ['Sentidos en contraste',"MATCH (x)-[:COMPARA_SENTIDO]->(s:Sentido) WHERE x.unidad = 'EN.2.1' RETURN x.subunidad, x.forma, s.titulo LIMIT 30",'Comparar un sentido no equivale a asignarlo.'],
  ['Lecturas abiertas',"MATCH (x) WHERE x.unidad = 'EN.2.1' AND x.lectura = 'abierta' RETURN x.forma, x.ref, x.criterio",'Conservá la cuestión abierta al leer el contexto.'],
- ['Formación · Contexto',"MATCH (x)-[:SENTIDO_CONTEXTUAL]->(s:Sentido) WHERE x.unidad = 'EN.2.1' RETURN x.forma, s.titulo, x.criterio",'El enlace contextual no acredita la presencia literal del nombre del concepto.']
+ ['Formación · Contexto',"MATCH (x)-[:SENTIDO_CONTEXTUAL]->(s:Sentido) WHERE x.unidad = 'EN.2.1' AND x.lectura = 'contextual' RETURN x.forma, s.titulo, x.criterio",'El enlace contextual no acredita la presencia literal del nombre del concepto.']
 ].map(([title,query,guide])=>({title,query,guide}))

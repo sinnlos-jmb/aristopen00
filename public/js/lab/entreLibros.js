@@ -1,3 +1,4 @@
+import {incorporarManifestaciones} from './manifestacionesII.js'
 import {incorporarLecturas} from './lecturasII.js'
 import {incorporarLexico} from './lexicoII.js'
 import {incorporarArgumentos} from './argumentosII.js'
@@ -139,9 +140,11 @@ export function proyectar(base,lib,datos){
  if(datos.lexicoII)incorporarLexico(datos.lexicoII,datos.estructuraII,mapa,r,nodes,unir)
  exigir(!!datos.lecturasII===!!r.lecturasII,'Falta la revisión de lecturas')
  if(datos.lecturasII)incorporarLecturas(datos.lecturasII,datos.lexicoII,r,nodes,edges,unir)
+ exigir(!!datos.manifestacionesII===!!r.manifestacionesII,'Falta la revisión de manifestaciones')
+ if(datos.manifestacionesII)incorporarManifestaciones(datos,nodes,edges,unir)
  const counts=new Map()
  for(const n of nodes.values())counts.set(n.label,(counts.get(n.label)||0)+1)
- return {...base,...(datos.lecturasII?{lecturasII:datos.lecturasII}:{}),...(datos.lexicoII?{lexicoII:datos.lexicoII}:{}),...(datos.argumentosII?{argumentosII:datos.argumentosII}:{}),...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
+ return {...base,...(datos.manifestacionesII?{manifestacionesII:datos.manifestacionesII}:{}),...(datos.lecturasII?{lecturasII:datos.lecturasII}:{}),...(datos.lexicoII?{lexicoII:datos.lexicoII}:{}),...(datos.argumentosII?{argumentosII:datos.argumentosII}:{}),...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
 }
 
 export const ejemplosEN=[

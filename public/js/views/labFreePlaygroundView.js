@@ -1,3 +1,4 @@
+import {consultasManifestaciones} from '../lab/manifestacionesII.js'
 import {consultasLecturas} from '../lab/lecturasII.js'
 import {consultasLexico} from '../lab/lexicoII.js'
 import {consultasArgumentos} from '../lab/argumentosII.js'
@@ -96,7 +97,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
  }
  const links=add(gallery,'div',null,'tools');
  const buttons=new Map();
- const galleryItems=graph.revisiones?(graph.estructuraII?[...ejemplosEN,...ejemplosII,...(graph.argumentosII?consultasArgumentos:[]),...(graph.lexicoII?consultasLexico:[]),...(graph.lecturasII?consultasLecturas:[])]:ejemplosEN):graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
+ const galleryItems=graph.revisiones?(graph.estructuraII?[...ejemplosEN,...ejemplosII,...(graph.argumentosII?consultasArgumentos:[]),...(graph.lexicoII?consultasLexico:[]),...(graph.lecturasII?consultasLecturas:[]),...(graph.manifestacionesII?consultasManifestaciones:[])]:ejemplosEN):graph.nodes.has('enigma:duracion.bondad')?[...fundamentals,ejemploTiempo]:fundamentals;
  for(const model of galleryItems){
   const btn=button(links,model.title,()=>run(model.query,model.guide));
   if(model===fundamentals[2]&&!catalog.groups.length)btn.hidden=true;
@@ -195,7 +196,7 @@ export function mountFreeGraph(host,graph,signal,options={}){
    view=mountResultGraph(output,r,graph,{auto:true,beginner:true,expandAlong:initialPath(graph,r),
     load:options.load||cargarCytoscape,onProjection:snapshot=>chat.update(snapshot)});
    if(options.leer){
-    const cortes=[...new Set(r.nodes.flatMap(n=>n.props.libro!==2?[]:n.label==='Subunidad'?[n]:['Proposicion','Ocurrencia','Sintagma'].includes(n.label)&&n.props.subunidad?[graph.nodes.get('subunidad:'+n.props.subunidad)]:[]).filter(Boolean))]
+    const cortes=[...new Set(r.nodes.flatMap(n=>n.props.libro!==2?[]:n.label==='Subunidad'?[n]:['Proposicion','Ocurrencia','Sintagma','Manifestacion','Evidencia'].includes(n.label)&&n.props.subunidad?[graph.nodes.get('subunidad:'+n.props.subunidad)]:[]).filter(Boolean))]
     if(cortes.length){
      const nav=add(rows,'div',null,'tools')
      const lista=add(nav,'select')
