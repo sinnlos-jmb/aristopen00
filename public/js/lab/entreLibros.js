@@ -1,3 +1,4 @@
+import {incorporarConexiones} from './conexionesII.js'
 import {incorporarManifestaciones} from './manifestacionesII.js'
 import {incorporarLecturas} from './lecturasII.js'
 import {incorporarLexico} from './lexicoII.js'
@@ -142,9 +143,14 @@ export function proyectar(base,lib,datos){
  if(datos.lecturasII)incorporarLecturas(datos.lecturasII,datos.lexicoII,r,nodes,edges,unir)
  exigir(!!datos.manifestacionesII===!!r.manifestacionesII,'Falta la revisión de manifestaciones')
  if(datos.manifestacionesII)incorporarManifestaciones(datos,nodes,edges,unir)
+ exigir(!!datos.conexionesII===!!r.conexionesII,'Falta la revisión de conexiones')
+ if(datos.conexionesII){
+  exigir(!datos.vinculos.length,'Hay otras remisiones entre libros')
+  incorporarConexiones(datos,mapa,nodes,edges,unir,validarRemisiones)
+ }
  const counts=new Map()
  for(const n of nodes.values())counts.set(n.label,(counts.get(n.label)||0)+1)
- return {...base,...(datos.manifestacionesII?{manifestacionesII:datos.manifestacionesII}:{}),...(datos.lecturasII?{lecturasII:datos.lecturasII}:{}),...(datos.lexicoII?{lexicoII:datos.lexicoII}:{}),...(datos.argumentosII?{argumentosII:datos.argumentosII}:{}),...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
+ return {...base,...(datos.conexionesII?{conexionesII:datos.conexionesII}:{}),...(datos.manifestacionesII?{manifestacionesII:datos.manifestacionesII}:{}),...(datos.lecturasII?{lecturasII:datos.lecturasII}:{}),...(datos.lexicoII?{lexicoII:datos.lexicoII}:{}),...(datos.argumentosII?{argumentosII:datos.argumentosII}:{}),...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
 }
 
 export const ejemplosEN=[

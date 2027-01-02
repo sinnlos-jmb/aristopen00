@@ -1,3 +1,4 @@
+import {claveConexiones,huellaConexiones,validarConexiones} from '../../public/js/lab/conexionesII.js'
 import {claveManifestaciones,huellaManifestaciones,validarManifestaciones} from '../../public/js/lab/manifestacionesII.js'
 import {claveLecturas,huellaLecturas,validarLecturas} from '../../public/js/lab/lecturasII.js'
 import {claveLexico,huellaLexico,validarLexico} from '../../public/js/lab/lexicoII.js'
@@ -24,7 +25,7 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
   exigir(x.m1?.baseEditada===firma({...x,m1:undefined})&&x.m1.texto===sha(x.textRaw),'Base de lectura incompatible')
   const n=await notas(db),p=await paseos(db)
   exigir(n?.revision&&p?.revision,'Faltan notas o paseos')
-  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos,claveLexico,claveLecturas,claveManifestaciones])
+  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?, ?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos,claveLexico,claveLecturas,claveManifestaciones,claveConexiones])
   function publicado(clave){
    const row=docs.find(d=>d.clave===clave)
    if(!row)return null
@@ -102,7 +103,16 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
     validarManifestaciones(manifestacionesII,argumentosII,lexicoII,lecturasII,revisiones,x.m1.catalogo.familias_relacion)
    }
   }catch{throw Object.assign(Error('Manifestaciones de otra edición'),{code:'EDICION_DISTINTA'})}
-  return {revision:firma(revisiones),...(manifestacionesII?{manifestacionesII}:{}),...(lecturasII?{lecturasII}:{}),...(lexicoII?{lexicoII}:{}),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
+  let conexionesII
+  try{
+   conexionesII=publicado(claveConexiones)
+   if(conexionesII){
+    revisiones.conexionesII=firma(conexionesII)
+    if(!manifestacionesII||vinculos.length)throw Error('Base incompatible')
+    validarConexiones(conexionesII,{argumentosII,manifestacionesII,estructuraII:estructura,revisiones},mapa,validarRemisiones)
+   }
+  }catch{throw Object.assign(Error('Conexiones de otra edición'),{code:'EDICION_DISTINTA'})}
+  return {revision:firma(revisiones),...(conexionesII?{conexionesII}:{}),...(manifestacionesII?{manifestacionesII}:{}),...(lecturasII?{lecturasII}:{}),...(lexicoII?{lexicoII}:{}),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
  }finally{
   try{if(abierta)await db.rollback()}finally{db.release()}
  }
@@ -115,7 +125,7 @@ export function consultaEN(pool,fuentes){
   try{datos=await leerConsulta(pool(),fuentes)}
   catch(e){
    if(e.code!=='EDICION_DISTINTA')throw e
-   return res.status(409).json({error:'Revisá la edición de la estructura, los argumentos, el léxico, las lecturas, las manifestaciones o las remisiones.'})
+   return res.status(409).json({error:'Revisá la edición de la estructura, los argumentos, el léxico, las lecturas, las manifestaciones, las conexiones o las remisiones.'})
   }
   if(req.query.revision!==undefined&&req.query.revision!==datos.revision)
    return res.status(409).json({error:'Cambió una fuente. Volvé a abrir la consulta conjunta.'})

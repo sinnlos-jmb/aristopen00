@@ -76,6 +76,13 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
   const ps=d.proposiciones.filter(p=>p.recorte===id)
   for(const p of ps)add(right,'p',p.codigo+' · '+p.formulacion)
   if(!ps.length)add(right,'p','Este recorte ilustra P07.')
+  if(g?.conexionesII){
+   const cruces=g.conexionesII.conexiones.filter(c=>c.recorte===id)
+   if(cruces.length){
+    add(right,'strong','Conexiones con I')
+    for(const c of cruces)btn(right,c.codigo+' · I §'+c.desde.slice(8)+' · '+c.titulo,()=>entreLibros(c.codigo),'destino')
+   }
+  }
   add(right,'small','Una misma fuente puede cumplir varias funciones. Cada P es una paráfrasis editorial.')
   const paso=add(right,'div','','links')
   const i=Object.keys(refs).indexOf(id)
@@ -124,6 +131,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
   add(left,'small','Núcleo '+n.codigo+'   /   '+xs.length+' nexos   /   '+n.recortes.length+' recortes')
   add(left,'h2',n.titulo);add(left,'p',n.pregunta,'quote')
   link(left,n.recortes)
+  if(g?.conexionesII)btn(left,'Conexiones de '+n.codigo+' con I',()=>entreLibros('',n.codigo),'destino')
   if(g?.manifestacionesII)btn(left,'Manifestaciones de '+n.codigo,()=>mostrarG(n.codigo),'destino')
   const ps=details(left,'Proposiciones · paráfrasis del texto',true)
   for(const c of n.miembros){
@@ -370,6 +378,74 @@ export function montarII(host,d,cortes,cerrar,lexico,g){
   if(mover&&main.clientWidth<790)right.scrollIntoView({block:'start'})
  }
  if(semG)buttons.set('G',btn(nav,'Manifestaciones',()=>mostrarG(elegido?.codigo||'N05')))
+
+ const cs=g?.conexionesII?.conexiones
+ function entreLibros(inicial='C12',filtro=''){
+  elegido=null
+  for(const [k,b] of buttons)b.setAttribute('aria-pressed',k==='H2')
+  left.replaceChildren()
+  add(left,'small','ÁGORA   /   15 PÁRRAFOS DE I   /   10 RECORTES DE II.1')
+  add(left,'h2','Conexiones entre libros')
+  const atajos=add(left,'div','','links')
+  const sel=add(left,'select')
+  sel.setAttribute('aria-label','Recorrido de lectura')
+  const temas={'Deseo y razón':['C04','C05','C11','C12'],'Política y educación':['C07','C08','C09','C16'],'Actividad y disposición':['C06','C10','C13'],'Naturaleza y felicidad':['C02','C03','C14']}
+  for(const [k,t] of [['','Todas las conexiones'],...Object.keys(temas).map(k=>[k,k]),...d.nucleos.map(n=>[n.codigo,n.codigo+' · '+n.titulo]),...Array.from(new Set(cs.map(c=>c.tipo)),k=>[k,k])])add(sel,'option',t).value=k
+  sel.value=filtro
+  const opciones=add(left,'select')
+  opciones.setAttribute('aria-label','Conexión entre I y II.1')
+  const bar=add(left,'div','','links'),panel=add(left,'div')
+  let items=[]
+  function ver(id){
+   panel.replaceChildren();bar.replaceChildren()
+   const c=items.find(y=>y.codigo===id)||items[0]
+   opciones.value=c.codigo
+   const i=items.indexOf(c)
+   btn(bar,'← Anterior',()=>ver(items[(i+items.length-1)%items.length].codigo)).disabled=items.length===1
+   add(bar,'small',(i+1)+' de '+items.length)
+   btn(bar,'Siguiente →',()=>ver(items[(i+1)%items.length].codigo)).disabled=items.length===1
+   add(panel,'small',c.codigo+' · '+c.tipo+' · propuesta de Ágora')
+   add(panel,'h2',c.titulo)
+   const box=add(panel,'div','','card'),one=g.nodes.get(c.desde)?.props,an=g.nodes.get('conexion:'+c.id)?.props
+   add(box,'strong','I.'+c.origen.capitulo+' · §'+c.desde.slice(8))
+   add(box,'p',c.origen.gr,'greek').lang='grc'
+   add(box,'p',c.lecturaI)
+   if(one&&an){
+    const par=details(box,'Leer el párrafo completo de I')
+    add(par,'p',one.es,'quote')
+    const p=add(par,'p','','greek')
+    p.lang='grc';p.append(one.gr.slice(0,an.inicio));add(p,'mark',one.gr.slice(an.inicio,an.fin));p.append(one.gr.slice(an.fin))
+   }
+   add(panel,'strong','II.1 · '+c.recorte+' · '+c.nucleo+' · '+c.proposicion)
+   add(panel,'p',c.lecturaII)
+   add(panel,'p',c.limite,'note')
+   const ap=add(panel,'div','','links')
+   btn(ap,'Leer '+c.recorte,()=>leer(c.recorte,true))
+   btn(ap,'Abrir '+c.nucleo,()=>abrir(index.get(c.nucleo),c.recorte))
+   if(c.codigo==='C14')btn(ap,'H06 · Felicidad',()=>buttons.get('H').click())
+   const compartidos=cs.filter(v=>v!==c&&(v.desde===c.desde||v.recorte===c.recorte))
+   if(compartidos.length){
+    add(panel,'small','Comparar con la misma fuente')
+    for(const o of compartidos)btn(panel,o.codigo+' · '+o.titulo,()=>entreLibros(o.codigo),'destino')
+   }
+   const previo=details(panel,'Pregunta o formulación de M3.1a')
+   add(previo,'p',c.justificacion)
+   leer(c.recorte)
+   left.scrollTop=main.scrollTop=0
+  }
+  function filtrar(id){
+   items=cs.filter(x=>!sel.value||x.nucleo===sel.value||x.tipo===sel.value||temas[sel.value]?.includes(x.codigo))
+   opciones.replaceChildren()
+   for(const c of items)add(opciones,'option',c.codigo+' · I §'+c.desde.slice(8)+' → '+c.recorte+' · '+c.titulo).value=c.codigo
+   ver(id)
+  }
+  for(const [id,t] of [['C12','Deseo'],['C09','Legislación'],['C13','Disposición'],['C14','Felicidad']])
+   btn(atajos,t,()=>{sel.value='';filtrar(id)})
+  sel.onchange=()=>filtrar()
+  opciones.onchange=()=>ver(opciones.value)
+  filtrar(inicial)
+ }
+ if(cs)buttons.set('H2',btn(nav,'I ↔ II.1',()=>entreLibros()))
 
  abrir(d.nucleos[0])
 }

@@ -1,0 +1,460 @@
+{
+ "estado": "publicado",
+ "version": 1,
+ "unidad": "EN.2.1",
+ "revisionI": "eab88185217e75bb40670f654e3fd3a1396dec5968561a2b743172ad3aedbeba",
+ "revisionII": "51fe316724f577f4b3c7e359a597bfd11ac6bea018b52abb3a69809dd0c4c38f",
+ "revisionManifestaciones": "593c3ce91a2bf91558c46558abc1bf30bb7c687d678a8cf1afa271dc3f9c6506",
+ "conexiones": [
+  {
+   "id": "II1.c01",
+   "desde": "parrafo:52",
+   "ref": "EN:2:p1",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "II retoma las dos clases de virtud y cambia la pregunta. ¿Cómo se adquieren las disposiciones que en I llamamos dignas de elogio?",
+   "evidencia": {
+    "id": "EN.2.1.r01",
+    "gr_ancla": "1103a [14] Διττῆς δὴ τῆς ἀρετῆς οὔσης, τῆς μὲν διανοητικῆς τῆς [15] δὲ ἠθικῆς,",
+    "es_ancla": "Hay, pues, dos clases de virtud (ἀρετῆς), la dianoética (διανοητικῆς) y la ética (ἠθικῆς)."
+   },
+   "origen": {
+    "ref": "EN:1:p52",
+    "capitulo": 13,
+    "gr": "ἐπαινετὰς ἀρετὰς"
+   },
+   "codigo": "C01",
+   "nucleo": "N01",
+   "proposicion": "P01",
+   "recorte": "S01",
+   "tipo": "Continuidad",
+   "titulo": "Dos clases de virtud",
+   "lecturaI": "El cierre de I.13 distingue dos clases de virtud y vincula la virtud con las disposiciones elogiables.",
+   "lecturaII": "S01 retoma la división. La explicación de la adquisición comienza en S02 y S03.",
+   "limite": "La división del Libro I no explica por sí sola cómo se llega a ser virtuoso."
+  },
+  {
+   "id": "II1.c02",
+   "desde": "parrafo:35",
+   "ref": "EN:2:p1",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "I pregunta cómo llega la felicidad. II distingue vías de formación de las virtudes. No se sigue una distribución exclusiva de causas.",
+   "evidencia": {
+    "id": "EN.2.1.r02",
+    "gr_ancla": "ἡ μὲν διανοητικὴ τὸ πλεῖον ἐκ διδασκαλίας ἔχει καὶ τὴν γένεσιν καὶ τὴν αὔξησιν, διόπερ ἐμπειρίας δεῖται καὶ χρόνου,",
+    "es_ancla": "La dianoética debe principalmente a la enseñanza (διδασκαλίας) tanto su origen (γένεσιν) como su crecimiento (αὔξησιν), por lo que requiere experiencia (ἐμπειρίας) y tiempo (χρόνου)."
+   },
+   "origen": {
+    "ref": "EN:1:p35",
+    "capitulo": 9,
+    "gr": "μαθητὸν ἢ ἐθιστὸν"
+   },
+   "codigo": "C02",
+   "nucleo": "N01",
+   "proposicion": "P02",
+   "recorte": "S02",
+   "tipo": "Distinción",
+   "titulo": "Aprender y habituarse",
+   "lecturaI": "I.9 pregunta por las vías de acceso a la felicidad.",
+   "lecturaII": "La enseñanza explica principalmente el origen y crecimiento de la virtud dianoética. El hábito aparece a continuación para la ética.",
+   "limite": "Distinguir el objeto de las preguntas y conservar el alcance de «principalmente»."
+  },
+  {
+   "id": "II1.c03",
+   "desde": "parrafo:36",
+   "ref": "EN:2:p1",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "Comparar πέφυκεν y πεφυκόσι. ¿Cómo interviene la formación en llegar al mejor estado posible según la naturaleza?",
+   "evidencia": {
+    "id": "EN.2.1.r07",
+    "gr_ancla": "οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους.",
+    "es_ancla": "Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους)."
+   },
+   "origen": {
+    "ref": "EN:1:p36",
+    "capitulo": 9,
+    "gr": "οὕτω πέφυκεν"
+   },
+   "codigo": "C03",
+   "nucleo": "N01",
+   "proposicion": "P09",
+   "recorte": "S07",
+   "tipo": "Cuestión abierta",
+   "titulo": "Naturaleza y completamiento",
+   "lecturaI": "I.9 considera cómo algo llega a estar del mejor modo que admite su naturaleza.",
+   "lecturaII": "S07 distingue la aptitud natural para recibir las virtudes y el completamiento mediante el hábito.",
+   "limite": "La afinidad entre los verbos permite investigar qué se completa. La cuestión sobre la naturaleza humana sigue abierta."
+  },
+  {
+   "id": "II1.c04",
+   "desde": "parrafo:26",
+   "ref": "EN:2:p1",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "¿Qué relación hay entre la aptitud de recibir y la capacidad de obedecer a la razón? La coincidencia de sujetos se debe investigar.",
+   "evidencia": {
+    "id": "EN.2.1.r07",
+    "gr_ancla": "οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους.",
+    "es_ancla": "Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους)."
+   },
+   "origen": {
+    "ref": "EN:1:p26",
+    "capitulo": 7,
+    "gr": "ἐπιπειθὲς λόγῳ"
+   },
+   "codigo": "C04",
+   "nucleo": "N01",
+   "proposicion": "P09",
+   "recorte": "S07",
+   "tipo": "Cuestión abierta",
+   "titulo": "Aptitud y obediencia",
+   "lecturaI": "I.7 introduce la distinción entre tener razón y poder obedecerla.",
+   "lecturaII": "La aptitud de S07 se predica de nosotros en relación con la recepción de las virtudes.",
+   "limite": "Para atribuir esa receptividad específicamente al deseo hace falta un argumento adicional."
+  },
+  {
+   "id": "II1.c05",
+   "desde": "parrafo:51",
+   "ref": "EN:2:p1",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "La concordancia descrita en I abre una pregunta por la formación. La receptividad del deseo y la aptitud para la virtud no se identifican sin argumento.",
+   "evidencia": {
+    "id": "EN.2.1.r07",
+    "gr_ancla": "οὔτ᾽ ἄρα φύσει οὔτε παρὰ φύσιν ἐγγίνονται αἱ ἀρεταί, ἀλλὰ [25] πεφυκόσι μὲν ἡμῖν δέξασθαι αὐτάς, τελειουμένοις δὲ διὰ τοῦ ἔθους.",
+    "es_ancla": "Por tanto, las virtudes no se generan en nosotros ni por naturaleza (φύσει) ni contra naturaleza (παρὰ φύσιν), sino que por naturaleza somos aptos (πεφυκόσι) para recibirlas (δέξασθαι αὐτάς) y nos completamos (τελειουμένοις) mediante el hábito (διὰ τοῦ ἔθους)."
+   },
+   "origen": {
+    "ref": "EN:1:p51",
+    "capitulo": 13,
+    "gr": "ὁμοφωνεῖ τῷ λόγῳ"
+   },
+   "codigo": "C05",
+   "nucleo": "N01",
+   "proposicion": "P09",
+   "recorte": "S07",
+   "tipo": "Cuestión abierta",
+   "titulo": "De la aptitud a la concordancia",
+   "lecturaI": "En I.13 se describe la concordancia con la razón en el templado y el valiente.",
+   "lecturaII": "La formación presupone una aptitud natural. La lectura de S07 remite a N01 y sus dos alternativas.",
+   "limite": "El resultado observado en un agente virtuoso deja abierta la historia de su formación."
+  },
+  {
+   "id": "II1.c06",
+   "desde": "parrafo:27",
+   "ref": "EN:2:p2",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "I pregunta en qué consiste actuar bien a lo largo de la vida. II pregunta cómo llegamos a poder hacerlo. Conservar p04 en ambas lecturas del érgon.",
+   "evidencia": {
+    "id": "EN.2.1.r10",
+    "gr_ancla": "τὰς δ᾽ ἀρετὰς λαμβάνομεν ἐνεργήσαντες πρότερον, ὥσπερ καὶ ἐπὶ τῶν ἄλλων τεχνῶν·",
+    "es_ancla": "En cambio, adquirimos las virtudes (ἀρετὰς) mediante la actividad previa (ἐνεργήσαντες πρότερον), como ocurre también con las demás artes (τεχνῶν)."
+   },
+   "origen": {
+    "ref": "EN:1:p27",
+    "capitulo": 7,
+    "gr": "ἐν βίῳ τελείῳ"
+   },
+   "codigo": "C06",
+   "nucleo": "N02",
+   "proposicion": "P14",
+   "recorte": "S10",
+   "tipo": "Distinción",
+   "titulo": "Actuar bien y llegar a poder hacerlo",
+   "lecturaI": "I.7 caracteriza el bien humano por la actividad conforme a la virtud y considera la vida entera.",
+   "lecturaII": "II.1 interroga la actividad previa a la adquisición. El adverbio πρότερον es decisivo.",
+   "limite": "Volver en II.4 a la diferencia entre realizar acciones justas y actuar como el justo. Se conservan las dos lecturas del érgon."
+  },
+  {
+   "id": "II1.c07",
+   "desde": "parrafo:4",
+   "ref": "EN:2:p2",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "Relacionar el bien que la ciudad ha de alcanzar y preservar con la tarea formativa de la legislación.",
+   "evidencia": {
+    "id": "EN.2.1.r13",
+    "gr_ancla": "Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν,",
+    "es_ancla": "También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador."
+   },
+   "origen": {
+    "ref": "EN:1:p4",
+    "capitulo": 2,
+    "gr": "λαβεῖν καὶ σῴζειν"
+   },
+   "codigo": "C07",
+   "nucleo": "N03",
+   "proposicion": "P19",
+   "recorte": "S13",
+   "tipo": "Antecedente",
+   "titulo": "El bien de la ciudad",
+   "lecturaI": "La dimensión política de la investigación incluye alcanzar y preservar el bien de la ciudad.",
+   "lecturaII": "El ejemplo de los legisladores permite investigar el papel educativo de la legislación.",
+   "limite": "La formación de ciudadanos es una vía concreta. Queda abierta la amplitud del bien político."
+  },
+  {
+   "id": "II1.c08",
+   "desde": "parrafo:37",
+   "ref": "EN:2:p2",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "¿Qué significa formar ciudadanos capaces de realizar acciones nobles? II introduce la habituación como medio.",
+   "evidencia": {
+    "id": "EN.2.1.r13",
+    "gr_ancla": "Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν,",
+    "es_ancla": "También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador."
+   },
+   "origen": {
+    "ref": "EN:1:p37",
+    "capitulo": 9,
+    "gr": "πρακτικοὺς τῶν καλῶν"
+   },
+   "codigo": "C08",
+   "nucleo": "N03",
+   "proposicion": "P19",
+   "recorte": "S13",
+   "tipo": "Desarrollo",
+   "titulo": "Formar ciudadanos capaces de obrar",
+   "lecturaI": "I.9 atribuye a la política el empeño de formar ciudadanos capaces de acciones nobles.",
+   "lecturaII": "S13 introduce un medio de esa tarea en la acción de los legisladores. La habituación recae en los ciudadanos.",
+   "limite": "El medio indicado puede emplearse bien o mal, como precisa S14."
+  },
+  {
+   "id": "II1.c09",
+   "desde": "parrafo:46",
+   "ref": "EN:2:p2",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "El político quiere hacer buenos a los ciudadanos. Comparar βούλεται con βούλημα y distinguir propósito, medio y acierto.",
+   "evidencia": {
+    "id": "EN.2.1.r13",
+    "gr_ancla": "Μαρτυρεῖ δὲ καὶ τὸ γινόμενον ἐν ταῖς πόλεσιν· οἱ γὰρ νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς, καὶ τὸ μὲν βούλημα παντὸς νομοθέτου [5] τοῦτ᾽ ἐστίν,",
+    "es_ancla": "También da testimonio de ello lo que ocurre en las ciudades (πόλεσιν). Los legisladores (νομοθέται), en efecto, hacen buenos a los ciudadanos habituándolos (ἐθίζοντες), y este es el propósito (βούλημα) de todo legislador."
+   },
+   "origen": {
+    "ref": "EN:1:p46",
+    "capitulo": 13,
+    "gr": "βούλεται γὰρ τοὺς πολίτας ἀγαθοὺς ποιεῖν"
+   },
+   "codigo": "C09",
+   "nucleo": "N03",
+   "proposicion": "P20",
+   "recorte": "S13",
+   "tipo": "Precisión",
+   "titulo": "Propósito, medio y acierto",
+   "lecturaI": "I.13 presenta al político que quiere hacer buenos a los ciudadanos.",
+   "lecturaII": "βούλημα nombra el propósito del legislador y ἐθίζοντες señala el medio. S14 distingue el acierto en su ejecución.",
+   "limite": "βούλεται y βούλημα invitan a una comparación léxica. Conservamos «propósito» sin anticipar una teoría de la voluntad."
+  },
+  {
+   "id": "II1.c10",
+   "desde": "parrafo:33",
+   "ref": "EN:2:p4",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "¿Cuándo llega a agradarnos obrar justamente? El §4 no afirma que el placer acompañe cada acto del aprendiz.",
+   "evidencia": {
+    "id": "EN.2.1.r19",
+    "gr_ancla": "οὕτω δὴ καὶ ἐπὶ τῶν ἀρετῶν ἔχει· πράττοντες γὰρ τὰ ἐν τοῖς συναλλάγμασι [15] τοῖς πρὸς τοὺς ἀνθρώπους γινόμεθα οἳ μὲν δίκαιοι οἳ δὲ ἄδικοι,",
+    "es_ancla": "Así ocurre también con las virtudes (ἀρετῶν). En efecto, según cómo actuemos (πράττοντες) en nuestros tratos (συναλλάγμασι) con los demás hombres, nos hacemos unos justos (δίκαιοι) y otros injustos (ἄδικοι),"
+   },
+   "origen": {
+    "ref": "EN:1:p33",
+    "capitulo": 8,
+    "gr": "χαίροντα τῷ δικαιοπραγεῖν"
+   },
+   "codigo": "C10",
+   "nucleo": "N04",
+   "proposicion": "P28",
+   "recorte": "S19",
+   "tipo": "Cuestión abierta",
+   "titulo": "El placer de obrar justamente",
+   "lecturaI": "I.8 examina el agrado que encuentra la persona justa al obrar justamente.",
+   "lecturaII": "S19 sitúa la formación de justos e injustos en los tratos con los demás.",
+   "limite": "Queda para II.3 el papel del placer en la formación. S19 permite preguntar por el aprendiz y su experiencia."
+  },
+  {
+   "id": "II1.c11",
+   "desde": "parrafo:50",
+   "ref": "EN:2:p4",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "La resistencia a la razón da relieve a la pregunta por la educación del sentir. Evitar convertir resistencia y concordancia en etapas inevitables.",
+   "evidencia": {
+    "id": "EN.2.1.r20",
+    "gr_ancla": "πράττοντες δὲ τὰ ἐν τοῖς δεινοῖς καὶ ἐθιζόμενοι φοβεῖσθαι ἢ θαῤῥεῖν οἳ μὲν ἀνδρεῖοι οἳ δὲ δειλοί.",
+    "es_ancla": "y según cómo actuemos ante los peligros (δεινοῖς) y nos habituemos (ἐθιζόμενοι) a sentir temor (φοβεῖσθαι) o confianza (θαῤῥεῖν), unos valientes (ἀνδρεῖοι) y otros cobardes (δειλοί)."
+   },
+   "origen": {
+    "ref": "EN:1:p50",
+    "capitulo": 13,
+    "gr": "μάχεται καὶ ἀντιτείνει τῷ λόγῳ"
+   },
+   "codigo": "C11",
+   "nucleo": "N04",
+   "proposicion": "P29",
+   "recorte": "S20",
+   "tipo": "Antecedente",
+   "titulo": "Resistencia y educación del sentir",
+   "lecturaI": "I.13 registra que algo en nosotros puede oponerse a la razón.",
+   "lecturaII": "Ante los peligros, el texto considera tanto la acción como la habituación a sentir temor o confianza.",
+   "limite": "La oposición a la razón y la habituación ante el peligro pertenecen a análisis distintos. Evitemos convertirlos en una secuencia necesaria."
+  },
+  {
+   "id": "II1.c12",
+   "desde": "parrafo:51",
+   "ref": "EN:2:p4",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "Contraste con prop.deseo.09. Habituar el temor y la confianza permite plantear cómo cambia el sentir. No prueba el tránsito de obedecer a concordar.",
+   "evidencia": {
+    "id": "EN.2.1.r20",
+    "gr_ancla": "πράττοντες δὲ τὰ ἐν τοῖς δεινοῖς καὶ ἐθιζόμενοι φοβεῖσθαι ἢ θαῤῥεῖν οἳ μὲν ἀνδρεῖοι οἳ δὲ δειλοί.",
+    "es_ancla": "y según cómo actuemos ante los peligros (δεινοῖς) y nos habituemos (ἐθιζόμενοι) a sentir temor (φοβεῖσθαι) o confianza (θαῤῥεῖν), unos valientes (ἀνδρεῖοι) y otros cobardes (δειλοί)."
+   },
+   "origen": {
+    "ref": "EN:1:p51",
+    "capitulo": 13,
+    "gr": "ὁμοφωνεῖ τῷ λόγῳ"
+   },
+   "codigo": "C12",
+   "nucleo": "N05",
+   "proposicion": "P29",
+   "recorte": "S20",
+   "tipo": "Cuestión abierta",
+   "titulo": "¿Cómo se educa el deseo?",
+   "lecturaI": "I.13 distingue la obediencia de la concordancia y aporta los dos apoyos de la hipótesis sobre la educación del deseo.",
+   "lecturaII": "La habituación del sentir ante los peligros ofrece un caso para investigar la formación de disposiciones.",
+   "limite": "S20 permite preguntar por una mediación posible. Queda por explicar cómo llegaría el deseo a concordar con la razón.",
+   "hipotesis": "prop.deseo.09"
+  },
+  {
+   "id": "II1.c13",
+   "desde": "parrafo:32",
+   "ref": "EN:2:p4",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "I distingue poseer una disposición y ejercerla. II investiga cómo el ejercicio previo puede formar la disposición.",
+   "evidencia": {
+    "id": "EN.2.1.r22",
+    "gr_ancla": "καὶ ἑνὶ δὴ λόγῳ ἐκ τῶν ὁμοίων ἐνεργειῶν αἱ ἕξεις γίνονται.",
+    "es_ancla": "En una palabra, a partir de actividades semejantes (ὁμοίων ἐνεργειῶν) se generan (γίνονται) las disposiciones (ἕξεις)."
+   },
+   "origen": {
+    "ref": "EN:1:p32",
+    "capitulo": 8,
+    "gr": "ἕξει ἢ ἐνεργείᾳ"
+   },
+   "codigo": "C13",
+   "nucleo": "N05",
+   "proposicion": "P32",
+   "recorte": "S22",
+   "tipo": "Desarrollo",
+   "titulo": "Ejercer y adquirir una disposición",
+   "lecturaI": "I.8 pregunta por la diferencia entre poseer una disposición y ejercerla.",
+   "lecturaII": "S22 explica la formación de disposiciones a partir de actividades semejantes. En N06 esa misma formulación cumple otra función.",
+   "limite": "Una actividad podría formar una disposición y ejercitarla a la vez. Las dos lecturas de ὁμοίων se conservan."
+  },
+  {
+   "id": "II1.c14",
+   "desde": "parrafo:45",
+   "ref": "EN:2:p4",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "¿Puede el bien supremo orientar la cualidad buscada? Pregunta de Ágora para el triángulo de la virtud. La felicidad no se menciona aquí.",
+   "evidencia": {
+    "id": "EN.2.1.r23",
+    "gr_ancla": "διὸ δεῖ τὰς ἐνεργείας ποιὰς ἀποδιδόναι·",
+    "es_ancla": "Por eso es preciso desplegar actividades (ἐνεργείας) de cierta cualidad (ποιὰς),"
+   },
+   "origen": {
+    "ref": "EN:1:p45",
+    "capitulo": 12,
+    "gr": "αἴτιον τῶν ἀγαθῶν"
+   },
+   "codigo": "C14",
+   "nucleo": "N06",
+   "proposicion": "P34",
+   "recorte": "S23",
+   "tipo": "Hipótesis de Ágora",
+   "titulo": "La felicidad como orientación",
+   "lecturaI": "I.12 presenta la felicidad como principio y causa de los bienes, aquello en vista de lo cual hacemos lo demás.",
+   "lecturaII": "S23 exige actividades de cierta cualidad. Proponemos investigar si la felicidad orienta la determinación de esa cualidad desde la educación.",
+   "limite": "La estrella orienta al navegante hacia el puerto. Es una imagen de Ágora. S23 deja por determinar la cualidad de las actividades y no menciona la felicidad.",
+   "hipotesis": "EN.2.1.h06"
+  },
+  {
+   "id": "II1.c15",
+   "desde": "parrafo:29",
+   "ref": "EN:2:p4",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "Distinguir llegar a reconocer un principio mediante habituación y adquirir una disposición práctica.",
+   "evidencia": {
+    "id": "EN.2.1.r25",
+    "gr_ancla": "οὐ μικρὸν οὖν διαφέρει τὸ οὕτως ἢ οὕτως εὐθὺς ἐκ νέων ἐθίζεσθαι, [25] ἀλλὰ πάμπολυ, μᾶλλον δὲ τὸ πᾶν.",
+    "es_ancla": "Por tanto, habituarse (ἐθίζεσθαι) de un modo o de otro ya desde la juventud (εὐθὺς ἐκ νέων) importa, y no poco, sino muchísimo, o mejor dicho, lo es todo (τὸ πᾶν)."
+   },
+   "origen": {
+    "ref": "EN:1:p29",
+    "capitulo": 7,
+    "gr": "ἐθισμῷ τινί"
+   },
+   "codigo": "C15",
+   "nucleo": "N06",
+   "proposicion": "P35",
+   "recorte": "S25",
+   "tipo": "Distinción",
+   "titulo": "Dos funciones de la habituación",
+   "lecturaI": "I.7 menciona la habituación entre las vías de acceso a ciertos principios.",
+   "lecturaII": "El cierre de II.1 destaca la importancia de cómo nos habituamos desde jóvenes.",
+   "limite": "La adquisición de una disposición y el reconocimiento de un principio pueden relacionarse. La naturaleza de esa relación queda abierta."
+  },
+  {
+   "id": "II1.c16",
+   "desde": "parrafo:9",
+   "ref": "EN:2:p4",
+   "rol": "contraste",
+   "voz": "nuestra",
+   "estado": "propuesto",
+   "justificacion": "La buena crianza que I presupone en el oyente pasa a ser un problema para el educador. ¿Qué se requiere para formar a quien aún no sabe escuchar?",
+   "evidencia": {
+    "id": "EN.2.1.r25",
+    "gr_ancla": "οὐ μικρὸν οὖν διαφέρει τὸ οὕτως ἢ οὕτως εὐθὺς ἐκ νέων ἐθίζεσθαι, [25] ἀλλὰ πάμπολυ, μᾶλλον δὲ τὸ πᾶν.",
+    "es_ancla": "Por tanto, habituarse (ἐθίζεσθαι) de un modo o de otro ya desde la juventud (εὐθὺς ἐκ νέων) importa, y no poco, sino muchísimo, o mejor dicho, lo es todo (τὸ πᾶν)."
+   },
+   "origen": {
+    "ref": "EN:1:p9",
+    "capitulo": 4,
+    "gr": "τοῖς ἔθεσιν ἦχθαι καλῶς"
+   },
+   "codigo": "C16",
+   "nucleo": "N06",
+   "proposicion": "P35",
+   "recorte": "S25",
+   "tipo": "Desarrollo",
+   "titulo": "Del oyente al educador",
+   "lecturaI": "I.4 considera la buena crianza como condición del oyente de la investigación ética.",
+   "lecturaII": "La conclusión de II.1 desplaza la atención hacia la formación desde la juventud.",
+   "limite": "La importancia de la educación queda establecida. Todavía hay que precisar qué prácticas la realizan y con qué criterio."
+  }
+ ]
+}
