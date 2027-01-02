@@ -1,3 +1,4 @@
+import {claveCierre,huellaCierre,validarCierre} from '../../public/js/lab/cierreII.js'
 import {claveFichas,huellaFichas,validarFichas} from '../../public/js/lab/fichasII.js'
 import {claveConexiones,huellaConexiones,validarConexiones} from '../../public/js/lab/conexionesII.js'
 import {claveManifestaciones,huellaManifestaciones,validarManifestaciones} from '../../public/js/lab/manifestacionesII.js'
@@ -26,7 +27,7 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
   exigir(x.m1?.baseEditada===firma({...x,m1:undefined})&&x.m1.texto===sha(x.textRaw),'Base de lectura incompatible')
   const n=await notas(db),p=await paseos(db)
   exigir(n?.revision&&p?.revision,'Faltan notas o paseos')
-  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?, ?, ?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos,claveLexico,claveLecturas,claveManifestaciones,claveConexiones,claveFichas])
+  const docs=await db.query('SELECT clave, contenido FROM documentos WHERE clave IN (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',[claveII,claveRemisiones,claveEstructura,claveArgumentos,claveLexico,claveLecturas,claveManifestaciones,claveConexiones,claveFichas,claveCierre])
   function publicado(clave){
    const row=docs.find(d=>d.clave===clave)
    if(!row)return null
@@ -122,7 +123,17 @@ export async function leerConsulta(pool,{snapshotEnConexion,leerTablas,notas,pas
     validarFichas(fichasII,{argumentosII,conexionesII,revisiones})
    }
   }catch{throw Object.assign(Error('Fichas de otra edición'),{code:'EDICION_DISTINTA'})}
-  return {revision:firma(revisiones),...(fichasII?{fichasII}:{}),...(conexionesII?{conexionesII}:{}),...(manifestacionesII?{manifestacionesII}:{}),...(lecturasII?{lecturasII}:{}),...(lexicoII?{lexicoII}:{}),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
+  let cierreII,notasII
+  try{
+   cierreII=publicado(claveCierre)
+   if(cierreII){
+    notasII=dos?.notas
+    revisiones.cierreII=firma(cierreII)
+    exigir(fichasII&&revisiones.cierreII===huellaCierre&&firma(notasII)===cierreII.revisionNotas&&firma(argumentosII.preguntas)===cierreII.revisionPreguntas,'Cambió la edición')
+    validarCierre({cierreII,notasII,argumentosII,estructuraII:estructura,fichasII,lexicoII,lecturasII,manifestacionesII,revisiones},mapa)
+   }
+  }catch{throw Object.assign(Error('Cierre editorial de otra edición'),{code:'EDICION_DISTINTA'})}
+  return {revision:firma(revisiones),...(cierreII?{cierreII,notasII}:{}),...(fichasII?{fichasII}:{}),...(conexionesII?{conexionesII}:{}),...(manifestacionesII?{manifestacionesII}:{}),...(lecturasII?{lecturasII}:{}),...(lexicoII?{lexicoII}:{}),revisiones,usos,rutas,vinculos,...(argumentosII?{argumentosII}:{}),...(estructura?{estructuraII:estructura}:{})}
  }finally{
   try{if(abierta)await db.rollback()}finally{db.release()}
  }
@@ -135,7 +146,7 @@ export function consultaEN(pool,fuentes){
   try{datos=await leerConsulta(pool(),fuentes)}
   catch(e){
    if(e.code!=='EDICION_DISTINTA')throw e
-   return res.status(409).json({error:'Revisá la edición de la estructura, los argumentos, el léxico, las lecturas, las manifestaciones, las conexiones o las remisiones.'})
+   return res.status(409).json({error:'Revisá la edición de la estructura, los argumentos, el léxico, las lecturas, las manifestaciones, las conexiones, las fichas, las notas o el cierre editorial.'})
   }
   if(req.query.revision!==undefined&&req.query.revision!==datos.revision)
    return res.status(409).json({error:'Cambió una fuente. Volvé a abrir la consulta conjunta.'})

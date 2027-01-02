@@ -110,7 +110,11 @@ export async function montarNotas(host,key='',op={}){
  const doc=host.ownerDocument;
  const marca=tag(host,'span',null,'nl27-ancla');
  marca.dataset.destino=key;marca.hidden=true;
- const d=await cargarNotas();
+ let d=await cargarNotas();
+ if(d&&op.ampliar){
+  try{d=await op.ampliar(d)}
+  catch{op={...op,titulo:'Notas del Libro I'};marca.title='No se pudieron verificar las notas del II. Recargá la biblioteca.'}
+ }
  if(!marca.parentNode)return;
  if(!d){
   if(!key){marca.hidden=false;boton(marca,'Reintentar cargar notas',()=>{marca.remove();montarNotas(host,key,op)},'btn')}

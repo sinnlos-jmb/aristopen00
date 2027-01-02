@@ -1,3 +1,4 @@
+import {notasCapitulo} from '../lab/notasII.js'
 import {notasLector} from '../lab/notasLaterales.js';
 import { esc } from '../ui.js';
 import { resolveCitation } from './text.js';
@@ -51,6 +52,7 @@ export function createPassageModal(App) {
     dialog.querySelector('#reader-modal-title').focus();
     const body = dialog.querySelector('.reader-modal-body');
     notasLector(body,book.id);
+    notasCapitulo(body,book);
     body.scrollTop = 0;
     if (highlight) {
       const selected = body.querySelector('.reader-paragraph--selected');

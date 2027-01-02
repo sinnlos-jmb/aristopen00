@@ -1,3 +1,4 @@
+import {notasCapitulo,indiceNotasII} from '../lab/notasII.js'
 import {montarNotas,notasLector} from '../lab/notasLaterales.js';
 // Biblioteca: capítulos cargados en el DOM sólo cuando el usuario los abre.
 import { esc } from '../ui.js';
@@ -84,6 +85,7 @@ export async function createReadingView(App) {
         tools.append(button);article.append(tools);
       }
       notasLector(content,content.dataset.book);
+      notasCapitulo(content,currentReading.book);
       content.dataset.loaded = 'true';
     } catch (error) {
       content.textContent = `No se pudo mostrar este capítulo: ${error.message}`;
@@ -135,7 +137,8 @@ export async function createReadingView(App) {
       seleccionar('I');
       const ref=new URLSearchParams(location.hash.split('?')[1]).get('ref');
       if(ref)requestAnimationFrame(()=>{if(!disposed&&el.isConnected)ir(ref)});
-      montarNotas(el.querySelector('.agora-reading-controls'),'');
+      const segundo=booksById.get('II');
+      montarNotas(el.querySelector('.agora-reading-controls'),'',segundo?{ampliar:d=>indiceNotasII(d,segundo)}:{});
       actualizarLectura(el);
     } catch (error) {
       el.innerHTML = `<div class="empty reading-catalog__error">

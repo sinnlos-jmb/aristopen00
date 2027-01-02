@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "unidad": "EN.2.1",
+  "estado": "publicado",
+  "voz": "Ágora",
+  "revisionTexto": "51fe316724f577f4b3c7e359a597bfd11ac6bea018b52abb3a69809dd0c4c38f",
+  "revisionFichas": "dd7b38675e29059e0d7cc40e333f6a05ca96670634d5c79672c1b808a4feaaf3",
+  "revisionNotas": "34372e9f287e71359e48788a55bd918fa61deb5d8db069dbde13fd2e4a2e59d5",
+  "ejes": [
+    {
+      "id": "argumento",
+      "titulo": "Caminos del argumento",
+      "pregunta": "¿Cómo se pasa de los ejemplos a la explicación de la adquisición de la virtud?"
+    },
+    {
+      "id": "formacion",
+      "titulo": "Formación humana",
+      "pregunta": "¿Qué cambia en quien actúa y qué papel desempeñan la educación y la ciudad?"
+    },
+    {
+      "id": "felicidad",
+      "titulo": "Felicidad y tiempo",
+      "pregunta": "¿Cómo pensar la continuidad de la formación del carácter a lo largo de una vida?"
+    }
+  ],
+  "notas": [
+    {
+      "id": "EN.2.nota.boulema",
+      "marca": "oc.EN.2.1.13.08",
+      "recorte": "S13",
+      "nucleo": "N03",
+      "ficha": "F06",
+      "preguntas": [
+        "Q03",
+        "Q09"
+      ]
+    },
+    {
+      "id": "EN.2.nota.hexis",
+      "marca": "oc.EN.2.1.22.04",
+      "recorte": "S22",
+      "nucleo": "N05",
+      "ficha": "F09",
+      "preguntas": [
+        "Q05",
+        "Q06",
+        "Q12"
+      ]
+    }
+  ],
+  "revisionPreguntas": "5d419154e5cc1b561d3ca21b92ab1119a8ce1b25d02b8cae1284c230a1ac030c",
+  "rutas": [
+    {
+      "codigo": "Q01",
+      "ejes": [
+        "formacion"
+      ],
+      "ficha": "F04",
+      "letra": "A",
+      "criterio": "Distinguir la aptitud natural para recibir virtudes de la disposición adquirida. Contrastar la receptividad del deseo al λόγος sin identificar ambos puntos de partida.",
+      "retomar": "I.13 §§50–51 · II.1"
+    },
+    {
+      "codigo": "Q02",
+      "ejes": [
+        "argumento"
+      ],
+      "ficha": "F09",
+      "letra": "A",
+      "criterio": "Separar el acto que contribuye a formar al agente y el ejercicio de una disposición adquirida. Dejar abierta la posibilidad de que una misma actividad cumpla ambas funciones.",
+      "retomar": "II.4"
+    },
+    {
+      "codigo": "Q03",
+      "ejes": [
+        "formacion"
+      ],
+      "ficha": "F06",
+      "letra": "A",
+      "criterio": "Comparar enseñar y habituar. Distinguir el propósito común de los legisladores de la calidad de los medios educativos.",
+      "retomar": "I.13 §46 · Libro III, βούλημα"
+    },
+    {
+      "codigo": "Q04",
+      "ejes": [
+        "argumento"
+      ],
+      "ficha": "F09",
+      "letra": "B",
+      "criterio": "Buscar si el texto distingue dos procesos que pueden confundirse al leer «se destruye». Perder una excelencia previa y adquirir una disposición mala requieren examen por separado.",
+      "retomar": "II.2",
+      "siguiente": "II.2"
+    },
+    {
+      "codigo": "Q05",
+      "ejes": [
+        "argumento",
+        "formacion"
+      ],
+      "ficha": "F09",
+      "letra": "B",
+      "criterio": "Dar prioridad a la semejanza cualitativa entre actividades y disposiciones (L5B). Conservar la semejanza de las actividades entre sí (L5A).",
+      "retomar": "II.4 y II.6"
+    },
+    {
+      "codigo": "Q06",
+      "ejes": [
+        "formacion",
+        "argumento"
+      ],
+      "ficha": "F09",
+      "letra": "C",
+      "criterio": "En II.1 seguimos cómo las actividades forman disposiciones. Buscar qué permite sostener la dirección inversa y en qué condiciones se conserva lo adquirido.",
+      "retomar": "I.8 §32 · II.2",
+      "siguiente": "II.2"
+    },
+    {
+      "codigo": "Q07",
+      "ejes": [
+        "felicidad",
+        "formacion"
+      ],
+      "ficha": "F07",
+      "letra": "A",
+      "criterio": "Medir el alcance de «total» al hablar de la formación temprana. Dejar abierta la posibilidad de una transformación posterior.",
+      "retomar": "I.4 §9"
+    },
+    {
+      "codigo": "Q08",
+      "ejes": [
+        "felicidad",
+        "formacion"
+      ],
+      "ficha": "F08",
+      "letra": "B",
+      "criterio": "Examinar la hipótesis de Ágora ante cada caso. Distinguir el eje de exceso y defecto, la orientación hacia la felicidad y los hechos relevantes para la acción.",
+      "retomar": "I.7 §27 · II.6–9 · hipótesis de Ágora",
+      "hipotesis": "H06"
+    },
+    {
+      "codigo": "Q09",
+      "ejes": [
+        "formacion"
+      ],
+      "ficha": "F06",
+      "letra": "A",
+      "criterio": "Preguntar por el saber práctico que necesita el legislador. Mantener esta cuestión diferenciada de la comparación entre enseñanza y habituación de Q03.",
+      "retomar": "I.13 §46 · X"
+    },
+    {
+      "codigo": "Q10",
+      "ejes": [
+        "formacion"
+      ],
+      "ficha": "F07",
+      "letra": "A",
+      "criterio": "Seguir la preparación del oyente desde la formación temprana. Distinguir las condiciones para escuchar de las que bastarían para obrar bien.",
+      "retomar": "I.4 §9"
+    },
+    {
+      "codigo": "Q11",
+      "ejes": [
+        "felicidad",
+        "formacion"
+      ],
+      "ficha": "F08",
+      "letra": "A",
+      "criterio": "Volver al «nos completamos» de S07 y al «desde jóvenes» de S25. Mantener abierta la cuestión del completamiento de la naturaleza humana. H06 es una hipótesis de Ágora.",
+      "retomar": "F08 · La adquisición de la virtud ética · H06",
+      "hipotesis": "H06"
+    },
+    {
+      "codigo": "Q12",
+      "ejes": [
+        "argumento"
+      ],
+      "ficha": "F09",
+      "letra": "A",
+      "criterio": "Usar la piedra y las artes para precisar el alcance de la repetición. Volver a las acciones justas y a las diferencias cualitativas de la praxis.",
+      "retomar": "II.4"
+    }
+  ]
+}

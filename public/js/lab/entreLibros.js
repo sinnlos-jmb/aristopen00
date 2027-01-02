@@ -1,3 +1,4 @@
+import {incorporarCierre} from './cierreII.js'
 import {incorporarFichas} from './fichasII.js'
 import {incorporarConexiones} from './conexionesII.js'
 import {incorporarManifestaciones} from './manifestacionesII.js'
@@ -151,9 +152,11 @@ export function proyectar(base,lib,datos){
  }
  exigir(!!datos.fichasII===!!r.fichasII,'Falta la revisión de fichas')
  if(datos.fichasII)incorporarFichas(datos,nodes,edges,unir)
+ exigir(!!datos.cierreII===!!r.cierreII&&!!datos.notasII===!!r.cierreII,'Faltan el cierre o las notas del II')
+ if(datos.cierreII)incorporarCierre(datos,mapa,nodes,edges,unir)
  const counts=new Map()
  for(const n of nodes.values())counts.set(n.label,(counts.get(n.label)||0)+1)
- return {...base,...(datos.fichasII?{fichasII:datos.fichasII}:{}),...(datos.conexionesII?{conexionesII:datos.conexionesII}:{}),...(datos.manifestacionesII?{manifestacionesII:datos.manifestacionesII}:{}),...(datos.lecturasII?{lecturasII:datos.lecturasII}:{}),...(datos.lexicoII?{lexicoII:datos.lexicoII}:{}),...(datos.argumentosII?{argumentosII:datos.argumentosII}:{}),...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
+ return {...base,...(datos.cierreII?{cierreII:datos.cierreII,notasII:datos.notasII}:{}),...(datos.fichasII?{fichasII:datos.fichasII}:{}),...(datos.conexionesII?{conexionesII:datos.conexionesII}:{}),...(datos.manifestacionesII?{manifestacionesII:datos.manifestacionesII}:{}),...(datos.lecturasII?{lecturasII:datos.lecturasII}:{}),...(datos.lexicoII?{lexicoII:datos.lexicoII}:{}),...(datos.argumentosII?{argumentosII:datos.argumentosII}:{}),...(datos.estructuraII?{estructuraII:datos.estructuraII}:{}),nodes,edges,counts,revision,textHash:null,revisiones:r,scope:'EN',schema:{labels:[...counts.keys()].sort(),relations:[...tipos].sort()}}
 }
 
 export const ejemplosEN=[

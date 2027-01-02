@@ -120,7 +120,8 @@ function resetControls(){
   }
   choose.value='';choose.onchange=()=>{if(choose.value)visit(choose.value)};
  }else{
-  crumb(t===3?(group==='Formación humana'?'Formación humana · eje piloto':group==='Caminos del argumento'?'Caminos del argumento · Libro I':'Felicidad y tiempo · en construcción'):names[t]);
+  if(t===3&&pack.ejesII?.has(group))btn(ctrl,'II.1 · Preguntas del eje',()=>pack.abrirCierre(pack.ejesII.get(group)),'button');
+  crumb(t===3&&pack.ejesII?.has(group)?group+' · I y II.1':t===3?(group==='Formación humana'?'Formación humana · eje piloto':group==='Caminos del argumento'?'Caminos del argumento · Libro I':'Felicidad y tiempo · en construcción'):names[t]);
   if(t!==3||sectionsByTab[t].length>1){
    const bar=el(ctrl,'div','segs');
    for(const g of sectionsByTab[t])flag(btn(bar,t===3?g:g+' ('+sections[g].length+')',()=>go(preset(g))),g===group);
@@ -159,7 +160,7 @@ function drawSource(){
  el(r,'span','eyebrow',root?root.meta:modeOf(state.group)===3?'Eje transversal':'Ágora');
  icon(r,root?'layers':symbol,22);
  el(n,'h1','',root?.title||title);
- let note=info;
+ let note=pack.ejesII?.has(state.group)?info+' · II.1 suma '+sections[state.group].filter(k=>D[k].preguntaII).length+' preguntas':info;
  if(root){
   note=root.links.length+' '+centerLabel().toLowerCase();
   if(root.kind==='Unidad')note+=' · '+root.links.reduce((v,k)=>v+D[k].links.length,0)+' pasajes';
@@ -192,7 +193,7 @@ function nodeButton(stack,key,isMiddle){
   else if(n.kind==='Núcleo'&&D[state.choice].kind==='Núcleo')tag='Continúa en';
   else tag=[n.kind,n.kind==='Ficha'?'':n.meta].filter(Boolean).join(' · ');
  }else if(['Macrounidad','Unidad','Superunidad','Libro','Formación humana'].includes(n.kind))tag=n.meta;
- else if(state.group==='Felicidad y tiempo')tag=n.kind+' · '+n.meta;
+ else if(n.preguntaII||state.group==='Felicidad y tiempo')tag=n.kind+' · '+n.meta;
  else if(n.kind==='FAQ')tag=n.meta;
  else if(n.kind==='Paseo')tag='Paseo';
  if(tag)el(c,'small','',tag);
@@ -254,6 +255,7 @@ function renderDetail(){
  if(n.sintagmaFinal)action(actionBar,'κατὰ λόγον',()=>focusItem(n.sintagmaFinal),'branch');
  if(n.lemaExterior)action(actionBar,'προσδέομαι',()=>focusItem(n.lemaExterior),'branch');
  if(n.reto)action(actionBar,'Mini-enigma',()=>modal(n.reto.pregunta,n.reto.limite+'\n\n'+n.reto.respuesta),'ask');
+ if(n.preguntaII)action(actionBar,'Abrir pregunta de II.1',()=>pack.abrirCierre(n.preguntaII),'ask','button primary');
  if(pack.fichasII?.has(k))action(actionBar,'Ficha entre libros',()=>pack.abrirFichaII(k),'cards','button primary');
  if(n.kind==='Ficha'&&args.cards[k])action(actionBar,'Leer ficha',()=>readCard(k),'book','button primary');
  else if(n.more||desc?.length>245||['Ficha','Núcleo','Formación humana'].includes(n.kind)||(!n.links.length&&!isSub))

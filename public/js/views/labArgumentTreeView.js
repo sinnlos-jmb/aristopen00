@@ -50,6 +50,18 @@ export function createLabArgumentTreeView(App){
   if(footer&&lectura?.graph.estructuraII)footer.textContent='Edición de lectura · Libro I y II.1'
   if(lectura?.graph.argumentosII){
    const abrir=botonArgumentos(refs,lectura,signal)
+   if(lectura.graph.cierreII){
+    const {cierreII:c,estructuraII:s,argumentosII:a}=lectura.graph
+    pack.abrirCierre=abrir
+    pack.ejesII=new Map(c.ejes.map(e=>[e.titulo,e.id]))
+    for(const t of c.rutas){
+     const q=a.preguntas.find(x=>x.codigo===t.codigo),k='interrogante:'+q.id
+     const eje=c.ejes.find(e=>e.id===t.ejes[0])
+     const links=q.recortes.map(id=>'subunidad:'+s.recortes[Number(id.slice(1))-1].id)
+     pack.data.D[k]={kind:'Interrogante',meta:'II.1 · '+q.codigo,title:q.titulo,desc:q.pregunta,more:t.criterio+' · Retomar en '+t.retomar,links,preguntaII:q.codigo}
+     pack.data.sections[eje.titulo].push(k)
+    }
+   }
    if(lectura.graph.fichasII){
     const {fichas,relaciones}=lectura.graph.fichasII
     const {sections,D}=pack.data,porCodigo=new Map(fichas.map(f=>[f.codigo,f.key]))

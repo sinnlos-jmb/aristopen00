@@ -11,6 +11,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
  .app{height:100%;display:flex;flex-direction:column}nav{padding:10px 24px;background:#e6ece6;border-bottom:1px solid #cbd9d1}
  button{cursor:pointer;font:600 14px/1.25 system-ui,sans-serif;background:#fffdf8;padding:8px 12px;color:#185149;border:1px solid #aabeb3;border-radius:6px}
  button:hover{background:#d8eee3}button[aria-pressed=true]{background:#185149;color:white}button:focus-visible,summary:focus-visible{outline:3px solid #ba722d}
+ @media(min-width:1100px) and (max-width:1410px){nav{gap:5px;padding:9px 15px}nav button{padding:8px 9px;font-size:13px}}
  main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);min-height:0;flex:1;max-width:1530px;width:100%;margin:auto}
  article,aside{min-height:0;overflow:auto;padding:21px 26px 38px;overscroll-behavior:contain}
  aside{background:#fffefa;border-left:1px solid #dee3d8}
@@ -35,6 +36,8 @@ export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
  if(cerrar)btn(h,'Cerrar',cerrar)
  const nav=add(app,'nav'),main=add(app,'main'),left=add(main,'article'),right=add(main,'aside')
  right.setAttribute('aria-live','polite')
+ const cierre=g?.cierreII
+ if(cierre)d={...d,preguntas:d.preguntas.map((q,i)=>({...q,retomar:cierre.rutas[i].retomar}))}
  const index=new Map(Object.values(d).filter(Array.isArray).flat().map(x=>[x.codigo,x]))
  const buttons=new Map(),refs=Object.fromEntries(cortes.map((v,i)=>['S'+String(i+1).padStart(2,'0'),v]))
  const link=(el,r)=>{const a=add(el,'div','','links');for(const c of r)btn(a,c,()=>leer(c,true))}
@@ -54,6 +57,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
     p.append(r[l].slice(0,a));add(p,'mark',r[l].slice(a,b));p.append(r[l].slice(b))
    }
   }
+  if(cierre)for(const t of cierre.notas)if(t.recorte===id)botonNota(right,t)
   if(marca){
    add(right,'strong',marca.lema?'Lema · '+marca.lema:'Expresión griega')
    add(right,'p',marca.forma+' → '+marca.glosa)
@@ -120,6 +124,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
    ejes(a,x)
    add(a,'p',x.contexto);add(a,'p',x.funciones.join(' · '));add(a,'p',x.terminos)
   }
+  if(cierre&&x.codigo.startsWith('Q'))btn(a,'Ver pregunta en su eje',()=>investigar(x.codigo),'destino')
   if(x.retomar)add(a,'small','Retomar · '+x.retomar)
   link(a,x.recortes||[index.get(x.proposicion).recorte])
  }
@@ -131,6 +136,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
   add(left,'small','Núcleo '+n.codigo+'   /   '+xs.length+' nexos   /   '+n.recortes.length+' recortes')
   add(left,'h2',n.titulo);add(left,'p',n.pregunta,'quote')
   link(left,n.recortes)
+  for(const t of cierre?.notas||[])if(t.nucleo===n.codigo)botonNota(left,t)
   for(const f of fs||[])if(f.nucleos.some(y=>y.codigo===n.codigo))btn(left,'Ficha · '+nombreF(f),()=>verF(f.codigo),'destino')
   if(g?.conexionesII)btn(left,'Conexiones de '+n.codigo+' con I',()=>entreLibros('',n.codigo),'destino')
   if(g?.manifestacionesII)btn(left,'Manifestaciones de '+n.codigo,()=>mostrarG(n.codigo),'destino')
@@ -465,6 +471,7 @@ export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
   }
   selector.value=id;selector.onchange=()=>verF(selector.value)
   add(left,'h2',nombreF(f));add(left,'small',f.key+' · '+f.uso)
+  for(const t of cierre?.notas||[])if(t.ficha===id)botonNota(left,t)
   if(f.pregunta)add(left,'p',f.pregunta,'quote')
   add(left,'p',f.respuesta||f.papel)
   if(p.interpretacion&&!f.respuesta)add(details(left,'Lectura del Libro I'),'p',p.interpretacion)
@@ -526,7 +533,98 @@ export function montarII(host,d,cortes,cerrar,lexico,g,inicioFicha){
   left.scrollTop=right.scrollTop=main.scrollTop=0
  }
  if(fs)buttons.set('F',btn(nav,'Fichas',()=>verF()))
- if(inicioFicha&&fs)verF(inicioFicha)
+ function botonNota(p,t){
+  const n=g.notasII.find(x=>x.id===t.id)
+  btn(p,'Nota lateral · '+n.titulo,()=>investigar(t.id),'destino')
+ }
+ function investigar(id='inicio',filtro='',mover=false){
+  elegido=null
+  const rutas=cierre.rutas,eje=k=>cierre.ejes.find(e=>e.id===k)
+  const foco=eje(id),nota=cierre.notas.find(t=>t.id===id)
+  const ruta=foco?rutas.find(t=>t.ejes[0]===id):rutas.find(t=>t.codigo===id)
+  if(foco)filtro=id
+  if(ruta&&!filtro)filtro=ruta.ejes[0]
+  for(const [k,b] of buttons)b.setAttribute('aria-pressed',k==='J')
+  left.replaceChildren();right.replaceChildren()
+  add(left,'small','II.1   /   Cuaderno de investigación')
+  add(left,'h2','Notas y preguntas abiertas')
+  const bar=add(left,'div','','links')
+  for(const [k,t] of [['inicio','Balance'],['todas','Las 12 preguntas'],['paso','Hacia II.2']])
+   btn(bar,t,()=>investigar(k)).setAttribute('aria-pressed',k===id||k===filtro)
+  const sel=add(left,'select');sel.setAttribute('aria-label','Eje de investigación')
+  add(sel,'option','Todos los ejes').value='todas'
+  for(const e of cierre.ejes)add(sel,'option',e.titulo).value=e.id
+  sel.value=eje(filtro)?filtro:'todas'
+  sel.onchange=()=>investigar(sel.value)
+  if(eje(filtro))add(left,'p',eje(filtro).pregunta,'quote')
+  if(id==='inicio'||nota){
+   for(const t of cierre.notas)botonNota(left,t)
+  }
+  if(!filtro)filtro=id==='inicio'||id==='paso'?'paso':'todas'
+  const lista=rutas.filter(t=>filtro==='todas'||(filtro==='paso'?t.siguiente:t.ejes.includes(filtro)))
+  add(left,'h3',filtro==='paso'?'Para retomar en II.2':'Interrogantes · '+lista.length)
+  for(const t of lista){
+   const q=index.get(t.codigo)
+   const b=btn(left,q.codigo+' · '+q.titulo,()=>investigar(q.codigo,filtro,true),'fila')
+   b.setAttribute('aria-pressed',t===ruta)
+   add(b,'small',filtro==='paso'?q.pregunta:eje(t.ejes[0]).titulo+(eje(filtro)&&t.ejes[0]!==filtro?' · cruce':''))
+  }
+  if(id==='inicio'){
+   add(right,'small','Ágora   /   Balance editorial')
+   add(right,'h2','De la actividad a la disposición')
+   add(right,'p','¿Qué hacemos al actuar de cierta manera y qué llegamos a ser al hacerlo?','quote')
+   add(right,'p','En S22, las disposiciones se generan a partir de actividades semejantes. S24 vuelve la atención hacia las diferencias entre las actividades. ¿Qué semejanza importa?')
+   btn(right,'Leer S22 y S24 en N05',()=>abrir(index.get('N05'),'S22'),'destino')
+   btn(right,'F09 · Comparar las dos lecturas de ὁμοίων',()=>verF('F09',fs.find(f=>f.codigo==='F09').articulaciones[1].id),'destino')
+   add(right,'h3','Qué queda abierto')
+   add(right,'p','Las 12 preguntas siguen abiertas. Los tres ejes permiten recorrerlas desde problemas distintos. Cinco preguntas admiten un segundo recorrido.')
+   btn(right,'Q11 · La unidad del capítulo y la felicidad',()=>investigar('Q11'),'destino')
+   const inv=details(right,'Cobertura de esta edición',true)
+   for(const linea of [
+    '4 párrafos · 6 momentos · 25 recortes bilingües',
+    '6 núcleos · 35 paráfrasis · 4 premisas reconstruidas · 19 nexos',
+    '138 ocurrencias · 10 sintagmas · 13 lecturas abiertas',
+    '47 manifestaciones, 4 abiertas · 33 relaciones contextuales',
+    '22 evidencias · 27 usos · 16 conexiones con el Libro I',
+    '9 fichas en este recorrido · 2 notas aprobadas'
+   ])add(inv,'p',linea)
+   add(inv,'p','S06, S11 y S18 intervienen en el argumento sin constituir evidencias independientes. Los tres tratamientos incipientes se retomarán al avanzar en la obra.','note')
+   if(g.referencia)add(inv,'small','Vista autónoma de la edición. Para verificar la instalación usá --app.')
+  }else if(nota){
+   const n=g.notasII.find(n=>n.id===nota.id)
+   add(right,'small','Ágora · '+n.tipo+' · '+n.bekker)
+   add(right,'h2',n.titulo)
+   add(right,'p',n.ancla,'greek').lang='grc'
+   for(const z of n.texto.split(/\n\n+/))add(right,'p',z)
+   btn(right,'Leer '+nota.recorte+' · '+n.ref,()=>abrir(index.get(nota.nucleo),nota.recorte),'destino')
+   btn(right,'Ficha · '+nombreF(fs.find(f=>f.codigo===nota.ficha)),()=>verF(nota.ficha),'destino')
+   for(const k of nota.preguntas)btn(right,k+' · '+index.get(k).titulo,()=>investigar(k),'fila')
+  }else{
+   const t=ruta||lista[0],q=index.get(t.codigo)
+   add(right,'small','Ágora · '+q.codigo+' · pregunta abierta')
+   add(right,'h2',q.titulo);add(right,'p',q.pregunta,'quote')
+   add(right,'p',t.criterio,'note');add(right,'strong','Retomar en '+t.retomar)
+   const f=fs.find(x=>x.codigo===t.ficha),art=f.articulaciones.find(x=>x.letra===t.letra)
+   btn(right,f.codigo+' · '+art.letra+' · '+art.titulo,()=>verF(f.codigo,art.id),'destino')
+   if(t.hipotesis)btn(right,'H06 · Hipótesis de Ágora',()=>buttons.get('H').click(),'destino')
+   for(const x of cierre.notas)if(x.preguntas.includes(q.codigo))botonNota(right,x)
+   add(right,'h3','Volver al argumento')
+   for(const k of q.nucleos)btn(right,k+' · '+index.get(k).titulo,()=>abrir(index.get(k)),'fila')
+   for(const k of q.recortes){
+    const r=refs[k],pas=details(right,k+' · '+r.titulo)
+    add(pas,'small',r.ref);add(pas,'p',r.gr,'greek').lang='grc';add(pas,'p',r.es,'quote')
+    const n=d.nucleos.find(n=>n.recortes.includes(k)&&q.nucleos.includes(n.codigo))||d.nucleos.find(n=>n.recortes.includes(k))
+    btn(pas,'Explorar '+k,()=>abrir(n,k))
+   }
+   t.ejes.forEach((k,i)=>btn(right,(i?'Cruce · ':'Eje principal · ')+eje(k).titulo,()=>investigar(q.codigo,k),'destino'))
+  }
+  left.scrollTop=right.scrollTop=main.scrollTop=0
+  if(main.clientWidth<790&&(mover||nota||ruta))right.scrollIntoView({block:'start'})
+ }
+ if(cierre)buttons.set('J',btn(nav,'Notas y ejes',()=>investigar()))
+ if(cierre&&inicioFicha&&!inicioFicha.startsWith('F'))investigar(inicioFicha)
+ else if(inicioFicha&&fs)verF(inicioFicha)
+
  else abrir(d.nucleos[0])
 }
 export function botonArgumentos(host,lectura,signal){
